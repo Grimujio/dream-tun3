@@ -96,9 +96,9 @@ class EventReachabilityTests(unittest.TestCase):
         self.addCleanup(directory.cleanup)
         self.content = Path(directory.name)
         self.graph = {
-            'start': {'map': 1, 'event': 2},
+            'schema': 7,
+            'start': {'map': 1, 'node': '主线/城门'},
             'map_regions': {'1': 1},
-            'entries': {'1': {'2': '主线/城门'}},
             'system_battle': '主线/城门/@1',
             'campaign': {'state': {}, 'triggers': []},
             'nodes': {
@@ -123,6 +123,8 @@ class EventReachabilityTests(unittest.TestCase):
         self.assertTrue(report['passed'], report)
         self.assertEqual(report['reachable_nodes'], 6)
         self.assertEqual(report['events'], 2)
+        self.assertEqual(report['reachable_events'], 2)
+        self.assertEqual(report['unreachable_events'], [])
         diagram = diagram_path.read_text(encoding='utf-8')
         self.assertEqual(diagram.count('["主线/城门"]'), 1)
         self.assertEqual(diagram.count('["主线/败退"]'), 1)
@@ -143,6 +145,50 @@ class EventReachabilityTests(unittest.TestCase):
             {'source': '主线/城门/@1', 'branch': 'battle defeat', 'target': '主线/坏链/战后'},
         ])
         self.assertEqual(report['unlinked_external_entries'], {'主线/缺失入口': ['map:城门场景:23']})
+
+    def test_real_entrances_reach_named_steps_and_unused_events_are_reported(self):
+        self.graph['system_battle'] = '主线/遇敌'
+        self.graph['campaign']['triggers'] = [{'entry': '主线/活动'}]
+        self.graph['nodes'].update((f'主线/{name}', {'op': 'end'}) for name in
+                                   ('遇敌', '活动', '楼内', '地图', '进度', '交谈/应答', '未接入'))
+        write_json(self.content, 'events.json', self.graph)
+        write_json(self.content, 'map_triggers.json', {
+            'scenes': {'城门场景': {'23': {'target': '主线/地图'}}},
+        })
+        write_json(self.content, 'map_progress.json', {
+            'maps': {'1': [{'cell': 4, 'trigger': {'target': '主线/进度'}}]},
+        })
+        write_json(self.content, 'npc_dialogues.json', {'schema': 3, 'groups': {
+            '守卫答话': {'profiles': {'普通': {'continuation': {'next': {'regions': {'1': '主线/交谈/应答'}}}}}},
+        }})
+        write_json(self.content, 'buildings.json', {
+            'instances': [{'id': '城门', 'parts': [{'name': '入口', 'target': '主线/楼内'}]}],
+        })
+        diagram_path = self.content / 'all.mmd'
+        report = audit(self.content, diagram_path)
+        self.assertTrue(report['passed'], report)
+        self.assertEqual(report['reachable_nodes'], 12)
+        self.assertEqual(report['reachable_events'], 8)
+        self.assertEqual(report['unreachable_events'], ['主线/未接入'])
+        self.assertEqual(report['npc_continuation_nodes'], ['主线/交谈/应答'])
+        diagram = diagram_path.read_text(encoding='utf-8')
+        for entrance in ('new-game', 'system-battle', 'map', 'progress', 'npc-continuation', 'building', 'campaign-trigger'):
+            self.assertIn(f'(["{entrance}"])', diagram)
+        self.assertIn('["主线/未接入"]', diagram)
+        self.assertIn('classDef unreachable ', diagram)
+
+    def test_dangling_start_and_invalid_nodes_in_detached_events_still_fail(self):
+        self.graph['start']['node'] = '主线/缺失开场'
+        self.graph['nodes']['主线/拼写错误'] = {'op': 'no_such_action'}
+        self.graph['nodes']['主线/断开的动作'] = {'op': 'wait', 'next': '主线/缺失步骤'}
+        write_json(self.content, 'events.json', self.graph)
+        report = audit(self.content)
+        self.assertFalse(report['passed'])
+        self.assertEqual(report['unlinked_external_entries'], {'主线/缺失开场': ['new-game']})
+        self.assertEqual(report['unhandled_operation_names'], ['no_such_action'])
+        self.assertEqual(report['unlinked_edges'], [
+            {'source': '主线/断开的动作', 'branch': 'next', 'target': '主线/缺失步骤'},
+        ])
 
 
 if __name__ == '__main__':

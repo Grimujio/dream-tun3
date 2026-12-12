@@ -230,7 +230,7 @@ StoryDialogueToken token(const Json& value, const std::string& location) {
 }
 
 StoryDialogueSegment segment(const Json& value, const std::string& location) {
-    fields(value, { "tokens", "end_action" }, { "speaker", "event" }, location);
+    fields(value, { "tokens", "end_action" }, { "speaker" }, location);
     StoryDialogueSegment result;
     if(value.contains("speaker")) result.speaker = text(value.at("speaker"), location + ".speaker");
     const auto action = text(value.at("end_action"), location + ".end_action");
@@ -240,16 +240,8 @@ StoryDialogueSegment segment(const Json& value, const std::string& location) {
         result.endAction = DialogueEndAction::Close;
     else if(action == "choice")
         result.endAction = DialogueEndAction::Choice;
-    else if(action == "event") {
-        result.endAction = DialogueEndAction::TriggerEvent;
-        if(!value.contains("event")) invalid(location + ".event", "missing event number");
-        result.endEvent = number(value.at("event"), location + ".event", 65535);
-        if(!result.endEvent) invalid(location + ".event", "event number must be positive");
-    } else {
+    else
         invalid(location + ".end_action", "unknown dialogue end action");
-    }
-    if(result.endAction != DialogueEndAction::TriggerEvent && value.contains("event"))
-        invalid(location + ".event", "only an event end action carries an event number");
     const auto& tokens = value.at("tokens");
     if(!tokens.is_array()) invalid(location + ".tokens", "expected an array");
     for(size_t i = 0; i < tokens.size(); ++i)

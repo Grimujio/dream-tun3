@@ -61,6 +61,11 @@ class MainlineTextTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'insert before'):
             compile_dialogue({**profile, 'variants': [dict(variant, mode='insert', before=1)]}, origin, {}, 'gate')
 
+    def test_numeric_dialogue_callbacks_are_not_a_second_entrance(self):
+        for segment in ({'end_action': 'event'}, {'end_action': 'close', 'event': 48}):
+            with self.subTest(segment=segment), self.assertRaises(ValueError):
+                compile_dialogue({'segments': [dict(segment, text='甲')]}, {}, {}, 'fixture')
+
     def test_plaintext_preserves_callback_and_metadata(self):
         original = {'end_action': 'choice', 'speaker': '维', 'tokens': [{'type': 'newline'}]}
         bank = {}

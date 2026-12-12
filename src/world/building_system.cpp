@@ -164,9 +164,9 @@ void BuildingSystem::applyTerrain(unsigned map, unsigned visual, unsigned width,
                                          (part.triggerWhen == BuildingTriggerState::Open && isOpen) ||
                                          (part.triggerWhen == BuildingTriggerState::Closed && !isOpen);
                     if(enabled) {
-                        triggers.emplace(index, MapTrigger{ toTriggerKind(part.triggerMode),
-                                                            MapEventTarget{ part.targetEvent, 0 },
-                                                            MapTriggerSource::Building });
+                        triggers.emplace(index,
+                                         MapTrigger{ toTriggerKind(part.triggerMode),
+                                                     MapEventTarget{ part.targetEvent }, MapTriggerSource::Building });
                     }
                 }
             }

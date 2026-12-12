@@ -267,6 +267,27 @@ std::string storedSceneBody(const std::string& body) {
     return packed;
 }
 
+void namedOpening(const tt::Content& content, const tt::ResourceBundle& resources) {
+    constexpr auto opening = u8"主线/刘备宅·刘母勉励刘备出门";
+    const auto& graph = resources.json("events.json");
+    check(graph.at("schema") == 7 && !graph.contains("entries") && graph.at("start").at("node") == opening,
+          "Published story does not declare the named opening");
+    tt::WorldSession world(content);
+    check(world.observe().at("last_event") == "", "A new session reports a story event before it starts");
+    world.newGame();
+    const auto initial = world.observe();
+    check(world.eventNode() == opening && initial.at("last_event") == opening &&
+              initial.at("event").at(0).get<bool>() && initial.at("event").at(3) == "",
+          "New game did not start the declared opening node");
+    for(unsigned frame = 0; frame < 1000 && !world.talking(); ++frame) world.step();
+    const auto dialogue = world.observe();
+    check(world.talking() && dialogue.at("dialogue").at("speaker") == u8"刘母" && dialogue.at("last_event") == opening,
+          "The opening node did not begin Liu Bei's conversation with his mother");
+    for(unsigned frame = 0; frame < 8000 && !world.freeToMove(); ++frame)
+        world.step(frame % 17 ? tt::InputActions{} : tt::InputAction::Confirm);
+    check(world.canSave() && world.observe().at("map") == 256, "Named opening did not release control in Lousang");
+}
+
 void mapCapacity(const tt::Content& content, const tt::ResourceBundle& resources) {
     const InterfaceFixtureDirectory fixture;
     constexpr int width = 2048, height = 8;
@@ -332,11 +353,13 @@ void mapCapacity(const tt::Content& content, const tt::ResourceBundle& resources
     auto checkpoint = tt::test::faceLeader(tt::test::stableNewGameCheckpoint(content), (lastX - 1) * 32, lastY * 32, 3);
     checkpoint["field"]["map"] = checkpoint["field"]["visual"] = 65535;
     auto world = tt::WorldSession::fromCheckpoint(isolated, checkpoint);
+    check(world->observe().at("last_event") == "", "A restored checkpoint reports an event before a trigger runs");
     const auto* cell = world->terrainCell(lastX, lastY);
     const auto* onStep = world->mapTrigger(lastX, lastY, tt::MapTriggerKind::Step);
     check(cell && cell->walkable() && onStep && onStep->node == target, "The final map cell lost passage or trigger");
     world->step(tt::InputAction::East);
     for(unsigned frame = 0; frame < 500 && !world->canSave(); ++frame) world->step({});
+    check(world->observe().at("last_event") == target, "The final-cell trigger did not report its named event");
     const auto saved = world->checkpoint();
     const auto& savedFlags = saved.at("field").at("progress_flags");
     check(std::find(savedFlags.begin(), savedFlags.end(), flag) != savedFlags.end(),
@@ -384,6 +407,7 @@ int main(int argc, char** argv) {
         rejectInvalidInterfaceAssets(content, resources);
         spritePartBudgets(content, resources);
         retryFailedCatalogLoads(content, resources);
+        namedOpening(content, resources);
         mapCapacity(content, resources);
         const auto catalog = content.worldMapCatalog();
         tt::BuildingSystem buildings(content.buildingCatalog());

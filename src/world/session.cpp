@@ -135,7 +135,7 @@ void WorldSession::newGame() {
     livePalette = Palette(targetPalette.size());
     livePalette.fill(0);
     requestAudio(MusicId(uint16_t(story.mapMusic(mapId))));
-    startEvent(eventEntrance(mapId, start.event));
+    startEvent({ start.node });
     storyRuntime.ready = false;
 }
 void WorldSession::startNextCycle() {
@@ -323,9 +323,7 @@ void WorldSession::stepScene(const InputFrame& input) {
     stepFieldPresentation(input.held);
     if(!storyRuntime.running && field.contact && !motion.busy() && !storyStage.pendingMotion) {
         effects.setPaletteEnabled(false);
-        storyRuntime.node = story.systemBattleNode();
-        storyRuntime.commands = 0;
-        storyRuntime.running = storyRuntime.ready = true;
+        storyRuntime.start({ story.systemBattleNode() });
         pollEvent();
         if(battling()) field.consumeContact();
     }

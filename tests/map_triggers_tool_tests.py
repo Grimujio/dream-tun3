@@ -25,7 +25,7 @@ class MapTriggerTests(unittest.TestCase):
         self.files.update(scene(0x7000, 0x0300, 4, 3))
         self.files.update(scene(0x7000, 0x0301, 4, 3))
         self.files.update(scene(0x7001, 0x0307, 3, 2))
-        self.events = {"nodes": {"door": {"op": "end"}}, "entries": {}}
+        self.events = {"nodes": {"door": {"op": "end"}}}
         self.progress = {"schema": 3, "maps": {}}
         self.catalog = MapCatalog(
             {"测试/主城": MapRecord("测试/主城", 0x7000, 0x70),

@@ -7,7 +7,7 @@ void StoryRuntime::reset() {
     pendingEvent.reset();
     delay = 0;
     commands = 0;
-    lastEvent = 0;
+    lastEvent.clear();
     choice = Choice::None;
     running = false;
     ready = true;
@@ -15,13 +15,7 @@ void StoryRuntime::reset() {
 
 void StoryRuntime::start(const MapEventTarget& target) {
     node = target.node;
-    lastEvent = target.number;
-    commands = 0;
-    running = ready = true;
-}
-
-void StoryRuntime::startNode(std::string next) {
-    node = std::move(next);
+    lastEvent = node;
     commands = 0;
     running = ready = true;
 }

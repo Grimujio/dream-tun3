@@ -35,7 +35,7 @@ def _native_name(node, actor):
 
 
 def _entrances(documents, graph):
-    fresh = {target for slots in graph.get('entries', {}).values() for target in slots.values()}
+    fresh = {graph['start']['node']}
     for scene in documents.get('map_triggers.json', {}).get('scenes', {}).values():
         fresh.update(rule['target'] for rule in scene.values())
     for rules in documents.get('map_progress.json', {}).get('maps', {}).values():

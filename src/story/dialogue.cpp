@@ -77,18 +77,15 @@ void WorldSession::dialogueStep(InputActions pressed) {
     if(dialogue.closing) {
         if(++dialogue.closeFrame < 7) return;
         const auto& segment = dialogue.profile->segments.at(dialogue.segment);
-        bool triggerEvent = false;
         switch(segment.endAction) {
         case DialogueEndAction::NextSegment:
             ++dialogue.segment;
             beginDialogueSegment();
             return;
-        case DialogueEndAction::TriggerEvent: triggerEvent = true; break;
         case DialogueEndAction::Close:
         case DialogueEndAction::Choice: break;
         }
         flow = Flow::Field;
-        dialogue.resultEvent = int(segment.endEvent);
         storyRuntime.ready = true;
         if(!dialogue.npcActor.empty()) {
             auto position = instances.actor(dialogue.npcActor).position;
@@ -96,10 +93,7 @@ void WorldSession::dialogueStep(InputActions pressed) {
             position.heading =
                 dialogue.previousDirection < 0 ? std::nullopt : facingFromIndex(unsigned(dialogue.previousDirection));
             instances.setPosition(dialogue.npcActor, std::move(position));
-            if(dialogue.profile->continuation)
-                continueNpcDialogue();
-            else if(triggerEvent)
-                storyRuntime.pendingEvent = eventEntrance(mapId, segment.endEvent);
+            if(dialogue.profile->continuation) continueNpcDialogue();
         }
         return;
     }
@@ -120,8 +114,7 @@ void WorldSession::dialogueStep(InputActions pressed) {
                     storyRuntime.choice = StoryChoice::None;
                     return;
                 case DialogueEndAction::Close:
-                case DialogueEndAction::NextSegment:
-                case DialogueEndAction::TriggerEvent: break;
+                case DialogueEndAction::NextSegment: break;
                 }
                 dialogue.closing = true;
                 dialogue.closeFrame = 0;

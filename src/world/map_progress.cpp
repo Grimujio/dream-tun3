@@ -14,7 +14,7 @@ MapTrigger trigger(const MapTriggerDefinition& definition) {
     case MapTriggerAction::Bump: kind = MapTriggerKind::Bump; break;
     case MapTriggerAction::Interact: kind = MapTriggerKind::Interact; break;
     }
-    return { kind, { definition.node, 0 }, MapTriggerSource::Scene };
+    return { kind, { definition.node }, MapTriggerSource::Scene };
 }
 }
 

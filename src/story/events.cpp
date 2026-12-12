@@ -14,20 +14,6 @@ const std::vector<StoryParticipant>& participantsOf(const StoryInstruction& inst
 }
 } // namespace
 
-MapEventTarget WorldSession::eventEntrance(uint16_t map, unsigned event) const {
-    const auto entry = story.entrance(content.mapRegion(map), event);
-    if(!entry)
-        throw std::runtime_error("Undefined world event entrance: " + std::to_string(content.mapRegion(map)) + "/" +
-                                 std::to_string(event));
-    return { *entry, uint16_t(event) };
-}
-
-std::optional<MapEventTarget> WorldSession::eventEntranceByNode(const std::string& name) const {
-    const auto entry = story.entranceByNode(name);
-    if(!entry) return std::nullopt;
-    return MapEventTarget{ name, uint16_t(entry->second) };
-}
-
 void WorldSession::startEvent(const MapEventTarget& target) {
     if(storyStage.nativeCastBase || !storyStage.storyActorNames.empty()) clearStoryActors();
     storyRuntime.start(target);
@@ -123,7 +109,7 @@ bool WorldSession::tryCampaignTrigger(const std::string& on) {
     }
     auto entry = campaign.trigger(on, mapId, x, y, roster, inventory, &buildings);
     if(entry.empty()) return false;
-    storyRuntime.startNode(std::move(entry));
+    storyRuntime.start({ std::move(entry) });
     savedCameraSpeed = uint8_t(camera.speed());
     return true;
 }

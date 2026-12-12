@@ -21,7 +21,7 @@ def cast(next_step):
 
 
 def fixture(when):
-    return {'events.json': {'entries': {'1': {'0': ENTRY}}, 'nodes': {
+    return {'events.json': {'schema': 7, 'start': {'node': ENTRY}, 'nodes': {
         ENTRY: {'op': 'condition', 'when': when, 'yes': CAST, 'no': MOVE, 'next': CAST},
         CAST: cast(END),
         MOVE: {'op': 'move_actors', 'targets': [{'actor': ACTOR}], 'next': END},
@@ -48,7 +48,7 @@ class StoryActorFlowTests(unittest.TestCase):
         documents = fixture(False)
         graph = documents['events.json']
         entrance = '主线/更衣室'
-        graph['entries']['2'] = {'0': entrance}
+        graph['start']['node'] = entrance
         graph['nodes'][entrance] = cast(ENTRY)
         validate_actor_flow(documents)
 
@@ -64,7 +64,7 @@ class StoryActorFlowTests(unittest.TestCase):
 
     def test_map_entrance_checks_cast_and_npc_resume_allows_inherited_actor(self):
         documents = fixture(False)
-        del documents['events.json']['entries']
+        documents['events.json']['start']['node'] = END
         documents['map_triggers.json'] = {'scenes': {'城门': {'7': {'target': ENTRY}}}}
         documents['map_progress.json'] = {'maps': {'城门': [{'trigger': None}]}}
         with self.assertRaisesRegex(ValueError, MOVE):
@@ -73,6 +73,12 @@ class StoryActorFlowTests(unittest.TestCase):
         documents['npc_dialogues.json'] = {'groups': {'守卫答话': {'profiles': {
             '普通': {'continuation': {'next': {'regions': {'1': MOVE}}}},
         }}}}
+        validate_actor_flow(documents)
+
+    def test_detached_event_has_no_synthetic_region_entrance(self):
+        documents = fixture(False)
+        documents['events.json']['start']['node'] = '主线/开场'
+        documents['events.json']['nodes']['主线/开场'] = {'op': 'end'}
         validate_actor_flow(documents)
 
     def test_conditional_participant_placement_might_supply_actor(self):

@@ -83,7 +83,7 @@ def validate_operands(node,location):
 
 def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogues=None,selection=None,
                   buildings=None,catalog=None,progress_flags=None,source_root=None):
-    fields(source,('package','characters','npcs','actors','dialogues','events','entries','start','world'),('blocks','building_parts','conversations','state','items','conditions','scene_actors','triggers','battles','rewards','regions','npc_placements','resources','symbols'))
+    fields(source,('package','characters','npcs','actors','dialogues','events','start','world'),('blocks','building_parts','conversations','state','items','conditions','scene_actors','triggers','battles','rewards','regions','npc_placements','resources','symbols'))
     symbols = (linker.packages[source['package']] if linker else
                EventSymbols(source['package'], source['events'], source.get('blocks')))
     roles=set(source['actors'])
@@ -122,9 +122,9 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
     graph={key:copy.deepcopy(value) for key,value in world.items() if key not in ('start','system_battle')}
     if 'map_music' in graph:
         graph['map_music']={str(catalog.map_id(key)):value for key,value in graph['map_music'].items()}
-    start={'map':0,'visual':0,'event':0,'gold':0}
-    start.update({key:copy.deepcopy(value) for key,value in world['start'].items() if key not in start})
-    graph.update(schema=COMPILED_STORY_SCHEMA,nodes={},entries={},start=start,
+    fields(world['start'], ('members', 'visible_objects'))
+    start = copy.deepcopy(world['start'])
+    graph.update(schema=COMPILED_STORY_SCHEMA,nodes={},start=start,
                  dialogues={},roles=list(source['actors']),map_regions=map_regions)
     resolve=lambda event,value:linker.target(source['package'],event,value) if linker else symbols.target(event,value)
     glyph_bank=glyph_bank if glyph_bank is not None else {}
@@ -319,35 +319,17 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
             graph['nodes'][key]={'op':'end'}
     regions=source['regions']
     if not isinstance(regions,dict) or not regions:raise ValueError('Expected named region identities')
-    region_ids={}
-    for region_name,region_id in regions.items():
+    for region_name, region_id in regions.items():
         name(region_name)
-        if region_name in region_ids:raise ValueError('Duplicate region identity: '+region_name)
-        region_ids[region_name]=number(region_id,255)
-    entries=source['entries']
-    if not isinstance(entries,dict) or not entries:raise ValueError('Expected named region entrances')
-    for region_name,mapping in entries.items():
-        if region_name not in region_ids:raise ValueError('Unknown entrance region: '+str(region_name))
-        if not isinstance(mapping,dict):raise ValueError('Region entrances must map events to trigger lists')
-        region=region_ids[region_name]
-        entrances=graph['entries'].setdefault(str(region),{})
-        for event_name,triggers in mapping.items():
-            if not isinstance(triggers,list) or not 1<=len(triggers)<=176:raise ValueError('Invalid entrance trigger list: '+str(event_name))
-            node=resolve('',{'event':event_name})
-            for trigger in triggers:
-                event=number(trigger,65535)
-                if str(event) in entrances:raise ValueError('Duplicate region trigger: '+str(event))
-                entrances[str(event)]=node
-    fields(source['start'],('map','trigger','gold'));scene=catalog.playable_scene(source['start']['map'])
-    region=catalog.map(scene.map_name).region
-    event=number(source['start']['trigger'],65535)
-    if str(event) not in graph['entries'].get(str(region),{}):raise ValueError('Mainline opening trigger is not declared')
-    graph['start'].update(map=catalog.map_id(scene.map_name),visual=scene.visual,event=event,gold=number(source['start']['gold'],(1<<64)-1))
+        number(region_id, 255)
+    opening = source['start']
+    fields(opening, ('map', 'event', 'gold'))
+    scene = catalog.playable_scene(opening['map'])
+    start.update(map=catalog.map_id(scene.map_name), visual=scene.visual,
+                 node=resolve('', {'event': opening['event']}), gold=number(opening['gold'], (1 << 64) - 1))
     graph['system_battle']=resolve('',world['system_battle'])
     for node in graph['nodes'].values():
         for target in event_edges(node):
             if target not in graph['nodes'] and (not linker or target not in linker.identities.values()):raise ValueError('Unknown compiled mainline edge: '+target)
-    for row in graph['entries'].values():
-        if any(key not in graph['nodes'] and (not linker or key not in linker.identities.values()) for key in row.values()):raise ValueError('Missing compiled mainline entrance')
     graph['nodes']=dict(sorted(graph['nodes'].items()))
     return graph

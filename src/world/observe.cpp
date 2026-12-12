@@ -45,7 +45,7 @@ Json WorldSession::observe() const {
                     { "last_message", lastMessage },
                     { "last_event", storyRuntime.lastEvent },
                     { "event", Json::array({ storyRuntime.running, storyRuntime.ready, storyRuntime.delay,
-                                             storyRuntime.pendingEvent ? storyRuntime.pendingEvent->number : 0 }) },
+                                             storyRuntime.pendingEvent ? storyRuntime.pendingEvent->node : "" }) },
                     { "motion",
                       { { "kind", unsigned(motion.snapshot().kind) },
                         { "status", unsigned(motion.snapshot().status) },

@@ -29,7 +29,8 @@ StoryCatalog::StoryCatalog(const Content& content) {
     const auto npcScenes = resources.jsonDocument("npc_scenes.json");
     const auto progressFlags = resources.jsonDocument("progress_flags.json");
 
-    if(events->at("schema") != 6) invalid("events.json", "unsupported event schema");
+    if(events->at("schema") != 7) invalid("events.json", "unsupported event schema");
+    if(events->contains("entries")) invalid("events.json/entries", "numbered entrances are no longer supported");
     if(npcDialogues->at("schema") != 3 || npcScenes->at("schema") != 3 || progressFlags->at("schema") != 1)
         invalid("story resources", "unsupported NPC/progress flag schema");
 
@@ -55,23 +56,6 @@ StoryCatalog::StoryCatalog(const Content& content) {
         const auto map = std::stoul(row.key());
         if(std::to_string(map) != row.key() || map > 65535) invalid("map_music", "noncanonical map identity");
         music.emplace(uint16_t(map), number(row.value(), "map_music"));
-    }
-
-    const auto& entriesValue = events->at("entries");
-    if(!entriesValue.is_object() || entriesValue.empty()) invalid("events.json/entries", "expected an object");
-    for(const auto& region : entriesValue.items()) {
-        const auto regionId = std::stoul(region.key());
-        if(std::to_string(regionId) != region.key() || regionId > 65535) invalid("entries", "invalid region identity");
-        if(!region.value().is_object()) invalid("entries", "region entries must be an object");
-        for(const auto& entry : region.value().items()) {
-            const auto event = std::stoul(entry.key());
-            if(std::to_string(event) != entry.key() || event > 0xffffffffu)
-                invalid("entries", "invalid event identity");
-            const auto node = text(entry.value(), "entries");
-            if(!entries[uint16_t(regionId)].emplace(unsigned(event), node).second)
-                invalid("entries", "duplicate entrance");
-            reverseEntries.emplace(node, std::pair<uint16_t, unsigned>{ uint16_t(regionId), unsigned(event) });
-        }
     }
 
     const auto& nodeValue = events->at("nodes");
@@ -168,10 +152,10 @@ StoryCatalog::StoryCatalog(const Content& content) {
     }
 
     const auto& start = events->at("start");
-    fields(start, { "map", "visual", "event", "gold", "members", "visible_objects" }, {}, "start");
+    fields(start, { "map", "visual", "node", "gold", "members", "visible_objects" }, {}, "start");
     startValue.map = uint16_t(number(start.at("map"), "start/map", 65535));
     startValue.visual = uint16_t(number(start.at("visual"), "start/visual", 65535));
-    startValue.event = number(start.at("event"), "start/event");
+    startValue.node = text(start.at("node"), "start/node");
     startValue.gold = json_checks::bounded(start.at("gold"), UINT64_MAX);
     for(const auto& member : start.at("members")) startValue.members.push_back(number(member, "start/members"));
     for(const auto& object : start.at("visible_objects"))
@@ -210,9 +194,8 @@ StoryCatalog::StoryCatalog(const Content& content) {
             if(!found) invalid(location + "/visible", "unknown NPC in visibility list");
         }
     }
-    const auto startRegion = regions.find(startValue.map);
-    if(startRegion == regions.end()) invalid("start/map", "map has no region");
-    if(!entrance(startRegion->second, startValue.event)) invalid("start/event", "event entrance is missing");
+    if(!regions.count(startValue.map)) invalid("start/map", "map has no region");
+    if(!isNode(nodes, startValue.node)) invalid("start/node", "node is missing");
     if(!isNode(nodes, systemBattle)) invalid("system_battle", "node is missing");
     for(const auto& trigger : triggers) {
         if(!isNode(nodes, trigger.entry)) invalid("campaign/triggers", "unknown entry node " + trigger.entry);
@@ -233,19 +216,6 @@ const StoryInstruction* StoryCatalog::findNode(const std::string& name) const {
 }
 
 std::string StoryCatalog::nextNode(const std::string& name) const { return operationOf(node(name)).next; }
-
-const std::string* StoryCatalog::entrance(uint16_t region, unsigned event) const {
-    const auto rows = entries.find(region);
-    if(rows == entries.end()) return nullptr;
-    const auto found = rows->second.find(event);
-    return found == rows->second.end() ? nullptr : &found->second;
-}
-
-std::optional<std::pair<uint16_t, unsigned>> StoryCatalog::entranceByNode(const std::string& name) const {
-    const auto found = reverseEntries.find(name);
-    if(found == reverseEntries.end()) return std::nullopt;
-    return found->second;
-}
 
 uint16_t StoryCatalog::mapRegion(uint16_t map) const {
     const auto found = regions.find(map);

@@ -388,7 +388,7 @@ void explicitEncounterRewards(const Content& production, const tt::fs::path& out
     auto world = test::stableNewGameSession(content);
     const auto win = [&](const std::string& node, unsigned id) {
         test::prepareStoryVanguard(*world);
-        world->startEvent({ node, 0 });
+        world->startEvent({ node });
         bool sawBattle = false;
         for(unsigned frame = 0; frame < 12000; ++frame) {
             if(world->battling()) {
@@ -439,7 +439,7 @@ void lousangTradeAndSave(const Content& content, const tt::fs::path& output) {
     using A = EconomyFixture;
     constexpr unsigned woodenSword = 49, medicine = 1;
     auto world = A::session(content, 9999999, { { 0, woodenSword, 1 } });
-    world->startEvent(world->eventEntrance(256, 81));
+    world->startEvent({ u8"主线/楼桑村-主街·前往楼桑村-道具店" });
     for(unsigned frame = 0; frame < 1000 && !world->canSave(); ++frame) world->step();
     check(world->canSave() && world->checkpoint().at("field").at("map") == 257,
           "The Lousang item shop could not be reached");

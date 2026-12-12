@@ -566,22 +566,13 @@ struct Route {
                 if(!world.freeToMove()) throw std::runtime_error("Vanguard fixture requires a stable field entry");
                 prepareVanguardParty(world,instruction.value("members",tt::Json::array()));
                 vanguardParty=true;
-            }
-            else if(op=="stage_story"){
-                if(!world.freeToMove())throw std::runtime_error("Staged story requires a stable field");
-                const auto entry=instruction.at("entry").get<std::string>();
-                const auto target=world.eventEntranceByNode(entry);
-                if(!target)throw std::runtime_error("Unknown declared story entrance: "+entry);
-                stagedEntries.push_back(entry);
-                world.startEvent(*target);
-                settle();
             } else if(op == "stage_node") {
                 if(!world.freeToMove()) throw std::runtime_error("Staged node requires a stable field");
                 const auto entry = instruction.at("node").get<std::string>();
                 if(!content.storyCatalog()->findNode(entry))
                     throw std::runtime_error("Unknown declared story node: " + entry);
                 stagedEntries.push_back(entry);
-                world.startEvent({ entry, 0 });
+                world.startEvent({ entry });
                 settle();
             } else if(op == "expect_playthrough") {
                 expectPlaythrough(instruction);

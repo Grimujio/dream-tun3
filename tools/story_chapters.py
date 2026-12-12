@@ -10,7 +10,7 @@ from story_script import symbol, validate_blocks
 MANIFEST = 'story/campaign.json'
 TABLES = ('characters', 'npcs', 'events', 'dialogues', 'state', 'items', 'conditions',
           'scene_actors', 'battles', 'rewards', 'regions', 'npc_placements', 'resources',
-          'conversations', 'entries', 'blocks')
+          'conversations', 'blocks')
 SINGLE = ('actors', 'start', 'world')
 
 

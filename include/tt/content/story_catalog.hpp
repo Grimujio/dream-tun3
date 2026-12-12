@@ -231,12 +231,11 @@ struct StoryDialogueToken {
     int value = 0;
 };
 
-enum class DialogueEndAction : uint8_t { Close, NextSegment, Choice, TriggerEvent };
+enum class DialogueEndAction : uint8_t { Close, NextSegment, Choice };
 
 struct StoryDialogueSegment {
     std::optional<std::string> speaker;
     DialogueEndAction endAction = DialogueEndAction::Close;
-    unsigned endEvent = 0;
     std::vector<StoryDialogueToken> tokens;
 };
 
@@ -298,7 +297,7 @@ struct CampaignTrigger {
 struct StoryStart {
     uint16_t map = 0;
     uint16_t visual = 0;
-    unsigned event = 0;
+    std::string node;
     uint64_t gold = 0;
     std::vector<unsigned> members;
     std::vector<std::string> visibleObjects;
@@ -311,8 +310,6 @@ public:
     const StoryInstruction& node(const std::string& name) const;
     const StoryInstruction* findNode(const std::string& name) const;
     std::string nextNode(const std::string& name) const;
-    const std::string* entrance(uint16_t region, unsigned event) const;
-    std::optional<std::pair<uint16_t, unsigned>> entranceByNode(const std::string& name) const;
     uint16_t mapRegion(uint16_t map) const;
     unsigned mapMusic(uint16_t map) const;
     const StoryStart& start() const { return startValue; }
@@ -337,8 +334,6 @@ public:
 
 private:
     std::map<std::string, StoryInstruction> nodes;
-    std::map<uint16_t, std::map<unsigned, std::string>> entries;
-    std::multimap<std::string, std::pair<uint16_t, unsigned>> reverseEntries;
     std::map<uint16_t, uint16_t> regions;
     std::map<uint16_t, unsigned> music;
     std::map<std::string, StoryDialogue> dialogues;

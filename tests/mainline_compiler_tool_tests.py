@@ -269,6 +269,17 @@ class MainlineCompilerTests(unittest.TestCase):
             self.source['events'][event]['steps'][0]={'name':'old_action','op':op,**operand}
             with self.subTest(op=op),self.assertRaises(ValueError):self.compile()
 
+    def test_opening_resolves_an_event_without_numbered_slots(self):
+        self.assertNotIn('entries', self.baseline)
+        self.assertEqual(self.baseline['start']['node'], '主线/刘备宅·刘母勉励刘备出门')
+        self.source['start']['event'] = '不存在的开场'
+        with self.assertRaisesRegex(ValueError, 'Unknown event'):
+            self.compile()
+        self.source['start']['trigger'] = 48
+        del self.source['start']['event']
+        with self.assertRaises(ValueError):
+            self.compile()
+
     def test_named_objects_steps_and_progress_counter_compile(self):
         from event_resources import validate_resources
         validate_resources(self.source,self.documents)

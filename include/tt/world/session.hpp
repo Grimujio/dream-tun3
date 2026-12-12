@@ -81,8 +81,6 @@ public:
     void commitParty(PartySnapshot candidate);
     // Story domain: the authored event entrances and action vocabulary the
     // game itself runs. Acceptance tooling drives the same runtime.
-    MapEventTarget eventEntrance(uint16_t map, unsigned event) const;
-    std::optional<MapEventTarget> eventEntranceByNode(const std::string& node) const;
     void startEvent(const MapEventTarget& target);
     bool executeEventAction(const EventInstruction& instruction, std::string& next);
     bool executeSceneAction(const SceneInstruction& instruction, bool& immediate);

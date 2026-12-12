@@ -80,17 +80,7 @@ def prepare(source, route, editable_root=ROOT / 'editable_assets'):
             write(path, document)
 
     main['world']['map_music'][NEW_MAP_NAME] = 7
-    start_region = original_catalog.map(start_map_name).region
-    region_name = next(name for name, identity in main['regions'].items() if identity == start_region)
-    trigger = main['start']['trigger']
-    entrances = main['entries'][region_name]
-    for event, triggers in list(entrances.items()):
-        if trigger in triggers:
-            triggers.remove(trigger)
-            if not triggers:
-                del entrances[event]
-            break
-    entrances.setdefault('夹具开场', []).append(trigger)
+    main['start']['event'] = '夹具开场'
     main['events']['夹具开场'] = {'steps': [{'op': 'fade_in'}, {'op': 'end'}]}
     main['events']['夹具入口'] = {
         'tiles': [{'scene': start_scene, 'on': 'interact', 'at': start_tile}],

@@ -11,7 +11,9 @@ namespace tt {
 enum class TravelMode {Normal,AllowConditional};
 enum class MapTriggerKind {Step,Bump,Interact};
 enum class MapTriggerSource { Scene, Progress, Building };
-struct MapEventTarget {std::string node;uint16_t number=0;};
+struct MapEventTarget {
+    std::string node;
+};
 struct MapTrigger {
     MapTriggerKind on;
     MapEventTarget target;

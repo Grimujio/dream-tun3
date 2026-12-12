@@ -40,13 +40,13 @@ struct InventoryFixture {
     }
     static void originalEarlyShops(WorldSession& world){
         const auto tap=[&](tt::InputAction button){world.step(button);world.step(tt::InputActions{});};
-        const auto visit=[&](uint16_t map,unsigned event,const std::vector<unsigned>& expected){
+        const auto visit = [&](const char* node, const std::vector<unsigned>& expected) {
             world.newGame();
             for(unsigned frame=0;frame<8000&&!world.freeToMove();++frame)
                 world.step(frame%17?tt::InputActions{}:tt::InputAction::Confirm);
             check(world.freeToMove(),"Opening did not settle before shop fixture");
             // Start the merchant's actual continuation as an isolated fixture.
-            world.startEvent(world.eventEntrance(map,event));
+            world.startEvent({ node });
             world.step(tt::InputActions{});
             check(world.interaction().kind==WorldInteractionKind::Shop,"Merchant event did not open a shop");
             check(world.fieldInteraction().shopRows()==expected,"Early merchant stock differs from the original BIN");
@@ -61,8 +61,8 @@ struct InventoryFixture {
             check(test::inventoryQuantity(world,1)==before+1&&cash(world)+price==gold,"Early merchant purchase did not settle");
         };
         // Original stock pointer table 0x1161a, catalogs 0 and 1.
-        visit(257,49,{1,12,15,50,146,114,178,203,290});
-        visit(772,19,{1,12,15,16,337,50,114,146,147,178,179,203,242,243,290,291});
+        visit(u8"主线/楼桑村商店·铁枪货架", { 1, 12, 15, 50, 146, 114, 178, 203, 290 });
+        visit(u8"主线/徐州商店·老马货架", { 1, 12, 15, 16, 337, 50, 114, 146, 147, 178, 179, 203, 242, 243, 290, 291 });
     }
     static void shop(const Content& content){
         {

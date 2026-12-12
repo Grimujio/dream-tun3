@@ -72,7 +72,9 @@ struct MotionFixture {
                 { { "participants", Json::array({ { { "when", true }, { "operation", bad } } }) } }));
         });
         check(world.sceneActors().encode()==before&&world.observe().at("motion").at("pending").size()==count,"Rejected inline placement changed cast or pending movement");
-        finish(world);world.startEvent({"fixture.motion.end",0});world.step();
+        finish(world);
+        world.startEvent({ "fixture.motion.end" });
+        world.step();
         check(!world.sceneActors().contains("inline.probe"),"Inline participants outlived scene cleanup");
     }
     static void counter(WorldSession& world,const Content& content){

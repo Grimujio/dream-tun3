@@ -6,14 +6,8 @@ from dialogue_tokens import compile_tokens
 
 def end_action(row, location):
     action = row['end_action']
-    if action not in ('close', 'next', 'choice', 'event'):
+    if action not in ('close', 'next', 'choice'):
         raise ValueError(f'{location}: unknown dialogue end action {action!r}')
-    if action == 'event':
-        if 'event' not in row:
-            raise ValueError(f'{location}: event dialogue needs an event number')
-        number(row['event'], 65535, 1)
-    elif 'event' in row:
-        raise ValueError(f'{location}: only an event dialogue carries an event number')
     return action
 
 
@@ -40,7 +34,7 @@ def compile_dialogue(definition, source, bank, location, progress_flags=None):
     fields(definition, ('segments',), ('variants',))
     segments = []
     for index, row in enumerate(definition['segments']):
-        fields(row, ('end_action', 'text'), ('speaker', 'event'))
+        fields(row, ('end_action', 'text'), ('speaker',))
         end_action(row, f'{location}/segments/{index}')
         template = {key: value for key, value in row.items() if key != 'text'}
         segments.append(compile_segment({'text': row['text']}, template, bank))

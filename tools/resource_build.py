@@ -637,9 +637,12 @@ def validate_story_graphs(documents, files):
         if trigger['entry'] not in targets:
             raise ValueError(f"Unknown trigger node: {trigger['name']}")
 
-    for region,entries in events['entries'].items():
-        for trigger,target in entries.items():
-            if target not in targets:raise ValueError(f'entries/{region}/{trigger}: missing event {target}')
+    if 'entries' in events:
+        raise ValueError('events.json: numbered region entries are not supported')
+    for label, target in (('start/node', events.get('start', {}).get('node')),
+                          ('system_battle', events.get('system_battle'))):
+        if not isinstance(target, str) or target not in targets:
+            raise ValueError(f'events.json/{label}: missing event {target!r}')
     validate_actor_flow(documents)
 
 

@@ -13,7 +13,7 @@ IMPLEMENTATIONS = {
     'scene': 'src/story/scene_actions.cpp',
 }
 FIELD_KINDS = {'integer', 'boolean', 'string', 'array', 'object', 'condition'}
-COMPILED_STORY_SCHEMA = 6
+COMPILED_STORY_SCHEMA = 7
 
 
 def read_contract(path=SOURCE):

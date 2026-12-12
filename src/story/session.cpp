@@ -27,7 +27,6 @@ void WorldSession::beginMessage(const std::string& id, bool choice) {
             if(segments[i].endAction != DialogueEndAction::NextSegment)
                 throw std::runtime_error("Choice message ends before its final segment");
         segments.back().endAction = DialogueEndAction::Choice;
-        segments.back().endEvent = 0;
     }
     auto composed = std::make_shared<StoryDialogue>();
     composed->segments = std::move(segments);

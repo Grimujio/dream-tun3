@@ -254,7 +254,7 @@ struct EventFixture {
     static void andingCast(const Content& content) {
         auto session = test::stableNewGameSession(content);
         auto& w = *session;
-        w.startEvent(w.eventEntrance(0, 31));
+        w.startEvent({ u8"主线/曹袁交界关隘一·夏侯渊为曹操寻仇" });
         for(unsigned i = 0; i < 3000; ++i) {
             w.step(i % 17 ? tt::InputActions{} : tt::InputAction::Confirm);
             if(w.talking() && w.eventNode() == u8"主线/曹袁交界关隘一·夏侯渊为曹操寻仇/迎战夏侯渊") break;
@@ -347,7 +347,7 @@ struct EventFixture {
         auto candidate = test::faceLeader(session->checkpoint(), origin.x, origin.y);
         auto world = WorldSession::fromCheckpoint(content, candidate);
         auto& w = *world;
-        w.startEvent(w.eventEntrance(0, 42));
+        w.startEvent({ u8"主线/曹袁交界关隘三·张辽拦阻关羽出关" });
         bool first = false, second = false;
         for(unsigned frame = 0; frame < 16000; ++frame) {
             if(w.battling())
@@ -400,7 +400,7 @@ struct EventFixture {
         const auto origin = leader(*session).position;
         auto world = WorldSession::fromCheckpoint(content, test::faceLeader(session->checkpoint(), origin.x, origin.y));
         auto& w = *world;
-        w.startEvent(w.eventEntrance(0, 39));
+        w.startEvent({ u8"主线/曹袁交界关隘一·守关士兵验袁绍书信" });
         const auto leaderRole = content.storyCatalog()->partyRoles().at(0);
         int northernmost = 224;
         unsigned departures = 0;
@@ -920,7 +920,7 @@ struct EventFixture {
         const auto replay = [&](const std::string& entry, bool expectBattle) {
             auto world = WorldSession::fromCheckpoint(content, checkpoint);
             test::prepareStoryVanguard(*world);
-            world->startEvent({ entry, 0 });
+            world->startEvent({ entry });
             bool sawCourt = false, sawBattle = false;
             for(unsigned frame = 0; frame < 12000 && !world->freeToMove(); ++frame) {
                 if(world->battling()) {
@@ -1074,7 +1074,7 @@ struct EventFixture {
                 world->commitParty(party.snapshot());
             }
             action(*world, { { "op", "set_progress" }, { "flag", u8"进度·讨董·约战校场" } });
-            world->startEvent({ enter, 0 });
+            world->startEvent({ enter });
             check(!release(*world, win, nullptr), "Entering the training field unexpectedly began a fight");
             if(full) world = WorldSession::fromCheckpoint(content, test::fullBagFixture(world->checkpoint()));
             return talk(std::move(world));
@@ -1096,9 +1096,9 @@ struct EventFixture {
                   full->storyProgress().mapFlag(deployed) && full->storyProgress().mapFlag(pending) &&
                   test::inventoryQuantity(*full, fruit) == 0,
               "A full bag blocked progression or consumed the unclaimed training reward");
-        full->startEvent({ leave, 0 });
+        full->startEvent({ leave });
         release(*full, true, nullptr);
-        full->startEvent({ enter, 0 });
+        full->startEvent({ enter });
         release(*full, true, nullptr);
         full = talk(std::move(full));
         check(!release(*full, true, bagFull) && full->storyProgress().mapFlag(pending) &&
@@ -1110,7 +1110,7 @@ struct EventFixture {
                   test::inventoryQuantity(*full, fruit) == 1 &&
                   full->sceneActors().actor(giver).visibility == SceneActorVisibility::Hidden,
               "Freeing a bag slot did not allow one claim from the original giver");
-        full->startEvent({ retry, 0 });
+        full->startEvent({ retry });
         check(!release(*full, true, nullptr) && test::inventoryQuantity(*full, fruit) == 1,
               "A previously claimed reward could be received again");
     }
@@ -1121,7 +1121,7 @@ struct EventFixture {
                 names.push_back(actor.name);
         return names;
     }
-    static void program(WorldSession& w, const std::string& entry) { w.startEvent({ entry, 0 }); }
+    static void program(WorldSession& w, const std::string& entry) { w.startEvent({ entry }); }
     static bool running(const WorldSession& w) { return w.observe().at("event").at(0).get<bool>(); }
 };
 void check(bool ok, const char* text) {

@@ -42,7 +42,7 @@ def step_name(node):
     return parts[2] if len(parts) == 3 else 'entry'
 
 
-def diagram(nodes, links, seeds, selected=None):
+def diagram(nodes, links, seeds, unreachable, selected=None):
     all_events = {event_name(key) for key in nodes}
     handoffs = defaultdict(set)
     for key, branches in links.items():
@@ -63,7 +63,7 @@ def diagram(nodes, links, seeds, selected=None):
         handoffs = {edge: labels for edge, labels in handoffs.items() if selected in edge}
         shown = {event for edge in handoffs for event in edge} | {selected}
     else:
-        shown = {event for edge in handoffs for event in edge if event in all_events}
+        shown = all_events
 
     def escape(label):
         return ''.join(f'#{ord(char)};' if char in '"#&<>\\|[]{}' else char for char in label)
@@ -71,6 +71,9 @@ def diagram(nodes, links, seeds, selected=None):
     identifiers = {name: f'event{index}' for index, name in enumerate(sorted(shown), 1)}
     lines = ['flowchart LR']
     lines += [f'    {key}["{escape(name)}"]' for name, key in identifiers.items()]
+    if unused := sorted(shown & unreachable):
+        lines.append('    classDef unreachable stroke-dasharray: 4 4')
+        lines.append('    class ' + ','.join(identifiers[event] for event in unused) + ' unreachable')
     sources = defaultdict(set)
     for node, origins in seeds.items():
         if event_name(node) in shown:
@@ -106,6 +109,8 @@ def audit(content, mermaid=None, selected=None):
         return json.loads(decompress_resource(read(content / name)))
 
     graph = document('events.json')
+    if graph.get('schema') != 7 or 'entries' in graph:
+        raise ValueError('Expected event graph schema 7 with named entrances')
     progress = document('map_progress.json')
     map_triggers = document('map_triggers.json')
     npc_dialogues = document('npc_dialogues.json')
@@ -116,21 +121,8 @@ def audit(content, mermaid=None, selected=None):
     campaign = graph['campaign']
     invalid = {key for key, node in nodes.items() if node['op'] in ('invalid', 'unsupported')}
     edges, incoming, seeds = {}, defaultdict(set), defaultdict(set)
-    unresolved = []
-
-    def root(region, event, origin):
-        target = graph['entries'].get(str(region), {}).get(str(event))
-        if target is None:
-            unresolved.append({'region': region, 'event': event, 'origin': origin})
-        else:
-            seeds[target].add(origin)
-
-    start = graph['start']
-    root(graph['map_regions'][str(start['map'])], start['event'], 'new-game')
-    seeds[graph['system_battle']].add('random-battle')
-    for region, entries in graph['entries'].items():
-        for index, target in entries.items():
-            seeds[target].add(f'region-entry:{region}/{index}')
+    seeds[graph['start']['node']].add('new-game')
+    seeds[graph['system_battle']].add('system-battle')
     scenes = sorted((content / 'assets/scenes').glob('*/scene.ttsc'))
     for path in scenes:
         data = read(path)
@@ -184,13 +176,16 @@ def audit(content, mermaid=None, selected=None):
                 parent[target] = key
                 queue.append(target)
     reached = sorted(invalid & parent.keys())
+    all_events = {event_name(key) for key in nodes}
+    reached_events = {event_name(key) for key in parent}
+    unreachable = all_events - reached_events
     runtime = ['src/story/events.cpp', 'src/story/event_actions.cpp', 'src/story/scene_actions.cpp']
     text = '\n'.join(read(ROOT / path).decode('utf-8') for path in runtime)
     operations_source = read(ROOT / 'src/content/story_catalog_operations.cpp').decode('utf-8')
     enum_names = dict(re.findall(r'case StoryOp::(\w+): return "([^"]+)";', operations_source))
     handlers = {enum_names[value] for value in re.findall(r'case StoryOp::(\w+):', text) if value in enum_names}
     read(ROOT / 'src/story/session.cpp')
-    for path in ['src/world/input.cpp', 'src/world/session.cpp', 'src/story/dialogue.cpp',
+    for path in ['src/world/input.cpp', 'src/world/session.cpp', 'src/world/building_system.cpp', 'src/story/dialogue.cpp',
                  'src/story/npc_conversations.cpp',
                  'src/world/map_progress.cpp', 'src/rules/random.cpp', 'src/story/campaign.cpp']:
         read(ROOT / path)
@@ -198,25 +193,24 @@ def audit(content, mermaid=None, selected=None):
     unhandled = sorted(operations - handlers)
     tails = []
     for key in sorted(invalid):
-        references = [{'region': region, 'events': [int(i) for i, target in row.items() if target == key]}
-                      for region, row in graph['entries'].items() if key in row.values()]
-        tails.append({'node': key, 'root_references': references,
+        tails.append({'node': key, 'root_references': sorted(seeds.get(key, ())),
                       'graph_predecessors': sorted(incoming[key]), 'reachable': key in parent})
     read(Path(__file__))
     if mermaid is not None:
         mermaid.parent.mkdir(parents=True, exist_ok=True)
-        mermaid.write_text(diagram(nodes, edges, seeds, selected), encoding='utf-8')
+        mermaid.write_text(diagram(nodes, edges, seeds, unreachable, selected), encoding='utf-8')
     return {'kind': 'conservative-source-event-reachability', 'inputs_sha256': inputs,
             'nodes': len(nodes), 'scenes': len(scenes), 'progress_writes': writes,
-            'events': len({event_name(key) for key in nodes}),
+            'events': len(all_events), 'reachable_events': len(reached_events),
+            'unreachable_events': sorted(unreachable),
             'npc_continuation_nodes': sorted(npc_continuations), 'seed_nodes': len(seeds),
             'reachable_nodes': len(parent), 'reachable_operations': dict(Counter(nodes[k]['op'] for k in parent)),
             'invalid_nodes': tails, 'reachable_invalid_nodes': reached,
-            'unhandled_operation_names': unhandled, 'unresolved_root_requests': unresolved,
+            'unhandled_operation_names': unhandled,
             'unlinked_edges': unlinked_edges, 'unlinked_external_entries': unlinked_entries,
             'campaign_present': bool(campaign['state'] or campaign['triggers']),
-            'passed': not (reached or unhandled or unresolved or unlinked_edges or unlinked_entries),
-            'scope': 'All configured region, new-game, map, building, progress, NPC and campaign entries and '
+            'passed': not (reached or unhandled or unlinked_edges or unlinked_entries),
+            'scope': 'All configured new-game, system battle, map, building, progress, NPC and campaign entries and '
                      'every graph branch. Operation dispatch coverage checks the names used by the runtime.',
             'runtime_changed': False, 'whole_game_acceptance_complete': False}
 
@@ -236,7 +230,7 @@ def main():
     print('Source event audit:', result['nodes'], 'nodes,', result['scenes'], 'scenes,',
           len(result['invalid_nodes']), 'invalid boundaries;', len(result['reachable_invalid_nodes']),
           'reachable,', len(result['unhandled_operation_names']), 'unhandled operation names,',
-          len(result['unresolved_root_requests']), 'unresolved requests,',
+          len(result['unreachable_events']), 'unreachable events,',
           len(result['unlinked_edges']), 'unlinked graph branches,',
           len(result['unlinked_external_entries']), 'unlinked external entries')
     return 0 if result['passed'] else 1

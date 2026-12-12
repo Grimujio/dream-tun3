@@ -15,14 +15,13 @@ struct StoryRuntime {
     std::optional<MapEventTarget> pendingEvent;
     uint16_t delay = 0;
     uint32_t commands = 0;
-    unsigned lastEvent = 0;
+    std::string lastEvent;
     Choice choice = Choice::None;
     bool running = false;
     bool ready = true;
 
     void reset();
     void start(const MapEventTarget& target);
-    void startNode(std::string next);
     void finish();
     void wait(unsigned ticks);
     bool tick();
