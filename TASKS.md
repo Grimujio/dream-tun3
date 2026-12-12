@@ -36,14 +36,12 @@
 - 对平衡差异和设计限制先固定当前行为，记录证据、扩展代价和是否需要改变。`DES` 以回归样例和逐项设计结论验收。需要改平衡或迁移存档时，单独明确范围及验收条件。不要凭数值形似旧硬件上限批量改动玩法。
 - 通用检查执行 `python tools/check_format.py --base HEAD`、`python tools/check_md_remnants.py`、`python tools/check_rule_dependencies.py`。涉及资源时增加 `python tools/resource_build.py validate`。实现变更执行 `cmake --build --preset windows-mingw`、`ctest --preset windows-mingw --output-on-failure` 及对应专项测试，更新候选后运行 `tunshi_windows_checks.exe launch`。
 
-## 姜维战斗图
-
-### - [ ] `RES-JW-01` 姜维施法行走第二帧的腿甲随抬腿前移
-
-- **白名单**　`editable_assets/characters/art/jiangwei/battle/{frames/cast_walk_b.png,frames/retreat_b.png,manifest.json}`、`tests/fixtures/render/baseline.json`（仅资源标识及关联状态）、`build/release-check/candidate/{content/characters/jiangwei/battle.rgba,content/build-manifest.json,package-manifest.json}`、任务与状态文档。
-- **验收**　腿甲随右腿迈出，保留上身与蓝靴，退回逐像素镜像。核对节拍、资源包、渲染及隔离启动。
-
 ## 讨董篇战斗图
+
+### - [ ] `RES-TD-04` 正式应用选定战斗图及显示尺寸
+
+- **白名单**　`editable_assets/graphics/enemies/{manifest.json,huaxiong_19.png,gongsunzan_17.png}`、`tools/battle_art.py`、`include/tt/render/{sprite_bank,battle_view,viewport}.hpp`、`include/tt/world/session.hpp`、`src/content/sprite_bank.cpp`、`src/render/{battle_renderer,interface_battle_view}.cpp`、`src/world/world_composition.cpp`、`src/app/windows_application.hpp`、`tests/{battle_interaction_tests.cpp,fixtures/render/baseline.json}`、任务和状态文档、候选游戏、敌将图集和清单。
+- **验收**　原 PNG 不变，新增 19 色华雄和 17 色公孙瓒，底部中心固定，四倍窗口与选定版本逐像素比对。
 
 ### - [x] [DONE] `RES-TD-03` 按人物高度对比原配色与减色预览
 
@@ -86,28 +84,16 @@
 
 ---
 
-## 剧情编辑源审计发现
+## 剧情入口待核对
 
-- [x] [DONE] STORY-04 纠正江夏城李傕和襄阳水寨黄忠的地名与引用，保留坐标、战斗、宝箱和进度身份。
-- [x] [DONE] STORY-05 以命名事件、顺序动作、嵌套分支、共用动作和内联对白重整剧情，迁移前后 8,129 节点、374 组对白、NPC、地图与建筑入口的编译结果按名称一一对应。
-- [x] [DONE] STORY-06 620 个入口按来路命名，地图主体不变。1,665 帧像素相同，唯一变化的状态摘要为资源包标识。
-
-### - [ ] `STORY-07` 剧情可视化编辑与检查
-
-- **范围**　仅开发工具。使用同一份章节源和编译器，按章节和事件浏览、检索、查看分支与编辑动作和对白。单文件更新前检查引用、冲突与版本，失败不修改正式文件。只监听本机，不引入第三方前端服务。
-- **白名单**　`tools/story_editor.py`、`tools/story_editor/{index.html,editor.js,editor.css}`、`tests/story_editor_tool_tests.py`、`README.md`。临时验收使用 `build/tmp/story-rework/` 的隔离资源，检查检索、分支、错误提示、保存冲突和真实脚本回读。
-
-### - [ ] `STORY-08` 彻底移除地区编号剧情入口
-
-- 开场直接引用事件，移除 6,369 条旧地区编号映射、无用反查及数字对白跳转。保留 NPC 地区分派和地图所属区域，联动更新编译契约、运行、观测和测试。按新游戏、地图、建筑、进度、战斗和 NPC 等真实入口报告未接入事件。
-- 文件范围为剧情源 world、事件编译和校验、StoryCatalog、剧情与地图触发、路线观察及对应测试，具体文件见状态文档。验收需核对开场、驿馆、三种地图触发、五周目路线、全量行为/像素和候选包。
+- [ ] 核对「楼桑村·刘备决意留下守村」是否为未采用的剧情。按真实地图、开场、NPC、建筑、进度和战斗入口分析，124 个事件没有入口，其中 123 个仅执行结束，只有这一个包含实际内容。原有触发点未改，确认设计后再决定保留或接入。可用 README 的剧情入口审计命令复查。
 
 ## 资源核验步骤
 
 适用于资源编辑与加载审计。使用隔离副本。以下为当前构建复核值，资源变更后须重测，不能把旧数量设成扩展上限。
 
-1. 从 `editable_assets/` 读取正式输入，用 `resource_build.input_fingerprints` 与 `build/release-check/candidate/content/build-manifest.json` 的 `inputs` 逐项比对。基线为 2,485 个输入，source_id 为 f417013fd16dcc1e09ecc89c5b952425515a6c3ef2a507c52660f33ea4fc0382。
-2. 调用 `resource_pack.validated_manifest` 和未传缓存的 `resource_build.build`。使用 publication_files 得到发布字节，逐项比较清单及实际文件，核对长度和哈希。当前 1,328 项，含清单共 34,539,191 字节，content_id 为 6edf775104e37a24a57bdbad915b0c766e71170dd1494ad95fec49dc6639b3b5。
+1. 从 `editable_assets/` 读取正式输入，用 `resource_build.input_fingerprints` 与 `build/release-check/candidate/content/build-manifest.json` 的 `inputs` 逐项比对。基线为 2,610 个输入，source_id 为 d5842ba920646ddd2ec7dfed52d27125e27812a2a27462eea6581bc9203181b5。
+2. 调用 `resource_pack.validated_manifest` 和未传缓存的 `resource_build.build`。使用 publication_files 得到发布字节，逐项比较清单及实际文件，核对长度和哈希。当前 1,328 项，含清单共 34,129,713 字节，content_id 为 9608f3c2805012acf567e9787ef329389dd4fcf50cf89b2f80f5decab82f98fd。
 3. 按 `scenes/*/scene.json` 的 `tileset` 和键排序后的 `blocks` 分组。642 份定义共 172,475,523 字节，28 张图集共 341,808 字节，全部被引用，有 128 种图集与块组合。同图集的入口还要核对通行、布局、图层与触发器。
 4. 对 `map_catalog.load` 的有效场景去重，对照 `scene.ttsc` 所在的地图与视觉编号目录。TTSC v3 入口保存镜头、位置、朝向、姿态和主体 SHA-256。解压 assets/scene_bodies 下的文件，验证摘要，按入口还原完整场景。719 个入口共用 243 个主体，含入口净省 8,518,013 字节。
 5. 保持同一 `Content` 内的只读定义和 `ResourceBundle` 共享，独立核对可变状态。资源字节一致仍须验证宝箱、首胜、场景对象和存读行为。不要用原始包体大小推断运行时加载成本。

@@ -5600,7 +5600,7 @@
             "on": "bump",
             "when_state": "any"
           },
-          "target": "主线/讨董·进入公孙府/步骤000",
+          "target": "主线/讨董·进入公孙府",
           "target_scene": "讨董·公孙府",
           "visual": {
             "render_mode": "overlay",
@@ -5663,7 +5663,7 @@
             "on": "bump",
             "when_state": "any"
           },
-          "target": "主线/讨董·进入驿馆/步骤000",
+          "target": "主线/讨董·进入驿馆",
           "target_scene": "讨董·驿馆",
           "visual": {
             "render_mode": "overlay",
@@ -5730,7 +5730,7 @@
             "on": "bump",
             "when_state": "any"
           },
-          "target": "主线/讨董·进入军械库/步骤000",
+          "target": "主线/讨董·进入军械库",
           "target_scene": "讨董·军械库",
           "visual": {
             "render_mode": "overlay",
@@ -5797,7 +5797,7 @@
             "on": "bump",
             "when_state": "any"
           },
-          "target": "主线/讨董·进入杂货铺/步骤000",
+          "target": "主线/讨董·进入杂货铺",
           "target_scene": "讨董·杂货铺",
           "visual": {
             "render_mode": "overlay",
@@ -5864,7 +5864,7 @@
             "on": "bump",
             "when_state": "any"
           },
-          "target": "主线/讨董·进入铁匠铺/步骤000",
+          "target": "主线/讨董·进入铁匠铺",
           "target_scene": "讨董·铁匠铺",
           "visual": {
             "render_mode": "overlay",
@@ -5931,7 +5931,7 @@
             "on": "bump",
             "when_state": "any"
           },
-          "target": "主线/讨董·进入兵营/步骤000",
+          "target": "主线/讨董·进入兵营",
           "target_scene": "讨董·兵营",
           "visual": {
             "render_mode": "overlay",
@@ -6002,7 +6002,7 @@
             "on": "step",
             "when_state": "open"
           },
-          "target": "主线/讨董·北平出城/步骤000",
+          "target": "主线/讨董·北平出城",
           "target_scene": "",
           "visual": {
             "render_mode": "none"
@@ -6101,7 +6101,7 @@
             "on": "step",
             "when_state": "open"
           },
-          "target": "主线/讨董·离开公孙府/步骤000",
+          "target": "主线/讨董·离开公孙府",
           "target_scene": "",
           "visual": {
             "render_mode": "none"
@@ -6164,7 +6164,7 @@
             "on": "step",
             "when_state": "open"
           },
-          "target": "主线/讨董·离开驿馆/步骤000",
+          "target": "主线/讨董·离开驿馆",
           "target_scene": "",
           "visual": {
             "render_mode": "none"
@@ -6225,7 +6225,7 @@
             "on": "step",
             "when_state": "open"
           },
-          "target": "主线/讨董·离开军械库/步骤000",
+          "target": "主线/讨董·离开军械库",
           "target_scene": "",
           "visual": {
             "render_mode": "none"
@@ -6285,7 +6285,7 @@
             "on": "step",
             "when_state": "open"
           },
-          "target": "主线/讨董·离开杂货铺/步骤000",
+          "target": "主线/讨董·离开杂货铺",
           "target_scene": "",
           "visual": {
             "render_mode": "none"
@@ -6345,7 +6345,7 @@
             "on": "step",
             "when_state": "open"
           },
-          "target": "主线/讨董·离开铁匠铺/步骤000",
+          "target": "主线/讨董·离开铁匠铺",
           "target_scene": "",
           "visual": {
             "render_mode": "none"
@@ -6405,7 +6405,7 @@
             "on": "step",
             "when_state": "open"
           },
-          "target": "主线/讨董·离开兵营/步骤000",
+          "target": "主线/讨董·离开兵营",
           "target_scene": "",
           "visual": {
             "render_mode": "none"
@@ -6476,7 +6476,7 @@
             "on": "step",
             "when_state": "open"
           },
-          "target": "主线/讨董·离开盟军大帐/步骤000",
+          "target": "主线/讨董·离开盟军大帐",
           "target_scene": "",
           "visual": {
             "render_mode": "none"
@@ -6549,7 +6549,7 @@
             "on": "step",
             "when_state": "open"
           },
-          "target": "主线/讨董·离开幽州校场/步骤000",
+          "target": "主线/讨董·离开幽州校场",
           "target_scene": "",
           "visual": {
             "render_mode": "none"
@@ -6621,7 +6621,7 @@
             "on": "step",
             "when_state": "open"
           },
-          "target": "主线/讨董·穿关汜水北/步骤000",
+          "target": "主线/讨董·穿关汜水北",
           "target_scene": "",
           "visual": {
             "render_mode": "scenery_frame",
@@ -6727,7 +6727,7 @@
             "on": "step",
             "when_state": "open"
           },
-          "target": "主线/讨董·离开汜水关/步骤000",
+          "target": "主线/讨董·离开汜水关",
           "target_scene": "",
           "visual": {
             "render_mode": "none"
@@ -6797,7 +6797,7 @@
             "on": "step",
             "when_state": "open"
           },
-          "target": "主线/讨董·穿关虎牢南/步骤000",
+          "target": "主线/讨董·穿关虎牢南",
           "target_scene": "",
           "visual": {
             "render_mode": "scenery_frame",
@@ -6903,7 +6903,7 @@
             "on": "step",
             "when_state": "open"
           },
-          "target": "主线/讨董·离开虎牢关/步骤000",
+          "target": "主线/讨董·离开虎牢关",
           "target_scene": "",
           "visual": {
             "render_mode": "none"
@@ -7079,7 +7079,7 @@
             "on": "step",
             "when_state": "open"
           },
-          "target": "主线/讨董·离开郿坞/步骤000",
+          "target": "主线/讨董·离开郿坞",
           "target_scene": "",
           "visual": {
             "render_mode": "none"
@@ -7147,7 +7147,7 @@
             "on": "step",
             "when_state": "open"
           },
-          "target": "主线/讨董·穿关燕山北/步骤000",
+          "target": "主线/讨董·穿关燕山北",
           "target_scene": "",
           "visual": {
             "render_mode": "scenery_frame",
@@ -7253,7 +7253,7 @@
             "on": "step",
             "when_state": "open"
           },
-          "target": "主线/讨董·离开燕山关/步骤000",
+          "target": "主线/讨董·离开燕山关",
           "target_scene": "",
           "visual": {
             "render_mode": "none"
@@ -7323,7 +7323,7 @@
             "on": "step",
             "when_state": "open"
           },
-          "target": "主线/讨董·穿关界桥南/步骤000",
+          "target": "主线/讨董·穿关界桥南",
           "target_scene": "",
           "visual": {
             "render_mode": "scenery_frame",
@@ -7429,7 +7429,7 @@
             "on": "step",
             "when_state": "open"
           },
-          "target": "主线/讨董·离开界桥关/步骤000",
+          "target": "主线/讨董·离开界桥关",
           "target_scene": "",
           "visual": {
             "render_mode": "none"

@@ -114,6 +114,25 @@ python tools/check_format.py --base HEAD
 
 修改编辑源后重建资源。想先检查资源输入和引用，可以运行 `python tools/resource_build.py validate`。
 
+### 写剧情
+
+从 [章节目录](editable_assets/story/campaign.json) 找到章节。章节索引的 `scripts` 列出同名子目录中的事件文件。每个事件用剧情名作键，`tiles` 声明地图触发，`steps` 按数组顺序执行。江夏城的李傕在 [江夏城密道](editable_assets/story/chapters/jiangxia/江夏城密道·李傕害刘琦并透露刘表下落.json)，襄阳的黄忠在 [襄阳水寨](editable_assets/story/chapters/xiangyang-yiling/襄阳水寨·黄忠试武入队并交付船只.json)。
+
+例如 [讨董驿馆](editable_assets/story/chapters/taodong/驿馆.json) 的两个选择共用一个入口。NPC 也可以直接跳到「拒绝住宿」，所以只给这个落点加名称。
+
+```json
+{
+  "op": "branch_choice",
+  "yes": [{"use": "住宿休整", "with": {"费用": 10}}, {"op": "end"}],
+  "no": [{"name": "拒绝住宿", "op": "end"}]
+}
+```
+
+- 普通动作无需命名。分支可写动作数组，执行完回到分支后的下一条，也可以写显式目标。跨事件使用 `{"event":"讨董·驿馆"}`，需要从中途进入时再加 `"step":"拒绝住宿"`。不要引用编译器生成的内部地址。
+- 对白可就近写成 `{"op":"dialogue","dialogue":[{"speaker":"刘备","text":"刘备：出发。"}]}`。多个事件共用的对白或动作块放入 [共享脚本](editable_assets/story/chapters/shared.json)。[进度和机关名称表](editable_assets/story/bindings.json) 把剧情名称对应到持久键和建筑部件。
+- 用 `python tools/story_authoring.py search --contains 黄忠` 查事件、台词和引用，`python tools/story_authoring.py show --event 讨董·驿馆` 看完整定义，`python tools/resource_build.py check --chapter jiangxia` 检查单章。改公共定义后做一次全量校验。
+- 构建后运行 `python tools/audit_event_reachability.py --content build/windows-mingw/resources --output build/tmp/events.json --mermaid build/tmp/inn.mmd --event 主线/讨董·驿馆` 导出检查报告和流程图。图中包含所有可能分支，实际进入哪一条取决于游戏状态。
+
 ### 编辑入口与构建依赖
 
 下表路径以 `editable_assets/` 为起点。只改编辑源，发布清单和 `content/` 由构建生成。
