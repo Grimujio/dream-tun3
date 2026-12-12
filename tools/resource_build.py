@@ -12,7 +12,7 @@ import uuid
 from pathlib import Path
 from resource_pipeline import (ROOT, atomic_rename, safe, digest, read_json, write_json, output_directory,
                                protect_project_inputs, compress_resource)
-from editable_assets import WORLD_PASSAGE_CELLS, compiled_file_units, compiled_files
+from editable_assets import WORLD_PASSAGE_CELLS, compiled_file_units, compiled_files, finalize_scene_assets
 from map_catalog import load as load_map_catalog
 from resource_pipeline import compiled_graphics
 from resource_codecs import compiled_remaining,compiled_documents,compiled_scores,validate_psg
@@ -149,6 +149,9 @@ def compile_story_project(source, files, documents, chapter=None):
                               party_capacity=declared_party_capacity(project.entry),
                               progress_flags=set(progress_flags['flags']),
                               catalog=catalog)
+        # Chapter compilation consumes structured scene records. Match the full
+        # build by checking event targets against the finalized TTSC files.
+        finalize_scene_assets(files)
         from event_contract import validate_event_node
         for key, node in graph['nodes'].items():
             validate_event_node(node, f'{path}/{key}')
@@ -181,7 +184,6 @@ def build(source, cache=None):
     files.update(compile_battle_effect_art(source,documents['battle_art.json']))
     from world_art import compile_world_art
     files.update(compile_world_art(source,documents))
-    from editable_assets import finalize_scene_assets
     finalize_scene_assets(files)
     files=serialize_resources(files,documents)
     from opening_assets import compile_opening
@@ -210,7 +212,6 @@ def check_content(source, chapter=None):
     from character_packages import compile_ui_names, package_presentations, read_character_manifest, read_source, validate_and_resolve_trait_effects
     from character_source import compile_character, validate_experience
     from combat_compiler import register_trait_glyphs, validate_combat, validate_traits
-    from editable_assets import compiled_files, finalize_scene_assets
     from resource_codecs import document_declarations
 
     documents = dict(document_declarations(source/'documents'))
@@ -245,8 +246,8 @@ def check_content(source, chapter=None):
     for name, data in compiled_files(source):
         files[name if name.startswith('source/') else 'assets/' + name] = data
     count, path = compile_story_project(source, files, documents, chapter)
-    finalize_scene_assets(files)
     if chapter is None:
+        finalize_scene_assets(files)
         validate_story_graphs(documents, files)
     return count, path
 

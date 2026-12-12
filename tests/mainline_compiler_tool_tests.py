@@ -54,12 +54,12 @@ class MainlineCompilerTests(unittest.TestCase):
         from map_catalog import load as load_map_catalog
         from npc_conversations import compile_npc_scenes
         cls.root=builder.ROOT/'editable_assets'
-        files,cls.documents=prepare_fixture_declarations(cls.root,shared_cache())
+        cls.files,cls.documents=prepare_fixture_declarations(cls.root,shared_cache())
         cls.source=authored_story(cls.root)
         cls.catalog=load_map_catalog(cls.root)
         validate_rewards(cls.source,cls.documents['inventory.json'],cls.documents['items.json'],cls.documents['skills.json'])
         cls.npcs=compile_npc_scenes(cls.root,read_source(cls.root,'story/npc_scenes.json'))
-        cls.buildings=compile_buildings_static(cls.root,dict(files),cls.npcs)
+        cls.buildings=compile_buildings_static(cls.root,dict(cls.files),cls.npcs)
         cls.dialogues=read_source(cls.root,'story/npc_dialogues.json')
         cls.progress_flags=compile_progress_flags(cls.root,'story/flags.json')
         compile_map_progress(cls.root,'story/map_progress.json',cls.progress_flags)
@@ -78,6 +78,27 @@ class MainlineCompilerTests(unittest.TestCase):
         return [(event,row) for event,definition in self.source['events'].items()
                 for row in definition['steps'] if row['op']==op]
     def key(self,event,row):return self.source['package']+'/'+event+'/'+row['name']
+
+    def test_selected_chapter_validates_published_scenes(self):
+        files = dict(self.files)
+        scene = 'assets/scenes/0000_0042/scene'
+        self.assertIn(scene, files)
+        self.assertNotIn(scene + '.ttsc', files)
+        node = {'op': 'prepare_scene', 'map': 0, 'visual': 66}
+        with self.assertRaisesRegex(ValueError, 'missing scene 0/66'):
+            builder.validate_event_scene(node, files, 'publication fixture')
+
+        count, path = builder.compile_story_project(self.root, files, copy.deepcopy(self.documents), 'taodong')
+        self.assertGreater(count, 0)
+        self.assertEqual(path, 'story/chapters/taodong.json')
+        self.assertNotIn(scene, files)
+        self.assertTrue(files[scene + '.ttsc'].startswith(b'TTSC'))
+
+    def test_selected_chapter_rejects_missing_scene(self):
+        files = dict(self.files)
+        del files['assets/scenes/0000_0042/scene']
+        with self.assertRaisesRegex(ValueError, r'taodong\.json/.+missing scene 0/66'):
+            builder.compile_story_project(self.root, files, copy.deepcopy(self.documents), 'taodong')
 
     def test_named_graph_and_roles_have_no_binding_table(self):
         graph=self.baseline
