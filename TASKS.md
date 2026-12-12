@@ -36,6 +36,13 @@
 - 对平衡差异和设计限制先固定当前行为，记录证据、扩展代价和是否需要改变。`DES` 以回归样例和逐项设计结论验收。需要改平衡或迁移存档时，单独明确范围及验收条件。不要凭数值形似旧硬件上限批量改动玩法。
 - 通用检查执行 `python tools/check_format.py --base HEAD`、`python tools/check_md_remnants.py`、`python tools/check_rule_dependencies.py`。涉及资源时增加 `python tools/resource_build.py validate`。实现变更执行 `cmake --build --preset windows-mingw`、`ctest --preset windows-mingw --output-on-failure` 及对应专项测试，更新候选后运行 `tunshi_windows_checks.exe launch`。
 
+## 讨董篇战斗图
+
+### - [x] [DONE] `RES-TD-01` 核对华雄与公孙瓒战斗图并预览明暗调整
+
+- **白名单**　任务与状态文档，临时验证放在 `build/tmp/res-td01/`。保留用户原画，不重绘。
+- **验收**　原图到打包、战斗合成和窗口采样无像素损失。隔离副本预览两图各 42 色一一映射，吕布对照和非目标区域逐像素一致，保留正式资源原样。
+
 ## 高优先级验收
 
 ### - [ ] `OPT-04` 跑通 `ASan/UBSan` 内存体检与 `clang-tidy` 高危告警清零　·　Codex
