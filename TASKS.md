@@ -18,7 +18,7 @@
 
 ## 分工与顺序
 
-按正文顺序领取任务，编号保持稳定。沿用现有画面与时序基准，收尾已启动的缓存检查后优先处理 Codex 主责任务，Flash 与 Flash＋复核统一后置。渲染改造从视口与界面开始，后续再调整颜色、特效、动作和文字。优先解除各层之间的固定尺寸与编码依赖，是否换绘制后端由效果对照和测量结果决定。
+按正文顺序领取任务，编号保持稳定。沿用现有画面与时序基准，优先处理 Codex 主责任务，Flash 与 Flash＋复核统一后置。渲染改造从视口与界面开始，后续再调整颜色、特效、动作和文字。优先解除各层之间的固定尺寸与编码依赖，是否换绘制后端由效果对照和测量结果决定。
 
 | 标记 | 建议分工 | 完成条件 |
 |---|---|---|
@@ -38,20 +38,9 @@
 
 ## 一、锁定现有画面，保护构建与存档
 
-修复增量编译并冻结已发布宝箱身份之后，再变更资源格式。
+冻结已发布宝箱身份之后，再变更资源格式。
 
 画面基准按 `VIS-01` 的验收表复跑，命令为 `ctest --preset windows-mingw -R render_equivalence -V`。需要原始渲染器时从 `31b89683` 构建测试程序，传给 `tools/check_render_equivalence.py` 的 `--reference-exe` 参数。首次复跑缺少预期图时由它提供旧帧，禁止用候选画面覆盖基准。加载和焦点另跑 `windows_smoke`。
-
-### - [ ] `RES-01` 修正资源编译缓存遗漏的地图依赖　·　Flash＋复核
-
-- **已复现**　仅交换“楼桑村/村外”和“楼桑村/民居”的地图编号，文档组复用旧缓存后，首个宝箱仍指向 260，干净编译为 261。当前正式包与干净构建一致。此问题发生在分组缓存，不能靠每次手工清缓存解决。
-- **改动**　核对 `source_data` 中每组实际读取的目录外输入。使 `documents` 组的依赖包括 `scenes/maps.json` 和 `story/chapters/world.json`，保留无关组的缓存复用。仅调整分组声明和必要的验证，不改地图、宝箱编号或存档。
-- **回归**　隔离复制源文件，覆盖仅改地图编号、仅改区域声明、无改动三种场景。前两种必须重新执行有关转换和校验，重复构建应复用缓存。合法输入对比冷热构建的文档内容和整包 `content_id`，非法输入对比拒绝原因。
-- **最小复现**　在 `build/tmp/` 的独立副本中只复制 `documents/` 和上述两个输入文件。调用 `resource_build.source_data`，让测试用 `ResourceCache` 只转换 `documents` 组，跳过场景单元。每次按当前输入重算 `input_fingerprints`，保持编译器标识一致。读取 `inventory.json` 的 `treasures.objects[0].map`。第一次用缓存 A，交换 260 与 261 后再用 A，最后换空缓存 B。修复前为 260、260、261，修复后应为 260、261、261。交换编号只用于中间结果验证。
-- **复核**　检查 `ResourceCache._select` 对单个文件和目录的匹配。整包命中会跳过分组，须证明用例确实走过 `convert`。完整包的对照另用全套合法输入，按下方资源核验步骤检查。
-- **Codex 复核**　看缓存命中日志及冷热构建差异，防止以全量重编掩盖漏依赖。
-- **白名单**　`tools/resource_build.py`、`tools/resource_cache.py`、`tests/resource_cache_tool_tests.py`、`tests/resource_build_fixture.py`、`TASKS.md`、`PROJECT_STATUS.md`。测试变体和输出使用项目临时目录。
-- **验收**　运行 `python tools/resource_build.py validate`、`python tools/check_md_remnants.py`、`python tools/check_rule_dependencies.py`、`python tools/check_format.py --base HEAD`、`cmake --build --preset windows-mingw` 及 `ctest --preset windows-mingw --output-on-failure`。正式输入不变时，核对冷、热构建与原包的逐文件内容。
 
 ### - [ ] `ROM-02` 防止宝箱列表重排改写旧存档含义　·　Codex
 

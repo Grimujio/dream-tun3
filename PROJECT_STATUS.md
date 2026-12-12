@@ -1,4 +1,5 @@
 # 当前状态
 
-- [IN_PROGRESS] RES-01 核实资源分组的跨目录依赖，修正 documents 对地图及区域声明的缓存失效，增加隔离测试。锁定 tools/resource_build.py、tools/resource_cache.py、tests/resource_cache_tool_tests.py、tests/resource_build_fixture.py、TASKS.md 和 PROJECT_STATUS.md。
-- 验收执行 python tools/resource_build.py validate、python tools/check_format.py --base HEAD、残留和规则检查、cmake --build --preset windows-mingw、ctest --preset windows-mingw --output-on-failure，并比较正式资源冷热结果和旧包。
+- [DONE] RES-01　documents 缓存按地图表和区域声明精确失效。交换地图后宝箱按 260、261、261 解析。非法区域声明冷热同样拒绝，无关组复用正常，恢复旧分组会触发回归失败。
+- 2,470 个正式输入、9 个缓存组、1,084 个资源逐文件核对通过，禁用整包缓存后冷热构建与候选包一致，资源清单相同，无需替换产物。validate、MinGW 构建、29 项 CTest、隔离启动、规则、残留与格式检查均通过。
+- 余下 34 项 Codex 主责任务优先，22 项 Flash 和 Flash＋复核任务后置。
