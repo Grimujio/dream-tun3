@@ -35,6 +35,14 @@
 
 ---
 
+### - [ ] `DOC-03` 将本会话发现的问题列为独立任务并明确渲染替换条件
+
+- 按两份 ROM 审计和资源复核结果列出可单独领取、验证和关闭的任务，区分实现问题和需要验证的设计选择。用可重放的效果对照取代渲染技术豁免。
+- **白名单**　`TASKS.md`、`PROJECT_STATUS.md`、`RESOURCE_AUDIT.md`、`TARGET_ARCHITECTURE.md`。
+- **验收**　核对原始发现、任务编号、文件范围、回归条件、链接和架构表述，运行 `python tools/check_format.py --base HEAD` 及 `git diff --check`。
+
+---
+
 ## 发版前工程深化
 
 [资源结构审计与 ROM 约束复核](RESOURCE_AUDIT.md)记录了基线、复现方法和上两轮审计项的处理状态。先保证增量和干净构建结果一致，再改动源文件间的共享关系。
