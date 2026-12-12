@@ -56,6 +56,8 @@ std::wstring reportMessage(const path& newFile, const tt::SaveRepairReport& repo
             << L"输出：" << newFile.wstring() << L"\n"
             << L"映射旧进度：" << report.mappedFlags.size() << L"\n"
             << L"丢弃旧进度：" << report.droppedFlags.size() << L"\n"
+            << L"补齐队员：" << report.partyMembersAdded << L"\n"
+            << L"队员满血：" << report.partyMembersHealed << L"\n"
             << L"丢弃宝箱记录：" << report.droppedTreasureBits << L"\n"
             << L"丢弃建筑状态：" << report.droppedBuildings << L"\n"
             << L"丢弃建筑部件：" << report.droppedBuildingParts << L"\n"
@@ -69,6 +71,8 @@ void printReport(const path& oldFile, const path& newFile, const tt::SaveRepairR
     for(const auto& flag : report.mappedFlags) std::cout << "  " << flag << '\n';
     std::cout << "dropped legacy flags: " << report.droppedFlags.size() << '\n';
     for(const auto& flag : report.droppedFlags) std::cout << "  " << flag << '\n';
+    std::cout << "party members added: " << report.partyMembersAdded << '\n';
+    std::cout << "party members healed: " << report.partyMembersHealed << '\n';
     std::cout << "dropped treasure bits: " << report.droppedTreasureBits << '\n';
     std::cout << "dropped buildings: " << report.droppedBuildings << '\n';
     std::cout << "dropped building parts: " << report.droppedBuildingParts << '\n';

@@ -1,7 +1,10 @@
 // Offline 1.5.5.2 save repair; not part of the runtime save path.
 #include "tt/app/save_repair.hpp"
+#include "tt/characters/party_roster.hpp"
 #include "tt/content/building_catalog.hpp"
+#include "tt/content/story_catalog.hpp"
 #include "tt/core/resource_bundle.hpp"
+#include "tt/rules/combat.hpp"
 #include "tt/world/decorations.hpp"
 #include <map>
 #include <set>
@@ -313,6 +316,21 @@ const LegacyProgressMapping* findLegacyMapping(const std::string& flag) {
         if (flag == row.oldFlag) return &row;
     return nullptr;
 }
+
+void normalizeNextCycleParty(const Content& content, Json& state, SaveRepairReport& report) {
+    const auto playthrough = state.contains("playthrough") ? state.at("playthrough").get<unsigned>() : 1u;
+    if(playthrough < 2) return;
+    CombatRules rules(content.combatCatalog());
+    PartyRoster carried(rules, content.storyCatalog()->partyRoles().size());
+    carried.decode(state.at("party"));
+    const auto before = carried.snapshot().records.size();
+    for(const auto& entry : carried.snapshot().records)
+        if(entry.second.hp != entry.second.maxHp || entry.second.mp != entry.second.maxMp) ++report.partyMembersHealed;
+    PartyRoster repaired(rules, carried.formationCapacity());
+    repaired.startNextCycle(carried);
+    report.partyMembersAdded += repaired.snapshot().records.size() - before;
+    state["party"] = repaired.encode();
+}
 } // namespace
 
 Json repairLegacySaveState(const Content& content, const Json& oldState, SaveRepairReport& report) {
@@ -352,11 +370,18 @@ Json repairLegacySaveState(const Content& content, const Json& oldState, SaveRep
     const auto& oldCollected = state.at("inventory").at("collected");
     if (!oldCollected.is_array()) throw std::runtime_error("Legacy inventory collected must be an array");
     constexpr size_t legacyCollectedWords = 43;
-    if(oldCollected.size() != legacyCollectedWords)
-        throw std::runtime_error("Legacy inventory collected must be a 43-word bitmap");
+    const bool legacyCollected = oldCollected.size() == legacyCollectedWords;
+    if(!legacyCollected && oldCollected.size() != groups)
+        throw std::runtime_error("Inventory collected shape mismatch");
     std::vector<uint32_t> newGroups(groups, 0);
-    for(size_t groupIndex = 0; groupIndex < legacyCollectedWords; ++groupIndex) {
+    for(size_t groupIndex = 0; groupIndex < oldCollected.size(); ++groupIndex) {
         const auto value = oldCollected.at(groupIndex).get<uint32_t>();
+        if(!legacyCollected) {
+            newGroups[groupIndex] = groupIndex + 1 == groups && treasureCount % 32
+                                        ? value & ((uint32_t(1) << (treasureCount % 32)) - 1)
+                                        : value;
+            continue;
+        }
         for(size_t bit = 0; bit < 32; ++bit) {
             if (!(value & (uint32_t(1) << bit))) continue;
             const auto found = legacyFlagToIndex.find(unsigned(groupIndex * 32 + bit));
@@ -370,6 +395,7 @@ Json repairLegacySaveState(const Content& content, const Json& oldState, SaveRep
     Json collected = Json::array();
     for (const auto value : newGroups) collected.push_back(value);
     state["inventory"]["collected"] = std::move(collected);
+    normalizeNextCycleParty(content, state, report);
 
     const auto& progressDoc = resources.json("progress_flags.json");
     std::set<std::string> known;

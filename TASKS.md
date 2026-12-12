@@ -53,6 +53,23 @@
   - `python tools/check_format.py --base HEAD`
   - 用 `tunshi_save_repair.exe` 处理 `build/release-check/candidate/slot11.json`，输出 148 个置位，江夏 `101/104/105` 打开、`98` 关闭。
 
+### - [x] `FIX-14` 修复器补齐二周目队伍
+- **完成摘要**：抽出 `PartyRoster::startNextCycle()` 统一新周目队伍归一化；修复器对 `playthrough >= 2` 补齐全武将、填满编队、HP/MP 全满并清零恢复队列；一周目不动；新增 NG+ 修复与加载回归。
+- **目标**：现有 `playthrough >= 2` 存档经修复器处理后，队伍与新周目开始状态一致：所有武将入队、编队无空位、HP/MP 全满、恢复队列清零；一周目队伍不动。
+- **根因**：旧版 `startNextCycle()` 只把剧情开场队伍写入编队，后续武将没有入队；现有 NG+ 存档保留了该错误编队。
+- **具体执行步骤**：
+  1. 抽出 `PartyRoster::startNextCycle(const PartyRoster&)`，统一新周目队伍归一化规则。
+  2. `WorldSession::startNextCycle()` 改用该方法，删除重复逻辑。
+  3. `save_repair_core.cpp` 在 `playthrough >= 2` 时调用归一化；同时允许当前 8-word `collected` 原样保留。
+  4. 补齐 `save_repair_tests.cpp` 的 NG+ 队伍回归与一周目不改动断言。
+- **禁止事项**：不改一周目队伍；不改存档格式；不在运行时增加 NG+ 特判。
+- **改动白名单**：`include/tt/characters/party_roster.hpp`、`src/characters/party_roster.cpp`、`src/world/session.cpp`、`include/tt/app/save_repair.hpp`、`src/app/save_repair_core.cpp`、`src/app/save_repair.cpp`、`tests/save_repair_tests.cpp`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure -R "save_repair|event_domain|party_roster"`
+  - `python tools/check_md_remnants.py`
+  - `python tools/check_format.py --base HEAD`
+
 ## 发版前工程深化（资产瘦身、热点拆解、内存体检）
 
 ### - [ ] `OPT-02` 场景源资产去重与发行包 `content/` 瘦身

@@ -173,6 +173,41 @@ void PartyRoster::restore(PartySnapshot candidate){
     using std::swap;
     swap(state,candidate);
 }
+void PartyRoster::startNextCycle(const PartyRoster& carried) {
+    if(carried.formationCapacity() != capacity) throw std::runtime_error("Next-cycle party capacity mismatch");
+    auto candidate = state;
+    for(const auto& entry : rules->characterCatalog().entries())
+        candidate.records.try_emplace(entry.first, rules->createCharacter(entry.first));
+    for(const auto& entry : carried.snapshot().records) candidate.records[entry.first] = entry.second;
+    for(auto& entry : candidate.records) {
+        auto& record = entry.second;
+        record.hp = record.maxHp;
+        record.mp = record.maxMp;
+        record.recoveryQueue = record.recoveryCarry = record.recoveryMeter = 0;
+    }
+    PartyFormation formation(capacity, 0);
+    std::set<CharacterId> assigned;
+    const auto& carriedFormation = carried.snapshot().formation;
+    for(size_t seat = 0; seat < formation.size() && seat < carriedFormation.size(); ++seat) {
+        const auto id = carriedFormation[seat];
+        if(!id) continue;
+        formation[seat] = id;
+        assigned.insert(id);
+    }
+    for(const auto& entry : rules->characterCatalog().entries()) {
+        if(assigned.count(entry.first)) continue;
+        const auto empty = std::find(formation.begin(), formation.end(), CharacterId(0));
+        if(empty == formation.end()) break;
+        *empty = entry.first;
+        assigned.insert(entry.first);
+    }
+    candidate.formation = std::move(formation);
+    std::set<CharacterId> rear;
+    for(const auto id : carried.snapshot().rear)
+        if(assigned.count(id)) rear.insert(id);
+    candidate.rear = std::move(rear);
+    restore(std::move(candidate));
+}
 unsigned PartyRoster::equippedMountCount(unsigned item) const {
     if(!item)return 0;
     unsigned count=0;

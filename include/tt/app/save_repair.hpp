@@ -13,6 +13,8 @@ struct SaveRepairReport {
     size_t droppedBuildings = 0;
     size_t droppedBuildingParts = 0;
     size_t droppedSceneObjects = 0;
+    size_t partyMembersAdded = 0;
+    size_t partyMembersHealed = 0;
 };
 
 // Converts a 1.5.5.2 world-save state to the current content vocabulary.

@@ -48,6 +48,10 @@ public:
     void assemble(PartyFormation members, const std::vector<CharacterId>& retained);
     // Import/load validates the complete candidate before replacing live state.
     void restore(PartySnapshot candidate);
+    // Rebuilds the roster as the next playthrough starts: every general is
+    // present, carried seats keep their order, empty seats take the remaining
+    // generals in catalog order, and HP/MP are full.
+    void startNextCycle(const PartyRoster& carried);
     Json encode() const;
     void decode(const Json& document);
     void saveFile(const fs::path& file) const;
