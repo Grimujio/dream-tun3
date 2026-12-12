@@ -49,11 +49,13 @@
 
 - **[DONE]**　`bed83cee` 运行时代码与正式资源的 1,665 帧已锁定。运行 `ctest --preset windows-mingw -R render_equivalence -V`。旧构建可从 `31b89683` 生成，首次失败无缓存时向比较工具传 `--reference-exe` 指定旧测试程序。加载与焦点沿用 `windows_smoke`。
 
-### - [ ] `VIS-09` 接入 SDL3 窗口呈现并复核缩放　·　Codex
+### - [x] `VIS-09` 接入 SDL3 窗口呈现并复核缩放　·　Codex
 
 - **处理**　固定 SDL3 来源和哈希，静态链接到 Windows 客户端。用 SDL3 纹理与渲染器替换 GDI 呈现，显式传递帧尺寸、行跨度和裁剪区域。保留现有 Win32 消息、音频和手柄行为。
 - **验收**　用 `VIS-01` 原始像素和状态哈希检查地图、战斗、界面和缩放结果，补充不同画幅、留黑、输入映射、重绘和重新创建测试。对比呈现耗时与内存。全量测试和隔离启动通过，同步候选。世界和战斗内部合成仍由 `VIS-08` 等后续任务处理。
 - **白名单**　`CMakeLists.txt`、`src/platform/win32_client_surface.hpp`、`src/platform/sdl_client_surface.hpp`、`src/platform/sdl_client_surface.cpp`、`src/app/windows.cpp`、`src/app/windows_application.hpp`、`tests/windows_smoke.cpp`、`tests/win32_presentation_tests.cpp`、`tests/render_equivalence_tests.cpp`、`tools/package_game.py`、`third_party/SDL3.LICENSE.txt`、`build/release-check/candidate/licenses/SDL3.txt`、`build/release-check/candidate/tunshi_game.exe`、`build/release-check/candidate/package-manifest.json`。
+
+- **[DONE]**　`bea50ecc` 替换窗口呈现，1,665 帧对照、29 项测试、隔离启动与窗口生命周期通过。已同步候选包，场景内部仍由 CPU 合成。
 
 ### - [ ] `RES-01` 修正资源编译缓存遗漏的地图依赖　·　Flash＋复核
 

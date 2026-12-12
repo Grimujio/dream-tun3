@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision_label": "ebe73b9e8bb5c4e77b7ee48b7124c426ea061b13",
+  "revision_label": "bea50ecc4bd5310cae132005e994e595872607d1",
   "resource_pack": {
     "format": "tunshi-resource-pack",
     "schema": 3,
@@ -5445,6 +5445,11 @@
       "sha256": "ecff91ddb5799c8b79a4bdb576921b9c3e2989783fd1944527e8eb9b41a5ff5f"
     },
     {
+      "path": "licenses/SDL3.txt",
+      "bytes": 884,
+      "sha256": "1c040b8271b37e5076359f8fd54240e371114112924d2df81ef87c7d6a1dfdfd"
+    },
+    {
       "path": "licenses/nlohmann-json.txt",
       "bytes": 1075,
       "sha256": "89117218e85cf3410358f7451e60cea5b32574379577b1b6617040deb16a90e3"
@@ -5466,8 +5471,8 @@
     },
     {
       "path": "tunshi_game.exe",
-      "bytes": 7968568,
-      "sha256": "763898dc22e22e0fcc5b33be37b414cc534b29bda7c9251b9a031f8aaa21e806"
+      "bytes": 13054436,
+      "sha256": "23938cf47611ced2c7f5ac80814e37ee17fc1261c21c845339729dd1ea1bd589"
     },
     {
       "path": "tunshi_save_repair.exe",
