@@ -268,12 +268,12 @@ void playthroughCatalogs(const tt::Content& content) {
     const auto trio =
         tt::CombatRules(second).prepareBattle(0, tt::FormationBattle{ 3 }, participants, trioRandom);
     check(trio.clock.enemyCount == 3 && trio.units[4].hp == second->enemy(28).hp && trio.units[5].enemyId == 29 &&
-              trio.units[6].enemyId == 30 && !trio.useFormationRewards,
+              trio.units[6].enemyId == 30,
           "Story special trio did not use its playthrough stats");
     const auto pair =
         tt::CombatRules(second).prepareBattle(0, tt::FormationBattle{ 67 }, participants, pairRandom);
     check(pair.clock.enemyCount == 2 && pair.units[4].enemyId == 129 && pair.units[5].enemyId == 130 &&
-              pair.units[4].hp == second->enemy(129).hp && !pair.useFormationRewards,
+              pair.units[4].hp == second->enemy(129).hp,
           "Story special pair did not use its playthrough stats");
     tt::BattlePrepared specialPrepared;
     specialPrepared.playthrough = 2;
@@ -308,85 +308,71 @@ void playthroughRewards(const tt::Content& content) {
     const auto second = content.combatCatalog(2);
     tt::CombatRules rules(second);
     check(base->enemy(1).xpReward == 35 && base->enemy(1).goldReward == 100, "Playthrough 1 rewards changed");
-    check(second->enemy(1).xpReward == 6865 && second->enemy(1).goldReward == 100 &&
-              second->enemy(1).targetLevel == 70 && second->enemy(1).xpPool == 27460,
-          "Playthrough 2 enemy rewards do not match the stage table");
-    check(second->enemy(28).targetLevel == 120 && second->enemy(28).xpPool == 0 && second->enemy(28).xpReward == 0 &&
+    check(second->enemy(1).xpReward == 5800 && second->enemy(2).xpReward == 5000 && second->enemy(3).xpReward == 3500 &&
+              second->enemy(1).goldReward == 100,
+          "Opening enemies must have independent rewards");
+    check(second->enemy(28).targetLevel == 120 && second->enemy(28).xpReward == 0 &&
               second->enemy(28).goldReward == 0 && second->enemy(28).category == tt::EnemyCategory::StorySpecial,
           "Story special rewards or category changed with the playthrough table");
 
-    tt::PartyRoster party(rules);
-    for(unsigned id = 1; id <= 4; ++id) {
-        party.recruit(id);
-        party.replaceRecord(id, rules.createCharacter(id, 5000));
-    }
-    party.setFormation({ 1, 2, 3, 4, 0, 0, 0, 0 });
-    const std::vector<tt::BattleParticipant> participants{
-        { party.character(1), 0, false },
-        { party.character(2), 1, false },
-        { party.character(3), 2, false },
-        { party.character(4), 3, false },
+    const auto verify = [&](uint16_t kind, unsigned choice, uint64_t xp, uint64_t gold, bool casualty = false,
+                            bool escape = false) {
+        tt::PartyRoster party(rules);
+        std::vector<tt::BattleParticipant> participants;
+        for(unsigned id = 1; id <= 5; ++id) {
+            party.recruit(id);
+            auto hero = rules.createCharacter(id, 5000);
+            if(casualty && id == 4) hero.hp = 0;
+            party.replaceRecord(id, hero);
+            if(id <= 4) participants.push_back({ hero, id - 1, false });
+        }
+        party.setFormation({ 1, 2, 3, 4, 5 });
+        const auto before = party.snapshot();
+        tt::BattlePrepared prepared;
+        prepared.playthrough = 2;
+        auto& setup = prepared.setup;
+        for(unsigned seed = 0; seed < 256; ++seed) {
+            prepared.random = tt::CombatRandom{ uint16_t(seed) };
+            setup = rules.prepareBattle(0, tt::FormationBattle{ kind }, participants, prepared.random);
+            if(setup.choice == choice) break;
+        }
+        check(setup.choice == choice, "Could not prepare reward fixture");
+        if(kind == 76) check(setup.x[4] == -4 && setup.y[4] == 8, "Taodong boss negative anchor was not preserved");
+        if(casualty) {
+            setup.units[3].knockOut();
+            setup.clock.remove(3);
+        }
+        if(escape) {
+            setup.units[4].depart();
+            setup.clock.remove(4);
+        }
+        tt::BattleSession battle(content);
+        battle.beginPrepared(party, prepared);
+        const auto& runtime = battle.runtime();
+        for(unsigned frame = 0; frame < 30000 && runtime.phase != tt::BattlePhase::Finished; ++frame) {
+            for(auto actor : runtime.readyAllies()) {
+                if(const auto target = runtime.preferredTarget(actor, {}))
+                    battle.command({ actor, tt::BattleAttack{ *target } });
+            }
+            battle.step(frame % 17 == 0 ? tt::InputAction::Confirm : tt::InputActions{});
+        }
+        check(runtime.phase == tt::BattlePhase::Finished && runtime.outcome == tt::BattlePhase::Victory,
+              "Fixed reward fixture did not win");
+        check(runtime.xpReward == xp && runtime.goldReward == gold, "Rewards must sum only defeated enemies");
+        check(battle.settle(party) == gold, "Battle settlement lost gold");
+        const unsigned survivors = casualty ? 3 : 4;
+        for(unsigned id = 1; id <= 5; ++id) {
+            const auto share = id <= survivors ? xp / survivors : 0;
+            check(party.character(id).xp == before.records.at(id).xp + share,
+                  "Only surviving combatants should receive the floor of their share");
+        }
     };
-
-    tt::CombatRandom soloRandom;
-    const auto solo = rules.prepareBattle(0, tt::FormationBattle{ 76 }, participants, soloRandom);
-    check(solo.clock.enemyCount == 1 && solo.useFormationRewards && solo.enemyRewards[0].xp == 27460 &&
-              solo.enemyRewards[0].gold == 300,
-          "Solo Taodong boss did not award the stage formation pool");
-    check(solo.x[4] == -4 && solo.y[4] == 8, "Taodong boss negative anchor was not preserved");
-
-    tt::CombatSetup chosen;
-    tt::CombatRandom chosenRandom;
-    for(unsigned seed = 0; seed < 256; ++seed) {
-        auto random = tt::CombatRandom{ uint16_t(seed) };
-        auto candidate = rules.prepareBattle(0, tt::FormationBattle{8}, participants, random);
-        if(candidate.clock.enemyCount == 4) {
-            chosen = std::move(candidate);
-            chosenRandom = random;
-            break;
-        }
-    }
-    check(chosen.clock.enemyCount == 4 && chosen.useFormationRewards,
-          "Could not construct a four-enemy playthrough formation");
-    uint64_t poolXp = 0, rewardXp = 0, rewardGold = 0;
-    for(unsigned slot = 0; slot < 4; ++slot) {
-        poolXp = std::max<uint64_t>(poolXp, second->enemy(chosen.units[slot + 4].enemyId).xpPool);
-        rewardXp += chosen.enemyRewards[slot].xp;
-        rewardGold += chosen.enemyRewards[slot].gold;
-        chosen.units[slot + 4].hp = chosen.units[slot + 4].maxHp = 1;
-    }
-    check(poolXp && rewardXp == poolXp, "Four-enemy formation did not award the full stage experience pool");
-    check(rewardGold > 0, "Playthrough gold did not use the playthrough-one rewards");
-
-    std::array<uint64_t, 4> beforeXp{};
-    for(unsigned id = 1; id <= 4; ++id) beforeXp[id - 1] = party.character(id).remainingXp;
-    tt::BattlePrepared prepared;
-    prepared.playthrough = 2;
-    prepared.setup = chosen;
-    prepared.random = chosenRandom;
-    tt::BattleSession battle(content);
-    battle.beginPrepared(party, prepared);
-    const auto& runtime = battle.runtime();
-    check(runtime.state.clock.allyCount == 4, "Four-character reward fixture did not keep every ally");
-    for(unsigned frame = 0; frame < 30000 && runtime.phase != tt::BattlePhase::Finished; ++frame) {
-        for(auto actor : runtime.readyAllies()) {
-            unsigned target = 4;
-            while(target < 8 && (!runtime.state.units[target].active || !runtime.state.units[target].hp ||
-                                 runtime.state.units[target].outOfFight()))
-                ++target;
-            if(target < 8) battle.command({ actor, tt::BattleAttack{ target } });
-        }
-        battle.step(frame % 17 == 0 ? tt::InputAction::Confirm : tt::InputActions{});
-    }
-    check(runtime.phase == tt::BattlePhase::Finished && runtime.outcome == tt::BattlePhase::Victory,
-          "Four-character reward fixture did not win");
-    check(runtime.xpReward == rewardXp && runtime.goldReward == rewardGold,
-          "Battle settlement did not use the formation reward plan");
-    check(battle.settle(party) == rewardGold, "Battle settlement lost playthrough gold");
-    const auto share = rewardXp / 4;
-    for(unsigned id = 1; id <= 4; ++id)
-        check(beforeXp[id - 1] - party.character(id).remainingXp == share,
-              "Living allies did not split the formation experience evenly");
+    verify(0, 0, 2 * 5800, 200);
+    verify(0, 0, 2 * 5800, 200, true);
+    verify(0, 0, 5800, 100, false, true);
+    verify(0, 1, 5800 + 2 * 5000, 240);
+    verify(4, 5, 2 * 7000 + 2 * 7200, 1000);
+    verify(76, 0, 40000, 300);
 }
 class ControlledPlayback : public tt::BattlePresentationDriver {
 public:

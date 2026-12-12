@@ -80,8 +80,7 @@ struct EnemyDefinition {
     unsigned id = 0, hp = 0, maxMp = 0, attack = 0, defense = 0, intelligence = 0, speed = 0, level = 0, element = 0;
     unsigned effectBand = 0;
     unsigned hitRate = 0, criticalRate = 0, goldReward = 0, xpReward = 0;
-    // Playthrough formation rewards allocate a stage pool by these base weights.
-    unsigned xpWeight = 0, goldWeight = 0, targetLevel = 0, xpPool = 0;
+    unsigned targetLevel = 0;
     unsigned hardHpPercent = 100;
     // NG+ keeps the authored level for source compatibility but anchors the
     // enemy's post-action ATB reset to its playthrough target level.
@@ -139,7 +138,6 @@ struct CombatCatalog {
     const TraitDefinition* trait(unsigned id) const;
 
     std::string resourceIdentity;
-    unsigned playthrough = 1;
     CharacterCatalog characters;
     std::vector<EnemyDefinition> enemies;
     std::vector<SkillDefinition> skills;

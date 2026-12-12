@@ -14,11 +14,10 @@
 namespace tt {
 namespace {
 void applyPlaythroughOverrides(CombatCatalog& catalog, const Json& document, unsigned playthrough) {
-    if(!document.is_object() || document.at("schema") != 2 || !document.contains("enemies") ||
+    if(!document.is_object() || document.at("schema") != 3 || !document.contains("enemies") ||
        !document.at("enemies").is_array())
         throw std::runtime_error("Invalid compiled playthrough enemy table");
     std::set<unsigned> seen;
-    std::map<unsigned, unsigned> stagePools;
     for(const auto& row : document.at("enemies")) {
         if(!row.is_object() || json_checks::bounded(row.at("playthrough"), 5) != playthrough) continue;
         const auto id = unsigned(json_checks::positive(row.at("id"), 65535));
@@ -32,28 +31,22 @@ void applyPlaythroughOverrides(CombatCatalog& catalog, const Json& document, uns
         const auto intelligence = json_checks::bounded(row.at("intelligence"), 0xffffffffu);
         const auto speed = json_checks::positive(row.at("speed"), 0xffffffffu);
         const auto targetLevel = json_checks::bounded(row.at("target_level"), 270);
-        const auto poolXp = json_checks::bounded(row.at("pool_xp"), 0xffffffff);
         if(targetLevel < 70 || targetLevel % 10)
             throw std::runtime_error("Playthrough target level is outside the ten-level stages");
         const auto xpReward = json_checks::bounded(row.at("xp_reward"), 0xffffffff);
         const auto goldReward = json_checks::bounded(row.at("gold_reward"), 0xffffffff);
-        if(storySpecial) {
-            if(poolXp || xpReward || goldReward)
-                throw std::runtime_error("Story special enemy must keep zero reward overrides");
-        } else {
-            const auto [stage, inserted] = stagePools.emplace(unsigned(targetLevel), unsigned(poolXp));
-            if(!inserted && stage->second != unsigned(poolXp))
-                throw std::runtime_error("Inconsistent playthrough experience pool");
-        }
+        if(storySpecial && (xpReward || goldReward))
+            throw std::runtime_error("Story special enemy must keep zero reward overrides");
+        if(!storySpecial && (!xpReward || goldReward != enemy.goldReward))
+            throw std::runtime_error("Invalid playthrough enemy rewards");
         enemy.hp = unsigned(hp);
         enemy.attack = unsigned(attack);
         enemy.defense = unsigned(defense);
         enemy.intelligence = unsigned(intelligence);
         enemy.speed = unsigned(speed);
         enemy.targetLevel = unsigned(targetLevel);
-        enemy.xpPool = storySpecial ? 0 : unsigned(poolXp);
-        enemy.xpReward = storySpecial ? 0 : unsigned(xpReward);
-        enemy.goldReward = storySpecial ? 0 : unsigned(goldReward);
+        enemy.xpReward = unsigned(xpReward);
+        enemy.goldReward = unsigned(goldReward);
     }
     for(const auto& enemy : catalog.enemies)
         if(seen.find(enemy.id) == seen.end()) throw std::runtime_error("Playthrough table does not cover every enemy");
@@ -115,7 +108,6 @@ std::shared_ptr<const CombatCatalog> Content::combatCatalog(unsigned playthrough
         const auto& document = resources.json("ngplus.json");
         for(unsigned cycle = 2; cycle <= 5; ++cycle) {
             auto catalog = std::make_shared<CombatCatalog>(*base);
-            catalog->playthrough = cycle;
             applyPlaythroughOverrides(*catalog, document, cycle);
             playthroughCaches[cycle - 2] = catalog;
         }

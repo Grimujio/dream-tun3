@@ -68,9 +68,6 @@ struct EquipmentStats {
 };
 // Only actual participants cross into combat preparation, in formation order.
 struct BattleParticipant {Character character;unsigned formationPosition=0;bool rear=false;};
-struct EnemyRewardShare {
-    uint64_t xp = 0, gold = 0;
-};
 // Battle scheduling is independent of animation and input. Slots 0..3 are
 // allies and 4..7 enemies; ranks preserve the source's stable queue order.
 struct CombatClock {
@@ -118,8 +115,6 @@ struct CombatSetup {
         return {party[0].id,party[1].id,party[2].id,party[3].id};
     }
     std::array<int, 8> x{}, y{};
-    std::array<EnemyRewardShare, 4> enemyRewards{};
-    bool useFormationRewards = false;
     CombatantTraits& traitsFor(unsigned combatant){return combatantTraits.at(combatant);}
     const CombatantTraits& traitsFor(unsigned combatant) const {return combatantTraits.at(combatant);}
     uint16_t kind=0;

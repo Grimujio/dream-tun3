@@ -51,20 +51,18 @@ class PlaythroughTableTests(unittest.TestCase):
             self.assertGreaterEqual(int(row["智力"]), 0)
             self.assertIn(row["速度定位"], self.roles["roles"])
             target = int(row["目标等级"])
-            pool = int(row["编队经验池"])
-            share = int(row["经验"])
+            reward = int(row["经验"])
             self.assertEqual(target % 10, 0)
             if int(row["敌人ID"]) in special:
-                self.assertEqual((pool, share, int(row["金币"])), (0, 0, 0))
+                self.assertEqual((reward, int(row["金币"])), (0, 0))
             else:
-                self.assertLessEqual(abs(pool - 4 * share), 3)
+                self.assertGreater(reward, 0)
 
     def test_story_specials_receive_stats_without_reward_overrides(self):
         rows = {(row["playthrough"], row["id"]): row for row in self.document["enemies"]}
         for identity in (28, 29, 30, 129, 130):
             for playthrough in range(2, 6):
                 row = rows[(playthrough, identity)]
-                self.assertEqual(row["pool_xp"], 0)
                 self.assertEqual(row["xp_reward"], 0)
                 self.assertEqual(row["gold_reward"], 0)
                 for name in ("hp", "attack", "defense", "speed"):
@@ -72,12 +70,12 @@ class PlaythroughTableTests(unittest.TestCase):
 
     def test_compiled_document_is_sorted_and_has_only_runtime_columns(self):
         self.assertEqual(set(self.document), {"schema", "enemies"})
-        self.assertEqual(self.document["schema"], 2)
+        self.assertEqual(self.document["schema"], 3)
         keys = [(row["playthrough"], row["id"]) for row in self.document["enemies"]]
         self.assertEqual(keys, sorted(keys))
         self.assertEqual(set(self.document["enemies"][0]),
                          {"playthrough", "id", "hp", "attack", "defense", "intelligence", "speed",
-                          "target_level", "pool_xp", "xp_reward", "gold_reward"})
+                          "target_level", "xp_reward", "gold_reward"})
         validate_ngplus(self.document, self.enemies)
 
     def test_speed_follows_the_recommended_level_anchor(self):
@@ -181,7 +179,7 @@ class PlaythroughTableTests(unittest.TestCase):
     def test_story_special_rewards_must_remain_zero(self):
         rows = copy.deepcopy(self.rows)
         row = next(row for row in rows if row["敌人ID"] == "28")
-        row["编队经验池"] = "1"
+        row["经验"] = "1"
         with self.assertRaisesRegex(ValueError, "zero reward"):
             self.parse(rows)
 
@@ -191,25 +189,77 @@ class PlaythroughTableTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r"1\.\.4294967295"):
             self.parse(rows)
 
-    def test_experience_must_match_the_formation_pool(self):
+    def test_same_stage_rewards_are_independent(self):
         rows = copy.deepcopy(self.rows)
-        rows[0]["经验"] = "1"
-        with self.assertRaisesRegex(ValueError, "one quarter"):
-            self.parse(rows)
+        rows[0]["经验"] = "12345"
+        changed = self.parse(rows)
+        self.assertEqual(changed["enemies"][0]["xp_reward"], 12345)
+        self.assertEqual(changed["enemies"][1:], self.document["enemies"][1:])
 
-    def test_stage_pool_must_be_consistent(self):
+    def test_fixed_rewards_track_strength_and_progression(self):
+        rewards = {(row["playthrough"], row["id"]): row["xp_reward"] for row in self.document["enemies"]}
+        for enemy in self.enemies["enemies"]:
+            if enemy["category"] == "story_special":
+                continue
+            values = [rewards[cycle, enemy["id"]] for cycle in range(2, 6)]
+            self.assertTrue(all(a < b for a, b in zip(values, values[1:])), enemy["id"])
+        for cycle in range(2, 6):
+            # Same stage and speed. The eagle has less HP than the tiger, and
+            # the rebel also has more attack and defense than the tiger.
+            self.assertLess(rewards[cycle, 3], rewards[cycle, 2])
+            self.assertLess(rewards[cycle, 2], rewards[cycle, 1])
+            self.assertGreater(rewards[cycle, 126], rewards[cycle, 125])
+
+    def test_four_survivor_experience_budget(self):
+        def load(relative):
+            return json.loads((ROOT / "editable_assets" / relative).read_text(encoding="utf-8"))
+
+        requirements = load("characters/experience.json")["requirements"]
+        encounters = load("encounters/encounters.json")
+        formations = [entry["formations"] for entry in encounters["encounters"]]
+        bosses = {enemy["id"] for enemy in self.enemies["enemies"] if enemy["category"] == "boss"}
+        boss_fights = [f for group in formations for f in group if any(m["enemy"] in bosses for m in f["members"])]
+        # Approximate exploration by weighting maps by placed field encounters.
+        # This is a balance sample, not a required fight count for the player.
+        maps = load("documents/json/field.json")["maps"]
+        placements = [(len(row["objects"]), formations[encounters["map_encounters"][name]])
+                      for name, row in maps.items() if row["objects"]]
+        count = sum(n for n, _ in placements)
+        for cycle in range(2, 6):
+            rewards = {row["id"]: row["xp_reward"] for row in self.document["enemies"] if row["playthrough"] == cycle}
+
+            def share(formation):
+                return sum(rewards[m["enemy"]] for m in formation["members"]) // 4
+
+            boss_xp = sum(map(share, boss_fights))
+            field_xp = sum(n * sum(map(share, group)) / len(group) for n, group in placements) / count
+            start = 70 + (cycle - 2) * 50
+            budget = sum(requirements[start - 1:start - 1 + 50])
+            with self.subTest(cycle=cycle):
+                self.assertAlmostEqual(boss_xp / budget, 0.5, delta=0.05)
+                self.assertAlmostEqual((boss_xp + 110 * field_xp) / budget, 1.0, delta=0.08)
+
+    def test_zero_regular_xp_and_changed_gold_are_rejected(self):
         rows = copy.deepcopy(self.rows)
-        rows[0]["编队经验池"] = str(int(rows[0]["编队经验池"]) + 1)
-        with self.assertRaisesRegex(ValueError, "inconsistent pool"):
+        rows[0]["经验"] = "0"
+        with self.assertRaisesRegex(ValueError, "经验"):
             self.parse(rows)
+        document = copy.deepcopy(self.document)
+        document["enemies"][0]["gold_reward"] += 1
+        with self.assertRaisesRegex(ValueError, "playthrough-one gold"):
+            validate_ngplus(document, self.enemies)
+
+    def test_obsolete_table_is_rejected(self):
+        document = copy.deepcopy(self.document)
+        document["schema"] = 2
+        with self.assertRaisesRegex(ValueError, "schema 3"):
+            validate_ngplus(document, self.enemies)
 
     def test_target_level_must_advance_by_fifty(self):
         document = copy.deepcopy(self.document)
         for row in document["enemies"]:
             if row["id"] == 1 and row["playthrough"] == 3:
                 row["target_level"] = 140
-                row["pool_xp"] = 122280
-                row["xp_reward"] = 30570
         with self.assertRaisesRegex(ValueError, "advance by 50"):
             validate_ngplus(document, self.enemies)
 

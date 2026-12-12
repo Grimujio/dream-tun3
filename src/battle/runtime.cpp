@@ -519,14 +519,9 @@ void BattleRuntime::change(const SpellEvent& event, RecoverySource source, unsig
     view.ko(applied.target);
     state.clock.remove(applied.target);
     if(!unit.ally) {
-        if(state.useFormationRewards) {
-            const auto& reward = state.enemyRewards[applied.target - 4];
-            goldReward += reward.gold;
-            xpReward = checkedAdd(xpReward, reward.xp);
-        } else {
-            goldReward += rules.enemy(unit.enemyId).goldReward;
-            xpReward = checkedAdd(xpReward, rules.enemy(unit.enemyId).xpReward);
-        }
+        const auto& enemy = rules.enemy(unit.enemyId);
+        goldReward += enemy.goldReward;
+        xpReward = checkedAdd(xpReward, enemy.xpReward);
         unit.active = false;
     } else
         refundItem(applied.target);
