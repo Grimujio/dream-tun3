@@ -1,5 +1,4 @@
 # 当前状态
 
-- `[IN_PROGRESS]` `VIS-01` 为用户要求的 SDL3 迁移建立离线画面与时序基准，当前参考提交 `bed83cee`。先验证世界、战斗和界面，基准通过后独立推进 SDL3。
-- 白名单为 `PROJECT_STATUS.md`、`TASKS.md`、`CMakeLists.txt`、`tests/render_equivalence_tests.cpp`、`tests/fixtures/render/world.hpp`、`tests/fixtures/render/battle.hpp`、`tests/fixtures/render/menu.hpp`、`tests/fixtures/render/baseline.json`、`tools/check_render_equivalence.py`。输出只放 `build/tmp/`。同一编号内分工采样，主代理集成、复核及推送。
-- 运行 `python tools/check_format.py --base HEAD`、`git diff --check`、规则和残留检查、`cmake --build --preset windows-mingw` 与 `ctest --preset windows-mingw --output-on-failure`，检查两次重放一致且像素和帧错误会失败。
+- [DONE] VIS-01 以 bed83cee 运行时代码和正式资源建立 1,665 帧基准，两次回放一致，单像素和相邻帧错位均检出。覆盖代表性序列，其他效果改造前仍须扩展样例。
+- MinGW 全量构建通过，29 项 CTest 均通过（主线路径改为相对路径后复测，资源联接测试在沙箱外重跑）。格式、残留、依赖检查通过。
