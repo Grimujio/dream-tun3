@@ -70,6 +70,11 @@
   - `python tools/check_md_remnants.py`
   - `python tools/check_format.py --base HEAD`
 
+### - [ ] `FIX-15` 修复器按实际归队人数显示补齐结果
+- **目标**：二至五周目按编队成员统计补齐人数，已保留武将记录的离队成员也计入。重复修复完整编队时显示 0，一周目队伍不变。
+- **改动白名单**：`src/app/save_repair_core.cpp`、`src/app/save_repair.cpp`、`tests/save_repair_tests.cpp`、`TASKS.md`、`PROJECT_STATUS.md`。构建及验收产物限 `build/`，保留候选包存档。
+- **验收**：`python tools/check_format.py --base HEAD`、`python tools/check_md_remnants.py`、MinGW 编译修复器及相关测试，CTest 运行 `save_repair|party_roster|event_domain`，校验候选包与隔离启动。
+
 ## 多周目经验调整
 
 ### - [x] `NG-XP-01` 按怪物强度配置二至五周目固定击杀经验

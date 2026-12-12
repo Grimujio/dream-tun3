@@ -1,9 +1,7 @@
 # 当前状态
 
-- **状态**：`[DONE]` `NG-XP-01` 多周目固定击杀经验，代码与数值表提交 `ab4478fc`。
-- **规则**：二至五周目共 568 行，按周目和敌人 ID 固定单只奖励，360 行普通敌人、188 行 BOSS、20 行剧情特殊敌人。普通敌人按强度定价，BOSS 单独配置，剧情特殊敌人零奖励。击杀逐只累计，胜利后存活出战武将整除平分，逃走的敌人、阵亡武将及替补不计。一周目、敌人属性、金币、掉落、升级曲线与存档未改。
-- **资源**：`ngplus.csv` 删除编队经验池，编译输出 `ngplus.json` 使用 schema 3。旧资源包需与客户端一起更新。原表逐行比对及 568 条编译值核对通过。
-- **节奏估算**：每周目四人存活，各击败 41 组有奖励的 BOSS 一次，再按 701 个地图遇敌点加权抽取 110 场野战，各周目独立抽样 5,000 次。二至五周目从 70、120、170、220 级开始时，结束等级中位数分别为 120、170、220、270。BOSS 提供目标升级需求的 49.0%～50.6%。这是数值模型，实际路线、伤亡和换人会改变结果。
-- **验收**：`resource_build.py validate` 通过 1,084 项，依赖、残留、clang-format 20 增量检查通过。`windows-mingw` Release 构建通过。CTest 分组运行，27 项客户端与领域测试、1 项资源测试全部通过。资源组内 252 个 Python 用例中 251 个通过，1 个符号链接用例因系统权限跳过。五周目阶段化路线通过，共 18,402 帧，覆盖奖励与存读档，未做五次自然通关。
-- **候选包**：`build/release-check/candidate/` 已打包客户端、游戏设置、修复器和资源，校验 1,094 个文件通过。候选资源通过同一五周目路线，隐藏窗口隔离启动与消息循环检查通过，未使用真实玩家存档。
-- **本机环境**：复用本机 w64devkit，Pillow 12.1.1 和 clang-format 20.1.8 位于 `.tools/ngxp/`，UTF-8 版 Ninja 位于 `.tools/ngxp-ninja/bin/`。当前目录含中文，配置后在构建目录内将生成的 RC 图标路径和 CTest 开局路线参数改为相对路径，重新配置时可能需要重做。未改项目 CMake 配置。
+- **状态**：`[IN_PROGRESS]` `FIX-15` 修正多周目存档修复器的补齐队员人数。
+- **范围**：按实际编队统计补齐人数，覆盖已有永久记录的离队武将、缺档补员、重复修复和一周目。保留现有队伍修复逻辑和存档格式。
+- **白名单**：`src/app/save_repair_core.cpp`、`src/app/save_repair.cpp`、`tests/save_repair_tests.cpp`、`TASKS.md`、`PROJECT_STATUS.md`。产物限 `build/`，保留候选包存档。
+- **验收**：`python tools/check_format.py --base HEAD`、`python tools/check_md_remnants.py`、`cmake --build --preset windows-mingw --target tunshi_save_repair save_repair_tests party_roster_tests event_domain_tests`、`ctest --preset windows-mingw --output-on-failure -R "save_repair|party_roster|event_domain"`，更新并校验候选包修复器，隔离启动验证。
+- **本机环境**：复用本机 w64devkit、`.tools/ngxp/` 下的 clang-format 20 和 `.tools/ngxp-ninja/bin/` 下的 Ninja。构建路径含中文，重新配置后需检查构建目录内的 RC 图标路径和 CTest 开局路线参数。
