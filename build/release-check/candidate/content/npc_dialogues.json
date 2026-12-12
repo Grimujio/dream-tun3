@@ -44844,69 +44844,6 @@
         }
       }
     },
-    "交谈_讨董信使": {
-      "order": [
-        "initial"
-      ],
-      "profiles": {
-        "initial": {
-          "segments": [
-            {
-              "tokens": [
-                {
-                  "type": "authored_glyph",
-                  "value": 35752
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 33891
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 20449
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 20351
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 65306
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 21442
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 35265
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 29572
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 24503
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 20844
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 65281
-                }
-              ],
-              "end_action": "close"
-            }
-          ],
-          "continuation": {
-            "next": "主线/讨董·旧档信使/步骤000"
-          }
-        }
-      }
-    },
     "交谈_讨董白马义从": {
       "order": [
         "initial"
@@ -45037,7 +44974,8 @@
     },
     "交谈_讨董校场公孙瓒": {
       "order": [
-        "initial"
+        "initial",
+        "pending_herb"
       ],
       "profiles": {
         "initial": {
@@ -45154,6 +45092,90 @@
           ],
           "continuation": {
             "next": "主线/讨董·校场切磋/步骤000"
+          }
+        },
+        "pending_herb": {
+          "segments": [
+            {
+              "tokens": [
+                {
+                  "type": "authored_glyph",
+                  "value": 20844
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 23385
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 29906
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 65306
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 29572
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 24503
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 65292
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 37027
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 26522
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 34880
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 31070
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 26524
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 36824
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 26367
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 20320
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 30041
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 30528
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 12290
+                }
+              ],
+              "end_action": "close"
+            }
+          ],
+          "continuation": {
+            "next": "主线/讨董·补领校场赠药/检查待领"
           }
         }
       }

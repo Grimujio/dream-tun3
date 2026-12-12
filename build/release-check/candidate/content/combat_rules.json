@@ -245,7 +245,16 @@
     "band_step_percent": 5,
     "penalty_step_percent": 5,
     "min_percent": 5,
-    "max_percent": 100
+    "max_percent": 100,
+    "levels_per_band": 10,
+    "max_level_band": 9,
+    "assassination_penalty": 7
+  },
+  "enemy_effect_limits": {
+    "drain_hp": 999,
+    "drain_mp": 999,
+    "assassinate": 999,
+    "assassinate_item": 999
   },
   "poison_damage": {
     "minimum": 3,

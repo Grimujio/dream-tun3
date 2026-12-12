@@ -1,7 +1,7 @@
 {
   "schema": 6,
-  "backgrounds": [
-    {
+  "backgrounds": {
+    "0": {
       "palette": [
         0,
         4802852,
@@ -21,7 +21,7 @@
         18724
       ]
     },
-    {
+    "1": {
       "palette": [
         0,
         4802852,
@@ -41,7 +41,7 @@
         18724
       ]
     },
-    {
+    "2": {
       "palette": [
         0,
         4802852,
@@ -61,7 +61,7 @@
         18724
       ]
     },
-    {
+    "3": {
       "palette": [
         0,
         7143424,
@@ -81,7 +81,7 @@
         11964964
       ]
     },
-    {
+    "4": {
       "palette": [
         0,
         16777215,
@@ -101,7 +101,7 @@
         16711899
       ]
     },
-    {
+    "5": {
       "palette": [
         0,
         16758381,
@@ -121,7 +121,7 @@
         16711899
       ]
     },
-    {
+    "6": {
       "palette": [
         0,
         4802852,
@@ -141,7 +141,7 @@
         18724
       ]
     },
-    {
+    "7": {
       "palette": [
         0,
         14408557,
@@ -161,7 +161,7 @@
         4793344
       ]
     },
-    {
+    "8": {
       "palette": [
         0,
         16758381,
@@ -181,7 +181,7 @@
         16711899
       ]
     },
-    {
+    "9": {
       "palette": [
         0,
         16758381,
@@ -201,7 +201,7 @@
         16711899
       ]
     },
-    {
+    "10": {
       "palette": [
         0,
         16777179,
@@ -221,7 +221,7 @@
         2368512
       ]
     },
-    {
+    "11": {
       "palette": [
         0,
         4802852,
@@ -241,7 +241,7 @@
         18724
       ]
     },
-    {
+    "12": {
       "palette": [
         0,
         16758381,
@@ -261,7 +261,7 @@
         16711899
       ]
     },
-    {
+    "13": {
       "palette": [
         0,
         14408630,
@@ -281,7 +281,7 @@
         2387200
       ]
     },
-    {
+    "14": {
       "palette": [
         0,
         16777215,
@@ -301,7 +301,7 @@
         16711899
       ]
     },
-    {
+    "15": {
       "palette": [
         0,
         16758381,
@@ -321,7 +321,7 @@
         16711899
       ]
     },
-    {
+    "16": {
       "palette": [
         0,
         14408630,
@@ -341,7 +341,7 @@
         16711899
       ]
     },
-    {
+    "17": {
       "palette": [
         0,
         4802852,
@@ -361,7 +361,7 @@
         18724
       ]
     },
-    {
+    "18": {
       "palette": [
         0,
         14408630,
@@ -381,7 +381,7 @@
         4793344
       ]
     },
-    {
+    "19": {
       "palette": [
         0,
         14408557,
@@ -401,7 +401,7 @@
         4793344
       ]
     },
-    {
+    "20": {
       "palette": [
         0,
         14408630,
@@ -421,7 +421,7 @@
         2387200
       ]
     },
-    {
+    "21": {
       "palette": [
         0,
         14408630,
@@ -441,7 +441,7 @@
         2387200
       ]
     },
-    {
+    "22": {
       "palette": [
         0,
         16758381,
@@ -461,7 +461,7 @@
         16711899
       ]
     },
-    {
+    "23": {
       "palette": [
         0,
         14408630,
@@ -481,7 +481,7 @@
         2387200
       ]
     },
-    {
+    "24": {
       "palette": [
         0,
         16777179,
@@ -501,7 +501,7 @@
         2359296
       ]
     },
-    {
+    "25": {
       "palette": [
         0,
         4802852,
@@ -521,7 +521,7 @@
         18724
       ]
     },
-    {
+    "26": {
       "palette": [
         0,
         14408630,
@@ -541,7 +541,7 @@
         4793344
       ]
     },
-    {
+    "27": {
       "palette": [
         0,
         4802852,
@@ -561,7 +561,7 @@
         18724
       ]
     },
-    {
+    "28": {
       "palette": [
         0,
         14408557,
@@ -581,8 +581,7 @@
         4793344
       ]
     },
-    null,
-    {
+    "30": {
       "palette": [
         0,
         16777215,
@@ -602,7 +601,7 @@
         16711899
       ]
     },
-    {
+    "31": {
       "palette": [
         0,
         16758381,
@@ -622,7 +621,7 @@
         16711899
       ]
     },
-    {
+    "32": {
       "palette": [
         0,
         11964928,
@@ -642,7 +641,7 @@
         219
       ]
     },
-    {
+    "33": {
       "palette": [
         0,
         11974290,
@@ -662,7 +661,7 @@
         9362
       ]
     },
-    {
+    "34": {
       "palette": [
         0,
         7162112,
@@ -682,7 +681,7 @@
         2359296
       ]
     },
-    {
+    "35": {
       "palette": [
         0,
         16758381,
@@ -702,7 +701,7 @@
         16711899
       ]
     },
-    {
+    "36": {
       "palette": [
         0,
         14408630,
@@ -722,7 +721,7 @@
         2387200
       ]
     },
-    {
+    "37": {
       "palette": [
         0,
         11964928,
@@ -742,7 +741,7 @@
         219
       ]
     },
-    {
+    "38": {
       "palette": [
         0,
         11974290,
@@ -762,7 +761,7 @@
         9362
       ]
     },
-    {
+    "39": {
       "palette": [
         0,
         4802852,
@@ -782,7 +781,7 @@
         18724
       ]
     },
-    {
+    "40": {
       "palette": [
         0,
         16777215,
@@ -802,7 +801,7 @@
         16711899
       ]
     },
-    {
+    "41": {
       "palette": [
         0,
         4802852,
@@ -822,7 +821,7 @@
         18724
       ]
     },
-    {
+    "42": {
       "palette": [
         0,
         14408630,
@@ -842,7 +841,7 @@
         4793344
       ]
     },
-    {
+    "43": {
       "palette": [
         0,
         16758381,
@@ -862,7 +861,7 @@
         16711899
       ]
     },
-    {
+    "44": {
       "palette": [
         0,
         14408667,
@@ -882,7 +881,7 @@
         4802852
       ]
     },
-    {
+    "45": {
       "palette": [
         0,
         7143424,
@@ -902,7 +901,7 @@
         11964964
       ]
     },
-    {
+    "46": {
       "palette": [
         0,
         2387419,
@@ -922,7 +921,7 @@
         7162112
       ]
     },
-    {
+    "47": {
       "palette": [
         0,
         14408630,
@@ -942,7 +941,7 @@
         2387200
       ]
     },
-    {
+    "48": {
       "palette": [
         0,
         4802852,
@@ -962,7 +961,7 @@
         18724
       ]
     },
-    {
+    "49": {
       "palette": [
         0,
         14408630,
@@ -982,7 +981,7 @@
         4793344
       ]
     },
-    {
+    "50": {
       "palette": [
         0,
         14408630,
@@ -1002,7 +1001,7 @@
         2387200
       ]
     },
-    {
+    "51": {
       "palette": [
         0,
         14408630,
@@ -1022,7 +1021,7 @@
         2387200
       ]
     },
-    {
+    "52": {
       "palette": [
         0,
         2387419,
@@ -1042,7 +1041,7 @@
         7162112
       ]
     },
-    {
+    "53": {
       "palette": [
         0,
         14408630,
@@ -1062,7 +1061,7 @@
         2387200
       ]
     },
-    {
+    "54": {
       "palette": [
         0,
         4802852,
@@ -1082,7 +1081,7 @@
         18724
       ]
     },
-    {
+    "55": {
       "palette": [
         0,
         14408557,
@@ -1102,7 +1101,7 @@
         16711899
       ]
     },
-    {
+    "56": {
       "palette": [
         0,
         11974290,
@@ -1122,7 +1121,7 @@
         9362
       ]
     },
-    {
+    "57": {
       "palette": [
         0,
         2377984,
@@ -1142,7 +1141,7 @@
         2359332
       ]
     },
-    {
+    "58": {
       "palette": [
         0,
         4802852,
@@ -1162,7 +1161,7 @@
         18724
       ]
     },
-    {
+    "59": {
       "palette": [
         0,
         2387419,
@@ -1182,7 +1181,7 @@
         7162112
       ]
     },
-    {
+    "60": {
       "palette": [
         0,
         14408557,
@@ -1202,7 +1201,7 @@
         4793344
       ]
     },
-    {
+    "61": {
       "palette": [
         0,
         16777215,
@@ -1222,7 +1221,7 @@
         16711899
       ]
     },
-    {
+    "62": {
       "palette": [
         0,
         14408667,
@@ -1242,7 +1241,7 @@
         4802852
       ]
     },
-    {
+    "63": {
       "palette": [
         0,
         16758381,
@@ -1262,7 +1261,7 @@
         16711899
       ]
     },
-    {
+    "64": {
       "palette": [
         0,
         4802852,
@@ -1282,7 +1281,7 @@
         18724
       ]
     },
-    {
+    "65": {
       "palette": [
         0,
         14408557,
@@ -1302,7 +1301,7 @@
         16711899
       ]
     },
-    {
+    "66": {
       "palette": [
         0,
         14408630,
@@ -1322,7 +1321,7 @@
         2387200
       ]
     },
-    {
+    "67": {
       "palette": [
         0,
         14408630,
@@ -1342,7 +1341,7 @@
         2387200
       ]
     },
-    {
+    "68": {
       "palette": [
         0,
         14408667,
@@ -1362,7 +1361,7 @@
         4802852
       ]
     },
-    {
+    "69": {
       "palette": [
         0,
         14408630,
@@ -1382,7 +1381,7 @@
         2387200
       ]
     },
-    {
+    "70": {
       "palette": [
         0,
         14408630,
@@ -1402,7 +1401,7 @@
         2387200
       ]
     },
-    {
+    "71": {
       "palette": [
         0,
         16758381,
@@ -1422,7 +1421,7 @@
         16711899
       ]
     },
-    {
+    "72": {
       "palette": [
         0,
         14408630,
@@ -1442,7 +1441,7 @@
         2387200
       ]
     },
-    {
+    "73": {
       "palette": [
         0,
         14408630,
@@ -1462,7 +1461,7 @@
         2387200
       ]
     },
-    {
+    "74": {
       "palette": [
         0,
         14408630,
@@ -1482,7 +1481,7 @@
         2387200
       ]
     },
-    {
+    "75": {
       "palette": [
         0,
         16758381,
@@ -1502,7 +1501,7 @@
         16711899
       ]
     },
-    {
+    "76": {
       "palette": [
         0,
         14408630,
@@ -1522,7 +1521,7 @@
         2387200
       ]
     },
-    {
+    "77": {
       "palette": [
         0,
         14408630,
@@ -1542,7 +1541,7 @@
         2387200
       ]
     },
-    {
+    "78": {
       "palette": [
         0,
         14408630,
@@ -1562,7 +1561,7 @@
         2387200
       ]
     },
-    {
+    "79": {
       "palette": [
         0,
         14408630,
@@ -1582,7 +1581,7 @@
         2387200
       ]
     }
-  ],
+  },
   "enemies": {
     "1": {
       "width": 56,
@@ -3396,8 +3395,8 @@
           4
         ],
         "loop": true,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       }
     },
     {
@@ -3433,8 +3432,8 @@
           2
         ],
         "loop": true,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       }
     },
     {
@@ -3474,8 +3473,8 @@
           3
         ],
         "loop": true,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       }
     },
     {
@@ -3515,8 +3514,8 @@
           3
         ],
         "loop": true,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       }
     },
     {
@@ -3556,8 +3555,8 @@
           3
         ],
         "loop": true,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       }
     },
     {
@@ -3593,8 +3592,8 @@
           2
         ],
         "loop": true,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       }
     },
     {
@@ -3630,8 +3629,8 @@
           2
         ],
         "loop": true,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       }
     },
     {
@@ -3667,8 +3666,8 @@
           2
         ],
         "loop": true,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       }
     }
   ],
@@ -3719,8 +3718,8 @@
         ],
         "signals": [],
         "loop": true,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       },
       {
         "frames": [
@@ -3731,8 +3730,8 @@
         ],
         "signals": [],
         "loop": true,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       },
       {
         "frames": [
@@ -3751,8 +3750,8 @@
         ],
         "signals": [],
         "loop": true,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       },
       {
         "frames": [
@@ -3771,8 +3770,8 @@
         ],
         "signals": [],
         "loop": true,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       },
       {
         "frames": [
@@ -3783,8 +3782,8 @@
         ],
         "signals": [],
         "loop": true,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       }
     ],
     "orbit_sine": [
@@ -6262,8 +6261,8 @@
       ],
       "signals": [],
       "loop": false,
-      "blink_from": -1,
-      "clear_on_stop": false
+      "clear_on_stop": false,
+      "blink_from": -1
     },
     "exit_animation": {
       "frames": [
@@ -6294,8 +6293,8 @@
       ],
       "signals": [],
       "loop": false,
-      "blink_from": -1,
-      "clear_on_stop": true
+      "clear_on_stop": true,
+      "blink_from": -1
     },
     "mote_animation": {
       "frames": [
@@ -6314,8 +6313,8 @@
       ],
       "signals": [],
       "loop": true,
-      "blink_from": -1,
-      "clear_on_stop": false
+      "clear_on_stop": false,
+      "blink_from": -1
     },
     "placements": [
       [
@@ -6566,8 +6565,8 @@
         ],
         "signals": [],
         "loop": true,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -6736,8 +6735,8 @@
         ],
         "signals": [],
         "loop": true,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -6906,8 +6905,8 @@
         ],
         "signals": [],
         "loop": true,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -7080,8 +7079,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -7196,8 +7195,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -7312,8 +7311,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -7411,8 +7410,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -7510,8 +7509,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -7609,8 +7608,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -7708,8 +7707,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -7807,8 +7806,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -7918,8 +7917,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -8050,8 +8049,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -8174,8 +8173,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": 5,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": 5
       },
       "placements": [
         [
@@ -8272,8 +8271,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": 5,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": 5
       },
       "placements": [
         [
@@ -8362,8 +8361,8 @@
         ],
         "signals": [],
         "loop": true,
-        "blink_from": 1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": 1
       },
       "placements": [
         [
@@ -8439,8 +8438,8 @@
         ],
         "signals": [],
         "loop": true,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       },
       "mode": 0,
       "orbit_frames": [
@@ -8519,8 +8518,8 @@
         ],
         "signals": [],
         "loop": true,
-        "blink_from": 1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": 1
       },
       "placements": [
         [
@@ -8596,8 +8595,8 @@
         ],
         "signals": [],
         "loop": true,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       },
       "mode": 1,
       "orbit_frames": [
@@ -8676,8 +8675,8 @@
         ],
         "signals": [],
         "loop": true,
-        "blink_from": 1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": 1
       },
       "placements": [
         [
@@ -8753,8 +8752,8 @@
         ],
         "signals": [],
         "loop": true,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       },
       "mode": 0,
       "orbit_frames": [
@@ -8833,8 +8832,8 @@
         ],
         "signals": [],
         "loop": true,
-        "blink_from": 1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": 1
       },
       "placements": [
         [
@@ -8910,8 +8909,8 @@
         ],
         "signals": [],
         "loop": true,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       },
       "mode": 1,
       "orbit_frames": [
@@ -9018,8 +9017,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": 9,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": 9
       },
       "placements": [
         [
@@ -9141,8 +9140,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -9428,8 +9427,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": 37,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": 37
       },
       "placements": [
         [
@@ -9543,8 +9542,8 @@
         ],
         "signals": [],
         "loop": true,
-        "blink_from": 1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": 1
       },
       "placements": [
         [
@@ -9620,8 +9619,8 @@
         ],
         "signals": [],
         "loop": true,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       },
       "mode": 0,
       "orbit_frames": [
@@ -9700,8 +9699,8 @@
         ],
         "signals": [],
         "loop": true,
-        "blink_from": 1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": 1
       },
       "placements": [
         [
@@ -9777,8 +9776,8 @@
         ],
         "signals": [],
         "loop": true,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       },
       "mode": 1,
       "orbit_frames": [
@@ -9861,8 +9860,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -10199,8 +10198,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -10394,8 +10393,8 @@
           ],
           "signals": [],
           "loop": false,
-          "blink_from": -1,
-          "clear_on_stop": true
+          "clear_on_stop": true,
+          "blink_from": -1
         },
         {
           "frames": [
@@ -10598,8 +10597,8 @@
           ],
           "signals": [],
           "loop": false,
-          "blink_from": -1,
-          "clear_on_stop": true
+          "clear_on_stop": true,
+          "blink_from": -1
         }
       ],
       "drift_when_blink": false,
@@ -10676,8 +10675,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -10814,8 +10813,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -10894,8 +10893,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -11198,8 +11197,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -11314,8 +11313,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -11493,8 +11492,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -11609,8 +11608,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -11854,8 +11853,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -12020,8 +12019,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -12191,8 +12190,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -12357,8 +12356,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -12550,8 +12549,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": 6,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": 6
       },
       "placements": [
         [
@@ -12630,8 +12629,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": 6,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": 6
       },
       "placements": [
         [
@@ -12726,8 +12725,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -12835,8 +12834,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -12926,7 +12925,7 @@
         [
           0,
           0,
-          28,
+          284,
           0,
           0,
           1
@@ -12934,7 +12933,7 @@
         [
           0,
           0,
-          29,
+          285,
           1,
           2,
           10
@@ -12942,7 +12941,7 @@
         [
           6,
           0,
-          31,
+          287,
           1,
           0,
           15
@@ -12950,7 +12949,7 @@
         [
           -4,
           0,
-          30,
+          286,
           0,
           2,
           22
@@ -13425,8 +13424,8 @@
         ],
         "signals": [],
         "loop": true,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -13472,8 +13471,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "black_background": [
         255,
@@ -13535,8 +13534,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -13656,8 +13655,8 @@
         ],
         "signals": [],
         "loop": true,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -13703,8 +13702,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "black_background": [
         255,
@@ -13766,8 +13765,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": 4,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": 4
       },
       "placements": [
         [
@@ -13851,7 +13850,7 @@
           -8,
           23,
           6,
-          3,
+          259,
           1
         ],
         [
@@ -13859,7 +13858,7 @@
           -8,
           32,
           6,
-          3,
+          259,
           6
         ],
         [
@@ -13867,7 +13866,7 @@
           -8,
           36,
           7,
-          3,
+          259,
           12
         ],
         [
@@ -13875,7 +13874,7 @@
           -8,
           71,
           6,
-          3,
+          259,
           16
         ],
         [
@@ -13883,7 +13882,7 @@
           -8,
           55,
           5,
-          3,
+          259,
           1
         ],
         [
@@ -13891,7 +13890,7 @@
           -8,
           39,
           7,
-          3,
+          259,
           6
         ],
         [
@@ -13899,7 +13898,7 @@
           -8,
           71,
           6,
-          3,
+          259,
           12
         ],
         [
@@ -13907,7 +13906,7 @@
           -8,
           48,
           8,
-          3,
+          259,
           16
         ],
         [
@@ -13915,7 +13914,7 @@
           -8,
           54,
           6,
-          3,
+          259,
           7
         ],
         [
@@ -13923,7 +13922,7 @@
           -8,
           34,
           6,
-          3,
+          259,
           14
         ],
         [
@@ -13931,7 +13930,7 @@
           -8,
           68,
           7,
-          3,
+          259,
           9
         ],
         [
@@ -13939,7 +13938,7 @@
           -8,
           31,
           6,
-          3,
+          259,
           13
         ],
         [
@@ -13947,7 +13946,7 @@
           -8,
           50,
           8,
-          3,
+          259,
           11
         ],
         [
@@ -13955,7 +13954,7 @@
           -8,
           7,
           7,
-          3,
+          259,
           8
         ],
         [
@@ -13963,7 +13962,7 @@
           -8,
           32,
           2,
-          2,
+          258,
           2
         ],
         [
@@ -13971,7 +13970,7 @@
           -8,
           39,
           2,
-          2,
+          258,
           6
         ],
         [
@@ -13979,7 +13978,7 @@
           -8,
           23,
           3,
-          2,
+          258,
           5
         ],
         [
@@ -13987,7 +13986,7 @@
           -8,
           55,
           3,
-          2,
+          258,
           9
         ],
         [
@@ -13995,7 +13994,7 @@
           -8,
           19,
           4,
-          2,
+          258,
           8
         ],
         [
@@ -14003,7 +14002,7 @@
           -8,
           20,
           4,
-          2,
+          258,
           10
         ],
         [
@@ -14011,7 +14010,7 @@
           -8,
           22,
           5,
-          2,
+          258,
           10
         ],
         [
@@ -14019,7 +14018,7 @@
           -8,
           17,
           2,
-          2,
+          258,
           7
         ],
         [
@@ -14027,7 +14026,7 @@
           -8,
           28,
           4,
-          2,
+          258,
           8
         ],
         [
@@ -14035,7 +14034,7 @@
           -8,
           32,
           1,
-          2,
+          258,
           12
         ],
         [
@@ -14043,7 +14042,7 @@
           8,
           64,
           1,
-          1,
+          257,
           3
         ],
         [
@@ -14051,7 +14050,7 @@
           32,
           84,
           4,
-          1,
+          257,
           7
         ],
         [
@@ -14059,7 +14058,7 @@
           64,
           80,
           3,
-          1,
+          257,
           14
         ],
         [
@@ -14067,7 +14066,7 @@
           80,
           39,
           1,
-          1,
+          257,
           6
         ],
         [
@@ -14075,7 +14074,7 @@
           104,
           96,
           2,
-          1,
+          257,
           16
         ],
         [
@@ -14083,7 +14082,7 @@
           -8,
           48,
           3,
-          1,
+          257,
           15
         ]
       ],
@@ -14159,6 +14158,14 @@
       ]
     },
     "54": {
+      "stage_frames": [
+        267,
+        268,
+        271,
+        272,
+        273,
+        274
+      ],
       "family": "alternating_volley",
       "palette": [
         16777215,
@@ -14200,8 +14207,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -14274,8 +14281,8 @@
           ],
           "signals": [],
           "loop": false,
-          "blink_from": -1,
-          "clear_on_stop": false
+          "clear_on_stop": false,
+          "blink_from": -1
         },
         {
           "frames": [
@@ -14334,8 +14341,8 @@
           ],
           "signals": [],
           "loop": false,
-          "blink_from": -1,
-          "clear_on_stop": false
+          "clear_on_stop": false,
+          "blink_from": -1
         }
       ],
       "black_background": [
@@ -14354,17 +14361,17 @@
         0,
         0,
         0
-      ],
-      "code_frames": [
+      ]
+    },
+    "56": {
+      "stage_frames": [
         267,
         268,
         271,
         272,
         273,
         274
-      ]
-    },
-    "56": {
+      ],
       "family": "alternating_volley",
       "palette": [
         16777215,
@@ -14406,8 +14413,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -14500,8 +14507,8 @@
           ],
           "signals": [],
           "loop": false,
-          "blink_from": -1,
-          "clear_on_stop": false
+          "clear_on_stop": false,
+          "blink_from": -1
         },
         {
           "frames": [
@@ -14560,8 +14567,8 @@
           ],
           "signals": [],
           "loop": false,
-          "blink_from": -1,
-          "clear_on_stop": false
+          "clear_on_stop": false,
+          "blink_from": -1
         }
       ],
       "black_background": [
@@ -14580,17 +14587,12 @@
         0,
         0,
         0
-      ],
-      "code_frames": [
-        267,
-        268,
-        271,
-        272,
-        273,
-        274
       ]
     },
     "57": {
+      "stage_frames": [
+        265
+      ],
       "family": "wind_field",
       "palette": [
         16777215,
@@ -14632,8 +14634,8 @@
         ],
         "signals": [],
         "loop": true,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -14748,9 +14750,6 @@
           88,
           16
         ]
-      ],
-      "code_frames": [
-        265
       ]
     },
     "59": {
@@ -14795,8 +14794,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -14966,8 +14965,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -15168,8 +15167,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -15310,6 +15309,9 @@
       ]
     },
     "67": {
+      "stage_frames": [
+        493
+      ],
       "family": "ice_veil",
       "palette": [
         0,
@@ -15343,8 +15345,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -15472,8 +15474,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "bright_colors": [
         16777215,
@@ -15535,12 +15537,12 @@
         -1,
         -2,
         -1
-      ],
-      "code_frames": [
-        493
       ]
     },
     "68": {
+      "stage_frames": [
+        500
+      ],
       "family": "row_storm",
       "palette": [
         14408448,
@@ -15582,8 +15584,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -16121,8 +16123,8 @@
           ],
           "signals": [],
           "loop": false,
-          "blink_from": -1,
-          "clear_on_stop": true
+          "clear_on_stop": true,
+          "blink_from": -1
         },
         {
           "frames": [
@@ -16189,8 +16191,8 @@
           ],
           "signals": [],
           "loop": false,
-          "blink_from": -1,
-          "clear_on_stop": true
+          "clear_on_stop": true,
+          "blink_from": -1
         },
         {
           "frames": [
@@ -16257,8 +16259,8 @@
           ],
           "signals": [],
           "loop": false,
-          "blink_from": -1,
-          "clear_on_stop": true
+          "clear_on_stop": true,
+          "blink_from": -1
         },
         {
           "frames": [
@@ -16325,8 +16327,8 @@
           ],
           "signals": [],
           "loop": false,
-          "blink_from": -1,
-          "clear_on_stop": true
+          "clear_on_stop": true,
+          "blink_from": -1
         }
       ],
       "row_deltas": [
@@ -16348,12 +16350,12 @@
         -4,
         -4,
         -4
-      ],
-      "code_frames": [
-        500
       ]
     },
     "69": {
+      "stage_frames": [
+        509
+      ],
       "family": "sky_figure",
       "palette": [
         0,
@@ -16395,59 +16397,79 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
           104,
           136,
-          510
+          510,
+          511,
+          512
         ],
         [
           232,
           136,
-          510
+          510,
+          511,
+          512
         ],
         [
           152,
           128,
-          513
+          513,
+          514,
+          515
         ],
         [
           16,
           128,
-          513
+          513,
+          514,
+          515
         ],
         [
           120,
           104,
-          510
+          510,
+          511,
+          512
         ],
         [
           192,
           96,
-          513
+          513,
+          514,
+          515
         ],
         [
           72,
           96,
-          513
+          513,
+          514,
+          515
         ],
         [
           216,
           88,
-          513
+          513,
+          514,
+          515
         ],
         [
           160,
           80,
-          510
+          510,
+          511,
+          512
         ],
         [
           32,
           72,
-          510
+          510,
+          511,
+          512
         ]
       ],
       "sound": 134,
@@ -16555,12 +16577,14 @@
         33,
         33,
         33
-      ],
-      "code_frames": [
-        509
       ]
     },
     "70": {
+      "stage_frames": [
+        516,
+        517,
+        518
+      ],
       "family": "monk_scene",
       "palette": [
         0,
@@ -16602,8 +16626,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -16912,12 +16936,7 @@
         "repeats": false,
         "removes": true,
         "blink_from": 20
-      },
-      "code_frames": [
-        516,
-        517,
-        518
-      ]
+      }
     },
     "71": {
       "family": "wind_portrait",
@@ -17353,8 +17372,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": 1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": 1
       },
       "placements": [
         [
@@ -17599,6 +17618,9 @@
       }
     },
     "72": {
+      "stage_frames": [
+        525
+      ],
       "family": "ice_queen",
       "palette": [
         0,
@@ -17640,8 +17662,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -17795,9 +17817,6 @@
         16777215,
         16777215,
         16777215
-      ],
-      "code_frames": [
-        525
       ]
     },
     "73": {
@@ -17842,8 +17861,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -18115,6 +18134,11 @@
       ]
     },
     "74": {
+      "stage_frames": [
+        478,
+        479,
+        480
+      ],
       "family": "sword_servant",
       "palette": [
         0,
@@ -18164,8 +18188,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -18285,11 +18309,6 @@
         16777215,
         16777215,
         16777215
-      ],
-      "code_frames": [
-        478,
-        479,
-        480
       ]
     },
     "79": {
@@ -18326,8 +18345,8 @@
         ],
         "signals": [],
         "loop": true,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       },
       "placements": [],
       "sound": 85,
@@ -18349,8 +18368,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "black_background": [
         0,
@@ -18404,8 +18423,8 @@
         ],
         "signals": [],
         "loop": true,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -18448,8 +18467,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "aura_animation": {
         "frames": [
@@ -18484,8 +18503,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "black_background": [
         0,
@@ -18535,8 +18554,8 @@
         ],
         "signals": [],
         "loop": true,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -18580,8 +18599,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "black_background": [
         0,
@@ -18602,6 +18621,10 @@
       ]
     },
     "82": {
+      "stage_frames": [
+        381,
+        382
+      ],
       "family": "sweeping_rider",
       "palette": [
         0,
@@ -18643,8 +18666,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -18704,13 +18727,12 @@
         16767744,
         16749056,
         14371108
-      ],
-      "code_frames": [
-        381,
-        382
       ]
     },
     "83": {
+      "stage_frames": [
+        394
+      ],
       "family": "rising_shower",
       "palette": [
         16777215,
@@ -18752,8 +18774,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -18907,8 +18929,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "impact_sound": 137,
       "black_background": [
@@ -19327,9 +19349,6 @@
           16,
           80
         ]
-      ],
-      "code_frames": [
-        394
       ]
     },
     "84": {
@@ -19374,8 +19393,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -19522,8 +19541,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -19567,6 +19586,9 @@
       ]
     },
     "86": {
+      "stage_frames": [
+        464
+      ],
       "family": "seven_orbs",
       "palette": [
         16777215,
@@ -19596,8 +19618,8 @@
         ],
         "signals": [],
         "loop": true,
-        "blink_from": -1,
-        "clear_on_stop": false
+        "clear_on_stop": false,
+        "blink_from": -1
       },
       "placements": [
         [
@@ -19665,8 +19687,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": -1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": -1
       },
       "black_background": [
         0,
@@ -19714,9 +19736,6 @@
           -8,
           -8
         ]
-      ],
-      "code_frames": [
-        464
       ]
     }
   },
@@ -19771,8 +19790,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": 1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": 1
       },
       "frame": 542,
       "placements": [
@@ -19888,8 +19907,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": 1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": 1
       },
       "frame": 542,
       "placements": [
@@ -20005,8 +20024,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": 1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": 1
       },
       "frame": 542,
       "placements": [
@@ -20122,8 +20141,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": 1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": 1
       },
       "frame": 542,
       "placements": [
@@ -20239,8 +20258,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": 1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": 1
       },
       "frame": 542,
       "placements": [
@@ -20356,8 +20375,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": 1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": 1
       },
       "frame": 542,
       "placements": [
@@ -20473,8 +20492,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": 1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": 1
       },
       "frame": 542,
       "placements": [
@@ -20590,8 +20609,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": 1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": 1
       },
       "frame": 542,
       "placements": [
@@ -20707,8 +20726,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": 1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": 1
       },
       "frame": 542,
       "placements": [
@@ -20824,8 +20843,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": 1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": 1
       },
       "frame": 542,
       "placements": [
@@ -20941,8 +20960,8 @@
         ],
         "signals": [],
         "loop": false,
-        "blink_from": 1,
-        "clear_on_stop": true
+        "clear_on_stop": true,
+        "blink_from": 1
       },
       "frame": 542,
       "placements": [

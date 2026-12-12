@@ -429,20 +429,7 @@
       ]
     },
     "771": {
-      "actors": [
-        {
-          "name": "讨董信使",
-          "graphic": 8,
-          "position": [
-            160,
-            128
-          ],
-          "facing": "south",
-          "conversation": "交谈_讨董信使",
-          "visible": true,
-          "layout": "standard"
-        }
-      ]
+      "actors": []
     },
     "772": {
       "actors": [

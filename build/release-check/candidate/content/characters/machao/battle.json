@@ -573,7 +573,7 @@
       ],
       "signals": [],
       "loop": true,
-      "terminal": 255,
+      "clear_on_stop": false,
       "blink_from": -1
     },
     "charged": {
@@ -601,7 +601,7 @@
       ],
       "signals": [],
       "loop": false,
-      "terminal": 249,
+      "clear_on_stop": false,
       "blink_from": -1
     },
     "flare": {
@@ -653,7 +653,7 @@
       ],
       "signals": [],
       "loop": false,
-      "terminal": 249,
+      "clear_on_stop": false,
       "blink_from": -1
     },
     "attack": {
@@ -684,7 +684,7 @@
         5
       ],
       "loop": false,
-      "terminal": 249,
+      "clear_on_stop": false,
       "blink_from": -1
     },
     "retreat": {
@@ -708,7 +708,7 @@
       ],
       "signals": [],
       "loop": true,
-      "terminal": 255,
+      "clear_on_stop": false,
       "blink_from": -1
     },
     "cast_walk": {
@@ -732,7 +732,7 @@
       ],
       "signals": [],
       "loop": true,
-      "terminal": 255,
+      "clear_on_stop": false,
       "blink_from": -1
     },
     "cast": {
@@ -744,7 +744,7 @@
       ],
       "signals": [],
       "loop": true,
-      "terminal": 255,
+      "clear_on_stop": false,
       "blink_from": -1
     },
     "standing": {
@@ -756,7 +756,7 @@
       ],
       "signals": [],
       "loop": false,
-      "terminal": 249
+      "clear_on_stop": false
     },
     "hurt": {
       "frames": [
@@ -771,7 +771,7 @@
       ],
       "signals": [],
       "loop": true,
-      "terminal": 255,
+      "clear_on_stop": false,
       "blink_from": -1
     },
     "ko": {
@@ -783,7 +783,7 @@
       ],
       "signals": [],
       "loop": true,
-      "terminal": 255,
+      "clear_on_stop": false,
       "blink_from": -1
     },
     "guard": {
@@ -795,7 +795,7 @@
       ],
       "signals": [],
       "loop": true,
-      "terminal": 255,
+      "clear_on_stop": false,
       "blink_from": -1
     },
     "victory": {
@@ -807,7 +807,7 @@
       ],
       "signals": [],
       "loop": true,
-      "terminal": 255,
+      "clear_on_stop": false,
       "blink_from": -1
     },
     "attack_sound": 167
@@ -830,7 +830,7 @@
         2
       ],
       "loop": true,
-      "terminal": 255,
+      "clear_on_stop": false,
       "blink_from": -1
     }
   },
