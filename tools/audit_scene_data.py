@@ -1,12 +1,14 @@
 """Compare versioned scene containers, with removal of fixed-slot initializers.
 
-The compiler publishes one TTSC container per scene. The historical
+Compare reconstructed entries including shared bodies. The historical
 party_init.bin artifact is replaced by named scene declarations, not imported.
 This audit does not establish the correctness of those named declarations.
 """
 import argparse
 import datetime
 import json
+import hashlib
+import re
 from pathlib import Path
 
 from audit_data_equivalence import digest, source_fingerprint
@@ -14,6 +16,19 @@ from resource_pipeline import decompress_resource
 
 ARTIFACTS = {"scene.ttsc"}
 REMOVED = "party_init.bin"
+
+
+def scene_bytes(path):
+    data = decompress_resource(path.read_bytes())
+    if data[:6] != b'TTSC\x03\x00':
+        return data
+    if data[:8] != b'TTSC\x03\x00\x52\x00' or not re.fullmatch(b'[0-9a-f]{64}', data[18:]):
+        raise ValueError(f'Invalid scene entry {path}')
+    key = data[18:].decode('ascii')
+    body = decompress_resource((path.parents[2] / 'scene_bodies' / (key + '.ttsc')).read_bytes())
+    if hashlib.sha256(body).hexdigest() != key or body[12:22] != bytes(10):
+        raise ValueError(f'Invalid scene body {key}')
+    return body[:12] + data[8:18] + body[22:]
 
 
 def compare_scenes(reference, current):
@@ -27,13 +42,13 @@ def compare_scenes(reference, current):
             scenes.append(entry)
             continue
         left_names, right_names = {p.name for p in left.iterdir()}, {p.name for p in right.iterdir()}
-        if left_names != ARTIFACTS | {REMOVED} or right_names != ARTIFACTS:
+        if left_names - {REMOVED} != ARTIFACTS or right_names != ARTIFACTS:
             failures.append({"scene": name, "error": "Unexpected scene artifact set",
                              "reference": sorted(left_names), "current": sorted(right_names)})
-        for filename in sorted(ARTIFACTS | {REMOVED}):
+        for filename in sorted(ARTIFACTS | (left_names & {REMOVED})):
             a, b = left / filename, right / filename
-            a_bytes = decompress_resource(a.read_bytes()) if a.is_file() else None
-            b_bytes = decompress_resource(b.read_bytes()) if b.is_file() else None
+            a_bytes = scene_bytes(a) if a.is_file() else None
+            b_bytes = scene_bytes(b) if b.is_file() else None
             row = {"file": filename, "reference_sha256": digest(a_bytes) if a_bytes is not None else None,
                    "current_sha256": digest(b_bytes) if b_bytes is not None else None,
                    "reference_bytes": len(a_bytes) if a_bytes is not None else None,

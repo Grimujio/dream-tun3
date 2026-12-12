@@ -3,6 +3,7 @@
 #include "tt/core/resource_bundle.hpp"
 #include "tt/core/validated_json.hpp"
 #include <algorithm>
+#include <climits>
 #include <stdexcept>
 
 namespace tt {
@@ -17,8 +18,8 @@ CharacterGrowthCurve decodeGrowth(const Json& raw){
     const auto shape=shapes.find(raw.at("shape").get<std::string>());
     if(shape==shapes.end())throw std::runtime_error("Unknown character growth shape");
     result.shape=shape->second;
-    result.middleLevel=raw.at("middle_level");
-    result.tailStartLevel=raw.at("tail_start_level");
+    result.middleLevel = json_checks::positive(raw.at("middle_level"), UINT64_MAX - 1);
+    result.tailStartLevel = json_checks::positive(raw.at("tail_start_level"), UINT64_MAX);
     result.tailWidth=raw.at("tail_width");
     const auto& stats=raw.at("stats");
     for(size_t i=0;i<result.stats.size();++i){
@@ -31,23 +32,32 @@ CharacterGrowthCurve decodeGrowth(const Json& raw){
         stat.growthAfterFifteen=row.at("growth_after_15");stat.growthAfterMiddle=row.at("growth_after_middle");
         stat.growthAfterTail=row.at("growth_after_tail");
     }
-    if(!result.middleLevel||result.tailStartLevel<result.middleLevel||!json_checks::positive(stats.at("hp").at("level_1"),UINT64_MAX))
+    if(result.middleLevel <= 15 || result.tailStartLevel <= result.middleLevel ||
+       !json_checks::positive(stats.at("hp").at("level_1"), UINT64_MAX))
         throw std::runtime_error("Invalid character growth definition");
     return result;
 }
 CharacterDefinition decode(const Json& raw,const Json& entry){
     if(raw.at("schema")!=3)throw std::runtime_error("Unsupported character definition schema");
     CharacterDefinition result;
-    result.id=entry.at("id");
-    result.worldActorId=entry.at("world_actor_id");
-    result.battleActorId=entry.at("battle_actor_id");
+    result.id = unsigned(json_checks::positive(entry.at("id"), UINT32_MAX));
+    result.worldActorId = unsigned(json_checks::positive(entry.at("world_actor_id"), UINT32_MAX));
+    result.battleActorId = unsigned(json_checks::positive(entry.at("battle_actor_id"), UINT32_MAX));
     result.presentation=entry.at("presentation");
     result.weaponTypes=raw.at("weapon_types").get<std::vector<std::string>>();
     auto& character=result.initial;
     const auto& initial=raw.at("initial");
-    character.id=uint8_t(result.id);character.level=initial.at("level");
-    character.equipment=initial.at("equipment_ids").get<decltype(character.equipment)>();
-    character.tactics=initial.at("tactic_slots").get<decltype(character.tactics)>();
+    character.id = result.id;
+    character.level = initial.at("level");
+    const auto readIds = [](const Json& source, auto& ids, uint64_t maximum) {
+        if(!source.is_array() || source.size() != ids.size())
+            throw std::runtime_error("Invalid initial character identity list");
+        for(size_t i = 0; i < ids.size(); ++i)
+            ids[i] = static_cast<typename std::decay_t<decltype(ids)>::value_type>(
+                json_checks::bounded(source.at(i), maximum));
+    };
+    readIds(initial.at("equipment_ids"), character.equipment, UINT16_MAX);
+    readIds(initial.at("tactic_slots"), character.tactics, UINT32_MAX);
     result.growth=decodeGrowth(raw.at("growth"));
     if(raw.contains("derived_growth")) {
         const auto& refs = raw.at("derived_growth");
@@ -58,11 +68,28 @@ CharacterDefinition decode(const Json& raw,const Json& entry){
         parsed.zhaoYun = refs.at("zhaoyun").get<std::string>();
         result.growthReferences = std::move(parsed);
     }
-    for(const auto& row:raw.at("special_progression"))
-        result.specialProgression.push_back({row.at("level_upper_bound"),row.at("skill")});
-    for(const auto& row:raw.at("special_notifications"))
-        result.skillNotices.push_back({row.at("level"),row.at("special_name_index")});
-    for(const auto& skill:raw.at("excluded_skills"))result.excludedSkills.push_back(skill);
+    const auto& progression = raw.at("special_progression");
+    if(!progression.is_array() || progression.empty())
+        throw std::runtime_error("Missing character special progression");
+    uint64_t previous = 0;
+    for(const auto& row : progression) {
+        const auto upper = json_checks::positive(row.at("level_upper_bound"), UINT64_MAX);
+        if(upper <= previous) throw std::runtime_error("Character special progression levels out of order");
+        result.specialProgression.push_back({ upper, unsigned(json_checks::bounded(row.at("skill"), UINT_MAX)) });
+        previous = upper;
+    }
+    const auto& notices = raw.at("special_notifications");
+    if(!notices.is_array()) throw std::runtime_error("Invalid character special notices");
+    previous = 0;
+    for(const auto& row : notices) {
+        const auto level = json_checks::positive(row.at("level"), UINT64_MAX);
+        if(level <= previous) throw std::runtime_error("Character special notice levels out of order");
+        result.skillNotices.push_back(
+            { level, unsigned(json_checks::bounded(row.at("special_name_index"), UINT_MAX)) });
+        previous = level;
+    }
+    for(const auto& skill : raw.at("excluded_skills"))
+        result.excludedSkills.push_back(unsigned(json_checks::bounded(skill, UINT32_MAX)));
     for(const auto& row:raw.at("traits")){
         const auto id=json_checks::positive(row.at("id"),UINT16_MAX);
         const auto level=json_checks::positive(row.at("min_level"),UINT64_MAX);
@@ -112,9 +139,10 @@ CharacterCatalog::CharacterCatalog(std::vector<CharacterDefinition> source,Chara
     :experienceCurve(std::move(experience)){
     for(auto& definition:source){
         const auto id=definition.id;
-        worldActors.emplace(definition.worldActorId,id);
-        battleActors.emplace(definition.battleActorId,id);
-        definitions.emplace(id,std::move(definition));
+        if(!worldActors.emplace(definition.worldActorId, id).second ||
+           !battleActors.emplace(definition.battleActorId, id).second ||
+           !definitions.emplace(id, std::move(definition)).second)
+            throw std::runtime_error("Duplicate character identity or actor binding");
     }
 }
 

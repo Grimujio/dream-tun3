@@ -39,7 +39,7 @@ struct BattleInterfaceLayout {
     TileCells<9> divider{};
     std::array<uint32_t, 16> partyNames{};
     std::array<uint16_t, 8> partyTiles{};
-    std::array<uint32_t, 429> enemyNames{};
+    std::map<unsigned, std::array<uint32_t, 3>> enemyNames;
     std::array<uint16_t, 12> enemyTiles{};
     std::array<uint32_t, 30> commandFonts{};
     std::array<int, 12> commandXy{};

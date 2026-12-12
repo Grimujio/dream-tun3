@@ -153,7 +153,7 @@ void BattleOverlays::Icon::step(unsigned frame,const IconClip& clip){
     if(frame!=source){
         source=frame;
         index=0;
-        ticks = uint8_t(clip.frames.front().ticks);
+        ticks = clip.frames.front().ticks;
         stopped=false;
     }
     if(stopped||--ticks)return;
@@ -163,7 +163,7 @@ void BattleOverlays::Icon::step(unsigned frame,const IconClip& clip){
         return;
     }
     index=next<clip.frames.size()?next:0;
-    ticks = uint8_t(clip.frames[index].ticks);
+    ticks = clip.frames[index].ticks;
 }
 
 void BattleOverlays::stepIcon(unsigned slot,unsigned source){

@@ -2,13 +2,27 @@
 #include "tt/rules/combat.hpp"
 #include "tt/core/content.hpp"
 #include <limits>
+#include <optional>
 #include <memory>
 #include <map>
+#include <set>
 #include <string>
 
 namespace tt {
 using GoldBalance = uint64_t;
 constexpr GoldBalance goldHeadroom(GoldBalance balance) { return std::numeric_limits<GoldBalance>::max() - balance; }
+
+struct GoldTransfer {
+    enum class Direction { Debit, Credit };
+    Direction direction = Direction::Debit;
+    GoldBalance amount = 0;
+    static GoldTransfer debit(GoldBalance amount) { return { Direction::Debit, amount }; }
+    static GoldTransfer credit(GoldBalance amount) { return { Direction::Credit, amount }; }
+};
+inline std::optional<GoldBalance> tradeTotal(GoldBalance price, unsigned quantity) {
+    if(quantity && price > std::numeric_limits<GoldBalance>::max() / quantity) return std::nullopt;
+    return price * quantity;
+}
 
 struct ItemStack {uint16_t id=0;uint8_t quantity=0;};
 struct ItemAmount {
@@ -19,7 +33,8 @@ struct ItemAmount {
 struct ItemUseEffect {
     enum class Kind {Restore,IncreaseMaximum};
     Kind kind=Kind::Restore;
-    unsigned hp=0,mp=0,maxHp=0,maxMp=0;
+    uint32_t hp = 0, mp = 0;
+    uint64_t maxHp = 0, maxMp = 0;
     bool allTargets=false;
     bool fullHp = false, fullMp = false;
 };
@@ -34,7 +49,8 @@ enum class RewardClaimResult {
 };
 struct Reward {
     RewardKind kind=RewardKind::Item;
-    unsigned id=0,amount=0;
+    unsigned id = 0;
+    GoldBalance amount = 0;
 };
 Reward decodeReward(const Json& value);
 enum class ItemType : uint8_t {
@@ -43,9 +59,10 @@ enum class ItemType : uint8_t {
 struct ItemDefinition {
     unsigned id=0;
     ItemType type=ItemType::Medicine;
-    unsigned price=0;
-    std::optional<unsigned> sellPrice;
-    int attack=0,defense=0,intelligence=0,speed=0;
+    GoldBalance price = 0;
+    std::optional<GoldBalance> sellPrice;
+    uint32_t attack = 0, defense = 0;
+    int32_t intelligence = 0, speed = 0;
     unsigned hitRate = 0, criticalRate = 0, atbRatePercent = 0;
     ItemUseEffect use;
     bool sellable() const {return sellPrice.has_value();}
@@ -134,7 +151,7 @@ public:
     InventoryResult removeForSale(InventoryEntryReference entry,unsigned quantity);
     // Costs are removed before checking room for products. Failure changes nothing.
     InventoryResult transact(const std::vector<ItemAmount>& costs, const std::vector<ItemAmount>& products,
-                             int64_t goldChange, GoldBalance& gold);
+                             GoldTransfer goldChange, GoldBalance& gold);
     std::optional<ItemReservation> reserve(unsigned slot);
     void release(ItemReservation reservation);
     void spend(ItemReservation reservation);
@@ -168,7 +185,7 @@ private:
     uint64_t bagGeneration=0;
     std::array<ItemStack,254> bag{};
     std::array<uint8_t,36> keys{};
-    std::vector<uint32_t> collected;
+    std::set<std::string> collected;
     std::map<uint64_t,unsigned> reservations;
     uint64_t nextReservation=1;
     friend struct InventoryCatalog;

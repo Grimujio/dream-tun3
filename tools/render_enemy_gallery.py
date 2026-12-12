@@ -7,7 +7,6 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 from battle_art import enemy_images
-from glyph_text import glyph_cells
 from resource_pipeline import ROOT, read_json
 
 
@@ -16,7 +15,6 @@ class EnemyGallery:
         documents = source / "documents" / "json"
         self.art = read_json(documents / "battle_art.json")
         battle_ui = read_json(documents / "interface.json")["battle"]
-        name_cells = glyph_cells(battle_ui["enemy_names"], {}, 'interface.json/battle/enemy_names')
         enemies_doc = read_json(source / "enemies" / "enemies.json")
         self.experience = {row["id"]: row["xp_reward"] for row in enemies_doc["enemies"]}
         self.bosses = {row["id"] for row in enemies_doc["enemies"] if "first_win" in row}
@@ -27,10 +25,7 @@ class EnemyGallery:
             eid = int(identity)
             self.images[eid] = image
             self.filenames[eid] = filename
-        self.names = {}
-        for identity in self.enemies:
-            cells = name_cells[identity * 3:identity * 3 + 3]
-            self.names[identity] = "".join(chr(cell) for cell in cells if cell).strip()
+        self.names = {int(identity): name.strip() for identity, name in battle_ui["enemy_names"].items()}
 
     def render(self, identity, scale=1):
         image = self.images.get(identity)

@@ -20,21 +20,21 @@ Reward decodeReward(const Json& value){
     else if(kind=="cash"){
         result.kind=RewardKind::Cash;
         json_checks::fields(value,{"kind","amount"});
-        result.amount=unsigned(json_checks::positive(value.at("amount"),9999999));
+        result.amount = json_checks::positive(value.at("amount"), UINT64_MAX);
         return result;
     }
     else if(kind=="key")result.kind=RewardKind::Key;
     else throw std::runtime_error("Unknown reward kind: "+kind);
     json_checks::fields(value,{"kind","id"});
-    result.id=unsigned(json_checks::bounded(value.at("id"),65535));
-    if(result.kind==RewardKind::Tactic&&result.id>=256)throw std::runtime_error("Reward tactic identity out of range");
+    result.id = unsigned(json_checks::positive(value.at("id"), result.kind == RewardKind::Tactic ? UINT32_MAX : 65535));
     if(result.kind==RewardKind::Key&&(!result.id||result.id>9))throw std::runtime_error("Reward key identity out of range");
     return result;
 }
 
 struct InventoryCatalog {
     struct Treasure {
-        unsigned cell, index;
+        unsigned cell;
+        std::string id;
         std::optional<std::pair<int, int>> position;
         Reward reward;
     };
@@ -44,7 +44,6 @@ struct InventoryCatalog {
     std::map<unsigned,FieldTacticEffect> fieldTactics;
     std::set<unsigned> learnableTactics;
     std::map<unsigned,std::vector<Treasure>> treasures;
-    unsigned collectionGroups = 0;
 };
 
 std::shared_ptr<const InventoryCatalog> Content::inventoryCatalog() const {
@@ -52,9 +51,7 @@ std::shared_ptr<const InventoryCatalog> Content::inventoryCatalog() const {
     if(!inventoryCache) inventoryCache = std::make_shared<const InventoryCatalog>(*this);
     return inventoryCache;
 }
-Inventory::Inventory(const Content& content) : catalog(content.inventoryCatalog()) {
-    collected.assign(catalog->collectionGroups, 0);
-}
+Inventory::Inventory(const Content& content) : catalog(content.inventoryCatalog()) { collected.clear(); }
 const std::map<unsigned,ItemDefinition>& Inventory::items() const {return catalog->items;}
 const ItemDefinition* Inventory::itemDefinition(unsigned item) const {
     const auto found=items().find(item);
@@ -81,33 +78,36 @@ InventoryCatalog::InventoryCatalog(const Content& content):combat(content.combat
         ItemDefinition definition;
         definition.id=id;
         definition.type=typeIt->second;
-        definition.price=unsigned(json_checks::bounded(row.at("price"),9999999));
+        definition.price = json_checks::bounded(row.at("price"), UINT64_MAX);
         const auto& sellPrice=row.at("sell_price");
-        if(!sellPrice.is_null())definition.sellPrice=unsigned(json_checks::bounded(sellPrice,9999999));
+        if(!sellPrice.is_null()) definition.sellPrice = json_checks::bounded(sellPrice, UINT64_MAX);
         if(definition.isEquipment()){
-            definition.attack=row.at("attack").get<int>();
-            definition.defense=row.at("defense").get<int>();
-            definition.intelligence=row.at("intelligence").get<int>();
-            definition.speed=row.at("speed").get<int>();
-            definition.hitRate=row.at("hit_rate").get<unsigned>();
-            definition.criticalRate=row.at("critical_rate").get<unsigned>();
-            definition.atbRatePercent = row.at("atb_rate_percent").get<unsigned>();
+            const auto& gear = combat->equipmentItem(id);
+            definition.attack = gear.attack;
+            definition.defense = gear.defense;
+            definition.intelligence = gear.intelligence;
+            definition.speed = gear.speed;
+            definition.hitRate = gear.hitRate;
+            definition.criticalRate = gear.criticalRate;
+            definition.atbRatePercent = gear.atbRatePercent;
         }else if(row.contains("use")){
             const auto& use=row.at("use");
             const auto& kind=use.at("kind").get_ref<const std::string&>();
             if(kind=="restore"){
                 definition.use.kind=ItemUseEffect::Kind::Restore;
-                definition.use.hp=use.value("hp",0u);
-                definition.use.mp=use.value("mp",0u);
+                definition.use.hp = uint32_t(json_checks::bounded(use.value("hp", Json(0)), UINT32_MAX));
+                definition.use.mp = uint32_t(json_checks::bounded(use.value("mp", Json(0)), UINT32_MAX));
                 definition.use.fullHp = use.value("full_hp", false);
                 definition.use.fullMp = use.value("full_mp", false);
+                if((definition.use.hp && definition.use.fullHp) || (definition.use.mp && definition.use.fullMp))
+                    throw std::runtime_error("Fixed and full field restoration are mutually exclusive");
                 definition.use.allTargets=use.at("all_targets").get<bool>();
                 if(!definition.use.hp && !definition.use.mp && !definition.use.fullHp && !definition.use.fullMp)
                     throw std::runtime_error("Restoration item has no effect amount");
             }else if(kind=="increase_maximum"){
                 definition.use.kind=ItemUseEffect::Kind::IncreaseMaximum;
-                definition.use.maxHp=use.value("max_hp",0u);
-                definition.use.maxMp=use.value("max_mp",0u);
+                definition.use.maxHp = json_checks::bounded(use.value("max_hp", Json(0)), UINT64_MAX);
+                definition.use.maxMp = json_checks::bounded(use.value("max_mp", Json(0)), UINT64_MAX);
                 definition.use.allTargets=false;
                 if(!definition.use.maxHp&&!definition.use.maxMp)
                     throw std::runtime_error("Maximum increase item has no effect amount");
@@ -120,7 +120,7 @@ InventoryCatalog::InventoryCatalog(const Content& content):combat(content.combat
     const auto& skillsDoc=resources.json("skills.json");
     if(skillsDoc.at("schema")!=1)throw std::runtime_error("Invalid skills resource schema");
     for(const auto& row:skillsDoc.at("skills")){
-        const unsigned id=unsigned(json_checks::bounded(row.at("id"),255));
+        const unsigned id = unsigned(json_checks::positive(row.at("id"), UINT32_MAX));
         if(row.at("learnable").get<bool>())learnableTactics.insert(id);
         if(row.at("category").get_ref<const std::string&>()=="field_heal"){
             FieldTacticEffect effect{row.at("power").get<unsigned>(),row.at("mp_cost").get<unsigned>(),row.at("all_targets").get<bool>()};
@@ -129,12 +129,14 @@ InventoryCatalog::InventoryCatalog(const Content& content):combat(content.combat
     }
     const auto& definitions = resources.json("inventory.json");
     if(definitions.at("schema") != 6) throw std::runtime_error("Invalid inventory resource schema");
-    unsigned treasureIndex = 0;
+    std::set<std::string> uniqueIds;
     for(const auto& object:definitions.at("treasures").at("objects")){
         // A chest without a world position is collected through a story event.
         InventoryCatalog::Treasure treasure;
         treasure.cell = unsigned(json_checks::bounded(object.at("cell"), 65535));
-        treasure.index = treasureIndex++;
+        treasure.id = object.at("id").get<std::string>();
+        if(treasure.id.empty() || !uniqueIds.insert(treasure.id).second)
+            throw std::runtime_error("Invalid treasure save identity");
         if(object.contains("x") || object.contains("y")) {
             if(!object.contains("x") || !object.contains("y"))
                 throw std::runtime_error("Treasure position needs both coordinates");
@@ -143,7 +145,6 @@ InventoryCatalog::InventoryCatalog(const Content& content):combat(content.combat
         treasure.reward = decodeReward(object.at("reward"));
         treasures[object.at("map").get<unsigned>()].push_back(std::move(treasure));
     }
-    collectionGroups = (treasureIndex + 31) / 32;
 }
 unsigned Inventory::quantity(unsigned item) const {unsigned count=0;for(const auto& stack:bag)if(stack.id==item)count+=stack.quantity;return count;}
 std::vector<InventoryEntryView> Inventory::entries() const {
@@ -216,16 +217,15 @@ InventoryResult Inventory::removeForSale(InventoryEntryReference reference,unsig
     return InventoryResult::Success;
 }
 InventoryResult Inventory::transact(const std::vector<ItemAmount>& costs, const std::vector<ItemAmount>& products,
-                                    int64_t goldChange, GoldBalance& gold) {
+                                    GoldTransfer goldChange, GoldBalance& gold) {
     if(!reservations.empty())return InventoryResult::Reserved;
     auto balance = gold;
-    if(goldChange < 0) {
-        // Negating INT64_MIN directly would overflow.
-        const auto debit = uint64_t(-(goldChange + 1)) + 1;
+    if(goldChange.direction == GoldTransfer::Direction::Debit) {
+        const auto debit = goldChange.amount;
         if(debit > balance) return InventoryResult::InsufficientGold;
         balance -= debit;
     } else {
-        const auto credit = uint64_t(goldChange);
+        const auto credit = goldChange.amount;
         if(credit > goldHeadroom(balance)) return InventoryResult::GoldLimit;
         balance += credit;
     }
@@ -326,7 +326,7 @@ const FieldTacticEffect* Inventory::fieldTactic(unsigned skill) const {
 void Inventory::reset(){
     bag.fill({});
     keys.fill(0);
-    collected.assign(catalog->collectionGroups, 0);
+    collected.clear();
     reservations.clear();
     nextReservation = 1;
     ++bagGeneration;
@@ -343,8 +343,7 @@ std::vector<WorldTreasure> Inventory::worldTreasures(unsigned map) const {
     const auto found=catalog->treasures.find(map);
     if(found==catalog->treasures.end())return result;
     for(const auto& entry:found->second)
-        result.push_back({ entry.cell, entry.position, bool(collected[entry.index / 32] & (1u << (entry.index % 32))),
-                           entry.reward });
+        result.push_back({ entry.cell, entry.position, collected.count(entry.id) != 0, entry.reward });
     return result;
 }
 std::vector<KeyItemView> Inventory::keyItems() const {
@@ -358,7 +357,7 @@ bool Inventory::collectWorldTreasure(unsigned map,unsigned cell){
     if(found==catalog->treasures.end())return false;
     for(const auto& entry:found->second){
         if(entry.cell!=cell)continue;
-        collected[entry.index / 32] |= 1u << (entry.index % 32);
+        collected.insert(entry.id);
         return true;
     }
     return false;
@@ -417,17 +416,25 @@ bool Inventory::use(unsigned slot,const std::vector<Character*>& targets){
         }
     }else{
         auto* target=targets.front();
-        const auto maxHp=checkedAdd(target->maxHp,effect.maxHp);
-        const auto maxMp=checkedAdd(target->maxMp,effect.maxMp);
-        const auto bonusHp=checkedAdd(target->bonusHp,effect.maxHp);
-        const auto bonusMp=checkedAdd(target->bonusMp,effect.maxMp);
-        target->maxHp=maxHp;target->maxMp=maxMp;
-        target->bonusHp=bonusHp;target->bonusMp=bonusMp;
+        try {
+            const auto maxHp = checkedAdd(target->maxHp, effect.maxHp);
+            const auto maxMp = checkedAdd(target->maxMp, effect.maxMp);
+            const auto bonusHp = checkedAdd(target->bonusHp, effect.maxHp);
+            const auto bonusMp = checkedAdd(target->bonusMp, effect.maxMp);
+            target->maxHp = maxHp;
+            target->maxMp = maxMp;
+            target->bonusHp = bonusHp;
+            target->bonusMp = bonusMp;
+        } catch(const std::overflow_error&) { return false; }
     }
     consume(slot);return true;
 }
 bool Inventory::use(unsigned slot,Character& character){return use(slot,{&character});}
-Json Inventory::snapshot() const {Json stacks=Json::array();for(const auto& stack:bag)stacks.push_back({stack.id,stack.quantity});return {{"bag",stacks},{"keys",keys},{"collected",collected}};}
+Json Inventory::snapshot() const {
+    Json stacks = Json::array();
+    for(const auto& stack : bag) stacks.push_back({ stack.id, stack.quantity });
+    return { { "bag", stacks }, { "keys", keys }, { "collected_ids", collected } };
+}
 bool Inventory::useTactic(Character& caster,unsigned skill,const std::vector<Character*>& targets){
     const auto effect=fieldTactic(skill);
     if(!effect||targets.empty()||targets.size()>4||std::find(caster.tactics.begin(),caster.tactics.end(),skill)==caster.tactics.end())return false;
@@ -442,24 +449,28 @@ bool Inventory::useTactic(Character& caster,unsigned skill,const std::vector<Cha
     caster.mp-=cost;return true;
 }
 void Inventory::restore(const Json& j){
-    json_checks::requiredFields(j, { "bag", "keys", "collected" });
+    json_checks::requiredFields(j, { "bag", "keys", "collected_ids" });
     if(!reservations.empty())throw std::runtime_error("Cannot restore inventory with reserved items");
     auto read=[](const Json& v,uint64_t max){if(!v.is_number_integer()||(!v.is_number_unsigned()&&v.get<int64_t>()<0)||v.get<uint64_t>()>max)throw std::runtime_error("Invalid inventory save number");return v.get<uint64_t>();};
     if(j.at("bag").size() != 254 || j.at("keys").size() != 36)
         throw std::runtime_error("Inventory save shape mismatch");
     std::array<ItemStack, 254> loaded{};
     std::array<uint8_t, 36> loadedKeys{};
-    std::vector<uint32_t> loadedFlags(catalog->collectionGroups, 0);
+    std::set<std::string> loadedFlags;
     for(unsigned i=0;i<254;++i){const auto& value=j.at("bag").at(i);if(value.size()!=2)throw std::runtime_error("Invalid item stack");loaded[i]={uint16_t(read(value.at(0),65535)),uint8_t(read(value.at(1),99))};if(loaded[i].id&&!items().count(loaded[i].id))throw std::runtime_error("Item stack outside definition directory");if(bool(loaded[i].id)!=bool(loaded[i].quantity))throw std::runtime_error("Empty item stack identity mismatch");}
     for(unsigned i=0;i<36;++i)loadedKeys[i]=uint8_t(read(j.at("keys").at(i),255));
-    const auto& savedCollected = j.at("collected");
-    if(savedCollected.size() != catalog->collectionGroups) throw std::runtime_error("Inventory save shape mismatch");
-    for(unsigned i = 0; i < catalog->collectionGroups; ++i)
-        loadedFlags[i] = uint32_t(read(savedCollected.at(i), 0xffffffff));
+    const auto& ids = j.at("collected_ids");
+    if(!ids.is_array() || j.contains("collected")) throw std::runtime_error("Invalid treasure collection");
+    // Keep IDs absent from this content pack so a temporarily removed chest cannot pay twice.
+    for(const auto& value : ids) {
+        const auto& id = value.get_ref<const std::string&>();
+        if(id.empty() || id.size() > 400 || !loadedFlags.insert(id).second)
+            throw std::runtime_error("Invalid collected treasure identity");
+    }
     bag=loaded;keys=loadedKeys;collected=loadedFlags;++bagGeneration;
 }
 void Inventory::restoreCarry(const Json& carried) {
     restore(carried);
-    collected.assign(catalog->collectionGroups, 0);
+    collected.clear();
 }
 }

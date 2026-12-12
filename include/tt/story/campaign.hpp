@@ -13,7 +13,7 @@ class BuildingSystem;
 class Campaign {
 public:
     struct Checkpoint {
-        std::map<std::string, unsigned> variables;
+        std::map<std::string, uint64_t> variables;
         std::set<std::string> consumedTriggers;
         bool operator==(const Checkpoint& other) const {
             return variables == other.variables && consumedTriggers == other.consumedTriggers;
@@ -37,9 +37,9 @@ public:
     void reset();
     bool matches(const Condition& condition, const PartyRoster& party, const Inventory& inventory,
                  const BuildingSystem* buildings = nullptr) const;
-    unsigned variable(const std::string& key) const { return variables.at(key); }
-    void setVariable(const std::string& key, unsigned value);
-    void incrementVariable(const std::string& key, unsigned amount);
+    uint64_t variable(const std::string& key) const { return variables.at(key); }
+    void setVariable(const std::string& key, uint64_t value);
+    void incrementVariable(const std::string& key, uint64_t amount);
     bool triggerConsumed(const std::string& name) const { return consumedTriggers.count(name) != 0; }
     bool mapFlag(const std::string& name) const;
     bool setMapFlag(const std::string& name, bool enabled);
@@ -66,17 +66,17 @@ public:
         }
         return *this;
     }
-    const std::map<std::string, unsigned>& variablesForObservation() const { return variables; }
+    const std::map<std::string, uint64_t>& variablesForObservation() const { return variables; }
     const std::set<std::string>& consumedTriggersForObservation() const { return consumedTriggers; }
     const std::map<std::string, std::string>& conversationStagesForObservation() const { return conversationStages; }
     const std::map<unsigned, std::set<std::string>>& npcVisibilityForObservation() const { return mapNpcVisibility; }
     bool matches(const Condition& condition, const PartyRoster& party, const Inventory& inventory,
                  const BuildingSystem* buildings, unsigned depth) const;
-    unsigned variableForMatch(const std::string& key) const { return variables.at(key); }
+    uint64_t variableForMatch(const std::string& key) const { return variables.at(key); }
 
 private:
     const StoryCatalog& story;
-    std::map<std::string, unsigned> variables;
+    std::map<std::string, uint64_t> variables;
     std::set<std::string> consumedTriggers;
     std::vector<uint64_t> mapFlagWords;
     std::map<std::string, std::string> conversationStages;

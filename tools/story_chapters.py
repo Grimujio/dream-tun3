@@ -7,7 +7,7 @@ from story_schema import fields, name
 
 
 MANIFEST = 'story/campaign.json'
-TABLES = ('characters', 'npcs', 'maps', 'events', 'dialogues', 'state', 'items', 'conditions',
+TABLES = ('characters', 'npcs', 'events', 'dialogues', 'state', 'items', 'conditions',
           'scene_actors', 'battles', 'rewards', 'regions', 'npc_placements', 'resources',
           'conversations', 'entries', 'symbols')
 SINGLE = ('actors', 'start', 'world')
@@ -59,7 +59,7 @@ def load_chapters(source):
             chapter_packages[chapter] = package
             if package not in namespaces:
                 namespaces[package] = {'package': package, 'events': {}, 'dialogues': {},
-                                       'characters': {}, 'maps': {}, 'triggers': []}
+                                       'characters': {}, 'triggers': []}
                 locations[package] = path
             namespace = namespaces[package]
             for table in TABLES:

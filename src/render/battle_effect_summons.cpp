@@ -140,7 +140,7 @@ bool BattleView::EffectInstance::stepSummonEffect(const CombatSetup& setup, uint
             p.x = 256;
             p.y = 16;
             p.depth = 144;
-            p.frame = 525;
+            p.frame = effect.stageFrames.at(0);
             p.delay = 1 + i * 7;
             p.hidden = true;
         }
@@ -202,7 +202,7 @@ bool BattleView::EffectInstance::stepSummonEffect(const CombatSetup& setup, uint
             partyHidden[i] = false;
         }
         auto colors = std::vector<uint32_t>(effectBasePalette.begin() + 16, effectBasePalette.begin() + 48);
-        const auto& bgPal = view.battleBackgrounds.at(setup.kind).palette;
+        const auto& bgPal = view.art->backgrounds().at(setup.kind).palette;
         for(unsigned i = 0; i < 16; ++i) colors[i] = bgPal[i];
         colors.insert(colors.end(), view.partyBasePalette.begin(), view.partyBasePalette.end());
         paletteFade.begin(16, colors, 8, 8);
@@ -227,7 +227,7 @@ bool BattleView::EffectInstance::stepSummonEffect(const CombatSetup& setup, uint
         p.x = 144;
         p.y = 104;
         p.depth = 144;
-        p.frame = 518;
+        p.frame = effect.stageFrames.at(2);
         lineReveal.begin(96, 16);
         skillStage = SkillStage::MonkReveal;
         return true;
@@ -247,7 +247,7 @@ bool BattleView::EffectInstance::stepSummonEffect(const CombatSetup& setup, uint
         p.x = 144;
         p.y = 56;
         p.depth = 144;
-        p.frame = 516;
+        p.frame = effect.stageFrames.at(0);
         p.period = 24;
         p.countdown = 24;
         targetShake.begin(view.defaultTargetShake, uint8_t(6));
@@ -269,7 +269,7 @@ bool BattleView::EffectInstance::stepSummonEffect(const CombatSetup& setup, uint
             particle.x = place.at(0);
             particle.y = 0;
             particle.depth = particle.originY = place.at(1);
-            particle.frame = 517;
+            particle.frame = effect.stageFrames.at(1);
             particle.delay = place.at(2);
             particle.countdown = place.at(3);
             particle.hidden = true;

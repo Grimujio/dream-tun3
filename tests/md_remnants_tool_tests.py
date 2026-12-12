@@ -105,7 +105,7 @@ class MdRemnantsToolTests(unittest.TestCase):
                              check_md_remnants.BASELINES[metric] + 1, metric)
 
     def test_cln03_tooling_migrations_are_zero_baseline(self):
-        for line in ('region = map_id // 256', 'REGION = MAP_ID // 256'):
+        for line in ('region = map_id // 256', 'REGION = MAP_ID // 256', 'region = map_id >> 8'):
             metrics = set(check_md_remnants._tool_line_metrics(line))
             self.assertIn('tools_rom_map_division', metrics, line)
         for line in ('if key == "map-2868": pass', 'if name.endswith("-gate-door"): pass'):
@@ -162,13 +162,29 @@ class MdRemnantsToolTests(unittest.TestCase):
             'src/story/dialogue.cpp', '// The original layout is documented above.'))
         self.assertNotIn('original_error_strings', lowercase)
 
-    def test_render_battle_json_is_a_zero_baseline(self):
-        for relative in ('src/render/battle_view.cpp', 'include/tt/render/battle_view.hpp'):
-            metrics = set(check_md_remnants._source_line_metrics(relative, 'Json definitions;'))
-            self.assertIn('render_battle_json', metrics, relative)
-        outside = set(check_md_remnants._source_line_metrics('src/render/world_view.cpp', 'Json definitions;'))
-        self.assertNotIn('render_battle_json', outside)
-        self.assertEqual(check_md_remnants.BASELINES['render_battle_json'], 0)
+    def test_all_render_views_use_decoded_data_after_renames(self):
+        for relative in ('src/render/encounter.cpp', 'include/tt/render/battle_view.hpp', 'src/render/world_view.cpp',
+                         'src/render/interface_new.cpp'):
+            for line in ('Json definitions;', 'const auto rows = resources.jsonDocument("interface.json");'):
+                metrics = set(check_md_remnants._source_line_metrics(relative, line))
+                self.assertIn('render_runtime_json', metrics, relative)
+        outside = set(check_md_remnants._source_line_metrics('src/content/sprite_bank.cpp', 'Json definitions;'))
+        self.assertNotIn('render_runtime_json', outside)
+        self.assertEqual(check_md_remnants.BASELINES['render_runtime_json'], 0)
+
+    def test_repeated_render_truncation_reports_each_source_line(self):
+        line = 'int depth = uint16_t(y + height);'
+        found = [('src/render/coordinates.cpp', 42, line), ('src/render/coordinates.cpp', 43, line),
+                 ('src/render/renamed.cpp', 43, line)]
+        with patch.object(check_md_remnants, '_source_lines', return_value=iter(found)):
+            findings = check_md_remnants.Findings()
+            check_md_remnants._collect_sources(findings)
+        metric = 'render_position_or_time_truncation'
+        self.assertEqual(findings.locations(metric),
+                         ['src/render/coordinates.cpp:42', 'src/render/coordinates.cpp:43',
+                          'src/render/renamed.cpp:43'])
+        _, failures, _ = check_md_remnants.evaluate(findings)
+        self.assertEqual([row['metric'] for row in failures], [metric])
 
     def test_world_ui_scene_json_is_zero_outside_the_codecs(self):
         for relative in ('src/world/actors.cpp', 'src/world/input.cpp', 'src/ui/shop_model.cpp',
@@ -183,21 +199,64 @@ class MdRemnantsToolTests(unittest.TestCase):
         self.assertNotIn('runtime_world_ui_json', outside)
         self.assertEqual(check_md_remnants.BASELINES['runtime_world_ui_json'], 0)
 
-    def test_cln05_window_origin_and_battle_masks_are_zero(self):
+    def test_cln05_window_origin_and_position_masks_are_zero(self):
         for line in ('WINDOW_ORIGIN = 128', 'WINDOW_ORIGIN=128'):
             metrics = set(check_md_remnants._tool_line_metrics(line))
             self.assertIn('tools_window_origin', metrics, line)
         untouched = set(check_md_remnants._tool_line_metrics('origin = 128'))
         self.assertNotIn('tools_window_origin', untouched)
-        for relative in ('src/render/battle_effect_impacts.cpp', 'src/render/battle_view.cpp',
-                         'include/tt/render/battle_overlays.hpp'):
-            metrics = set(check_md_remnants._source_line_metrics(relative, 'depth = (box[3] & 255);'))
-            self.assertIn('battle_render_8bit_mask', metrics, relative)
-        outside = set(check_md_remnants._source_line_metrics('src/render/world_view.cpp',
-                                                             'depth = (box[3] & 255);'))
-        self.assertNotIn('battle_render_8bit_mask', outside)
+        for relative in ('src/render/impacts.cpp', 'src/render/battle_view.cpp',
+                         'include/tt/render/overlays.hpp', 'src/render/world_view.cpp',
+                         'src/render/interface_view.cpp'):
+            for line in ('depth = (box[3] & 255);', 'x = static_cast<uint8_t>(x + offset);'):
+                metrics = set(check_md_remnants._source_line_metrics(relative, line))
+                self.assertIn('render_position_or_time_truncation', metrics, relative)
+        for line in ('const auto red = (color >> 16) & 255;', 'shade = (rgba >> 24) & 0xffu;',
+                     'sprite = images[(animationFrame & 255u) / 2];', '// Old x = x & 255;'):
+            metrics = set(check_md_remnants._source_line_metrics('src/render/world_view.cpp', line))
+            self.assertNotIn('render_position_or_time_truncation', metrics, line)
         self.assertEqual(check_md_remnants.BASELINES['tools_window_origin'], 0)
-        self.assertEqual(check_md_remnants.BASELINES['battle_render_8bit_mask'], 0)
+        self.assertEqual(check_md_remnants.BASELINES['render_position_or_time_truncation'], 0)
+
+    def test_average_intermediate_is_checked_before_and_after_division(self):
+        for line in ('average = (average + target.level) & 255;',
+                     'if (((levelSum / count) & 0xffu) > target.level) escape();',
+                     'uint8_t levelSum = 0;', 'const auto average = uint8_t(totalLevels / count);',
+                     'average = (average + target.level) % 65536u;'):
+            metrics = set(check_md_remnants._source_line_metrics('src/rules/retreat.cpp', line))
+            self.assertIn('arithmetic_intermediate_truncation', metrics, line)
+        for line in ('average += level / count; remainder += level % count;',
+                     'const unsigned checksum = sum & 255;', 'const auto remainder = frame % 256;',
+                     'uint16_t total = checksum & 65535;'):
+            metrics = set(check_md_remnants._source_line_metrics('src/rules/retreat.cpp', line))
+            self.assertNotIn('arithmetic_intermediate_truncation', metrics, line)
+
+    def test_region_and_ability_cannot_be_inferred_from_an_identity(self):
+        for line in ('return mapId >> 8;', 'const auto region = map.id / 0x100U;'):
+            metrics = set(check_md_remnants._source_line_metrics('src/world/session.cpp', line))
+            self.assertIn('rom_map_div_256', metrics, line)
+        for line in ('return (skill <= 5) && cost <= mp;', 'const auto effectBand = enemy.id / 10;'):
+            metrics = set(check_md_remnants._source_line_metrics('src/rules/commands.cpp', line))
+            self.assertIn('ability_by_numeric_identity', metrics, line)
+        for line in ('return scenes.regionOf(mapId);', 'return skill < skills.size();',
+                     'return inventory.fieldTactic(skill) != nullptr;'):
+            metrics = set(check_md_remnants._source_line_metrics('src/rules/commands.cpp', line))
+            self.assertFalse({'rom_map_div_256', 'ability_by_numeric_identity'} & metrics, line)
+
+    def test_numeric_boundary_must_match_across_checked_layers(self):
+        contract = ('duration', ('rules.hpp', r'maxDuration = (\w+);'), ('compiler.py', r'MAX_DURATION = (\w+)'))
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root/'rules.hpp').write_text('unsigned maxDuration = UINT16_MAX;', encoding='utf-8')
+            (root/'compiler.py').write_text('MAX_DURATION = 65_535', encoding='utf-8')
+            findings = check_md_remnants.Findings()
+            check_md_remnants._numeric_range(findings, root, contract)
+            self.assertEqual(findings.count('cross_layer_numeric_range'), 0)
+            (root/'compiler.py').write_text('MAX_DURATION = 255', encoding='utf-8')
+            check_md_remnants._numeric_range(findings, root, contract)
+            _, failures, _ = check_md_remnants.evaluate(findings)
+            self.assertEqual([failure['metric'] for failure in failures], ['cross_layer_numeric_range'])
+            self.assertIn('rules.hpp:1 (UINT16_MAX) differs from compiler.py:1 (255)', failures[0]['locations'][0])
 
     def test_cln06_packed_tiles_and_scene_intermediates_are_zero(self):
         for line in ('codec = "packed4bpp"', 'blocks = read("blocks.bin")', 'layout = read("layout.bin")',

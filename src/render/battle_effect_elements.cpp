@@ -108,7 +108,7 @@ bool BattleView::EffectInstance::stepElementEffect(const CombatSetup& setup, uin
             p.x = 224;
             p.y = -52;
             p.depth = 144;
-            p.frame = 500;
+            p.frame = effect.stageFrames.at(0);
             const auto& path = effect.trajectories.at(i ? 1 : 0);
             EffectPath::Clip clip{ path.steps, path.repeats, path.removes, path.blinkFrom };
             p.path.begin(std::move(clip), 2, 2, uint8_t(1 + i * 10), true, false);
@@ -260,7 +260,7 @@ bool BattleView::EffectInstance::stepElementEffect(const CombatSetup& setup, uin
                 p.x = place.at(0);
                 p.depth = p.originY = place.at(1);
                 p.y = 16;
-                p.frame = 493;
+                p.frame = effect.stageFrames.at(0);
                 p.delay = place.at(2);
                 p.hidden = true;
             }
@@ -326,7 +326,7 @@ bool BattleView::EffectInstance::stepElementEffect(const CombatSetup& setup, uin
                 p.y = p.originY = place.at(1);
                 p.period = place.at(2);
                 p.countdown = place.at(3);
-                p.frame = 256 + place.at(4);
+                p.frame = place.at(4);
                 p.delay = place.at(5);
                 p.depth = 224;
                 p.hidden = true;
@@ -341,16 +341,16 @@ bool BattleView::EffectInstance::stepElementEffect(const CombatSetup& setup, uin
                 }
                 unsigned delta = p.period + p.motion;
                 p.motion = delta & 15;
-                p.x = uint16_t(p.x + (delta >> 4));
-                if(p.x < 256) {
-                    p.y = uint16_t(p.y + p.countdown);
-                    if(p.y < 144) continue;
+                p.x = moveEffectCoordinate(p.x, delta >> 4);
+                if(p.x >= 0 && p.x < 256) {
+                    p.y = moveEffectCoordinate(p.y, p.countdown);
+                    if(p.y >= 0 && p.y < 144) continue;
                 }
                 p.delay = (raster & 15) + 1;
                 p.hidden = true;
                 const auto& offset = effect.resetOffsets.at(p.delay);
-                p.x = uint16_t(p.originX + offset.at(0));
-                p.y = uint16_t(p.originY + offset.at(1));
+                p.x = moveEffectCoordinate(p.originX, offset.at(0));
+                p.y = moveEffectCoordinate(p.originY, offset.at(1));
             }
     }
     if(skillStage == SkillStage::SnowDarken) {
@@ -391,7 +391,7 @@ bool BattleView::EffectInstance::stepElementEffect(const CombatSetup& setup, uin
             p.frame = first.frame;
             p.ticks = first.ticks;
         }
-        for(unsigned i = 20; i < effectTicks; ++i) particles[i].frame = 0x109;
+        for(unsigned i = 20; i < effectTicks; ++i) particles[i].frame = effect.stageFrames.at(0);
         skillStage = SkillStage::WindTravel;
     } else if(skillStage == SkillStage::WindTravel || skillStage == SkillStage::WindHold) {
         for(unsigned i = 0; i < 20; ++i) {

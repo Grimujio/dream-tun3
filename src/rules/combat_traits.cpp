@@ -84,7 +84,9 @@ void forEachTriggerWithId(CombatSetup& state,const CombatCatalog& catalog,Combat
         if(sourceAction&&activation.lastSourceAction==sourceAction)continue;
         if(definition.maxUses&&activation.uses>=definition.maxUses)continue;
         // Cooldown counts from the first recorded activation, not from frame zero.
-        if(definition.cooldownSteps&&activation.uses&&elapsed<activation.lastActivation+definition.cooldownSteps)continue;
+        if(definition.cooldownSteps && activation.uses &&
+           elapsed - unsigned(activation.lastActivation) < definition.cooldownSteps)
+            continue;
         const auto& unit=state.units[slot];
         if(definition.ownerHpBelowPercent){
             const uint64_t maximum=unit.ally?state.party[slot].maxHp:(unit.maxHp?unit.maxHp:catalog.enemy(unit.enemyId).hp);
@@ -95,7 +97,7 @@ void forEachTriggerWithId(CombatSetup& state,const CombatCatalog& catalog,Combat
                             uint32_t(definition.effect))*hashStep+slot;
         const auto probability=chance(definition);
         if(!probability||(probability<100&&random.traitChanceIndex(rollKey)>=probability))continue;
-        activation.uses++;
+        if(activation.uses != UINT32_MAX) ++activation.uses;
         activation.lastActivation=elapsed;
         if(sourceAction)activation.lastSourceAction=sourceAction;
         apply(ready.traitId,definition);
@@ -117,11 +119,15 @@ void addAttackModifier(DamageModifiers& modifiers,const TraitEffect& definition)
         modifiers.pierceAttackCapPercent=uint8_t(definition.secondary);
         break;
     case Effect::CriticalDefensePierce:
-        modifiers.defensePiercePercent=uint8_t(std::clamp(modifiers.defensePiercePercent+definition.primary,0,100));
-        modifiers.criticalPiercePercent=uint8_t(std::clamp(modifiers.criticalPiercePercent+definition.secondary-definition.primary,0,100));
+        modifiers.defensePiercePercent =
+            uint8_t(std::clamp<int64_t>(modifiers.defensePiercePercent + definition.primary, 0, 100));
+        modifiers.criticalPiercePercent = uint8_t(
+            std::clamp<int64_t>(modifiers.criticalPiercePercent + definition.secondary - definition.primary, 0, 100));
         break;
     case Effect::CriticalChancePoints:
-        modifiers.criticalChancePoints=uint8_t(std::min(100,modifiers.criticalChancePoints+definition.primary));break;
+        modifiers.criticalChancePoints =
+            uint8_t(std::min<int64_t>(100, modifiers.criticalChancePoints + definition.primary));
+        break;
     case Effect::CriticalDamagePercent:modifiers.criticalDamagePercent+=definition.primary;break;
     default:break;
     }
@@ -354,11 +360,13 @@ uint64_t protectFromLethalDamage(CombatSetup& state,const CombatCatalog& catalog
                                  unsigned defender,unsigned elapsed,uint64_t amount,uint16_t* triggeredTraitOut){
     const auto& unit=state.units[defender];
     if(unit.outOfFight()||!unit.hp||amount<unit.hp)return amount;
-    forEachTriggerWithId(state,catalog,random,defender,TraitEvent::LethalDamage,elapsed,EffectScope::Any,
-        [&](uint16_t traitId,const TraitEffect& effect){
-            amount=unit.hp-std::min<uint64_t>(unit.hp,unsigned(effect.primary));
+    forEachTriggerWithId(
+        state, catalog, random, defender, TraitEvent::LethalDamage, elapsed, EffectScope::Any,
+        [&](uint16_t traitId, const TraitEffect& effect) {
+            amount = unit.hp - std::min(unit.hp, uint64_t(effect.primary));
             if(triggeredTraitOut)*triggeredTraitOut=traitId;
-        },[&](const TraitEffect&){return amount>=unit.hp;});
+        },
+        [&](const TraitEffect&) { return amount >= unit.hp; });
     return amount;
 }
 
@@ -378,7 +386,7 @@ uint64_t bonusAfterNormalAttack(CombatSetup& state,const CombatCatalog& catalog,
     const auto remaining=state.units[defender].hp;
     auto applyRemaining=[&](const TraitEffect& effect){
         const auto amount=combat_arithmetic::percent(remaining,unsigned(effect.primary));
-        const auto multiplier=unsigned(effect.secondary);
+        const auto multiplier = uint64_t(effect.secondary);
         const auto cap=totalStrength>amount/multiplier?amount:totalStrength*multiplier;
         damage=checkedAdd(damage,std::min(amount,cap));
     };
@@ -410,7 +418,7 @@ bool executeAfterNormalAttack(CombatSetup& state,const CombatCatalog& catalog,Co
         [&](const TraitEffect&){execute=true;},[&](const TraitEffect& effect){
             if(effect.effect!=Effect::ExecuteLowHpTarget||execute)return false;
             const auto byHp=combat_arithmetic::percent(maxHp(state,catalog,defender),unsigned(effect.primary));
-            const auto multiplier=unsigned(effect.secondary);
+            const auto multiplier = uint64_t(effect.secondary);
             const auto strengthNeeded=target.hp/multiplier+(target.hp%multiplier!=0);
             return target.hp&&target.hp<=byHp&&totalStrength>=strengthNeeded;
         });
@@ -463,7 +471,7 @@ NormalAttackEffects attackLanded(CombatSetup& state,const CombatCatalog& catalog
             break;
         case Effect::DrainSpecialGauge:{
             auto& meter=state.party[defender].recoveryMeter;
-            meter=uint8_t(std::max(0,int(meter)-definition.primary));
+            meter = uint8_t(std::max<int64_t>(0, int(meter) - definition.primary));
             result.triggeredTraits.push_back(traitId);
             break;
         }
@@ -682,7 +690,7 @@ uint64_t qimouFollowUp(CombatSetup& state,const CombatCatalog& catalog,CombatRan
     uint64_t hpCost=0;
     forEachTrigger(state,catalog,random,actor,TraitEvent::ActionEnd,elapsed,EffectScope::Any,[&](const TraitEffect& definition){
         if(definition.effect!=Effect::QimouFollowUp||unit.hp<=1||hpCost)return;
-        const uint64_t rawCost=std::max<uint64_t>(1,unit.hp*static_cast<uint64_t>(definition.primary)/100);
+        const auto rawCost = std::max<uint64_t>(1, combat_arithmetic::percent(unit.hp, unsigned(definition.primary)));
         hpCost=std::min(rawCost,unit.hp-1);
         unit.hp-=hpCost;
         const auto policy=target?(definition.replaceDefeatedTarget?StrikeTargetPolicy::ReplaceOriginal:StrikeTargetPolicy::RequireOriginal)
@@ -714,11 +722,10 @@ ActionChainRecoveryResult actionChainRecovery(CombatSetup& state,const CombatCat
         const uint64_t current=recoverMp?unit.mp:unit.hp;
         const uint64_t missing=selectedMax>current?selectedMax-current:0;
         if(!missing)return;
-        const uint64_t recovery=totalDirectDamage*static_cast<uint64_t>(definition.primary)/100;
+        const auto recovery = combat_arithmetic::percent(totalDirectDamage, unsigned(definition.primary));
         const uint64_t uncapped=std::min(recovery,missing);
-        const uint64_t actual=definition.secondary>0
-                                  ?std::min(uncapped,selectedMax*static_cast<uint64_t>(definition.secondary)/1000)
-                                  :uncapped;
+        const auto cap = combat_arithmetic::ratioPercent(selectedMax, 100, uint64_t(definition.secondary), 1000);
+        const auto actual = definition.secondary ? std::min(uncapped, cap) : uncapped;
         if(!actual)return;
         if(recoverMp)result.healMp=checkedAdd(result.healMp,actual);
         else result.healHp=checkedAdd(result.healHp,actual);

@@ -28,8 +28,9 @@ InventoryResult WorldSession::buyFromMerchant(const std::string& shelfId, unsign
     if(!quantity) return InventoryResult::InvalidQuantity;
     if(quantity > inventory.buyCapacity(item)) return InventoryResult::Full;
     auto balance = gold;
-    const auto cost = int64_t(inventory.items().at(item).price) * quantity;
-    const auto result = inventory.transact({}, { { item, quantity } }, -cost, balance);
+    const auto cost = tradeTotal(inventory.items().at(item).price, quantity);
+    if(!cost) return InventoryResult::InsufficientGold;
+    const auto result = inventory.transact({}, { { item, quantity } }, GoldTransfer::debit(*cost), balance);
     if(result == InventoryResult::Success) gold = balance;
     return result;
 }
@@ -39,10 +40,10 @@ InventoryResult WorldSession::sellToMerchant(InventoryEntryReference reference, 
     if(!entry || quantity > inventory.sellCapacity(reference)) return InventoryResult::MissingItems;
     const auto& sellPrice = inventory.items().at(entry->item).sellPrice;
     if(!sellPrice) return InventoryResult::InvalidItem;
-    const auto proceeds = uint64_t(*sellPrice) * quantity;
-    if(proceeds > goldHeadroom(gold)) return InventoryResult::GoldLimit;
+    const auto proceeds = tradeTotal(*sellPrice, quantity);
+    if(!proceeds || *proceeds > goldHeadroom(gold)) return InventoryResult::GoldLimit;
     const auto result = inventory.removeForSale(reference, quantity);
-    if(result == InventoryResult::Success) gold += proceeds;
+    if(result == InventoryResult::Success) gold += *proceeds;
     return result;
 }
 bool WorldSession::restorePartyHealth(unsigned fee) {
@@ -158,8 +159,8 @@ void WorldSession::applyProgress() { terrain = planTerrain(scene, mapId, visualI
 
 MapTerrain WorldSession::planTerrain(const Scene& destination, unsigned map, unsigned visual,
                                      const Campaign& progress) const {
-    auto target = destination.passage;
-    auto triggers = sceneTriggers(worldMaps, map, visual, destination.passage.size());
+    auto target = destination.body().passage;
+    auto triggers = sceneTriggers(worldMaps, map, visual, target.size());
     applyMapProgress(worldMaps, uint16_t(map), progress, target, triggers);
     buildings.applyTerrain(map, visual, destination.width, destination.height, target, triggers);
     for(const auto& treasure : inventory.worldTreasures(map)) {

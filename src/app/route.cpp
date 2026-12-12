@@ -439,7 +439,9 @@ struct Route {
             if(world.fieldInteraction().shopState().stage!=tt::ShopStage::Quantity)throw std::runtime_error("Purchase could not select a quantity");
             for(unsigned i=0;i<amount;++i){tap(tt::InputAction::East);if(world.fieldInteraction().shopState().quantity!=i+1)throw std::runtime_error("Purchase exceeds actual stock or gold capacity");}
             tap(tt::InputAction::Confirm);
-            if(quantity(item) != before + amount || world.observe().at("gold").get<uint64_t>() != gold - price * amount)
+            const auto total = tt::tradeTotal(price, amount);
+            if(!total || *total > gold || quantity(item) != before + amount ||
+               world.observe().at("gold").get<uint64_t>() != gold - *total)
                 throw std::runtime_error("Purchase did not exchange gold for the requested stock");
         }
         for(unsigned i=0;world.fieldInteraction().active()&&i<5;++i)tap(tt::InputAction::Cancel);
@@ -468,7 +470,9 @@ struct Route {
         if(world.sellToMerchant(world.merchantSaleEntry(found->slot), amount) != tt::InventoryResult::Success)
             throw std::runtime_error("Merchant rejected the requested sale");
         const uint64_t price = world.merchantPrice(item, true).value_or(0);
-        if(quantity(item) + amount != before || world.observe().at("gold").get<uint64_t>() != gold + price * amount)
+        const auto total = tt::tradeTotal(price, amount);
+        if(!total || *total > tt::goldHeadroom(gold) || quantity(item) + amount != before ||
+           world.observe().at("gold").get<uint64_t>() != gold + *total)
             throw std::runtime_error("Sale did not exchange the requested stock for gold");
         closeShop();
     }

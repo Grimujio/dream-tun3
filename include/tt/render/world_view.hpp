@@ -26,12 +26,6 @@ struct WorldViewOptions {
             throw std::invalid_argument("Invalid world viewport or displacement row count");
     }
 };
-// One NPC layout pose, pre-parsed from the layout table.
-struct NpcLayoutPose {
-    int x=0, y=0;
-    uint8_t palette=0;
-    bool flipX=false, flipY=false, priority=false;
-};
 // Map and scene-instance rendering. Does not own gameplay state or recruit actors.
 class WorldView {
 public:
@@ -51,19 +45,14 @@ public:
 
 private:
     std::shared_ptr<const CharacterResources> resources;
-    // Layouts and character art are resolved once, so a frame never reads JSON.
-    std::unordered_map<std::string,std::array<NpcLayoutPose,17>> npcProfiles;
-    std::string defaultNpcProfile;
-    std::unordered_map<unsigned,std::string> characterWorldFiles;
+    std::shared_ptr<const CharacterWorldAssets> worldAssets;
     // Loaded on demand while drawing; the view itself stays read-only.
     mutable std::map<std::string,SpriteBank> characterImages;
     mutable std::unordered_map<unsigned, const SpriteBank*> characterBanks, npcBanks;
-    mutable std::unordered_map<const SpriteBank*, std::array<const SpriteFrame*, 17>> actorFrames;
 
     void drawActorList(std::vector<uint32_t>& pixels, const Scene& scene, const SceneActorSnapshot& snapshot,
                        const std::vector<uint8_t>* mask, const WorldViewOptions& options,
                        std::vector<int>* actorDepth) const;
     const SpriteBank& actorBank(const SceneActor& actor) const;
-    const SpriteFrame& actorFrame(const SpriteBank& bank, uint8_t pose) const;
 };
 }

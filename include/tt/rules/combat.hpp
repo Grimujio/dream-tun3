@@ -21,8 +21,12 @@ public:
     bool present() const {return condition!=CombatStatus::None;}
     bool blocksChoice() const {return has(CombatStatus::Sleep)||has(CombatStatus::Confusion);}
     uint8_t turns() const {return remaining;}
-    uint16_t icon() const {return frame;}
-    void apply(CombatStatus status,uint8_t turns,uint16_t icon){condition=status;remaining=turns;frame=icon;}
+    uint32_t icon() const { return frame; }
+    void apply(CombatStatus status, uint8_t turns, uint32_t icon) {
+        condition = status;
+        remaining = turns;
+        frame = icon;
+    }
     void clear(){*this={};}
     // Timed ailments advance at readiness. Player poison skips readiness, while
     // enemy poison spends an extra count there. Both can deal damage only after
@@ -39,7 +43,7 @@ public:
 private:
     CombatStatus condition=CombatStatus::None;
     uint8_t remaining=0;
-    uint16_t frame=0;
+    uint32_t frame = 0;
 };
 enum class CombatPresence {Present,Down,Escaped};
 enum class BattleDifficulty : uint8_t {Easy=0,Hard=1};
@@ -71,7 +75,7 @@ private:
 };
 struct AttackScratch {bool hit=false,critical=false;uint8_t type=0;uint64_t power=0,damage=0,rawAttack=0,baseDamage=0;};
 struct EquipmentStats {
-    int attack=0,defense=0,intelligence=0,speed=0;
+    int64_t attack = 0, defense = 0, intelligence = 0, speed = 0;
     uint64_t maxHp = 0;
     unsigned atbRatePercent = 0;
 };
@@ -125,9 +129,7 @@ struct CombatSetup {
         const auto& unit=units.at(slot);
         return {party.at(slot),unit.hp,unit.mp};
     }
-    std::array<uint8_t,4> characterOrder() const {
-        return {party[0].id,party[1].id,party[2].id,party[3].id};
-    }
+    std::array<uint32_t, 4> characterOrder() const { return { party[0].id, party[1].id, party[2].id, party[3].id }; }
     std::array<int, 8> x{}, y{};
     CombatantTraits& traitsFor(unsigned combatant){return combatantTraits.at(combatant);}
     const CombatantTraits& traitsFor(unsigned combatant) const {return combatantTraits.at(combatant);}
@@ -153,7 +155,7 @@ public:
     const EnemyDefinition& enemy(unsigned id) const {return catalog->enemy(id);}
     const SkillDefinition& skill(unsigned id) const {return catalog->skill(id);}
     const EquipmentBattleDefinition& equipment(unsigned id) const {return catalog->equipmentItem(id);}
-    bool canEscape(unsigned formation) const {return catalog->escapeAllowed.at(formation)!=0;}
+    bool canEscape(unsigned formation) const { return catalog->encounter(formation).canEscape; }
     const BattleItemDefinition* battleItem(unsigned id) const {
         const auto found=catalog->items.find(id);
         return found==catalog->items.end()?nullptr:&found->second;

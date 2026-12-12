@@ -88,15 +88,15 @@ bool Campaign::matches(const Condition& condition, const PartyRoster& party, con
     return std::visit(MatchVisitor{ *this, party, inventory, buildings, depth }, condition->value);
 }
 
-void Campaign::setVariable(const std::string& key, unsigned value) {
+void Campaign::setVariable(const std::string& key, uint64_t value) {
     const auto found = variables.find(key);
-    if(found == variables.end() || value > 65535) throw std::runtime_error("Unknown/out-of-range campaign state");
+    if(found == variables.end()) throw std::runtime_error("Unknown/out-of-range campaign state");
     found->second = value;
 }
 
-void Campaign::incrementVariable(const std::string& key, unsigned amount) {
+void Campaign::incrementVariable(const std::string& key, uint64_t amount) {
     auto& current = variables.at(key);
-    if(amount > 65535 - current) throw std::runtime_error("Campaign counter overflow: " + key);
+    if(amount > UINT64_MAX - current) throw std::runtime_error("Campaign counter overflow: " + key);
     current += amount;
 }
 
@@ -171,7 +171,7 @@ void Campaign::restore(const Checkpoint& state) {
     auto candidate = story.initialCampaignState();
     for(const auto& entry : state.variables) {
         const auto found = candidate.find(entry.first);
-        if(found == candidate.end() || entry.second > 65535) throw std::runtime_error("Unknown campaign state in save");
+        if(found == candidate.end()) throw std::runtime_error("Unknown campaign state in save");
         found->second = entry.second;
     }
     std::set<std::string> known, restored;

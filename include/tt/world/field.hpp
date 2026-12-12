@@ -41,7 +41,7 @@ public:
     void step(const FieldContext& context);
     void consumeContact();
     // Screen positions (512-space), the pose and the bank of every visible field sprite.
-    std::vector<std::array<int,4>> drawCommands(uint16_t cameraX,uint16_t cameraY) const;
+    std::vector<std::array<int, 4>> drawCommands(int cameraX, int cameraY) const;
     Json snapshot() const;
     void restore(const Json& state,unsigned map);
     const SpriteBank& images() const {return *sprites;}

@@ -5,8 +5,15 @@
 #include <stdexcept>
 #include <optional>
 #include <algorithm>
+#include <limits>
 #include <utility>
 namespace tt {
+inline int moveEffectCoordinate(int position, int64_t delta) {
+    const auto moved = int64_t(position) + delta;
+    if(moved < std::numeric_limits<int>::min() || moved > std::numeric_limits<int>::max())
+        throw std::overflow_error("Effect coordinate exceeds the viewport coordinate type");
+    return int(moved);
+}
 // One source phase per invocation, independent of how often a frame calls it.
 class LineScroll {
 public:
@@ -42,7 +49,8 @@ public:
         if(!initialized){for(unsigned i=0;i<size;++i)waits[i]=uint8_t(i);initialized=true;return;}
         bool any=false;for(unsigned i=0;i<size;++i){auto& line=lines[first+i];if(line==target)continue;any=true;
             if(waits[i]&&--waits[i])continue;
-            line=int16_t(uint16_t(line+delta));}
+            line = int16_t(line + delta);
+        }
         if(!any)running=false;
     }
     const std::array<int16_t,144>& values()const{return lines;}
@@ -55,19 +63,22 @@ private:
 // Stop at the next complete trajectory, preserving the source's final displacement.
 class TargetShake {
 public:
-    void begin(const std::vector<std::array<int,2>>& deltas,std::optional<uint8_t> cycles={}){
-        if(deltas.empty())throw std::runtime_error("Empty shake trajectory");
+    void begin(const std::vector<std::array<int, 2>>& deltas, std::optional<unsigned> cycles = {}) {
+        if(deltas.empty() || (cycles && !*cycles)) throw std::runtime_error("Invalid shake trajectory");
         path=deltas;index=0;offset={};running=true;stopRequested=false;bounded=cycles.has_value();remaining=cycles.value_or(0);
     }
     void requestStop(){stopRequested=true;}
     std::array<int,2> step(){
         if(!running)return {};
         if(index==path.size()){
-            if((bounded&&!(remaining=uint8_t(remaining-1)))||stopRequested){running=false;return {};}
+            if((bounded && !--remaining) || stopRequested) {
+                running = false;
+                return {};
+            }
             index=0;
         }
         const auto delta=path[index++];
-        for(unsigned i=0;i<2;++i)offset[i]=int16_t(uint16_t(offset[i]+delta[i]));
+        for(unsigned i = 0; i < 2; ++i) offset[i] = moveEffectCoordinate(offset[i], delta[i]);
         return delta;
     }
     bool active()const{return running;}
@@ -77,7 +88,7 @@ private:
     std::vector<std::array<int,2>> path;
     std::array<int,2> offset{};
     unsigned index=0;
-    uint8_t remaining=0;
+    unsigned remaining = 0;
     bool running=false,stopRequested=false,bounded=false;
 };
 
@@ -99,65 +110,88 @@ private:
     unsigned top=144;
 };
 
-// Declarative byte trajectories retain their own delay, tick and blink clocks.
+// A trajectory advances on its own delay, frame period and blink clock.
 class EffectPath {
 public:
     struct Clip {std::vector<std::array<int,2>> steps;bool repeats=false,removes=false;int blinkFrom=-1;};
-    void begin(Clip value,uint8_t period,uint8_t firstTick,uint8_t delay=0,bool mirrorX=false,bool mirrorY=false){
-        if(value.steps.empty())throw std::runtime_error("Empty effect trajectory");
+    void begin(Clip value, unsigned period, unsigned firstTick, unsigned delay = 0, bool mirrorX = false,
+               bool mirrorY = false) {
+        if(value.steps.empty() || !period || !firstTick) throw std::runtime_error("Invalid effect trajectory");
         clip=std::move(value);rate=period;ticks=firstTick;wait=delay;flipX=mirrorX;flipY=mirrorY;index=0;running=true;blink=false;
     }
     void step(int& x,int& y,bool& present,bool& hidden){
         if(!running||!present)return;
-        if(wait){wait=uint8_t(wait-1);if(wait)return;hidden=false;}
+        if(wait) {
+            if(--wait) return;
+            hidden = false;
+        }
         if(blink)hidden=!hidden;
-        ticks=uint8_t(ticks-1);if(ticks)return;ticks=rate;
+        if(--ticks) return;
+        ticks = rate;
         if(index==clip.steps.size()){
             if(clip.repeats)index=0;
             else {running=false;if(clip.removes)present=false;return;}
         }
         if(clip.blinkFrom>=0&&index>=unsigned(clip.blinkFrom))blink=true;
-        int8_t dx=int8_t(clip.steps[index][0]),dy=int8_t(clip.steps[index][1]);
-        if(flipX)dx=int8_t(uint8_t(-int(dx)));
-        if(flipY)dy=int8_t(uint8_t(-int(dy)));
-        x=uint16_t(x+dx);y=uint16_t(y+dy);++index;
+        const int64_t dx = clip.steps[index][0], dy = clip.steps[index][1];
+        x = moveEffectCoordinate(x, flipX ? -dx : dx);
+        y = moveEffectCoordinate(y, flipY ? -dy : dy);
+        ++index;
     }
     bool active()const{return running;}
     void clear(){running=false;}
 private:
-    Clip clip;unsigned index=0;uint8_t rate=0,ticks=0,wait=0;
+    Clip clip;
+    unsigned index = 0, rate = 0, ticks = 0, wait = 0;
     bool running=false,blink=false,flipX=false,flipY=false;
 };
 
-// Integer line motion preserves the original WORD positions and byte accumulators.
+// Integer line motion distributes the minor movement along the major axis.
 class EffectLine {
 public:
     enum class Mode {Once,Return,ContinuousReverse};
-    void begin(int destinationX,int destinationY,uint8_t speed,bool fixedDepth,Mode travel=Mode::Once){
+    void begin(int destinationX, int destinationY, unsigned speed, bool fixedDepth, Mode travel = Mode::Once) {
         if(!speed)throw std::runtime_error("Zero effect line speed");
-        targetX=uint16_t(destinationX);targetY=uint16_t(destinationY);rate=speed;fixed=fixedDepth;mode=travel;
+        targetX = destinationX;
+        targetY = destinationY;
+        rate = speed;
+        fixed = fixedDepth;
+        mode = travel;
         initialized=false;running=true;returnLeg=false;
     }
     void step(int& x,int& y,int& depth,bool spritePresent=true){
         if(!running)return;
         if(!spritePresent){running=false;return;}
         if(!initialized){
-            int sx=int16_t(uint16_t(targetX-uint16_t(x))),sy=int16_t(uint16_t(targetY-uint16_t(y)));
-            unsigned major=unsigned(sx<0?-sx:sx),minor=unsigned(sy<0?-sy:sy);
+            const int64_t sx = int64_t(targetX) - x, sy = int64_t(targetY) - y;
+            uint64_t major = uint64_t(sx < 0 ? -sx : sx), minor = uint64_t(sy < 0 ? -sy : sy);
             negativeX=sx<0;negativeY=sy<0;swapped=major<minor;if(swapped)std::swap(major,minor);
-            unsigned steps=major/rate;if(!steps){running=false;return;}
-            minorRate=uint8_t(minor/steps);remainder=uint8_t(minor%steps);error=0;left=period=uint8_t(steps);
+            const auto steps = major / rate;
+            if(!steps) {
+                running = false;
+                return;
+            }
+            minorRate = minor / steps;
+            remainder = minor % steps;
+            error = 0;
+            left = period = steps;
             if(mode==Mode::ContinuousReverse){negativeX=!negativeX;negativeY=!negativeY;}
             initialized=true;return;
         }
-        uint8_t dx=rate,dy=minorRate,value=uint8_t(remainder+error);
-        if(value){if(value>=period){value=uint8_t(value-period);dy=uint8_t(dy+1);}error=value;}
+        int64_t dx = rate, dy = int64_t(minorRate);
+        error += remainder;
+        if(error >= period) {
+            error -= period;
+            ++dy;
+        }
         if(swapped)std::swap(dx,dy);
-        if(negativeX)dx=uint8_t(0-dx);
-        if(negativeY)dy=uint8_t(0-dy);
-        x=uint16_t(x+int8_t(dx));y=uint16_t(y+int8_t(dy));if(!fixed)depth=uint16_t(depth+int8_t(dy));
+        if(negativeX) dx = -dx;
+        if(negativeY) dy = -dy;
+        x = moveEffectCoordinate(x, dx);
+        y = moveEffectCoordinate(y, dy);
+        if(!fixed) depth = moveEffectCoordinate(depth, dy);
         if(mode==Mode::ContinuousReverse)return;
-        left=uint8_t(left-1);if(left)return;
+        if(--left) return;
         if(mode==Mode::Return){if(!returnLeg){returnLeg=true;left=period;negativeX=!negativeX;negativeY=!negativeY;return;}}
         else {x=targetX;y=targetY;}
         running=false;
@@ -165,20 +199,21 @@ public:
     bool active()const{return running;}
     void clear(){running=false;}
 private:
-    uint16_t targetX=0,targetY=0;
-    uint8_t rate=0,minorRate=0,remainder=0,error=0,left=0,period=0;
+    int targetX = 0, targetY = 0;
+    unsigned rate = 0;
+    uint64_t minorRate = 0, remainder = 0, error = 0, left = 0, period = 0;
     Mode mode=Mode::Once;
     bool initialized=false,running=false,fixed=false,returnLeg=false,negativeX=false,negativeY=false,swapped=false;
 };
 
-inline std::array<uint16_t,2> originalEffectOrbit(const std::array<uint16_t,91>& sine,uint16_t angle,uint16_t radius){
+inline std::array<int64_t, 2> effectOrbit(const std::array<uint16_t, 91>& sine, unsigned angle, unsigned radius) {
     const unsigned quadrant=(angle/90)&3,offset=angle%90;
-    const unsigned s=unsigned(sine[offset])*radius/10000,c=unsigned(sine[90-offset])*radius/10000;
+    const auto s = int64_t(sine[offset]) * radius / 10000, c = int64_t(sine[90 - offset]) * radius / 10000;
     switch(quadrant){
-    case 0:return {uint16_t(c),uint16_t(0-s)};
-    case 1:return {uint16_t(0-s),uint16_t(0-c)};
-    case 2:return {uint16_t(0-c),uint16_t(s)};
-    default:return {uint16_t(s),uint16_t(c)};
+    case 0: return { c, -s };
+    case 1: return { -s, -c };
+    case 2: return { -c, s };
+    default: return { s, c };
     }
 }
 }

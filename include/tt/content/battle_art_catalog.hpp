@@ -39,7 +39,6 @@ struct BattleImageBank {
     size_t bytes = 0;
 };
 struct BattleBackgroundArt {
-    bool valid = false;
     std::array<uint32_t, 16> palette{};
 };
 struct BattleOverlaySpec {
@@ -164,7 +163,7 @@ struct BattleEffectDef {
         whiteColors;
     std::vector<int> columnWave, hiddenEnemies, lineScroll, motionY, orbitFrames, rowDeltas, rowPattern;
     // Sprite frames the playback selects by family rather than from a table.
-    std::vector<unsigned> codeFrames;
+    std::vector<unsigned> stageFrames;
     std::vector<std::vector<int>> placements, impacts, motion, motionXY, panelFonts, debris, resetOffsets, slashes,
         snowflakes, targets;
     std::vector<BattleTrajectory> trajectories;
@@ -201,7 +200,7 @@ public:
     const std::array<uint32_t, 4>& enemyKoColors() const { return koColors; }
     const std::array<uint16_t, 91>& orbitSine() const { return sine; }
     const std::vector<BattleBannerSpec>& banners() const { return bannerSpecs; }
-    const std::vector<BattleBackgroundArt>& backgrounds() const { return backgroundArt; }
+    const std::map<unsigned, BattleBackgroundArt>& backgrounds() const { return backgroundArt; }
     const BattleSummonPrelude& summonPrelude() const { return summonArt; }
     const std::array<uint32_t, 13>* summonForm(unsigned skill) const;
     const BattleEffectDef* skillEffect(unsigned skill) const;
@@ -236,7 +235,7 @@ private:
     std::array<uint32_t, 4> koColors{};
     std::array<uint16_t, 91> sine{};
     std::vector<BattleBannerSpec> bannerSpecs;
-    std::vector<BattleBackgroundArt> backgroundArt;
+    std::map<unsigned, BattleBackgroundArt> backgroundArt;
     BattleSummonPrelude summonArt;
     std::map<unsigned, std::array<uint32_t, 13>> summonForms;
     std::map<unsigned, BattleEffectDef> skillEffects;

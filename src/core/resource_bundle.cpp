@@ -13,6 +13,8 @@ struct ResourceBundleData {
     mutable std::mutex cacheMutex;
     mutable std::map<std::string,std::shared_ptr<const std::string>> byteData;
     mutable std::map<std::string,std::shared_ptr<const Json>> decoded;
+    mutable std::mutex sceneBodyMutex;
+    mutable std::map<std::string, std::shared_ptr<const SceneBody>> sceneBodies;
     mutable ResourceBundleStats stats;
 };
 namespace {
@@ -55,6 +57,7 @@ std::shared_ptr<const std::string> loadBytesUnlocked(const ResourceBundleData& d
     if(size)input.read(bytes.data(),std::streamsize(size));
     ++data.stats.fileReads;
     ++data.stats.checksums;
+    data.stats.bytesRead += size;
     if(!input || sha256(bytes)!=entry.at("sha256"))throw resourceFailure(data,name,"Checksum mismatch");
     auto result=std::make_shared<const std::string>(std::move(bytes));
     data.byteData.emplace(name,result);
@@ -160,6 +163,17 @@ std::shared_ptr<const Json> ResourceBundle::jsonDocument(const std::string& name
         return parsed;
     }
     catch(const Json::exception& error){throw resourceFailure(*data,name,error.what());}
+}
+std::shared_ptr<const SceneBody> ResourceBundle::sceneBody(const std::string& name, SceneBodyDecoder decode) const {
+    const std::lock_guard<std::mutex> lock(data->sceneBodyMutex);
+    if(const auto found = data->sceneBodies.find(name); found != data->sceneBodies.end()) return found->second;
+    auto body = decode(*this, name);
+    data->sceneBodies.emplace(name, body);
+    {
+        const std::lock_guard<std::mutex> statsLock(data->cacheMutex);
+        ++data->stats.sceneBodyDecodes;
+    }
+    return body;
 }
 ResourceBundleStats ResourceBundle::statistics() const {
     std::lock_guard<std::mutex> lock(data->cacheMutex);

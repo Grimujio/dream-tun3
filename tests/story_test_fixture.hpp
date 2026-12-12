@@ -179,6 +179,11 @@ inline StoryInstruction instruction(const Json& value) {
             }
         for(const char* field : { "value", "x", "y", "speed", "phase", "map", "visual", "mask", "rate", "sound" }) {
             if(!value.contains(field)) continue;
+            if(std::string(field) == "value" &&
+               (result.op == StoryOp::SetVariable || result.op == StoryOp::IncrementVariable)) {
+                result.counterValue = value.at(field).get<uint64_t>();
+                continue;
+            }
             const auto number = value.at(field).get<unsigned>();
             if(std::string(field) == "value")
                 result.value = number;
@@ -255,7 +260,7 @@ inline StoryInstruction instruction(const Json& value) {
                                  : kind == "key"  ? StoryReward::Kind::Key
                                                   : StoryReward::Kind::Item;
             if(reward.contains("id")) result.reward.id = reward.at("id").get<unsigned>();
-            if(reward.contains("amount")) result.reward.amount = reward.at("amount").get<unsigned>();
+            if(reward.contains("amount")) result.reward.amount = reward.at("amount").get<uint64_t>();
         }
         if(value.contains("actors") && value.at("actors").is_array() && result.op == StoryOp::StageRoles)
             for(const auto& row : value.at("actors")) result.placements.push_back(placement(row));
@@ -324,9 +329,9 @@ inline Condition condition(const Json& value) {
         StateCondition state;
         state.name = argument.at("name").get<std::string>();
         if(argument.contains("equals"))
-            state.equals = argument.at("equals").get<unsigned>();
+            state.equals = argument.at("equals").get<uint64_t>();
         else
-            state.atLeast = argument.at("at_least").get<unsigned>();
+            state.atLeast = argument.at("at_least").get<uint64_t>();
         return std::make_shared<const ConditionExpr>(ConditionExpr{ std::move(state) });
     }
     if(op == "item")

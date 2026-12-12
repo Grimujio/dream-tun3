@@ -254,7 +254,7 @@ void attackModifiers(const tt::Content& content){
     // Stage checks for power and defense piercing use the rule kernel directly.
     tt::CombatUnit defender=modified.battle.state.units[4];
     auto defenseCatalog=std::make_shared<tt::CombatCatalog>(modified.rules.definitions());
-    defenseCatalog->enemies.at(defender.enemyId-1).defense=100;
+    defenseCatalog->enemy(defender.enemyId).defense = 100;
     const tt::CombatRules defenseRules(std::move(defenseCatalog));
     auto scratch=tt::AttackScratch{};
     scratch.hit=true;
@@ -304,7 +304,7 @@ void accuracyAndPierce(const tt::Content& content){
     }
 
     auto defender=fixture.battle.state.units[4];
-    fixture.catalog->enemies.at(defender.enemyId-1).defense=200;
+    fixture.catalog->enemy(defender.enemyId).defense = 200;
     const auto damage=[&](tt::DamageModifiers modifiers,bool critical){
         auto target=defender;
         tt::CombatRandom random(12);
@@ -1385,7 +1385,7 @@ void killAndDerivedRewards(const tt::Content& content){
     combo.ready(0);
     check(combo.battleCommand(0,4),"Could not queue combo fixture attack");
     combo.run([&]{return combo.battle.phase==tt::BattlePhase::Victory;},4000,"Combo kill did not finish the battle");
-    const auto& enemy=combo.catalog->enemies.at(combo.battle.state.units[4].enemyId-1);
+    const auto& enemy = combo.catalog->enemy(combo.battle.state.units[4].enemyId);
     check(combo.battle.actionsCompleted==1,"Combo derived action was counted as a main action");
     check(combo.battle.goldReward==enemy.goldReward&&combo.battle.xpReward==enemy.xpReward,
           "Derived kill duplicated enemy rewards");
@@ -1452,6 +1452,61 @@ void limitsProbabilityAndState(const tt::Content& content){
     }
     chance.battle.beginPrepared(setup,{});
     check(chance.battle.state.traitsFor(0).activations(9912,Event::DamageDealt,Effect::DamagePercent)==0,"Battle-local trait state leaked into a new battle");
+}
+
+void widenedTraitLimitsPreserveCounterOrder(const tt::Content& content) {
+    constexpr uint16_t first = 9970, second = 9971;
+    Harness fixture(content);
+    auto early = traitEffect(Event::AttackReceived, Effect::CounterStrike, 60);
+    auto late = traitEffect(Event::AttackReceived, Effect::CounterStrike, 80);
+    early.priority = -129;
+    early.maxUses = 256;
+    late.priority = 128;
+    late.cooldownSteps = 65536;
+    fixture.catalog->traits.push_back({ first, "First counter", "Fixture", { early } });
+    fixture.catalog->traits.push_back({ second, "Second counter", "Fixture", { late } });
+    fixture.bind(1, { first, second });
+    const auto setup = fixture.prepare({ { fixture.character(), 0, false } });
+    const auto counter = [&](tt::CombatSetup& battle, unsigned elapsed) {
+        tt::CombatRandom random(12);
+        const auto before = random.snapshot();
+        uint64_t reflected = 0;
+        std::vector<tt::DerivedAction> actions;
+        tt::combat_traits::attackReceived(battle, *fixture.catalog, random, 0, 4, 1, tt::StrikeOrigin::ActiveAttack,
+                                          elapsed, elapsed, reflected, actions);
+        check(reflected == 0 && random.snapshot() == before, "Counter limits changed reflection or random sampling");
+        std::vector<unsigned> power;
+        for(const auto& action : actions) {
+            check(action.origin == tt::StrikeOrigin::Counter && action.target == 4 && action.sourceSerial == elapsed,
+                  "Counter no longer emitted a derived strike with its source and target");
+            power.push_back(action.powerPercent);
+        }
+        return power;
+    };
+    auto battle = setup;
+    constexpr unsigned start = UINT32_MAX - 100;
+    check(counter(battle, start) == std::vector<unsigned>{ 80, 60 }, "Wide priorities were sorted as signed bytes");
+    for(unsigned tick = 1; tick < 256; ++tick)
+        check(counter(battle, start + tick) == std::vector<unsigned>{ 60 }, "Wide max-use or cooldown fired too early");
+    check(counter(battle, start + 256).empty(), "Counter kept firing after all 256 uses");
+    check(counter(battle, start + 65535).empty(), "Counter resumed one tick before the cooldown boundary");
+    check(counter(battle, start + 65536) == std::vector<unsigned>{ 80 },
+          "Counter did not resume after the wide cooldown");
+    fixture.catalog->traits.front().effects.front().priority = late.priority;
+    battle = setup;
+    check(counter(battle, 0) == std::vector<unsigned>{ 60, 80 }, "Equal priority changed declared counter order");
+
+    auto protect = traitEffect(Event::LethalDamage, Effect::SurviveLethalDamage);
+    protect.primary = 5000000000LL;
+    protect.maxUses = 1;
+    fixture.catalog->traits.front().effects = { protect };
+    auto hero = fixture.character();
+    hero.hp = hero.maxHp = 6000000000ULL;
+    battle = fixture.prepare({ { hero, 0, false } });
+    tt::CombatRandom random;
+    check(tt::combat_traits::protectFromLethalDamage(battle, *fixture.catalog, random, 0, 0, hero.hp + 1) ==
+              1000000000ULL,
+          "Absolute HP retention was truncated");
 }
 
 void groupedTraitEffects(const tt::Content& content){
@@ -2531,6 +2586,7 @@ int main(int argc,char** argv){try{
         postDamageEffects(content);
         killAndDerivedRewards(content);
         limitsProbabilityAndState(content);
+        widenedTraitLimitsPreserveCounterOrder(content);
         groupedTraitEffects(content);
         damageStages(content);
         conditionalDamage(content);

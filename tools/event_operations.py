@@ -1,5 +1,6 @@
 """Shared finite operations for mainline and independently declared events."""
 import copy
+from editable_assets import WORLD_MAX_SIDE_CELLS
 from story_schema import fields,name,number,placement,facing_pose,fade_scope
 from scene_actions import actor_references,actor_placement,target_reference,actor_pose
 from event_rewards import reward_argument
@@ -50,7 +51,7 @@ def compile_condition(source,package,query,depth=0,progress_flags=None):
         if ('equals' in value)==('at_least' in value):raise ValueError('State condition needs one comparison')
         if value['name'] not in state:raise ValueError('Unknown campaign state: '+str(value['name']))
         comparison='equals' if 'equals' in value else 'at_least'
-        return {'state':{'name':qualified(value['name']),comparison:number(value[comparison],65535)}}
+        return {'state':{'name':qualified(value['name']),comparison:number(value[comparison],(1 << 64) - 1)}}
     if op=='item':
         fields(value,('name','at_least'))
         if value['name'] not in items:raise ValueError('Unknown campaign item: '+str(value['name']))
@@ -82,7 +83,7 @@ class EventOperations:
             placements=source.get('npc_placements',{}),placement_prefix=source['package']+'/')
         self.layout_actors={row['actor'] for row in self.actor_refs.values() if row.get('lifetime')=='layout'}
     def compile(self,event,row,key,next_key,target,nodes,allow_zero_wait=False):
-        source=self.source;state=source.get('state',{});characters=source['characters'];maps=source['maps'];items=source.get('items',{})
+        source=self.source;state=source.get('state',{});characters=source['characters'];items=source.get('items',{})
         profiles=self.profiles;actor_refs=self.actor_refs;placed=self.placed;moved=self.moved
         qualified=lambda key:source['package']+'/'+name(key)
         condition=lambda query:compile_condition(source,source['package'],query,progress_flags=self.progress_flags)
@@ -96,7 +97,7 @@ class EventOperations:
         elif op in ('set_variable','increment_variable'):
             required|={'state','value'}
             if row['state'] not in state:raise ValueError('Unknown campaign state: '+str(row['state']))
-            node.update(key=qualified(row['state']),value=number(row['value'],65535))
+            node.update(key=qualified(row['state']),value=number(row['value'],(1 << 64) - 1))
         elif op=='grant_item':
             required|={'item','success','failure'}
             if row['item'] not in items:raise ValueError('Unknown reward item: '+str(row['item']))
@@ -148,9 +149,9 @@ class EventOperations:
             await_arrival=row.get('await_arrival',True)
             if not isinstance(at,list) or len(at)!=2:raise ValueError('Leader walk needs two grid coordinates: '+key)
             if type(await_arrival) is not bool:raise ValueError('Invalid leader walk wait policy: '+key)
-            node.update(x=number(at[0],255),y=number(at[1],255),await_arrival=await_arrival)
+            node.update(x=number(at[0],WORLD_MAX_SIDE_CELLS-1),y=number(at[1],WORLD_MAX_SIDE_CELLS-1),await_arrival=await_arrival)
             if speed!='current':
-                if type(speed) is not int or speed not in (1,2,4):raise ValueError('Unsupported leader walk speed: '+key)
+                if type(speed) is not int or not 1 <= speed <= 32:raise ValueError('Leader walk speed must be 1..32 pixels per tick: '+key)
                 node['speed']=speed
             if followers=='party':
                 node['followers']={'kind':'party'}
@@ -161,7 +162,7 @@ class EventOperations:
                 for alias in followers:
                     if not isinstance(alias,str) or alias not in characters:
                         raise ValueError('Unknown walk follower: '+key)
-                    identity=number(characters[alias],255,1)
+                    identity=number(characters[alias],0xFFFF_FFFF,1)
                     if identity in identities:raise ValueError('Duplicate walk follower: '+key)
                     identities.append(identity)
                 node['followers']={'kind':'selected','ids':identities}
@@ -173,7 +174,7 @@ class EventOperations:
             if type(speed) is not int or speed not in (0,1,2,4):raise ValueError('Unsupported camera speed: '+key)
             if type(asynchronous) is not bool:raise ValueError('Invalid camera wait policy: '+key)
             if policy not in ('start','retarget'):raise ValueError('Invalid camera pan policy: '+key)
-            node.update(x=number(at[0],255),y=number(at[1],255),speed=speed,asynchronous=asynchronous,policy=policy)
+            node.update(x=number(at[0],WORLD_MAX_SIDE_CELLS-1),y=number(at[1],WORLD_MAX_SIDE_CELLS-1),speed=speed,asynchronous=asynchronous,policy=policy)
         elif op in RESOURCE_OPERATIONS:
             table,field=RESOURCE_OPERATIONS[op];required.add(field)
             node['shop' if table=='shops' else 'value']=resource_argument(source,table,row[field])
@@ -231,7 +232,7 @@ class EventOperations:
         elif op=='move':
             required|={'paths'};optional|={'space','speed','animation'}
             paths=row['paths'];space=row.get('space','grid');speed=row.get('speed',2)
-            if space not in ('grid','pixel') or type(speed) is not int or speed not in (1,2,4):raise ValueError('Unsupported named movement mode/speed: '+key)
+            if space not in ('grid','pixel') or type(speed) is not int or not 1 <= speed <= 32:raise ValueError('Named movement must use grid or pixel space and a speed of 1..32 pixels per tick: '+key)
             if not isinstance(paths,list) or not 1<=len(paths)<=65536:raise ValueError('Invalid named movement batch: '+key)
             targets=[];names=set()
             for path in paths:
@@ -294,12 +295,11 @@ class EventOperations:
             if row['character'] not in characters:raise ValueError('Unknown recruit character')
             inherit=row.get('inherit_leader',False)
             if type(inherit) is not bool:raise ValueError('Invalid recruitment policy')
-            node.update(value=characters[row['character']],inherit_leader=inherit)
+            node.update(value=number(characters[row['character']],0xFFFF_FFFF,1),inherit_leader=inherit)
         elif op=='scene':
             required|={'map'}
-            if row['map'] not in maps:raise ValueError('Unknown scene: '+str(row['map']))
             if self.catalog is None:raise ValueError('A map catalog is required')
-            scene=self.catalog.scene(row['map'])
+            scene=self.catalog.playable_scene(row['map'])
             node.update(op='prepare_scene',map=self.catalog.map_id(scene.map_name),visual=scene.visual)
             commit=key+'/$commit'
             nodes[commit]={'op':'commit_scene','next':node['next']};node['next']=commit
@@ -311,19 +311,19 @@ class EventOperations:
 
 
 def compile_triggers(source,target,result,progress_flags=None,catalog=None):
-    package=source['package'];maps=source['maps'];entries=source['events']
+    package=source['package'];entries=source['events']
     qualified=lambda key:package+'/'+name(key)
     condition=lambda query:compile_condition(source,package,query,progress_flags=progress_flags)
-    if not isinstance(source['triggers'],list) or len(source['triggers'])>256:raise ValueError('Invalid trigger table')
+    if not isinstance(source['triggers'],list):raise ValueError('Invalid trigger table')
     trigger_names=set()
     for trigger in source['triggers']:
         fields(trigger,('name','on','map','event'),('at','when','once','order'))
         key=qualified(trigger['name'])
         if key in trigger_names:raise ValueError('Duplicate campaign trigger: '+key)
         trigger_names.add(key)
-        if trigger['on'] not in ('ready','step','interact') or trigger['map'] not in maps or trigger['event'] not in entries:raise ValueError('Unknown trigger reference: '+key)
+        if trigger['on'] not in ('ready','step','interact') or trigger['event'] not in entries:raise ValueError('Unknown trigger reference: '+key)
         if catalog is None:raise ValueError('A map catalog is required')
-        scene=catalog.scene(trigger['map'])
+        scene=catalog.playable_scene(trigger['map'])
         once=trigger.get('once',True)
         if type(once) is not bool:raise ValueError('Invalid trigger repeat policy')
         row={'name':key,'on':trigger['on'],'map':catalog.map_id(scene.map_name),'entry':target('',{'event':trigger['event']}),
@@ -331,5 +331,5 @@ def compile_triggers(source,target,result,progress_flags=None,catalog=None):
         if trigger['on']!='ready' or 'at' in trigger:
             at=trigger.get('at')
             if not isinstance(at,list) or len(at)!=2:raise ValueError('Spatial trigger needs x/y: '+key)
-            row['at']=[number(value,255) for value in at]
+            row['at']=[number(value,WORLD_MAX_SIDE_CELLS-1) for value in at]
         result['triggers'].append(row)

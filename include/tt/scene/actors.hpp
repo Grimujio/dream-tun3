@@ -10,6 +10,10 @@ enum class SceneActorVisibility { Visible, Hidden, Blink };
 enum class SceneActorSource { Party, Map, Story };
 // The cardinal facings in walking order. No heading is represented by std::nullopt.
 enum class ActorFacing : uint8_t { North = 0, South = 1, West = 2, East = 3 };
+// Pose numbers identify stable scene placements. A sprite bank can map a gait
+// phase to any frame independently of that pose numbering.
+inline constexpr unsigned sceneGaitPoseCount = 4;
+inline constexpr uint8_t sceneJumpPose = 16;
 inline unsigned facingIndex(ActorFacing facing) { return unsigned(facing); }
 inline std::optional<ActorFacing> facingFromIndex(unsigned value) {
     if(value > 3) return std::nullopt;
@@ -37,17 +41,24 @@ struct ScenePosition {
     bool jump = false;                       // the jump pose
     std::optional<ActorFacing> heading;      // the movement heading; empty keeps the facing
     std::string conversation;
+    std::optional<uint32_t> gaitPhase{};
     // The compiled sprite frame of the authored facing.
-    uint8_t pose() const { return jump ? 16 : uint8_t(unsigned(facing) * 4 + frame); }
+    uint8_t pose() const { return jump ? sceneJumpPose : uint8_t(unsigned(facing) * sceneGaitPoseCount + frame); }
+    void animateGait(uint32_t phase) {
+        gaitPhase = phase;
+        frame = uint8_t(phase % sceneGaitPoseCount);
+        jump = false;
+    }
     // Decode a compiled sprite frame into its facing and gait frame.
     void setPose(uint8_t value) {
-        if(value >= 16) {
+        gaitPhase.reset();
+        if(value >= sceneJumpPose) {
             jump = true;
             return;
         }
         jump = false;
-        facing = ActorFacing(value / 4);
-        frame = uint8_t(value % 4);
+        facing = ActorFacing(value / sceneGaitPoseCount);
+        frame = uint8_t(value % sceneGaitPoseCount);
     }
 };
 struct SceneActor {

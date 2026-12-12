@@ -24,7 +24,13 @@ struct ShopLabels {
         throw std::runtime_error("Unknown shop notice: " + name);
     }
 };
-struct CraftRecipe {std::string id;ItemAmount product;std::vector<ItemAmount> materials;uint32_t gold=0;unsigned equippedMaterial=0;};
+struct CraftRecipe {
+    std::string id;
+    ItemAmount product;
+    std::vector<ItemAmount> materials;
+    GoldBalance gold = 0;
+    unsigned equippedMaterial = 0;
+};
 struct DropEntry {ItemAmount item;unsigned chance=0;};
 struct LootProgress {
     uint32_t random=0x6d2b79f5;

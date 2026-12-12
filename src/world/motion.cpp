@@ -17,7 +17,7 @@ void WorldSession::beginScriptedWalk(const StoryOperation& instruction) {
     if(x>=scene.width||y>=scene.height)throw std::runtime_error("Leader walk target outside scene");
     const auto speed = instruction.speed ? instruction.speed : walkSpeed;
     const bool awaitArrival = instruction.await;
-    if(speed!=1&&speed!=2&&speed!=4)throw std::runtime_error("Unsupported leader walk speed");
+    if(!speed || speed > maximumSceneMotionSpeed) throw std::runtime_error("Unsupported leader walk speed");
     const auto party=walkingParty();
     const auto& leaderActor=instances.actor(party.front());
     StoryStageState::LeaderWalk walk;

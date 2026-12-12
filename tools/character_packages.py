@@ -397,8 +397,10 @@ def compile_trait_status_icons(source):
 def compile_packages(source, documents, resource_files):
     """Compile every character package: definitions, art banks and the registry in one pass."""
     from character_source import compile_character, validate_experience
+    from character_runtime import authored, read_world_motion
     from combat_compiler import validate_traits
     manifest = read_character_manifest(source)
+    motion = read_world_motion(source)
     experience = read_source(source, 'characters/experience.json')
     validate_experience(experience)
     name_glyphs, names = compile_ui_names(manifest, source)
@@ -436,10 +438,9 @@ def compile_packages(source, documents, resource_files):
         compiled, performances, progression, excluded = compile_character(
             read_source(source, definition_source), package, documents['skills.json'], documents['items.json'],
             defined_traits)
-        for field, seen, maximum in [('id', used_ids, 255), ('world_actor_id', world_ids, 127),
-                                     ('battle_actor_id', battle_ids, 127)]:
+        for field, seen in [('id', used_ids), ('world_actor_id', world_ids), ('battle_actor_id', battle_ids)]:
             value = package[field]
-            if type(value) is not int or value < 1 or value > maximum or value in seen:
+            if type(value) is not int or not 1 <= value <= 0xFFFF_FFFF or value in seen:
                 raise ValueError(f'Invalid or duplicate character {field}: {value}')
             seen.add(value)
         if compiled.get('actor_id') != package['id']:
@@ -459,11 +460,10 @@ def compile_packages(source, documents, resource_files):
         if library in libraries:
             raise ValueError('Duplicate battle frame library')
         libraries.add(library)
-        from character_runtime import authored
         selected = (source / assets['source']).resolve()
         if not selected.is_relative_to(source.resolve()):
             raise ValueError(f'Character asset root escapes source: {key}')
-        products = authored(selected, prefix)
+        products = authored(selected, prefix, motion['characters'].get(key, motion['default']))
         for name, data in products.items():
             put(name, data)
         ui = package['ui']
@@ -485,6 +485,9 @@ def compile_packages(source, documents, resource_files):
                                   battle_name_background=ui['battle_name_background'],
                                   shop_spacing=ui['shop_spacing'], record_spacing=ui['record_spacing'])
         presentations[key] = presentation
+    if unknown_motion := motion['characters'].keys() - presentations.keys():
+        raise ValueError('Unknown character world motion profile: ' + ', '.join(sorted(unknown_motion)))
+    put('npcs/world-motion.json', encode(motion))
     for name, data in compile_trait_status_icons(source).items():
         put(name, data)
     if name_glyphs:
@@ -511,8 +514,9 @@ def compile_packages(source, documents, resource_files):
 
 def validate_registry(registry, files):
     """Check descriptor references and local frames independently of their owner."""
-    from character_source import VALUE_MAX, TACTIC_SLOTS, STATS, validate_experience, validate_growth
-    from combat_compiler import validate_character_traits, validate_traits
+    from character_source import (VALUE_MAX, TACTIC_SLOTS, STATS, validate_experience, validate_growth,
+                                  validate_special_progression)
+    from combat_compiler import skill_map, skill_reference, validate_character_traits, validate_traits
     from story_schema import fields
 
     def integer(value, minimum, maximum, field):
@@ -525,8 +529,10 @@ def validate_registry(registry, files):
     validate_experience(registry['experience'])
     libraries = set()
     seen_ids = {'id': set(), 'world_actor_id': set(), 'battle_actor_id': set()}
-    skills_ids = {row['id'] for row in json.loads(files['skills.json'])['skills']}
-    skill_maximum = max(skills_ids)
+    skills = skill_map(json.loads(files['skills.json']))
+
+    def validate_skill(identity, location):
+        return skill_reference(skills, identity, location)
     battle_traits = json.loads(files['battle_traits.json']) if 'battle_traits.json' in files else None
     status_icons_file = registry.get('status_icons')
     if status_icons_file is not None:
@@ -579,8 +585,8 @@ def validate_registry(registry, files):
                         raise ValueError('Invalid character animation signal')
     for character in registry['characters']:
         identity = f"character {character.get('id')!r}"
-        for field, maximum in (('id', 255), ('world_actor_id', 127), ('battle_actor_id', 127)):
-            integer(character.get(field), 1, maximum, f'{identity}/{field}')
+        for field in ('id', 'world_actor_id', 'battle_actor_id'):
+            integer(character.get(field), 1, 0xFFFF_FFFF, f'{identity}/{field}')
         for field in ('id', 'world_actor_id', 'battle_actor_id'):
             if character[field] in seen_ids[field]:
                 raise ValueError(f"Duplicate character {field}: {character[field]}")
@@ -616,29 +622,23 @@ def validate_registry(registry, files):
             values = initial.get(field)
             if not isinstance(values, list) or len(values) != count:
                 raise ValueError(f'Invalid character definition array: {identity}/initial.{field}')
-            maximum = skill_maximum if field == 'tactic_slots' else 65535
             for value in values:
-                integer(value, 0, maximum, f'{identity}/initial.{field}')
+                if field == 'tactic_slots':
+                    validate_skill(value, f'{identity}/initial.{field}')
+                else:
+                    integer(value, 0, 65535, f'{identity}/initial.{field}')
         validate_growth(definition['growth'])
         if set(definition['growth']['stats']) != set(STATS):
             raise ValueError(f'Invalid character definition array: {identity}/growth')
         progression = character['special_progression']
-        if not isinstance(progression, list) or not progression:
-            raise ValueError(f'Missing character special progression: {identity}')
-        boundary = 0
-        for row in progression:
-            next_level = integer(row.get('level_upper_bound'), 1, 99, f'{identity}/special.level_upper_bound')
-            if next_level <= boundary:
-                raise ValueError(f'Character special levels out of order: {identity}')
-            integer(row.get('skill'), 0, skill_maximum, f'{identity}/special.skill')
-            boundary = next_level
-        if boundary != 99:
-            raise ValueError(f'Character special progression must cover level 99: {identity}')
+        validate_special_progression(progression, validate_skill, f'{identity}/special_progression')
+        if progression != definition['special_progression']:
+            raise ValueError(f'{identity}: published special progression disagrees with the character definition')
         excluded = character['excluded_skills']
         if not isinstance(excluded, list) or len(excluded) != len(set(excluded)):
             raise ValueError(f'Invalid or duplicate excluded character skill: {identity}')
         for skill in excluded:
-            integer(skill, 0, skill_maximum, f'{identity}/excluded_skills')
+            validate_skill(skill, f'{identity}/excluded_skills')
         if battle_traits is not None:
             defined = validate_traits({'battle_traits.json': battle_traits})
             validate_character_traits(definition['traits'], defined, f'{identity}/traits')

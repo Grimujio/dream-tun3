@@ -6,14 +6,29 @@
 #include <array>
 
 namespace tt {
-struct Scene {
-    int width=0,height=0,entryX=0,entryY=0;
-    int cameraX = 0, cameraY = 0;
-    uint8_t facing = 0, pose = 0;
+struct SceneBody {
+    int width = 0, height = 0;
     std::vector<Passage> passage;
     std::vector<TileCell> cells;
     std::vector<uint8_t> tilePixels;
     Palette palette{};
+};
+struct Scene {
+    // TTSC stores entry coordinates in 16-bit pixels at 32 pixels per map cell.
+    static constexpr int maxSideCells = (1 << 16) / 32;
+    static constexpr unsigned maxPassageCells = 16384;
+
+    static bool validExtent(int width, int height) {
+        return width > 0 && height > 0 && width <= maxSideCells && height <= maxSideCells &&
+               unsigned(width * height) <= maxPassageCells;
+    }
+
+    int width = 0, height = 0, entryX = 0, entryY = 0;
+    int cameraX = 0, cameraY = 0;
+    uint8_t facing = 0, pose = 0;
+    Scene() = default;
+    explicit Scene(SceneBody body);
+    const SceneBody& body() const { return *definition; }
     void load(const ResourceBundle& resources,const std::string& directory);
     // Reuses the caller's buffer; a sufficient capacity performs no heap allocation.
     void renderInto(std::vector<uint32_t>& out, int cameraX, int cameraY, int w, int h,
@@ -23,5 +38,8 @@ struct Scene {
                                  const int16_t* rowOffsets = nullptr) const;
     // Whether the map cell at a world position draws a foreground pixel over the actors.
     bool hasForegroundPixel(int worldX,int worldY) const;
+
+private:
+    std::shared_ptr<const SceneBody> definition;
 };
 }

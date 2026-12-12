@@ -214,56 +214,13 @@ int main(int argc, char** argv) {
         rejects([&] { tt::WorldSession::fromCheckpoint(content, unknownFlag); },
                 "Unknown world progress flag was accepted");
 
-        // The v10 field shape carries presentation keys; they are ignored, progress is not.
-        auto v10 = checkpoint;
-        v10["version"] = tt::oldestWorldSaveVersion;
-        v10.erase("playthrough");
-        auto& field = v10["field"];
-        field["node"] = "";
-        field["commands"] = 0;
-        field["transitions"] = 0;
-        field["last_operation"] = "";
-        field["last_event"] = 0;
-        field["last_message"] = "";
-        field["current_music"] = nullptr;
-        field["camera"] = tt::Json::object();
-        field["walk_speed"] = 2;
-        field["freeze_walk_animation"] = false;
-        field["disabled_animation_roles"] = tt::Json::array();
-        field["fade_parameters"] = tt::Json::array({ 15, 1 });
-        field["fade_step"] = 0;
-        field["flash"] = tt::Json::object();
-        field["text_ink"] = 15;
-        field["selector"] = 0;
-        field["battle_display"] = 0;
-        field["palette"] = tt::Json::array();
-        field["target_palette"] = tt::Json::array();
-        field["character_palette_shift"] = 0;
-        field["screen_overlay"] = false;
-        field["field_state"] = tt::Json::object();
-        field["field_wave"] = tt::Json::object();
-        field["palette_pulse"] = tt::Json::object();
-        field["falling_effect"] = tt::Json::object();
-        field["scene_sequence"] = tt::Json::object();
-        field["reaction"] = tt::Json::object();
-        field["overlay"] = nullptr;
-        field["pending_event"] = nullptr;
-        field["delay"] = 0;
-        field["event_ready"] = true;
-        field["interaction_cell"] = 0;
-        check(tt::WorldSession::fromCheckpoint(content, v10)->checkpoint() == checkpoint,
-              "v10 presentation keys changed restored progress");
-
-        // The same v10 payload goes through the slot preview and load path without migration.
-        tt::writeCheckedJson(slots.path(0), tt::worldSaveEnvelope, "test-bundle", v10);
-        const auto v10Previews = slots.previews();
-        check(v10Previews[0].valid && v10Previews[0].frames == checkpoint.at("field").at("frame").get<unsigned>() &&
-                  v10Previews[0].playthrough == 1,
-              "v10 slot preview was rejected");
-        check(slots.load(0)->checkpoint() == checkpoint, "v10 slot load did not preserve progress");
-
+        auto unversioned = checkpoint;
+        unversioned.erase("version");
+        tt::writeCheckedJson(slots.path(0), tt::worldSaveEnvelope, "test-bundle", unversioned);
+        check(!slots.previews()[0].valid, "Unversioned save slot was previewed");
+        rejects([&] { slots.load(0); }, "Unversioned save slot was loaded");
         auto older = checkpoint;
-        older["version"] = tt::oldestWorldSaveVersion - 1;
+        older["version"] = tt::worldSaveVersion - 1;
         tt::writeCheckedJson(slots.path(1), tt::worldSaveEnvelope, "test-bundle", older);
         auto newer = checkpoint;
         newer["version"] = tt::worldSaveVersion + 1;
@@ -272,11 +229,7 @@ int main(int argc, char** argv) {
         check(!boundedPreviews[1].valid && !boundedPreviews[2].valid, "Out-of-window slot was previewed as current");
         rejects([&] { slots.load(1); }, "Save older than the supported window was loaded");
         rejects([&] { slots.load(2); }, "Future save was loaded");
-        auto noVersion = checkpoint;
-        noVersion.erase("version");
-        check(tt::WorldSession::fromCheckpoint(content, noVersion)->checkpoint() == checkpoint,
-              "Missing version was not treated as the oldest supported save");
-        std::cout << "PASS save v2 metadata, legacy rejection, resource identity, tolerant payload and v10 slots\n";
+        std::cout << "PASS save metadata, current schema, resource identity and obsolete version rejection\n";
         return 0;
     } catch(const std::exception& error) {
         std::cerr << error.what() << '\n';

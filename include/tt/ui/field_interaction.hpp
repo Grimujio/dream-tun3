@@ -46,7 +46,7 @@ class ShopInteractionContext {
 public:
     virtual ~ShopInteractionContext() = default;
     virtual const std::vector<unsigned>& merchantStock(const std::string& shelfId) const = 0;
-    virtual std::optional<unsigned> merchantPrice(unsigned item, bool selling) const = 0;
+    virtual std::optional<GoldBalance> merchantPrice(unsigned item, bool selling) const = 0;
     virtual unsigned merchantPurchaseCapacity(unsigned item, bool checkFunds) const = 0;
     virtual unsigned merchantSaleCapacity(InventoryEntryReference entry) const = 0;
     virtual InventoryEntryReference merchantSaleEntry(unsigned slot) const = 0;
@@ -75,7 +75,7 @@ public:
     void openLoadRecords();
     void openRecords(RecordAction action);
     void setRecordPreviews(std::array<RecordPreview,3> previews);
-    std::array<uint8_t, PartyRoster::recordPreviewCapacity> previewSprites(const RecordPreview& record) const;
+    std::array<uint32_t, PartyRoster::recordPreviewCapacity> previewSprites(const RecordPreview& record) const;
     void openShop(const std::string& shelfId);
     const std::vector<unsigned>& merchantShelf() const;
     void openTreasure(const Reward& reward,bool fromBackup=false,bool collectWorldTreasure=true);
@@ -88,7 +88,7 @@ public:
     const ShopState& shopState() const {return shop;}
     std::vector<unsigned> shopRows() const;
     unsigned shopItem() const;
-    unsigned shopPrice() const;
+    GoldBalance shopPrice() const;
     const TreasureState& treasureState() const {return treasure;}
     unsigned treasureSprite(unsigned slot) const;
     std::optional<RecordRequest> takeRecordRequest();

@@ -1,10 +1,56 @@
 """Normalize source artwork into one RGBA sprite format before runtime publication."""
 import copy
 import json
+import re
 import struct
 
 
 UNBOUND = 65535
+WORLD_MOTION_SOURCE = 'actors/world_motion.json'
+WORLD_MOTION_DIRECTIONS = ('north', 'south', 'west', 'east')
+
+
+def world_motion_frames(profile):
+    return sorted({profile['jump'], *(
+        frame for sequence in profile['walk'].values() for frame in sequence
+    )}, key=int)
+
+
+def read_world_motion(source):
+    document = json.loads((source / WORLD_MOTION_SOURCE).read_text(encoding='utf-8'))
+    if (not isinstance(document, dict) or set(document) != {'schema', 'default', 'characters'}
+            or type(document['schema']) is not int or document['schema'] != 1
+            or not isinstance(document['characters'], dict)):
+        raise ValueError(f'{WORLD_MOTION_SOURCE}: invalid motion schema')
+
+    def frame_key(key):
+        return isinstance(key, str) and re.fullmatch(r'0|[1-9][0-9]*', key) is not None
+
+    for name, profile in [('default', document['default']), *document['characters'].items()]:
+        if (not isinstance(profile, dict) or set(profile) != {'walk', 'jump'}
+                or not isinstance(profile['walk'], dict) or set(profile['walk']) != set(WORLD_MOTION_DIRECTIONS)
+                or not frame_key(profile['jump'])):
+            raise ValueError(f'{WORLD_MOTION_SOURCE}/{name}: invalid motion profile')
+        for direction, sequence in profile['walk'].items():
+            if (not isinstance(sequence, list) or not sequence
+                    or not all(frame_key(frame) for frame in sequence)):
+                raise ValueError(f'{WORLD_MOTION_SOURCE}/{name}/{direction}: invalid walk frame sequence')
+    default = document['default']
+    if (any(int(frame) >= 16 for sequence in default['walk'].values() for frame in sequence)
+            or int(default['jump']) > 16):
+        raise ValueError(f'{WORLD_MOTION_SOURCE}/default: frame exceeds the NPC sheet')
+    return document
+
+
+def validate_clip_stops(value):
+    if isinstance(value, dict):
+        if 'terminal' in value or ('clear_on_stop' in value and type(value['clear_on_stop']) is not bool):
+            raise ValueError('Battle clips use a boolean clear_on_stop')
+        for child in value.values():
+            validate_clip_stops(child)
+    elif isinstance(value, list):
+        for child in value:
+            validate_clip_stops(child)
 
 
 def tile_pixel(data, tile, x, y):
@@ -175,7 +221,7 @@ def frame_pixels(image):
     return lambda x, y: (data[(y * stride) + x * 4:(y * stride) + x * 4 + 4], UNBOUND)
 
 
-def authored(selected, root):
+def authored(selected, root, motion):
     """Compile one PNG art directory into a pure colour sprite bank.
 
     The art carries its own colours, so the bank needs no palette bindings.
@@ -192,20 +238,23 @@ def authored(selected, root):
                 return
         raise ValueError(f'{path}: hit frame has no visible non-black colour')
 
+    validate_clip_stops(manifest['clips'])
     hit = dict(manifest['hit'])
     if 'palette' in hit:
         raise ValueError(f'{selected}/battle/manifest.json: hit/palette: character hit art must be true colour')
     hit_frames = {str(frame) for frame, _ticks in hit['animation']['frames']}
     products = {}
     world = Sprites(root + '/world')
-    for pose in range(17):
-        pose_path = selected / f'world/frames/pose-{pose:02}.png'
+    for pose in world_motion_frames(motion):
+        pose_path = selected / f'world/frames/pose-{int(pose):02}.png'
+        if not pose_path.is_file():
+            raise ValueError(f'{pose_path}: missing declared world motion frame {pose}')
         from PIL import Image
         with Image.open(pose_path) as probe:
             pw, ph = probe.size
         target = (pw, ph) if pw == 32 and 32 <= ph <= 48 else (32, 32)
         image = source_frame(pose_path, target)
-        world.frames[str(pose)] = {'parts': [world.image(target[0], target[1], frame_pixels(image), **{'y': 24 - target[1]})]}
+        world.frames[pose] = {'parts': [world.image(target[0], target[1], frame_pixels(image), **{'y': 24 - target[1]})]}
     products.update(world.finish(omit_bindings=True))
     battle = Sprites(root + '/battle')
     for identity, frame in manifest['frames'].items():

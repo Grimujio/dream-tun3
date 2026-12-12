@@ -2,7 +2,9 @@
 #include "tt/core/content.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/core/validated_json.hpp"
+#include "tt/render/scene.hpp"
 #include <cctype>
+#include <limits>
 #include <set>
 #include <stdexcept>
 #include <variant>
@@ -33,11 +35,16 @@ void fields(const Json& value, const std::set<std::string>& required, const std:
             invalid(location, "unknown field " + field.key());
 }
 
-uint16_t mapIdentity(const std::string& key, const std::string& location) {
-    if(key.empty() || key.size() > 5) invalid(location, "invalid map identity");
-    const auto value = std::stoul(key);
-    if(std::to_string(value) != key || value > 65535) invalid(location, "noncanonical map identity");
-    return uint16_t(value);
+unsigned decimalKey(const std::string& key, unsigned maximum, const std::string& location) {
+    if(key.empty() || key.size() > 5 || (key.size() > 1 && key.front() == '0'))
+        invalid(location, "invalid decimal key");
+    unsigned value = 0;
+    for(const auto digit : key) {
+        if(digit < '0' || digit > '9') invalid(location, "invalid decimal key");
+        value = value * 10 + unsigned(digit - '0');
+    }
+    if(value > maximum) invalid(location, "decimal key out of range");
+    return value;
 }
 
 MapTriggerDefinition trigger(const Json& value, const std::string& location) {
@@ -62,8 +69,9 @@ WorldMapCatalog::WorldMapCatalog(const Content& content) {
         invalid("world map resources", "unsupported schema");
 
     for(const auto& entry : progressDocument->at("maps").items()) {
-        const auto map = mapIdentity(entry.key(), "map_progress/maps");
+        const auto map = uint16_t(decimalKey(entry.key(), std::numeric_limits<uint16_t>::max(), "map_progress/maps"));
         if(!entry.value().is_array()) invalid("map_progress/maps", "expected an array");
+        if(entry.value().size() > Scene::maxPassageCells) invalid("map_progress/maps", "too many progress rules");
         std::vector<MapProgressRule> rules;
         rules.reserve(entry.value().size());
         for(const auto& row : entry.value()) {
@@ -74,7 +82,7 @@ WorldMapCatalog::WorldMapCatalog(const Content& content) {
                (!std::holds_alternative<ConstantCondition>(rule.when->value) &&
                 !std::holds_alternative<FlagCondition>(rule.when->value)))
                 invalid("map_progress/when", "unsupported map progress condition");
-            rule.cell = number(row.at("cell"), "map_progress/cell");
+            rule.cell = number(row.at("cell"), "map_progress/cell", Scene::maxPassageCells - 1);
             rule.passage = parsePassage(text(row.at("passage"), "map_progress/passage"));
             if(row.contains("trigger")) rule.trigger = trigger(row.at("trigger"), "map_progress/trigger");
             rules.push_back(std::move(rule));
@@ -100,10 +108,8 @@ WorldMapCatalog::WorldMapCatalog(const Content& content) {
         if(!entry.value().is_object()) invalid("map_triggers/scenes", "expected a trigger table");
         std::map<unsigned, MapTriggerDefinition> rows;
         for(const auto& row : entry.value().items()) {
-            if(row.key().empty()) invalid("map_triggers/scenes", "invalid trigger cell");
-            const auto cell = std::stoul(row.key());
-            if(std::to_string(cell) != row.key()) invalid("map_triggers/scenes", "noncanonical trigger cell");
-            rows.emplace(unsigned(cell), trigger(row.value(), "map_triggers/scenes/" + key));
+            const auto cell = decimalKey(row.key(), Scene::maxPassageCells - 1, "map_triggers/scenes/" + key);
+            rows.emplace(cell, trigger(row.value(), "map_triggers/scenes/" + key));
         }
         sceneTriggerRows.emplace(std::pair<uint16_t, uint16_t>{ uint16_t(hex(0)), uint16_t(hex(5)) },
                                  std::move(rows));

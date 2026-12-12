@@ -18,8 +18,8 @@ TACTIC_SLOTS=30
 def validate_growth(growth):
     fields(growth,GROWTH_FIELDS)
     if growth['shape'] not in SHAPES:raise ValueError('Unknown growth shape')
-    middle=number(growth['middle_level'],65,16)
-    number(growth['tail_start_level'],99,middle)
+    middle=number(growth['middle_level'],VALUE_MAX-1,16)
+    number(growth['tail_start_level'],VALUE_MAX,middle+1)
     def real(value,positive=False):
         if type(value) not in (int,float) or not math.isfinite(value) or value<0 or (positive and not value):
             raise ValueError('Invalid growth parameter')
@@ -52,6 +52,19 @@ def validate_experience(curve):
 
 WEAPON_TYPES = {'sword', 'bow', 'blade', 'spear'}
 
+def validate_special_progression(rows, check_skill, location):
+    if not isinstance(rows, list) or not rows:
+        raise ValueError(f'{location}: missing special progression')
+    previous = 0
+    for index, row in enumerate(rows):
+        at = f'{location}/{index}'
+        fields(row, ('level_upper_bound', 'skill'))
+        upper = number(row['level_upper_bound'], VALUE_MAX, 1)
+        if upper <= previous:
+            raise ValueError(f'{at}: special progression levels out of order')
+        check_skill(row['skill'], f'{at}/skill')
+        previous = upper
+
 
 def compile_character(source,package,skills_doc,items,battle_traits):
     """Return (compiled definition, trait performances keyed by trait id, special progression, excluded skills)."""
@@ -64,7 +77,7 @@ def compile_character(source,package,skills_doc,items,battle_traits):
     weapon_types=source['weapon_types']
     if not isinstance(weapon_types,list) or not weapon_types or len(weapon_types)!=len(set(weapon_types)) or any(w not in WEAPON_TYPES for w in weapon_types):
         raise ValueError(f"{location}/weapon_types: expected non-empty unique weapon types")
-    identity=number(package['id'],255,1)
+    identity=number(package['id'],0xFFFF_FFFF,1)
     initial=source['initial'];fields(initial,('level','equipment','tactics'))
     number(initial['level'],VALUE_MAX,1)
     if not isinstance(initial['equipment'],list) or len(initial['equipment'])!=6:raise ValueError('Character equipment needs six slots')
@@ -92,13 +105,10 @@ def compile_character(source,package,skills_doc,items,battle_traits):
             if (not isinstance(value,str) or not value.startswith('characters/')
                     or not value.endswith('/definition.json') or '..' in value.split('/')):
                 raise ValueError(f'{location}/derived_growth/{key}: expected a character definition path')
-    progression=copy.deepcopy(source['special_progression']);boundary=0
-    if not isinstance(progression,list) or not progression:raise ValueError('Missing special progression')
-    for row in progression:
-        fields(row,('level_upper_bound','skill'));next_level=number(row['level_upper_bound'],99,1)
-        if next_level<=boundary:raise ValueError('Special progression levels out of order')
-        boundary=next_level;skill_reference(skills_by_id,row['skill'],f"{location}/special_progression/{row['level_upper_bound']}/skill")
-    if boundary!=99:raise ValueError('Special progression must cover level 99')
+    progression=copy.deepcopy(source['special_progression'])
+    # The final tier also supplies the unlocked skills above its last explicit boundary.
+    validate_special_progression(progression, lambda skill, at: skill_reference(skills_by_id, skill, at),
+                                 f'{location}/special_progression')
     # A notice announces the special attack that just became current; levels below the join level cannot be reached.
     notices=[{'level':1,'special_name_index':progression[0]['skill']}]+[
         {'level':previous['level_upper_bound']+1,'special_name_index':row['skill']}

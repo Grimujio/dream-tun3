@@ -2,11 +2,6 @@
 #include <stdexcept>
 
 namespace tt {
-namespace {
-constexpr size_t dialogueLineCells = 16;
-constexpr size_t dialoguePageLines = 3;
-constexpr size_t dialoguePageCells = dialogueLineCells * dialoguePageLines;
-} // namespace
 
 void WorldSession::beginDialogueSegment() {
     dialogue.token = 0;
@@ -43,8 +38,7 @@ void WorldSession::startDialogue(const StoryDialogue& profile, bool fromEvent, c
         dialogue.previousDirection = npc.position.heading ? int(facingIndex(*npc.position.heading)) : -1;
         auto position = npc.position;
         position.facing = oppositeFacing(leader().position.facing);
-        position.frame = 0;
-        position.jump = false;
+        position.setPose(uint8_t(facingIndex(position.facing) * sceneGaitPoseCount));
         position.heading.reset();
         instances.setPosition(npcActor, std::move(position));
     }
@@ -52,8 +46,9 @@ void WorldSession::startDialogue(const StoryDialogue& profile, bool fromEvent, c
     if(!motion.busy()) {
         if(const auto name = instances.forRole(SceneActorSource::Party, formationRole(0))) {
             auto pos = instances.actor(*name).position;
-            if(pos.frame != 0) {
+            if(pos.frame != 0 || pos.gaitPhase) {
                 pos.frame = 0;
+                pos.gaitPhase.reset();
                 instances.setPosition(*name, std::move(pos));
             }
         }
@@ -130,7 +125,7 @@ void WorldSession::dialogueStep(InputActions pressed) {
                 }
                 dialogue.closing = true;
                 dialogue.closeFrame = 0;
-                if(dialogue.glyphs.size() % dialoguePageCells) dialogue.waiting = true;
+                if(dialogue.glyphs.size() % DialogueLayout::pageCells) dialogue.waiting = true;
                 return;
             }
             const auto& token = tokens.at(dialogue.token++);
@@ -138,16 +133,17 @@ void WorldSession::dialogueStep(InputActions pressed) {
             case StoryDialogueToken::Kind::InkToggle: textInk = textInk == 15 ? 3 : 15; continue;
             case StoryDialogueToken::Kind::Speed: dialogue.speed = token.value; continue;
             case StoryDialogueToken::Kind::Newline:
-                dialogue.glyphs.resize(
-                    (dialogue.glyphs.size() + dialogueLineCells - 1) / dialogueLineCells * dialogueLineCells, 0);
+                dialogue.glyphs.resize((dialogue.glyphs.size() + DialogueLayout::lineCells - 1) /
+                                           DialogueLayout::lineCells * DialogueLayout::lineCells,
+                                       0);
                 dialogue.ink.resize(dialogue.glyphs.size(), 15);
-                if(dialogue.glyphs.size() % dialoguePageCells) continue;
+                if(dialogue.glyphs.size() % DialogueLayout::pageCells) continue;
                 dialogue.waiting = true;
                 return;
             case StoryDialogueToken::Kind::Glyph: {
                 dialogue.glyphs.push_back(uint32_t(token.value));
                 dialogue.ink.push_back(textInk);
-                if(dialogue.glyphs.size() % dialoguePageCells == 0) {
+                if(dialogue.glyphs.size() % DialogueLayout::pageCells == 0) {
                     dialogue.waiting = true;
                     return;
                 }

@@ -28,13 +28,7 @@ LAYER_FAMILIES = {
     'poison_mist': ('overlay',),
 }
 INSPECTION = ('colon', 'digit_unknown', *(f'digit_{digit}' for digit in range(10)))
-CODE_FRAMES = {
-    # Frame numbers the effect playback selects by family rather than from a table.
-    'sword_servant': (478, 479, 480), 'ice_queen': (525,), 'monk_scene': (516, 517, 518),
-    'sky_figure': (509,), 'row_storm': (500,), 'ice_veil': (493,), 'wind_field': (0x109,),
-    'seven_orbs': (0x1d0,), 'sweeping_rider': (0x17d, 0x17e), 'rising_shower': (0x18a,),
-    'alternating_volley': (0x10b, 0x10c, 0x10f, 0x110, 0x111, 0x112),
-}
+STAGE_COUNTS = {'sword_servant': 3, 'ice_queen': 1, 'monk_scene': 3, 'sky_figure': 1, 'row_storm': 1, 'ice_veil': 1, 'wind_field': 1, 'seven_orbs': 1, 'sweeping_rider': 2, 'rising_shower': 1, 'alternating_volley': 6}
 RESTORE_TIMING_FIELDS = ('restore_delay', 'restore_cycles')
 
 
@@ -58,7 +52,12 @@ def validate_restore_tables(art):
 
 def effect_frames(effect):
     """Every frame number the playback can show for one skill or item effect."""
-    found = set(CODE_FRAMES.get(effect['family'], ()))
+    stages = effect.get('stage_frames', [])
+    family = effect['family']
+    if (not isinstance(stages, list) or len(stages) != STAGE_COUNTS.get(family, 0) or
+            any(type(key) is not int or key <= 0 for key in stages)):
+        raise ValueError(f'{family}: invalid stage_frames')
+    found = set(stages)
     if 'frame' in effect:
         found.add(effect['frame'])
     if 'orbit_frames' in effect:
@@ -70,12 +69,14 @@ def effect_frames(effect):
     family = effect['family']
     if family == 'rock_volley':
         found.update(row[3] for row in effect['placements'])
-        found.update(256 + row[2] for row in effect['debris'])
+        found.update(row[2] for row in effect['debris'])
     elif family == 'snow_field':
-        found.update(256 + row[4] for row in effect['snowflakes'])
+        found.update(row[4] for row in effect['snowflakes'])
     elif family == 'sky_figure':
         for row in effect['placements']:
-            found.update(row[2] + copy for copy in range(3))
+            if len(row) != 5:
+                raise ValueError('sky_figure requires three explicit placement frames')
+            found.update(row[2:])
     elif family == 'serpent_scene':
         found.update(row[2] for row in effect['placements'])
     return found
@@ -173,6 +174,25 @@ def compile_enemy_art(source, art):
     return sprites.finish()
 
 
+def background_entries(folder, art):
+    def identities(table, location):
+        if not isinstance(table, dict):
+            raise ValueError(f'{location}: expected an object keyed by encounter ID')
+        for key in table:
+            if (not isinstance(key, str) or not 1 <= len(key) <= 5 or not key.isascii()
+                    or not key.isdecimal() or str(int(key)) != key or int(key) > 65535):
+                raise ValueError(f'{location}: invalid background ID {key!r}')
+        return set(table)
+
+    location = folder / 'manifest.json'
+    kinds = identities(art['backgrounds'], 'battle_art.json/backgrounds')
+    entries = manifest(folder, 'battle background', 'backgrounds', 2)['backgrounds']
+    difference = identities(entries, location) ^ kinds
+    if difference:
+        raise ValueError(f'{location}: backgrounds {sorted(difference, key=int)[:8]} differ from the battle art table')
+    return entries
+
+
 def compile_battle_effect_art(source, art):
     images = Images(source)
     groups, layers = required_groups(art)
@@ -194,10 +214,7 @@ def compile_battle_effect_art(source, art):
     output = sprites.finish()
 
     folder = source / 'graphics' / 'battle_backgrounds'
-    entries = manifest(folder, 'battle background', 'backgrounds', 2)['backgrounds']
-    kinds = {str(kind) for kind, background in enumerate(art['backgrounds']) if background is not None}
-    if set(entries) != kinds:
-        raise ValueError(f'{folder / "manifest.json"}: backgrounds {sorted(set(entries) ^ kinds)[:8]} differ from the battle art table')
+    entries = background_entries(folder, art)
     sprites = Sprites('assets/battle/backgrounds')
     for kind in sorted(entries, key=int):
         location = f'{folder / "manifest.json"}: background {kind}'
@@ -245,10 +262,7 @@ def validate_battle_art(source, art):
             location = f'{folder / "manifest.json"}: {group}/{frame}'
             images.frame(Probe(), folder, entry, location)
     folder = source / 'graphics' / 'battle_backgrounds'
-    entries = manifest(folder, 'battle background', 'backgrounds', 2)['backgrounds']
-    kinds = {str(kind) for kind, background in enumerate(art['backgrounds']) if background is not None}
-    if set(entries) != kinds:
-        raise ValueError(f'{folder / "manifest.json"}: backgrounds {sorted(set(entries) ^ kinds)[:8]} differ from the battle art table')
+    entries = background_entries(folder, art)
     for kind, entry in entries.items():
         sheet = images.indexed(folder, entry.get('file'), f'{folder / "manifest.json"}: background {kind}')
         if (sheet.width, sheet.height) != (256, 144):

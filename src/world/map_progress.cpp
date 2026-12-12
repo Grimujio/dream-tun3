@@ -1,5 +1,7 @@
 #include "tt/world/map_progress.hpp"
+#include "tt/render/scene.hpp"
 #include "tt/story/campaign.hpp"
+#include <limits>
 #include <stdexcept>
 #include <variant>
 
@@ -17,7 +19,9 @@ MapTrigger trigger(const MapTriggerDefinition& definition) {
 }
 
 MapTriggers sceneTriggers(const WorldMapCatalog& catalog, unsigned map, unsigned visual, size_t cells) {
-    if(map > 65535 || visual > 65535) throw std::runtime_error("Invalid compiled map trigger scene");
+    if(map > std::numeric_limits<uint16_t>::max() || visual > std::numeric_limits<uint16_t>::max() || !cells ||
+       cells > Scene::maxPassageCells)
+        throw std::runtime_error("Invalid compiled map trigger scene");
     MapTriggers targets;
     for(const auto& row : catalog.sceneTriggers(uint16_t(map), uint16_t(visual))) {
         if(row.first >= cells) throw std::runtime_error("Invalid compiled map trigger cell");
@@ -28,8 +32,9 @@ MapTriggers sceneTriggers(const WorldMapCatalog& catalog, unsigned map, unsigned
 
 void applyMapProgress(const WorldMapCatalog& catalog, uint16_t mapId, const Campaign& progress,
                       std::vector<Passage>& passage, MapTriggers& triggers) {
-    if(passage.empty()) throw std::runtime_error("Map passage is empty");
+    if(passage.empty() || passage.size() > Scene::maxPassageCells) throw std::runtime_error("Invalid map passage size");
     for(const auto& rule : catalog.progressRules(mapId)) {
+        if(rule.cell >= passage.size()) throw std::runtime_error("Map progress cell out of range");
         bool enabled=false;
         if(const auto constant = std::get_if<ConstantCondition>(&rule.when->value))
             enabled = constant->value;
@@ -38,7 +43,6 @@ void applyMapProgress(const WorldMapCatalog& catalog, uint16_t mapId, const Camp
         else
             throw std::runtime_error("Unsupported map progress condition");
         if(enabled){
-            if(rule.cell >= passage.size()) throw std::runtime_error("Map progress cell out of range");
             if(!rule.trigger)
                 triggers.erase(rule.cell);
             else {

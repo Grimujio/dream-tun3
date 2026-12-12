@@ -30,8 +30,8 @@ bool WorldSession::executeEventAction(const EventInstruction& instruction, std::
         battleDefeatNext = ins.battleDefeat;
         break;
     case StoryOp::Message: beginMessage(ins.dialogue, ins.choice); break;
-    case StoryOp::SetVariable: campaign.setVariable(ins.key, ins.value); break;
-    case StoryOp::IncrementVariable: campaign.incrementVariable(ins.key, ins.value); break;
+    case StoryOp::SetVariable: campaign.setVariable(ins.key, ins.counterValue); break;
+    case StoryOp::IncrementVariable: campaign.incrementVariable(ins.key, ins.counterValue); break;
     case StoryOp::GrantItem: next = inventory.add(ins.value) ? ins.success : ins.failure; break;
     case StoryOp::Reward: presentReward(rewardOf(ins.reward), ins.fromBackup, false); break;
     case StoryOp::CastActors: stageNativeCast(ins.placements); break;

@@ -143,7 +143,7 @@ bool BattleView::EffectInstance::stepHeroesEffect(const CombatSetup& setup, uint
         p.y += 12;
         if(p.y < p.depth) return true;
         p.y = p.depth;
-        ++p.frame;
+        p.frame = requiredParty(*view.art, effectCasterId).diveFrames.at(1);
         unsigned target = effectTargets.front();
         auto& clone = particles[1];
         clone.x = int(setup.x[target]) + view.offsetX[target] + view.recoil[target];
@@ -197,7 +197,7 @@ bool BattleView::EffectInstance::stepHeroesEffect(const CombatSetup& setup, uint
         effectRestoreColors[0] = uint16_t(effectAnchorX);
         effectRestoreColors[1] = uint16_t(effectAnchorY);
         effectRestoreColors[2] = uint16_t(effectTicks);
-        for(unsigned i = 0; i < 7; ++i) particles[i].frame = 0x1d0;
+        for(unsigned i = 0; i < 7; ++i) particles[i].frame = effect.stageFrames.at(0);
         skillStage = SkillStage::OrbsMotion;
         return true;
     }
@@ -339,12 +339,12 @@ bool BattleView::EffectInstance::stepHeroesEffect(const CombatSetup& setup, uint
                 sounded = true;
             }
             const auto& move = effect.motion.at(p.motion++);
-            int dx = move.at(0), dy = int(int8_t(uint8_t(move.at(1) * 2)));
+            const int64_t dx = move.at(0), dy = int64_t(move.at(1)) * 2;
             if(!--p.countdown) {
                 p.countdown = p.period;
-                p.x += p.originX ? -dx : dx;
+                p.x = moveEffectCoordinate(p.x, p.originX ? -dx : dx);
             }
-            p.y += dy;
+            p.y = moveEffectCoordinate(p.y, dy);
             if(p.y <= -48) {
                 p.frame = 0;
                 p.active = false;
@@ -358,7 +358,7 @@ bool BattleView::EffectInstance::stepHeroesEffect(const CombatSetup& setup, uint
                 p.x = effect.impacts.at(i).at(0);
                 p.depth = p.originY = effect.impacts.at(i).at(1);
                 p.y = 0;
-                p.frame = 0x18a;
+                p.frame = effect.stageFrames.at(0);
                 p.delay = 1 + i * 6;
                 p.hidden = true;
             }
@@ -401,7 +401,7 @@ bool BattleView::EffectInstance::stepHeroesEffect(const CombatSetup& setup, uint
     }
     if(skillStage == SkillStage::RiderDarken) {
         if(paletteFade.active()) return true;
-        particles[0].frame = 0x17d;
+        particles[0].frame = effect.stageFrames.at(0);
         skillStage = SkillStage::RiderBrighten;
         paletteFade.begin(51, effect.brightColors, 9, 8);
         return true;
@@ -420,7 +420,7 @@ bool BattleView::EffectInstance::stepHeroesEffect(const CombatSetup& setup, uint
         p.x -= 16;
         if(p.x >= 0) return true;
         p.x = 0;
-        ++p.frame;
+        p.frame = effect.stageFrames.at(1);
         p.y = p.depth = int(effectTicks);
         skillStage = SkillStage::RiderSweep;
         return true;

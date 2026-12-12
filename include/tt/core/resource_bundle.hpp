@@ -4,6 +4,8 @@
 #include <string_view>
 
 namespace tt {
+struct Scene;
+struct SceneBody;
 std::string sha256(std::string_view bytes);
 
 class ResourceError : public std::runtime_error {
@@ -15,6 +17,8 @@ struct ResourceBundleStats {
     std::uint64_t fileReads=0;
     std::uint64_t checksums=0;
     std::uint64_t jsonDecodes=0;
+    std::uint64_t bytesRead = 0;
+    std::uint64_t sceneBodyDecodes = 0;
 };
 
 // A compiled bundle declares its resources and their byte identities. This
@@ -32,6 +36,9 @@ public:
     ResourceBundleStats statistics() const;
 private:
     friend struct Content;
+    friend struct Scene;
+    using SceneBodyDecoder = std::shared_ptr<const SceneBody> (*)(const ResourceBundle&, const std::string&);
+    std::shared_ptr<const SceneBody> sceneBody(const std::string& name, SceneBodyDecoder decode) const;
     std::shared_ptr<const ResourceBundleData> data;
 };
 }

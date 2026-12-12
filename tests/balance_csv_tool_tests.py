@@ -107,6 +107,39 @@ class BalanceCsvToolTests(unittest.TestCase):
         after = json.loads(self.enemies_path.read_text(encoding='utf-8'))['enemies']
         self.assertEqual(after[138]['hard_hp_percent'], 150)
 
+    def test_enemy_gold_reward_preserves_unsigned_64_bit_boundary(self):
+        self.export()
+        enemies = self.read_rows('enemies.csv')
+        gold = (1 << 64) - 1
+        enemies[0]['gold_reward'] = str(gold)
+        self.write_rows('enemies.csv', enemies)
+        balance_csv.import_tables(self.source, self.tables)
+        updated = self.enemies_path.read_bytes()
+        self.assertEqual(json.loads(updated)['enemies'][0]['gold_reward'], gold)
+        enemies[0]['gold_reward'] = str(gold + 1)
+        self.write_rows('enemies.csv', enemies)
+        with self.assertRaises(ValueError):
+            balance_csv.import_tables(self.source, self.tables)
+        self.assertEqual(self.enemies_path.read_bytes(), updated)
+
+    def test_equipment_and_use_columns_preserve_wide_values(self):
+        self.export()
+        items = self.read_rows('items.csv')
+        medicine = next(row for row in items if row['use_hp'])
+        armor = next(row for row in items if row['max_hp'])
+        tonic = next(row for row in items if row['use_max_hp'])
+        medicine['use_hp'] = '65536'
+        armor.update(attack=str((1 << 32) - 1), intelligence=str(-(1 << 31)), max_hp=str(1 << 40))
+        tonic['use_max_hp'] = str((1 << 64) - 1)
+        self.write_rows('items.csv', items)
+        balance_csv.import_tables(self.source, self.tables)
+        edited = {str(row['id']): row for row in json.loads(self.items_path.read_text(encoding='utf-8'))['items']}
+        self.assertEqual(edited[medicine['id']]['use']['hp'], 65536)
+        self.assertEqual(edited[armor['id']]['attack'], (1 << 32) - 1)
+        self.assertEqual(edited[armor['id']]['intelligence'], -(1 << 31))
+        self.assertEqual(edited[armor['id']]['max_hp'], 1 << 40)
+        self.assertEqual(edited[tonic['id']]['use']['max_hp'], (1 << 64) - 1)
+
     def test_unknown_id_is_rejected_and_leaves_the_source_untouched(self):
         before = self.items_path.read_bytes()
         self.export()

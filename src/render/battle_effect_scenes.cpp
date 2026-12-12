@@ -58,7 +58,7 @@ bool BattleView::EffectInstance::stepScenesEffect(const CombatSetup& setup, uint
             p.x = place.at(0);
             p.y = 0;
             p.depth = p.originY = place.at(1);
-            p.frame = effect.codeFrames.at(0);
+            p.frame = effect.stageFrames.at(0);
             p.delay = 1 + i * 6;
             p.hidden = true;
         }
@@ -79,12 +79,12 @@ bool BattleView::EffectInstance::stepScenesEffect(const CombatSetup& setup, uint
                 p.y += 8;
                 if(p.y < p.originY) continue;
                 p.y = p.originY;
-                ++p.frame;
+                p.frame = effect.stageFrames.at(1);
                 p.motion = 1;
                 if(!targetShake.active()) targetShake.begin(view.defaultTargetShake);
             } else if(p.motion == 1) {
                 p.motion = 2;
-                ++p.frame;
+                p.frame = effect.stageFrames.at(2);
             } else if(p.motion == 2) {
                 p.motion = 3;
                 p.active = true;
@@ -144,7 +144,7 @@ bool BattleView::EffectInstance::stepScenesEffect(const CombatSetup& setup, uint
         main.x = 200;
         main.y = -52;
         main.depth = 112;
-        main.frame = 509;
+        main.frame = effect.stageFrames.at(0);
         main.period = 1;
         for(unsigned group = 0; group < 10; ++group)
             for(unsigned copy = 0; copy < 3; ++copy) {
@@ -152,7 +152,7 @@ bool BattleView::EffectInstance::stepScenesEffect(const CombatSetup& setup, uint
                 auto& p = particles[1 + group * 3 + copy];
                 p.x = place.at(0);
                 p.y = p.depth = p.originY = place.at(1);
-                p.frame = place.at(2) + copy;
+                p.frame = place.at(2 + copy);
                 p.delay = 1 + group * 6 + copy * 6;
                 p.hidden = true;
             }

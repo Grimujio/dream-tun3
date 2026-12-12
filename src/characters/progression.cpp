@@ -68,7 +68,7 @@ CharacterAttributes CharacterGrowthCurve::at(uint64_t level) const {
             str=roundGrowthValue(std::max(static_cast<double>(J.strength+1),
                                           std::min(static_cast<double>(Z.strength-1),rawStr)));
         }else{
-            str=(J.strength+Z.strength)/2;
+            str = J.strength / 2 + Z.strength / 2 + (J.strength % 2 + Z.strength % 2) / 2;
         }
         const uint64_t def=roundGrowthValue(326.0/381.0*static_cast<double>(H.defense)-758.0/381.0);
         const uint64_t intel=roundGrowthValue((static_cast<double>(B.intelligence)+static_cast<double>(Z.intelligence))/2.0-

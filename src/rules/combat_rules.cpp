@@ -31,6 +31,7 @@ std::optional<uint64_t> CombatRules::meanLivingLevel(const CombatSetup& state, b
 std::vector<unsigned> CombatRules::specialSkills(const CharacterCombatData& character) const {
     if(!character.level)throw std::runtime_error("Invalid special-move character level");
     std::vector<unsigned> result;
+    // Reaching the end keeps every special already unlocked, for any later level.
     for(const auto& tier:characterDefinition(character.id).specialProgression){
         result.push_back(tier.skill);
         if(character.level<=tier.levelLimit)return result;
@@ -43,7 +44,7 @@ EquipmentStats CombatRules::equipmentStats(const CharacterCombatData& character)
         const unsigned item=character.equipment[slot];
         if(!item)continue;
         const auto& gear=equipment(item);
-        result.maxHp += gear.maxHp;
+        result.maxHp = checkedAdd(result.maxHp, gear.maxHp);
         result.attack+=gear.attack;
         result.defense+=gear.defense;
         result.intelligence+=gear.intelligence;
@@ -59,8 +60,7 @@ namespace {
 using namespace combat_arithmetic;
 bool levelAccuracy(const CombatProbabilityTables& probabilities,const std::vector<unsigned>& rates,uint64_t level,CombatRandom::Attack& samples){
     const auto& thresholds=probabilities.levels;
-    const auto band=std::lower_bound(thresholds.begin(),thresholds.end(),std::min<uint64_t>(level,thresholds.back()));
-    return samples.chancePercent(rates.at(size_t(band-thresholds.begin())));
+    return samples.chancePercent(rates.at(levelBandIndex(thresholds, level)));
 }
 uint64_t modifiedAttack(uint64_t attack,CombatUnit& unit){
     if(unit.attackBoost){--unit.attackBoost;attack=boosted(attack,30);}

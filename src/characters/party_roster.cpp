@@ -69,18 +69,19 @@ bool PartyRoster::changeEquipment(Inventory& inventory, CharacterId id, Equipmen
     const auto previousEquipmentHp = character.equipmentHp;
     auto candidate=inventory;
     if(!candidate.changeEquipment(character, slot, replacement)) return false;
-    character.equipmentHp = rules->equipmentStats(character).maxHp;
-    if(character.equipmentHp >= previousEquipmentHp) {
-        const auto gain = character.equipmentHp - previousEquipmentHp;
-        character.maxHp = checkedAdd(character.maxHp, gain);
-        character.hp = checkedAdd(character.hp, gain);
+    try {
+        character.equipmentHp = rules->equipmentStats(character).maxHp;
+        if(character.equipmentHp >= previousEquipmentHp) {
+            const auto gain = character.equipmentHp - previousEquipmentHp;
+            character.maxHp = checkedAdd(character.maxHp, gain);
+            character.hp = checkedAdd(character.hp, gain);
+        } else {
+            const auto loss = previousEquipmentHp - character.equipmentHp;
+            if(character.maxHp < loss) throw std::runtime_error("Equipment HP exceeds character maximum");
+            character.maxHp -= loss;
+        }
         if(character.hp > character.maxHp) character.hp = character.maxHp;
-    } else {
-        const auto loss = previousEquipmentHp - character.equipmentHp;
-        if(character.maxHp < loss) throw std::runtime_error("Equipment HP exceeds character maximum");
-        character.maxHp -= loss;
-        if(character.hp > character.maxHp) character.hp = character.maxHp;
-    }
+    } catch(const std::overflow_error&) { return false; }
     replaceRecord(id,character);
     inventory.commitCandidate(candidate);
     return true;
@@ -153,7 +154,7 @@ void PartyRoster::validateRecord(CharacterId id,const Character& record) const {
         if(item && !rules->definitions().equipment.count(item))
             throw std::runtime_error("Unknown equipped item in character record");
     for(unsigned skill:record.tactics)
-        if(skill>=rules->definitions().skills.size())throw std::runtime_error("Unknown character tactic");
+        if(skill && !rules->definitions().hasSkill(skill)) throw std::runtime_error("Unknown character tactic");
 }
 void PartyRoster::validate(const PartySnapshot& candidate) const {
     if(candidate.formation.size() != capacity) throw std::runtime_error("Party formation capacity mismatch");

@@ -1,5 +1,6 @@
 """Link explicit map trigger declarations to named runtime event nodes."""
 
+from editable_assets import validate_scene_extent
 from story_schema import fields, number
 
 
@@ -14,10 +15,7 @@ def compile_map_triggers(files, events, progress, declarations,
             continue
         key = name[len(prefix):-len(suffix)]
         scene = files[name]
-        width, height = scene.width, scene.height
-        if not width or not height:
-            raise ValueError(f"{name}: trigger dimensions disagree with the scene")
-        dimensions[key] = width, height
+        dimensions[key] = validate_scene_extent(scene.width, scene.height, name)
 
     def linked(target, location):
         if not isinstance(target, str) or target not in nodes or nodes[target]["op"] in ("invalid", "unsupported"):
@@ -59,9 +57,13 @@ def compile_map_triggers(files, events, progress, declarations,
             scenes[key][str(cell)] = {"on": row["on"], "target": linked(row["target"], item)}
 
     for key, rows in declarations["scenes"].items():
-        map_id, visual = catalog.scene_id(key)
-        scene_key = f"{map_id:04X}_{visual:04X}"
-        apply(scene_key, rows, f"{declaration_path}/scenes/{key}")
+        location = f"{declaration_path}/scenes/{key}"
+        try:
+            scene = catalog.playable_scene(key)
+        except ValueError as error:
+            raise ValueError(f"{location}: {error}") from error
+        scene_key = f"{catalog.map_id(scene.map_name):04X}_{scene.visual:04X}"
+        apply(scene_key, rows, location)
     broadcasts = declarations.get("maps", {})
     if not isinstance(broadcasts, dict):
         raise ValueError(f"{declaration_path}/maps: invalid map trigger broadcast table")

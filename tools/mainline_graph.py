@@ -22,8 +22,12 @@ def validate_operands(node,location):
         for field in ('value','map','visual','x','y','speed','asynchronous','kind'):
             if field in node:
                 if op=='position_actor' and field in ('x','y'):pixel_coordinate(node[field])
+                elif field == 'value' and op in ('set_variable', 'increment_variable'):
+                    number(node[field], (1 << 64) - 1)
+                elif field == 'value' and op == 'recruit_character':
+                    number(node[field], 0xFFFF_FFFF, 1)
                 else:number(node[field],65535)
-        if op=='set_walk_speed' and node['value'] not in (0,1,2,4):raise ValueError('Unsupported scene movement speed')
+        if op=='set_walk_speed' and node['value'] > 32:raise ValueError('Scene movement speed exceeds 32 pixels per tick')
         if op=='branch_facing':
             targets=node['targets']
             if not isinstance(targets,dict) or set(targets)!=set(FACINGS):raise ValueError('Invalid facing branch table')
@@ -40,7 +44,8 @@ def validate_operands(node,location):
             for row in node['actors']:
                 if row['actor'] in staged:raise ValueError('Duplicate staged role: '+row['actor'])
                 staged.add(row['actor'])
-                name(row['actor']);fields(row['reference'],('kind','id'));number(row['reference']['id'],255,1)
+                name(row['actor']);fields(row['reference'],('kind','id'))
+                number(row['reference']['id'],0xFFFF_FFFF if row['reference']['kind']=='character' else 255,1)
                 if not isinstance(row['position'],list) or len(row['position'])!=3:raise ValueError('Invalid actor position')
                 for coordinate in row['position'][:2]:pixel_coordinate(coordinate)
                 number(row['position'][2],16)
@@ -78,7 +83,7 @@ def validate_operands(node,location):
 
 def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogues=None,selection=None,
                   buildings=None,catalog=None,progress_flags=None,source_root=None):
-    fields(source,('package','characters','npcs','actors','maps','dialogues','events','entries','start','world'),('conversations','state','items','conditions','scene_actors','triggers','battles','rewards','regions','npc_placements','resources','symbols'))
+    fields(source,('package','characters','npcs','actors','dialogues','events','entries','start','world'),('conversations','state','items','conditions','scene_actors','triggers','battles','rewards','regions','npc_placements','resources','symbols'))
     symbols=EventSymbols(source['package'],source['events']);roles=set(source['actors'])
     if len(roles)!=len(source['actors']):raise ValueError('Duplicate scene role')
     character_ids=source['characters']
@@ -87,19 +92,11 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
     if catalog is None:raise ValueError('A map catalog is required')
     npc_groups=npc_dialogues['groups']
     progress_flags=set(progress_flags)
-    map_regions={}
-    for key,mapping in source['maps'].items():
-        fields(mapping,('region',))
-        record=catalog.map(catalog.scene(key).map_name);region=number(mapping['region'],255)
-        if record.region!=region:
-            raise ValueError(f'Scene {key} declares region {region} but map {record.name} is region {record.region}')
-        map_id=record.id
-        if map_regions.setdefault(str(map_id),region)!=region:
-            raise ValueError(f'Map {map_id} is declared in two regions')
+    map_regions={str(map_id): region for map_id, region in sorted(catalog.map_regions().items())}
     def actor_reference(reference):
         if not isinstance(reference,dict) or len(reference)!=1:raise ValueError('Invalid typed mainline actor reference')
         kind,alias=next(iter(reference.items()))
-        if kind=='character' and alias in character_ids:return {'kind':'character','id':number(character_ids[alias],255,1)}
+        if kind=='character' and alias in character_ids:return {'kind':'character','id':number(character_ids[alias],0xFFFF_FFFF,1)}
         if kind=='npc' and alias in source['npcs']:return {'kind':'npc','id':number(source['npcs'][alias],255,1)}
         raise ValueError('Unknown typed mainline actor reference: '+str(reference))
     def role(alias):
@@ -172,11 +169,11 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
                     for field in ('facing','frame','pose'):body.pop(field,None)
                     node.update(actor=role(body.pop('actor')),pose=pose)
                 elif op=='recruit_character':
-                    identity=character_ids[body.pop('character')];inherit=body.pop('inherit_leader')
+                    identity=number(character_ids[body.pop('character')],0xFFFF_FFFF,1);inherit=body.pop('inherit_leader')
                     if type(inherit) is not bool:raise ValueError('Invalid mainline recruitment policy')
                     node.update(value=identity,inherit_leader=inherit)
                 elif op=='prepare_scene':
-                    scene=catalog.scene(body.pop('map'))
+                    scene=catalog.playable_scene(body.pop('map'))
                     node.update(map=catalog.map_id(scene.map_name),visual=scene.visual)
                 elif op=='set_npc_visibility':
                     map_name=body.pop('map')
@@ -347,7 +344,7 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
                 event=number(trigger,65535)
                 if str(event) in entrances:raise ValueError('Duplicate region trigger: '+str(event))
                 entrances[str(event)]=node
-    fields(source['start'],('map','trigger','gold'));scene=catalog.scene(source['start']['map'])
+    fields(source['start'],('map','trigger','gold'));scene=catalog.playable_scene(source['start']['map'])
     region=catalog.map(scene.map_name).region
     event=number(source['start']['trigger'],65535)
     if str(event) not in graph['entries'].get(str(region),{}):raise ValueError('Mainline opening trigger is not declared')

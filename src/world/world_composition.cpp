@@ -90,7 +90,7 @@ std::vector<uint32_t> WorldSession::render(){
     std::vector<int>& actorDepth=actorDepthBuffer;
     if(hasTreasures) actorDepth.assign(viewport.pixels(), std::numeric_limits<int>::min());
     view.drawActors(pixels, scene, instances, presentationMask(), options, hasTreasures ? &actorDepth : nullptr);
-    const auto fieldCommands=field.drawCommands(uint16_t(camera.x()),uint16_t(camera.y()));
+    const auto fieldCommands = field.drawCommands(camera.x(), camera.y());
     for(auto it=fieldCommands.rbegin();it!=fieldCommands.rend();++it)
         drawImage(field.images(), field.parts(unsigned((*it)[3]), unsigned((*it)[2])), (*it)[0], (*it)[1]);
     if(hasTreasures)drawTreasures(&actorDepth);
@@ -99,20 +99,33 @@ std::vector<uint32_t> WorldSession::render(){
         drawImage(*reactionImages,reactionImages->frame(std::to_string(unsigned((*it)[2]))).parts,(*it)[0],(*it)[1]);
     const auto fallingCommands = effects.fallingEffect().commands(decorations.fallingFrames().first);
     for(auto command=fallingCommands.rbegin();command!=fallingCommands.rend();++command)drawScenery(*command);
-    if(talking()){int top=(dialogue.placement&1)?1:19,height=7;if(dialogue.opening){int stage=(dialogue.opening-1)/2;if(stage>3)stage=3;top+=3-stage;height=1+stage*2;}if(dialogue.closing&&!dialogue.waiting){int stage=dialogue.closeFrame/2;if(stage>2)stage=2;top+=stage+1;height=5-stage*2;}
+    if(talking()) {
+        int top = (dialogue.placement & 1) ? 1 : 19, height = DialogueLayout::frameRows - 1;
+        if(dialogue.opening) {
+            int stage = (dialogue.opening - 1) / 2;
+            if(stage > 3) stage = 3;
+            top += 3 - stage;
+            height = 1 + stage * 2;
+        }
+        if(dialogue.closing && !dialogue.waiting) {
+            int stage = dialogue.closeFrame / 2;
+            if(stage > 2) stage = 2;
+            top += stage + 1;
+            height = 5 - stage * 2;
+        }
         for(int y = 0; y <= height; ++y)
-            for(int x = 0; x <= 33; ++x) {
-                bool edge = x == 0 || x == 33;
+            for(int x = 0; x < DialogueLayout::frameColumns; ++x) {
+                bool edge = x == 0 || x == DialogueLayout::frameColumns - 1;
                 unsigned tile = (y == 0 || y == height) ? (edge ? 0 : 1) : (edge ? 2 : 3);
                 for(unsigned py = 0; py < 8; ++py)
                     for(unsigned px = 0; px < 8; ++px) {
-                        unsigned sx = x == 33 ? 7 - px : px, sy = y == height ? 7 - py : py,
-                                 value = frameArt.pixel(tile, sx, sy);
+                        unsigned sx = x == DialogueLayout::frameColumns - 1 ? 7 - px : px,
+                                 sy = y == height ? 7 - py : py, value = frameArt.pixel(tile, sx, sy);
                         if(value) put((x + 3) * 8 + int(px), (top + y) * 8 + int(py), livePalette[2 * 16 + value]);
                     }
             }
         if(!dialogue.opening && !(dialogue.closing && !dialogue.waiting)) {
-            constexpr size_t lineCells = 16, pageLines = 3;
+            constexpr auto lineCells = DialogueLayout::lineCells, pageLines = DialogueLayout::pageLines;
             const size_t total = dialogue.glyphs.size();
             const size_t lines = (total + lineCells - 1) / lineCells;
             const size_t firstLine = lines > pageLines ? lines - pageLines : 0;
@@ -121,10 +134,11 @@ std::vector<uint32_t> WorldSession::render(){
                     const size_t index = (firstLine + row) * lineCells + col;
                     if(index >= total || !dialogue.glyphs[index]) continue;
                     const auto& rows = content.dialogueGlyph(dialogue.glyphs[index]);
-                    for(int y = 0; y < 16; ++y) {
+                    for(int y = 0; y < DialogueLayout::glyphPixels; ++y) {
                         const unsigned bits = rows[size_t(y)];
-                        for(int x = 0; x < 16; ++x)
-                            put(32 + int(col) * 16 + x, (top + 1) * 8 + int(row) * 16 + y,
+                        for(int x = 0; x < DialogueLayout::glyphPixels; ++x)
+                            put(32 + int(col) * DialogueLayout::glyphPixels + x,
+                                (top + 1) * DialogueLayout::tilePixels + int(row) * DialogueLayout::glyphPixels + y,
                                 livePalette[2 * 16 +
                                             (((bits & (1u << (15 - x))) ? unsigned(dialogue.ink[index]) : 9u) & 15)]);
                     }

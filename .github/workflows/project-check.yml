@@ -59,3 +59,45 @@ jobs:
           name: windows-candidate
           path: build/project-check/candidate/
           if-no-files-found: error
+  safety:
+    runs-on: windows-2025
+    env:
+      UBSAN_OPTIONS: halt_on_error=1:print_stacktrace=1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        id: msys2
+        with:
+          msystem: CLANG64
+          install: >-
+            mingw-w64-clang-x86_64-toolchain
+            mingw-w64-clang-x86_64-clang-tools-extra
+            mingw-w64-clang-x86_64-ninja
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - name: Configure LLVM tools
+        env:
+          MSYS2_ROOT: ${{ steps.msys2.outputs.msys2-location }}
+        run: |
+          Join-Path $env:MSYS2_ROOT 'clang64/bin' | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          python -m pip install -r requirements.txt
+      - run: cmake --preset windows-clang-asan
+      - run: >-
+          cmake --build --preset windows-clang-asan --parallel 4 --target
+          tunshi_resources inventory_transaction_tests battle_session_domain_tests event_domain_tests
+          party_save_tests battle_traits_tests content_runtime_contract_tests
+      - run: ctest --preset windows-clang-asan -R '^(inventory_transaction|battle_session_domain|event_domain|party_save|battle_traits|content_runtime_contract)$'
+      - name: Analyze project translation units
+        run: |
+          $db = 'build/windows-clang-asan'
+          $files = (Get-Content "$db/compile_commands.json" -Raw | ConvertFrom-Json).file |
+            Where-Object { [IO.Path]::GetExtension($_) -eq '.cpp' -and $_.Replace('\','/').StartsWith("$($PWD.Path.Replace('\','/'))/src/") } |
+            Sort-Object -Unique
+          if (!$files) { throw 'Missing project compilation commands' }
+          $files | ForEach-Object -Parallel {
+            clang-tidy -p $using:db '--checks=-*,clang-analyzer-*,bugprone-dangling-handle,bugprone-infinite-loop,bugprone-undefined-memory-manipulation,bugprone-suspicious-memset-usage,bugprone-sizeof-expression' '--warnings-as-errors=clang-analyzer-*,bugprone-*' $_
+            if ($LASTEXITCODE) { Write-Error "Analysis failed for $_" }
+          } -ThrottleLimit 4 -ErrorVariable failures
+          if ($failures) { throw 'Static analysis failed' }

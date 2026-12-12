@@ -13,14 +13,14 @@ struct MenuTrait {
 };
 struct MenuActor {
     bool present=false,rear=false;
-    uint8_t sprite=0;
+    uint32_t sprite = 0;
     uint64_t level=0;
     uint64_t hp=0,maxHp=0,mp=0,maxMp=0;
     uint64_t strength=0,defense=0,intelligence=0,speed=0;
     uint64_t xp=0,remainingXp=0;
-    std::vector<uint8_t> tactics;
+    std::vector<uint32_t> tactics;
     std::array<unsigned,6> equipmentItems{};
-    std::array<unsigned, 6> equipmentMaxHp{};
+    std::array<uint64_t, 6> equipmentMaxHp{};
     EquipmentStats equipmentStats;
     std::vector<unsigned> specialSkills;
     std::vector<MenuTrait> traits;
@@ -36,6 +36,6 @@ struct MenuPresentation {
     InventoryEntryView selectedEntry;
     bool selectedItemGroup=false,selectedTacticGroup=false;
     std::vector<KeyItemView> keyItems;
-    std::array<std::array<uint8_t, PartyRoster::recordPreviewCapacity>, 3> recordActors{};
+    std::array<std::array<uint32_t, PartyRoster::recordPreviewCapacity>, 3> recordActors{};
 };
 }

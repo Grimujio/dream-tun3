@@ -78,7 +78,7 @@ bool BattleView::EffectInstance::stepPortraitsEffect(const CombatSetup& setup, u
             p.ticks = first.ticks;
             p.active = p.hidden = true;
             EffectPath::Clip clip{ path.steps, path.repeats, path.removes, path.blinkFrom };
-            p.path.begin(std::move(clip), 3, 3, uint8_t(p.delay));
+            p.path.begin(std::move(clip), 3, 3, p.delay);
         }
         effectSpritesRunning = effectPathsRunning = true;
         skillStage = SkillStage::WindPortraitMotes;

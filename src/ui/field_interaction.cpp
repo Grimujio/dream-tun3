@@ -73,12 +73,12 @@ unsigned FieldInteraction::treasureSprite(unsigned slot) const {
 CharacterId FieldInteraction::treasureCharacter(size_t seat) const {
     return treasureWorld.rewardRecipient(seat, treasure.fromBackup);
 }
-std::array<uint8_t, PartyRoster::recordPreviewCapacity>
+std::array<uint32_t, PartyRoster::recordPreviewCapacity>
 FieldInteraction::previewSprites(const RecordPreview& record) const {
-    std::array<uint8_t, PartyRoster::recordPreviewCapacity> result{};
+    std::array<uint32_t, PartyRoster::recordPreviewCapacity> result{};
     if(record.valid)
         for(size_t slot = 0; slot < result.size(); ++slot)
-            if(record.party[slot]) result[slot] = uint8_t(menuWorld.characterSprite(record.party[slot]));
+            if(record.party[slot]) result[slot] = menuWorld.characterSprite(record.party[slot]);
     return result;
 }
 Json FieldInteraction::observe() const {

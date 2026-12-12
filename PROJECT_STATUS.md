@@ -1,9 +1,7 @@
 # 当前状态
 
-- [IN_PROGRESS] ROM-02 冻结已发布宝箱的字符串 ID、收集位和位置，阻止重排或重写已有位。允许按新位追加。存档迁移另归 RES-02。
-- 白名单为 tools/economy_compiler.py、tests/economy_tool_tests.py、tests/event_domain_tests.cpp、editable_assets/economy/treasure_slots.json、PROJECT_STATUS.md、TASKS.md。按项目要求同步受影响候选清单 build/release-check/candidate/content/build-manifest.json 和 build/release-check/candidate/package-manifest.json。
-- 验收按经济编译测试、事件与存档检查、python tools/resource_build.py validate、格式、依赖与残留检查、MinGW 全量构建及 CTest、候选校验和隔离启动。
-- 按用户最新指令并行独立任务，共享全量验收。STORY-01 徐州朝堂信使与关羽重叠，限定 editable_assets/story/npc_scenes.json、editable_assets/story/chapters/regions-00.json、tests/event_domain_tests.cpp、候选包对应 npc_scenes.json、events.json 及清单。用剧情重放检查重叠、旧档信使交互。ROM-11 空技能表施法决策，限定 tools/combat_compiler.py、src/content/combat_catalog.cpp、src/rules/combat_ai.cpp、src/rules/combat_setup.cpp、tests/content_contract_tool_tests.py、tests/battle_session_domain_tests.cpp。VIS-08 视口与上传，限定 src/platform/sdl_client_surface.cpp、src/platform/sdl_client_surface.hpp、tests/win32_presentation_tests.cpp、src/app/windows_application.hpp、src/app/windows.cpp、src/app/title_screen.hpp、include/tt/render/viewport.hpp、src/world/world_composition.cpp、src/world/credits.cpp、src/world/narration.cpp、src/scene/camera.cpp、include/tt/scene/camera.hpp、tests/scene_camera_tests.cpp。受影响的候选程序和资源清单一并同步。
-- VIS-08 补充锁定 include/tt/render/world_view.hpp、src/render/world_view.cpp、tests/world_view_tests.cpp，传递视口大小并校验波浪行数、遮挡与裁剪。
-- STORY-02 单章校验在场景打包前查错键。限定 tools/resource_build.py、tests/mainline_compiler_tool_tests.py，复测讨董单章和真实缺失场景。STORY-01 仅预期徐州朝堂信使从 (160,128) 移到 (224,160)，限定 tests/fixtures/render/baseline.json 仅更新内容指纹，禁止修改原帧哈希。
-- 同批并行 ROM-08 与 ROM-09，限定 tools/combat_compiler.py、src/content/combat_catalog.cpp、include/tt/rules/combat_catalog.hpp、src/rules/combat_settlement.cpp、include/tt/characters/combat_data.hpp、src/characters/character_record.cpp、tests/content_contract_tool_tests.py、tests/battle_session_domain_tests.cpp、tests/party_save_tests.cpp、src/characters/party_save.cpp、src/battle/runtime.cpp、src/inventory/inventory.cpp、tools/economy_compiler.py、tests/inventory_transaction_tests.cpp、tests/economy_tool_tests.py、include/tt/inventory/inventory.hpp。受击蓄力和双恢复独立测试，与同批客户端一并验收。
+- [DONE] 本批完成 34 项高优先级任务及 ROM-01、ROM-07、CAP-03。存档仅接收 v13，宝箱按稳定 ID 保存。旧版离线修复器仅处理自身对应的历史格式。徐州无额外送信兵，公孙手令仍在楼桑发放。正篇剧情按故事线拆分。
+- 金币端到端使用 64 位并检查总额溢出。楼桑实测 9,999,999 金卖木剑后 10,000,034，再买药剩 10,000,019，两次各自保存并读回。战果 20 位显示及清除、角色与技能 257、遭遇 255/256、跨周目掉落及首胜均有回归。
+- SDL3 负责窗口、缩放与呈现，场景和战斗仍用软件光栅。1,665 帧原始像素一致，基准仅替换内容指纹及关联状态摘要。719 个场景还原后逐字节一致，243 个不可变主体节省 8,518,013 字节。冷加载读取 25,971 字节，回访读取 0 字节，同主体不同入口读取 82 字节，后两次均零解码。
+- Windows MinGW 合批构建、分组 CTest、规则依赖、残留检查及 119 个 C++ 文件格式检查通过。资源工具 291 例中 1 例因 Windows 符号链接权限跳过，后续变更补跑相关专项。候选目录将在本轮交付时统一同步。
+- [IN_PROGRESS] OPT-04 已接入 Windows CLANG64 检查。本机缺 clang++、clang-tidy 和 Sanitizer 运行库，Gitee 推送不执行 GitHub Actions，尚无动态安全检查和静态分析结论。

@@ -621,16 +621,21 @@ struct EventFixture {
 
         auto checkpoint = test::stableNewGameCheckpoint(content);
         Inventory inventory(content);
+        auto& counters = checkpoint.at("campaign").at("state");
+        check(!counters.empty(), "Missing campaign counters");
+        *counters.begin() = UINT64_MAX;
+        check(WorldSession::fromCheckpoint(content, checkpoint)->checkpoint().at("campaign").at("state") == counters,
+              "Campaign save lost a full-width counter");
         inventory.restore(checkpoint.at("inventory"));
-        const std::array<uint32_t, 8> empty{};
-        auto words = empty;
-        check(inventory.snapshot().at("collected") == Json(empty), "New game did not have eight empty treasure words");
+        std::set<std::string> saved;
+        const ResourceBundle resources(content);
+        const auto& chestRows = resources.json("inventory.json").at("treasures").at("objects");
+        check(inventory.snapshot().at("collected_ids").empty(), "New game inherited treasure IDs");
         const auto collect = [&](PublishedTreasure location) {
             check(!collected(inventory, location), "Another collection marked this treasure");
             check(inventory.collectWorldTreasure(location.map, location.cell), "Could not collect published treasure");
-            words[location.slot / 32] |= uint32_t{ 1 } << (location.slot % 32);
-            check(inventory.snapshot().at("collected") == Json(words),
-                  "Collection did not set exactly its published bit");
+            saved.insert(chestRows.at(location.slot).at("id").get<std::string>());
+            check(inventory.snapshot().at("collected_ids") == Json(saved), "Collection stored the wrong treasure ID");
             check(collected(inventory, location), "Collected treasure did not report its state");
         };
         collect(riverCamp);
@@ -641,7 +646,7 @@ struct EventFixture {
         auto restored = WorldSession::fromCheckpoint(content, checkpoint);
         Inventory observed(content);
         observed.restore(restored->checkpoint().at("inventory"));
-        check(observed.snapshot().at("collected") == Json(words), "Checkpoint changed the published collection bits");
+        check(observed.snapshot().at("collected_ids") == Json(saved), "Checkpoint changed collected IDs");
         check(collected(observed, riverCamp) && !collected(observed, nextRiverCamp),
               "Checkpoint restored a collected treasure to the wrong river camp");
         for(const auto location : boundaries)
@@ -654,7 +659,7 @@ struct EventFixture {
             restored->step(frame % 17 == 0 ? InputAction::Confirm : InputActions{});
         check(restored->canSave() && restored->playthrough() == 2, "Next playthrough did not reach a stable field");
         observed.restore(restored->checkpoint().at("inventory"));
-        check(observed.snapshot().at("collected") == Json(empty), "Next playthrough did not clear all eight words");
+        check(observed.snapshot().at("collected_ids").empty(), "Next playthrough did not clear treasure IDs");
         check(!collected(observed, riverCamp) && !collected(observed, nextRiverCamp),
               "Next playthrough did not reopen both river camp treasures");
         for(const auto location : boundaries)
@@ -759,6 +764,106 @@ struct EventFixture {
         check(sawNotice && sawOrder && world->freeToMove() && progress.mapFlag(u8"进度·讨董·受邀") &&
                   progress.mapFlag(u8"进度·讨董·公孙手令"),
               "Lousang noticeboard did not complete the authored dispatch and grant both progress flags");
+    }
+    static void taodongTrainingRewardCanBeClaimedOnce(const Content& content) {
+        constexpr auto pending = u8"进度·讨董·校场赠药待领";
+        constexpr auto completed = u8"进度·讨董·切磋完成";
+        constexpr auto deployed = u8"进度·讨董·已出征";
+        constexpr auto giver = u8"校场公孙瓒";
+        constexpr auto enter = u8"主线/讨董·进入幽州校场/步骤000";
+        constexpr auto leave = u8"主线/讨董·离开幽州校场/步骤000";
+        constexpr auto retry = u8"主线/讨董·补领校场赠药/检查待领";
+        constexpr auto received = u8"主线/dialogues/讨董对白·获得血神果";
+        constexpr auto bagFull = u8"主线/dialogues/讨董对白·校场赠药背包已满";
+        constexpr auto defeat = u8"主线/dialogues/讨董对白·校场失败";
+        constexpr unsigned fruit = 47;
+        const auto release = [](WorldSession& world, bool win, const char* dialogue) {
+            bool sawBattle = false, sawDialogue = false;
+            for(unsigned frame = 0; frame < 12000 && !world.freeToMove(); ++frame) {
+                if(world.talking() && !sawDialogue && dialogue)
+                    sawDialogue = world.observe().at("last_message") == dialogue;
+                if(world.battling()) {
+                    sawBattle = true;
+                    if(world.battle().phase == BattlePhase::Running)
+                        for(const auto slot : world.battle().readyAllies()) {
+                            const auto target = world.battle().preferredTarget(slot, {});
+                            if(win && target)
+                                world.battleCommand({ slot, BattleAttack{ *target } });
+                            else
+                                world.battleCommand({ slot, BattleGuard{} });
+                        }
+                }
+                world.step(frame % 17 == 0 ? InputAction::Confirm : InputActions{});
+            }
+            check(world.freeToMove() && (!dialogue || sawDialogue),
+                  "Training reward route did not reach its expected dialogue and return");
+            return sawBattle;
+        };
+        const auto talk = [&](std::unique_ptr<WorldSession> world) {
+            const auto& npc = world->sceneActors().actor(giver);
+            check(npc.visibility == SceneActorVisibility::Visible, "Training reward giver was unavailable");
+            auto facing = test::faceLeader(world->checkpoint(), npc.position.x, npc.position.y + 32, 0);
+            auto facingGiver = WorldSession::fromCheckpoint(content, facing);
+            facingGiver->step(InputAction::Confirm);
+            check(facingGiver->talking() && facingGiver->message().npcActor == giver,
+                  "Training reward giver did not respond to the normal talk input");
+            return facingGiver;
+        };
+        const auto prepare = [&](bool full, bool win) {
+            auto world = test::stableNewGameSession(content);
+            if(win)
+                test::prepareStoryVanguard(*world);
+            else {
+                auto party = world->party();
+                party.recruit(2);
+                party.recruit(3);
+                for(const auto id : { 1u, 2u, 3u }) {
+                    auto record = party.character(id);
+                    record.hp = 1;
+                    party.replaceRecord(id, record);
+                }
+                world->commitParty(party.snapshot());
+            }
+            action(*world, { { "op", "set_progress" }, { "flag", u8"进度·讨董·约战校场" } });
+            world->startEvent({ enter, 0 });
+            check(!release(*world, win, nullptr), "Entering the training field unexpectedly began a fight");
+            if(full) world = WorldSession::fromCheckpoint(content, test::fullBagFixture(world->checkpoint()));
+            return talk(std::move(world));
+        };
+
+        auto normal = prepare(false, true);
+        check(release(*normal, true, received) && normal->storyProgress().mapFlag(completed) &&
+                  normal->storyProgress().mapFlag(deployed) && !normal->storyProgress().mapFlag(pending) &&
+                  test::inventoryQuantity(*normal, fruit) == 1,
+              "Training victory did not immediately grant the fruit when space was available");
+        auto lost = prepare(false, false);
+        check(release(*lost, false, defeat) && !lost->storyProgress().mapFlag(completed) &&
+                  !lost->storyProgress().mapFlag(deployed) && !lost->storyProgress().mapFlag(pending) &&
+                  test::inventoryQuantity(*lost, fruit) == 0,
+              "Training defeat changed progression or granted a reward");
+
+        auto full = prepare(true, true);
+        check(release(*full, true, bagFull) && full->storyProgress().mapFlag(completed) &&
+                  full->storyProgress().mapFlag(deployed) && full->storyProgress().mapFlag(pending) &&
+                  test::inventoryQuantity(*full, fruit) == 0,
+              "A full bag blocked progression or consumed the unclaimed training reward");
+        full->startEvent({ leave, 0 });
+        release(*full, true, nullptr);
+        full->startEvent({ enter, 0 });
+        release(*full, true, nullptr);
+        full = talk(std::move(full));
+        check(!release(*full, true, bagFull) && full->storyProgress().mapFlag(pending) &&
+                  test::inventoryQuantity(*full, fruit) == 0,
+              "A failed retry repeated the fight or lost the pending reward");
+        full->discardBagEntry(0);
+        full = talk(std::move(full));
+        check(!release(*full, true, received) && !full->storyProgress().mapFlag(pending) &&
+                  test::inventoryQuantity(*full, fruit) == 1 &&
+                  full->sceneActors().actor(giver).visibility == SceneActorVisibility::Hidden,
+              "Freeing a bag slot did not allow one claim from the original giver");
+        full->startEvent({ retry, 0 });
+        check(!release(*full, true, nullptr) && test::inventoryQuantity(*full, fruit) == 1,
+              "A previously claimed reward could be received again");
     }
     static Json visibleNpcs(const WorldSession& w) {
         Json names = Json::array();
@@ -1017,6 +1122,13 @@ int main(int argc, char** argv) {
         check(Access::variables(*world).at(counter) == 9, "Named campaign counter did not set/increment");
         check(Access::variables(independentSession) == independentState,
               "A shared story resource leaked session progress");
+        Access::action(*world, { { "op", "set_variable" }, { "key", counter }, { "value", 65535 } });
+        Access::action(*world, { { "op", "increment_variable" }, { "key", counter }, { "value", 1 } });
+        check(Access::variables(*world).at(counter) == 65536, "Campaign counter wrapped at 16 bits");
+        Access::action(*world, { { "op", "set_variable" }, { "key", counter }, { "value", UINT64_MAX } });
+        rejects(
+            [&] { Access::action(*world, { { "op", "increment_variable" }, { "key", counter }, { "value", 1 } }); });
+        check(Access::variables(*world).at(counter) == UINT64_MAX, "Counter overflow changed progress");
         const auto variables = Access::variables(*world);
         rejects([&] { Access::action(*world, { { "op", "set_variable" }, { "key", "undeclared" }, { "value", 1 } }); });
         check(Access::variables(*world) == variables, "Unknown variable changed declared counters");
@@ -1228,6 +1340,7 @@ int main(int argc, char** argv) {
         Access::nextPlaythroughResetsTreasures(content);
         Access::xuzhouCourtHasNoMessenger(content);
         Access::taodongOrderStillComesFromLousang(content);
+        Access::taodongTrainingRewardCanBeClaimedOnce(content);
         world = tt::test::stableNewGameSession(content);
         world->step(tt::InputAction::Menu);
         auto recordTap = [&](tt::InputAction key) {

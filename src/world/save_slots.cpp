@@ -29,9 +29,9 @@ std::array<RecordPreview, 3> WorldSaveSlots::previews() const {
         try {
             const auto file = path(slot);
             const auto state = readSaveState(file, worldSaveEnvelope);
-            const auto version = state.contains("version") ? json_checks::bounded(state.at("version"), worldSaveVersion)
-                                                           : oldestWorldSaveVersion;
-            if(state.at("format") != "tunshi.world" || version < oldestWorldSaveVersion) continue;
+            if(state.at("format") != "tunshi.world" || !state.at("version").is_number_integer() ||
+               state.at("version") != worldSaveVersion)
+                continue;
             RecordPreview preview;
             preview.playthrough =
                 unsigned(state.contains("playthrough") ? json_checks::positive(state.at("playthrough"), 5) : 1);
@@ -44,7 +44,7 @@ std::array<RecordPreview, 3> WorldSaveSlots::previews() const {
             if(formation.size() > partyRoles.size()) continue;
             preview.valid = true;
             for(size_t i = 0; i < formation.size() && preview.valid; ++i) {
-                const auto id = unsigned(json_checks::bounded(formation.at(i), 255));
+                const auto id = unsigned(json_checks::bounded(formation.at(i), UINT32_MAX));
                 if(id && !catalog->characters.contains(id)) preview.valid = false;
                 if(i < preview.party.size()) preview.party[i] = id;
             }

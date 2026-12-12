@@ -38,8 +38,7 @@ void SceneMotion::begin(SceneActors& actors, SceneMotionKind kind, const std::ve
     if(busy()) throw std::runtime_error("Cannot replace an active scene movement batch");
     if(kind != SceneMotionKind::Pixel && kind != SceneMotionKind::Grid)
         throw std::runtime_error("Unknown scene movement kind");
-    if(options.speed != 0 && options.speed != 1 && options.speed != 2 && options.speed != 4)
-        throw std::runtime_error("Unsupported scene movement speed");
+    if(options.speed > maximumSceneMotionSpeed) throw std::runtime_error("Unsupported scene movement speed");
     if(kind == SceneMotionKind::Grid && !options.speed)
         throw std::runtime_error("Grid movement needs a positive speed");
     if(targets.size() > actors.snapshot().actors.size())
@@ -140,23 +139,17 @@ void SceneMotion::step(SceneActors& actors, uint32_t frame) {
             }
         }
         if(moving) {
-            unsigned phase = candidate.pixelTicks >> 2;
-            if(speed != 4) {
-                phase >>= 1;
-                if(speed != 2) {
-                    phase >>= 1;
-                    if(speed != 1) phase >>= 1;
-                }
-            }
-            phase &= 3;
+            // One gait phase per half-cell travelled. A zero speed remains
+            // the special half-pixel pace used by scenery, not a grid speed.
+            const auto phase =
+                uint32_t(uint64_t(candidate.pixelTicks) * std::max(1u, unsigned(speed) * 2) / sceneCellPixels);
             for(auto& actor : scene.actors) {
                 if(candidate.options.onlyTargetAnimation && !candidate.paths.count(actor.name)) continue;
                 if(!actor.position.heading || candidate.options.disabledAnimation.count(actor.name)) continue;
                 actor.position.facing = candidate.options.alternateAnimation.count(actor.name)
                                             ? oppositeFacing(*actor.position.heading)
                                             : *actor.position.heading;
-                actor.position.frame = uint8_t(phase);
-                actor.position.jump = false;
+                actor.position.animateGait(phase);
             }
             ++candidate.pixelTicks;
         } else {
@@ -182,35 +175,39 @@ void SceneMotion::step(SceneActors& actors, uint32_t frame) {
                 actor.setPose(target.pose);
             }
             actor.heading.reset();
+            actor.gaitPhase.reset();
         }
         if(moving)
-            candidate.remaining = 32;
+            candidate.remaining = sceneCellPixels;
         else {
             candidate.kind = SceneMotionKind::None;
             candidate.status = SceneMotionStatus::Completed;
         }
     }
+    constexpr unsigned halfCell = sceneCellPixels / 2;
+    const bool crossedHalfCell =
+        candidate.remaining && candidate.remaining <= halfCell && candidate.remaining + state.lastGridStep > halfCell;
     if(candidate.kind != SceneMotionKind::Pixel && !candidate.options.freezeGridAnimation &&
-       (candidate.remaining == 32 || candidate.remaining == 16)) {
+       (candidate.remaining == sceneCellPixels || crossedHalfCell)) {
         for(auto& instance : scene.actors) {
             if(!candidate.gridParticipants.count(instance.name) || !instance.position.heading) continue;
             auto& actor = instance.position;
-            uint8_t gait = uint8_t((candidate.remaining - 1) >> 4);
-            if((speed == 1 && (frame & 63) > 31) || (speed != 1 && (frame & 31) > 15)) gait = uint8_t(gait + 2);
+            const unsigned gait =
+                (candidate.remaining - 1) / halfCell + 2 * (frame / (speed == 1 ? sceneCellPixels : halfCell));
             actor.facing = *actor.heading;
-            actor.frame = gait;
-            actor.jump = false;
+            actor.animateGait(gait);
         }
     }
     if(candidate.remaining) {
-        candidate.lastGridStep = speed;
-        candidate.remaining -= speed;
+        const unsigned gridStep = std::min<unsigned>(speed, candidate.remaining);
+        candidate.lastGridStep = gridStep;
+        candidate.remaining -= gridStep;
         for(auto& instance : scene.actors) {
             if(!candidate.gridParticipants.count(instance.name) || !instance.position.heading) continue;
             auto& actor = instance.position;
             const auto index = unsigned(*actor.heading);
-            actor.x += dx[index] * speed;
-            actor.y += dy[index] * speed;
+            actor.x += dx[index] * int(gridStep);
+            actor.y += dy[index] * int(gridStep);
         }
     }
     std::vector<std::pair<std::string, ScenePosition>> changes;

@@ -37,12 +37,13 @@ int main(int argc, char** argv) {
         check(*fifth.find(15) == 0xabcdef, "Sprite binding copied stale palette data");
         rejects([&] { tt::SpriteColors::local(extended, 81, 16); });
         rejects([&] { tt::SpriteColors::sheet(extended, 97); });
-        tt::Scene tinted;
-        tinted.width = tinted.height = 1;
-        tinted.palette = tt::Palette(80);
-        tinted.palette[79] = 0xabcdef;
-        tinted.tilePixels.assign(64, 15);
-        tinted.cells.assign(16, tt::TileCell{ 0, 4 });
+        tt::SceneBody tint;
+        tint.width = tint.height = 1;
+        tint.palette = tt::Palette(80);
+        tint.palette[79] = 0xabcdef;
+        tint.tilePixels.assign(64, 15);
+        tint.cells.assign(16, tt::TileCell{ 0, 4 });
+        const tt::Scene tinted(std::move(tint));
         check(tinted.render(0, 0, 1, 1).front() == 0xabcdef, "Fifth scene colour row was truncated");
         tt::Palette shortPalette;
         rejects([&] { tinted.render(0, 0, 1, 1, &shortPalette); });
@@ -109,11 +110,11 @@ int main(int argc, char** argv) {
         const tt::ResourceBundle resources(content.root);
         tt::Scene loaded;
         loaded.load(resources, "assets/scenes/0106_010D");
-        check(!loaded.cells.empty() && loaded.cells.size() == size_t(loaded.width * loaded.height * 16),
+        check(!loaded.body().cells.empty() && loaded.body().cells.size() == size_t(loaded.width * loaded.height * 16),
               "Declared scene did not load");
-        const auto before = loaded.cells;
+        const auto* before = &loaded.body();
         rejects([&] { loaded.load(resources, "assets/scenes/missing"); });
-        check(loaded.cells == before, "Rejected scene load changed the current map");
+        check(&loaded.body() == before, "Rejected scene load changed the current map");
 
         // Youzhou building foreground bands: all seven visuals share the same masks, a character behind
         // the shop roof is clipped, and the door threshold plus the mansion guard stay visible.
@@ -176,8 +177,8 @@ int main(int argc, char** argv) {
             const auto loadScene = [&](const std::string& name) {
                 return tt::test::worldScene(tt::Json{ { "scene", name } }, content.root);
             };
-            const auto walkable = [](const tt::Scene& scene, int x, int y) {
-                tt::MapTerrain terrain(scene.width, scene.height, scene.passage);
+            const auto walkable = [](const tt::Scene& scene, const std::vector<tt::Passage>& passage, int x, int y) {
+                tt::MapTerrain terrain(scene.width, scene.height, passage);
                 const auto* cell = terrain.at(x, y);
                 return cell && cell->walkable(tt::TravelMode::Normal);
             };
@@ -187,26 +188,29 @@ int main(int argc, char** argv) {
                                      "进度·四机关迷宫-机关室五·音效", "进度·四机关迷宫-机关室四·音效" })
                 check(mechanisms.setMapFlag(flag, true), "Missing four-mechanism progress flag");
             auto mechanismScene = loadScene("2804_2811");
+            auto mechanismPassage = mechanismScene.body().passage;
             tt::MapTriggers mechanismTriggers;
-            tt::applyMapProgress(*catalog, 10244, mechanisms, mechanismScene.passage, mechanismTriggers);
+            tt::applyMapProgress(*catalog, 10244, mechanisms, mechanismPassage, mechanismTriggers);
             for(int y = 4; y <= 7; ++y)
-                check(walkable(mechanismScene, 4, y), "Four-mechanism progress did not open its cell");
+                check(walkable(mechanismScene, mechanismPassage, 4, y),
+                      "Four-mechanism progress did not open its cell");
 
             tt::Campaign switchOne(*content.storyCatalog());
             check(switchOne.setMapFlag("进度·左慈洞府-内府·音效·其二", true), "Missing switch progress flag");
             auto switchScene = loadScene("1601_1604");
+            auto switchPassage = switchScene.body().passage;
             tt::MapTriggers switchTriggers;
-            tt::applyMapProgress(*catalog, 5633, switchOne, switchScene.passage, switchTriggers);
-            check(!walkable(switchScene, 12, 9), "Switch progress failed to close the first door");
-            check(walkable(switchScene, 15, 12), "Switch progress failed to open the second door");
+            tt::applyMapProgress(*catalog, 5633, switchOne, switchPassage, switchTriggers);
+            check(!walkable(switchScene, switchPassage, 12, 9), "Switch progress failed to close the first door");
+            check(walkable(switchScene, switchPassage, 15, 12), "Switch progress failed to open the second door");
 
             tt::Campaign switchTwo(*content.storyCatalog());
             check(switchTwo.setMapFlag("进度·左慈洞府-内府·音效·其三", true), "Missing switch progress flag");
-            switchScene = loadScene("1601_1604");
+            switchPassage = switchScene.body().passage;
             switchTriggers.clear();
-            tt::applyMapProgress(*catalog, 5633, switchTwo, switchScene.passage, switchTriggers);
-            check(!walkable(switchScene, 24, 9), "Switch progress failed to close the third door");
-            check(walkable(switchScene, 27, 12), "Switch progress failed to open the fourth door");
+            tt::applyMapProgress(*catalog, 5633, switchTwo, switchPassage, switchTriggers);
+            check(!walkable(switchScene, switchPassage, 24, 9), "Switch progress failed to close the third door");
+            check(walkable(switchScene, switchPassage, 27, 12), "Switch progress failed to open the fourth door");
 
             tt::Campaign indoor(*content.storyCatalog());
             check(indoor.setMapFlag("进度·徐州-主街·曹操剧情·其三·其二", true), "Missing indoor progress flag");
@@ -216,8 +220,9 @@ int main(int argc, char** argv) {
                 check(catalog->progressRules(uint16_t(map)).empty(),
                       "Indoor map still declares main-map progress cells");
                 auto scene = loadScene(name);
+                auto passage = scene.body().passage;
                 tt::MapTriggers triggers;
-                tt::applyMapProgress(*catalog, uint16_t(map), indoor, scene.passage, triggers);
+                tt::applyMapProgress(*catalog, uint16_t(map), indoor, passage, triggers);
             }
         }
 

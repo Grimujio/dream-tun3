@@ -119,11 +119,11 @@ struct TraitEffect {
     TraitEvent event=TraitEvent::ActionEnd;
     uint8_t ownerHpBelowPercent=0; // 0 keeps the trigger unconditional
     TraitEffectKind effect=TraitEffectKind::FreeStrike;
-    int32_t primary=0,secondary=0; // effect parameters; meaning depends on the kind
+    int64_t primary = 0, secondary = 0; // effect parameters; meaning depends on the kind
     uint8_t probability=100;       // percent chance per qualifying event
-    uint8_t maxUses=0;             // 0 = unlimited activations per battle
-    uint16_t cooldownSteps=0;      // elapsed battle steps between activations
-    int8_t priority=0;             // higher evaluates first, ties keep declaration order
+    uint32_t maxUses = 0;          // 0 = unlimited activations per battle
+    uint32_t cooldownSteps = 0;    // elapsed battle steps between activations
+    int32_t priority = 0;          // higher evaluates first, ties keep declaration order
     DamageFilter damageFilter=DamageFilter::AnyDirect;
     bool replaceDefeatedTarget=false;
     std::optional<uint8_t> lowHpGuardProbability;

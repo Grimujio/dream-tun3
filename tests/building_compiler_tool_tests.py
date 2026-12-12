@@ -68,8 +68,8 @@ def _make_minimal_env(tmp_dir, instances_override=None, prototypes_override=None
     (src / 'actors').mkdir(parents=True, exist_ok=True)
     (src / 'actors/08.png').write_bytes(b'')
     (src / 'scenes/maps.json').write_text(json.dumps({
-        'schema': 1,
-        'maps': {'测试/汜水关': {'id': 28680}},
+        'schema': 2,
+        'maps': {'测试/汜水关': {'id': 28680, 'region': 112}},
         'scenes': {'测试/汜水关/主场景': {'map': '测试/汜水关', 'visual': 0x0700}},
     }, ensure_ascii=False), encoding='utf-8')
 

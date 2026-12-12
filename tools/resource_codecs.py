@@ -169,16 +169,6 @@ def compile_interface_cells(document):
             definitions[field] = [interface_cell(cell, f'{path}/{index}') for index, cell in enumerate(cells)]
 
 
-def encode_battle_clip_ends(value):
-    """Publish a clip's end code as a semantic flag instead of the ROM number."""
-    if isinstance(value,dict):
-        if 'frames' in value and isinstance(value['frames'],list) and value['frames'] and 'terminal' in value:
-            value['clear_on_stop']=value.pop('terminal')==251
-        for child in value.values():encode_battle_clip_ends(child)
-    elif isinstance(value,list):
-        for child in value:encode_battle_clip_ends(child)
-
-
 def document_declarations(source):
     from unicode_font import register
     from glyph_text import compile_interface_text, compile_narration
@@ -196,7 +186,7 @@ def document_declarations(source):
             doc['schema']=2
         elif name=='narration.json':compile_narration(doc,glyphs)
         if name=='battle_art.json':
-            from battle_art import CODE_FRAMES, COLOR_FIELDS, validate_restore_tables
+            from battle_art import COLOR_FIELDS, validate_restore_tables
             from palette import pack_fields
             validate_restore_tables(doc)
             pack_fields(doc,COLOR_FIELDS,name)
@@ -212,16 +202,14 @@ def document_declarations(source):
             for effect in doc['skill_effects'].values():
                 for row in effect.get('panel_fonts',[]):row[0]=character(row[0],name+'/panel_fonts')
                 if 'elements' in effect:effect['elements']=[character(c,name+'/elements') for c in effect['elements']]
-            encode_battle_clip_ends(doc)
-            for effect in doc['skill_effects'].values():
-                frames=CODE_FRAMES.get(effect['family'])
-                if frames:effect['code_frames']=list(frames)
+            from character_runtime import validate_clip_stops
+            validate_clip_stops(doc)
             doc['schema']=6
         elif name=='field.json':
             validate_field(doc, catalog)
         elif name=='decorations.json':
-            from event_resources import map_regions_from_source, validate_scene_objects
-            validate_scene_objects(doc, map_regions_from_source(source), catalog)
+            from event_resources import validate_scene_objects
+            validate_scene_objects(doc, catalog)
         elif name=='encounters.json':
             validate_encounters_document(doc, catalog)
         elif name=='inventory.json':

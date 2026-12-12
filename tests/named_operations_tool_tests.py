@@ -51,7 +51,7 @@ class NamedAnimationCompilerTests(unittest.TestCase):
     def test_animation_matrix_for_mainline_and_independent_shared_entry(self):
         for mainline in (False, True):
             for space in ('grid', 'pixel'):
-                for speed in (1, 2, 4):
+                for speed in (1, 2, 3, 4, 32):
                     variants = [None, {}, {'freeze_grid': True}] if space == 'grid' else [
                         None, {}, {'disabled': ['hero']}, {'alternate': ['npc']},
                         {'disabled': ['hero'], 'alternate': ['hero']}]
@@ -88,7 +88,7 @@ class NamedAnimationCompilerTests(unittest.TestCase):
             {'space': 'pixel', 'animation': {'freeze_grid': True}},
             {'space': 'grid', 'animation': {'disabled': ['hero']}},
             {'space': 'grid', 'animation': {'alternate': ['npc']}},
-            {'speed': 0}, {'speed': 3}, {'speed': True}, {'speed': '2'},
+            {'speed': 0}, {'speed': 33}, {'speed': True}, {'speed': '2'},
         ]
         for mainline in (False, True):
             for mutation in mutations:

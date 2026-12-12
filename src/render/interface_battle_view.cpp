@@ -7,6 +7,7 @@
 namespace tt {
 std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std::vector<uint32_t>& out,bool withCursors)const{
     Plane v(content, *this->assets, false, *hud.atlas);
+    v.textFrame = hud.frame;
     const auto& a = assets->battle;
     for(unsigned i = 0; i < 64; ++i) v.palette[i] = (*hud.palette)[i];
     auto font=[&](unsigned id,unsigned tile,unsigned ink){v.glyph(id,tile,ink,11);};
@@ -89,8 +90,7 @@ std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std
         unsigned packed = 0;
         for(const auto& enemy : hud.enemies) {
             std::vector<unsigned> glyphs;
-            for(unsigned j = 0; j < 3; ++j) {
-                unsigned glyph = a.enemyNames[enemy.enemyId * 3 + j];
+            for(const auto glyph : a.enemyNames.at(enemy.enemyId)) {
                 if(!glyph || glyph == 0x3000u || glyph == 0x20u) continue;
                 glyphs.push_back(glyph);
             }
@@ -142,19 +142,19 @@ std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std
             unsigned id = ids[unsigned(entry)];
             const auto& glyphs =
                 (hud.command == BattleCommandKind::Item ? this->assets->itemNames : this->assets->skillNames).at(id);
-            for(unsigned j = 0; j < 4 && j < glyphs.size(); ++j)
-                font(glyphs.at(j), assets->battle.listTextTileBase + row * 16 + j * 4, 2);
+            v.text(glyphs, assets->battle.listTextTileBase + row * 16, 4, 2, 11);
             const auto value = costs.at(unsigned(entry));
             if(value > 99) {
                 // Two 8x16 cells, stored column first. Keep the original sheet for one or two digits.
-                const auto text = std::to_string(value);
+                auto text = std::to_string(value);
+                v.abbreviateNumber(text, 5);
                 const auto advance = text.size() <= 4 ? 4u : 3u;
-                if(text.size() > 5) throw std::out_of_range("Battle list value exceeds the authored field");
                 unsigned left = 16 - (unsigned(text.size()) - 1) * advance - 3;
                 for(char digit : text) {
+                    const unsigned glyph = digit == 'K' ? 10u : digit == 'M' ? 11u : unsigned(digit - '0');
                     for(unsigned y = 0; y < 10; ++y)
                         for(unsigned x = 0; x < 3; ++x) {
-                            if(!(miniFont3[digit - '0'][y / 2] & (4u >> x))) continue;
+                            if(!(miniFont3[glyph][y / 2] & (4u >> x))) continue;
                             const auto column = left + x;
                             const auto tile = a.listDigitTileBase + row * 4 + column / 8 * 2 + (y + 3) / 8;
                             v.tiles.at(tile * tilePixelCount + (y + 3) % 8 * 8 + column % 8) = 3;

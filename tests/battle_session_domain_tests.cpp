@@ -35,7 +35,7 @@ void characterBindings(const tt::Content& content, const tt::CombatRules& rules)
     tt::BattleSession battle(content);
     battle.begin({ 4355, tt::FormationBattle{ 27 }, {} }, party, {});
     const auto& runtime = battle.runtime();
-    check(runtime.state.characterOrder() == std::array<uint8_t, 4>{ 7, 6, 4, 8 },
+    check(runtime.state.characterOrder() == std::array<uint32_t, 4>{ 7, 6, 4, 8 },
           "Battle replaced character IDs with actor numbers");
     check(runtime.state.units[1].rear && !runtime.state.units[0].rear, "Rear rank was not carried by the combat unit");
     check(runtime.view.frameLibrary(0) == "machao" && runtime.view.frameLibrary(1) == "huangzhong" &&
@@ -156,10 +156,11 @@ void enemyCommands(const tt::Content& content) {
     const unsigned enemy = prepared.units[4].enemyId;
     for(unsigned decision : { 0u, 1u, 2u, 3u }) {
         auto fixture = std::make_shared<tt::CombatCatalog>(rules.definitions());
-        fixture->enemies[enemy - 1].level = 1;
-        fixture->enemies[enemy - 1].skills = { 1 };
-        fixture->enemies[enemy - 1].ai = { decision == 0 ? 100u : 0u, decision == 1 ? 100u : 0u,
-                                           decision == 2 ? 100u : 0u, decision == 3 ? 100u : 0u };
+        auto& definition = fixture->enemy(enemy);
+        definition.level = 1;
+        definition.skills = { 1 };
+        definition.ai = { decision == 0 ? 100u : 0u, decision == 1 ? 100u : 0u, decision == 2 ? 100u : 0u,
+                          decision == 3 ? 100u : 0u };
         const tt::CombatRules decisionRules(std::move(fixture));
         auto state = prepared;
         state.units[4].mp = 100;
@@ -202,10 +203,11 @@ void escapeUsesLivingMeanWithoutTruncation(const tt::Content& content) {
             wrappedKinds.insert(formation.kind);
         }
         unsigned seed = 1;
-        if(catalog->formationChoices.at(formation.kind)) {
+        const auto choices = catalog->encounter(formation.kind).choiceCount;
+        if(choices) {
             for(;; ++seed) {
                 tt::CombatRandom opening(seed);
-                if(opening.formationChoice(catalog->formationChoices.at(formation.kind)) == formation.choice) break;
+                if(opening.formationChoice(choices) == formation.choice) break;
                 check(seed < 4096, "Could not select an escapable formation deterministically");
             }
         }
@@ -224,7 +226,7 @@ void escapeUsesLivingMeanWithoutTruncation(const tt::Content& content) {
     for(auto& formation : catalog->formations)
         if(formation.kind == 0) formation.members = { { 1, 0, 0 }, { 2, 0, 0 }, { 3, 0, 0 }, { 4, 0, 0 } };
     for(unsigned total : { 255u, 256u, 257u, 511u, 512u }) {
-        for(unsigned slot = 0; slot < 4; ++slot) catalog->enemies.at(slot).level = total / 4 + (slot < total % 4);
+        for(unsigned slot = 0; slot < 4; ++slot) catalog->enemy(slot + 1).level = total / 4 + (slot < total % 4);
         tt::CombatRandom opening;
         auto setup = rules.prepareBattle(512, tt::FormationBattle{ 0 }, party, opening);
         check(rules.meanLivingLevel(setup, false) == total / 4, "Enemy mean lost a high bit");
@@ -240,7 +242,7 @@ void escapeUsesLivingMeanWithoutTruncation(const tt::Content& content) {
         check(!rules.meanLivingLevel(setup, false), "Empty opposition should have no level mean");
     }
 
-    catalog->enemies.front().ai = { 0, 0, 100, 0 };
+    catalog->enemy(1).ai = { 0, 0, 100, 0 };
     for(unsigned level : { 255u, 256u, 257u, 511u, 512u }) {
         party.front().character.level = level;
         tt::CombatRandom opening;
@@ -535,7 +537,7 @@ void independentEnemyEffectLimitsAndBands(const tt::Content& content) {
         check(hitSeed < 4096, "No deterministic hit seed found");
     }
     for(const auto identity : { 10u, 28u, 140u }) {
-        auto& enemy = definitions->enemies.at(identity - 1);
+        auto& enemy = definitions->enemy(identity);
         enemy.hp = enemy.maxMp = 1000;
         auto battle = prepare(identity, 99);
         for(unsigned amount : { 1000u, 999u, 998u }) {
@@ -553,7 +555,7 @@ void independentEnemyEffectLimitsAndBands(const tt::Content& content) {
             rules.settle(battle.units[target], nullptr, 1, tt::CombatChange::DamageMp);
         }
     }
-    auto& enemy = definitions->enemies.at(9);
+    auto& enemy = definitions->enemy(10);
     definitions->enemyEffectLimits = { 998, 999, 1000, std::nullopt };
     enemy.effectImmunities = { false, true, false, true };
     auto battle = prepare(10, 99);
@@ -579,7 +581,7 @@ void independentEnemyEffectLimitsAndBands(const tt::Content& content) {
             const auto targetBand = level == 89 ? 8 : 9;
             const auto chance = unsigned(std::clamp(15 + (int(band) - targetBand) * 5, 5, 100));
             for(const unsigned identity : { 10u, 140u }) {
-                auto& opponent = definitions->enemies.at(identity - 1);
+                auto& opponent = definitions->enemy(identity);
                 opponent.hp = 998;
                 opponent.level = level;
                 opponent.effectBand = band;
@@ -596,6 +598,75 @@ void independentEnemyEffectLimitsAndBands(const tt::Content& content) {
     auto immuneAlly = prepare(10, 89, true);
     checkEffect(immuneAlly, assassination, false, target, caster, 0, hitSeed, true);
     checkEffect(immuneAlly, assassination, true, target, caster, 0, hitSeed, true);
+}
+
+void wideSkillCostsAndPoison(const tt::Content& original) {
+    const tt::ResourceBundle resources(original);
+    auto skills = resources.json("skills.json");
+    auto& rows = skills.at("skills");
+    const auto edited = [&](unsigned id) -> tt::Json& {
+        const auto found = std::find_if(rows.begin(), rows.end(), [id](const auto& row) { return row.at("id") == id; });
+        check(found != rows.end(), "Missing wide skill fixture");
+        return *found;
+    };
+    edited(1)["mp_cost"] = 65536;
+    edited(1)["power"] = 65536;
+    edited(2)["mp_cost"] = 0;
+    edited(2)["power"] = UINT32_MAX;
+    auto rulesDocument = resources.json("combat_rules.json");
+    rulesDocument["poison_damage"] = { { "minimum", UINT32_MAX }, { "maximum", UINT32_MAX } };
+    const auto root = tt::test::sourceFixtureBundle(
+        original.root, "test-output/cap05-wide-combat",
+        { { "schema", 2 }, { "resources", { { "skills.json", skills }, { "combat_rules.json", rulesDocument } } } });
+    const tt::Content content(root);
+    tt::BattleSession battle(content);
+    const auto& runtime = battle.runtime();
+    const auto& rules = runtime.rules;
+    tt::PartyRoster party(rules);
+    party.recruit(1);
+    auto hero = party.character(1);
+    hero.hp = 1;
+    hero.bonusHp = uint64_t(1) << 34;
+    hero.maxHp += hero.bonusHp;
+    hero.mp = hero.maxMp = 65537;
+    hero.tactics.fill(0);
+    hero.tactics[0] = 1;
+    hero.tactics[1] = 2;
+    party.replaceRecord(1, hero);
+    tt::BattlePrepared prepared;
+    prepared.setup = rules.prepareBattle(512, tt::FormationBattle{ 0 }, { { hero, 0, false } }, prepared.random);
+    for(unsigned slot = 4; slot < 8; ++slot) prepared.setup.clock.pause(slot);
+    prepared.setup.clock.markReady(0);
+    battle.beginPrepared(party, prepared);
+    for(unsigned id : { 1u, 2u }) {
+        const auto before = runtime.state.units[0].hp;
+        const auto power = rules
+                               .spellAmounts(id, runtime.state.units[0], &runtime.state.party[0],
+                                             { runtime.state.units[0] }, { runtime.state.party[0] })
+                               .perTarget.front();
+        bool queued = false;
+        for(unsigned frame = 0; frame < 4000 && runtime.actionsCompleted < id; ++frame) {
+            if(!queued && !runtime.readyAllies().empty())
+                queued = battle.command({ 0, tt::BattleSkill{ tt::BattleSkillKind::Tactic, id, 0 } });
+            battle.step();
+        }
+        check(queued && runtime.actionsCompleted == id && runtime.state.units[0].mp == 1 &&
+                  runtime.state.units[0].hp == before + power,
+              "Wide or zero-cost tactic lost its exact MP charge or healing amount");
+    }
+    tt::CombatRandom poison(17), sampled(17);
+    sampled.enemyRecoveryIndex(1);
+    const auto amount = poison.poisonDamage(rules.definitions().poisonDamage);
+    check(amount == UINT32_MAX && poison.snapshot() == sampled.snapshot(),
+          "Maximum poison amount or sample count was truncated");
+    auto unit = runtime.state.units[0];
+    auto character = runtime.state.party[0];
+    const auto before = unit.hp;
+    rules.settle(unit, &character, amount, tt::CombatChange::DamageHp);
+    check(unit.hp == before - UINT32_MAX, "Maximum poison damage wrapped during HP settlement");
+    tt::CombatAilment ailment;
+    ailment.apply(tt::CombatStatus::Poison, 2, 65536);
+    check(ailment.icon() == 65536, "A valid wide status image identity was truncated");
 }
 
 void poisonUsesDistinctReadinessAndActionTicks(const tt::Content& content) {
@@ -705,6 +776,22 @@ void hardModeUsesEnemyData(const tt::CombatRules& rules) {
     check(rules.enemy(77).hardHpPercent == 200 && rules.enemy(139).hardHpPercent == 100,
           "Hard-mode HP percentages were not decoded from enemy data");
 }
+void combatLevelBandsKeepTheirOwnBoundaries(const tt::Content& content) {
+    const auto rules = content.combatCatalog();
+    constexpr std::array<unsigned, 7> levels{ 89, 90, 99, 100, 101, 270, 271 };
+    constexpr std::array<unsigned, 7> accuracy{ 90, 90, 100, 100, 100, 100, 100 };
+    constexpr std::array<unsigned, 7> reset{ 90, 90, 99, 270, 270, 270, 270 };
+    for(size_t i = 0; i < levels.size(); ++i) {
+        const auto level = levels[i];
+        check(rules->accuracy.levels.at(tt::levelBandIndex(rules->accuracy.levels, level)) == accuracy[i] &&
+                  rules->recoveryLevels.at(tt::levelBandIndex(rules->recoveryLevels, level)) == accuracy[i] &&
+                  rules->enemyRecoveryLevels.at(tt::levelBandIndex(rules->enemyRecoveryLevels, level)) == reset[i],
+              "Combat level lookup crossed a domain boundary or failed beyond its final row");
+    }
+    check(tt::levelBandIndex({ 90, 270, 1000 }, 271) == 2 && tt::levelBandIndex({ 90, 270, 1000 }, UINT64_MAX) == 2,
+          "An authored level band above 270 did not replace the old terminal range");
+}
+
 void playthroughCatalogs(const tt::Content& content) {
     const auto base = content.combatCatalog(1);
     const auto second = content.combatCatalog(2);
@@ -996,7 +1083,7 @@ void criticalAttackNotice(const tt::Content& content, bool enemy, const tt::fs::
     std::fill(catalog->accuracy.enemyLevelHitRates.begin(), catalog->accuracy.enemyLevelHitRates.end(), 100u);
     tt::CombatRandom openingRandom;
     auto setup = battle.rules.prepareBattle(512, tt::FormationBattle{ 0 }, { { hero, 0, false } }, openingRandom);
-    auto& opponent = catalog->enemies.at(setup.units[4].enemyId - 1);
+    auto& opponent = catalog->enemy(setup.units[4].enemyId);
     opponent.hitRate = opponent.criticalRate = 100;
     opponent.ai = { 100, 0, 0, 0 };
     const unsigned actor = enemy ? 4 : 0, target = enemy ? 0 : 4;
@@ -1169,10 +1256,12 @@ int main(int argc, char** argv) {
         emptyEnemySkillListUsesAttack(content);
         independentItemRecovery(content);
         independentEnemyEffectLimitsAndBands(content);
+        wideSkillCostsAndPoison(content);
         fieldAndBattleTacticHealing(content, rules);
         recoveryCarrySurvivesRepeatedHitsAndSave(content);
         poisonUsesDistinctReadinessAndActionTicks(content);
         hardModeUsesEnemyData(rules);
+        combatLevelBandsKeepTheirOwnBoundaries(content);
         playthroughCatalogs(content);
         playthroughRewards(content);
         presentationFeedback(content, rules);

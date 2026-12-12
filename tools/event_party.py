@@ -9,7 +9,7 @@ def compile_members(members,characters,capacity,allow_empty=False):
     for member in members:
         if member is None and allow_empty:identities.append(0);continue
         if not isinstance(member,str) or member not in characters:raise ValueError('Unknown party character')
-        identity=number(characters[member],255,1)
+        identity=number(characters[member],0xFFFF_FFFF,1)
         if identity in identities:raise ValueError('Duplicate party character')
         identities.append(identity)
     return identities+[0]*(capacity-len(identities))

@@ -4,25 +4,29 @@
 namespace tt::test {
 // Shared scene input construction for render behavior checks.
 inline Scene worldScene(const Json& input,const fs::path& root){
-    Scene scene;
-    if(input.contains("scene")){scene.load(ResourceBundle(root),"assets/scenes/"+input.at("scene").get<std::string>());return scene;}
-    scene.width = 10;
-    scene.height = 7;
-    scene.passage.assign(70, tt::Passage::Open);
-    scene.cells.assign(70 * 16, TileCell{});
-    scene.tilePixels.resize(4 * tilePixelCount);
+    if(input.contains("scene")) {
+        Scene scene;
+        scene.load(ResourceBundle(root), "assets/scenes/" + input.at("scene").get<std::string>());
+        return scene;
+    }
+    SceneBody body;
+    body.width = 10;
+    body.height = 7;
+    body.passage.assign(70, tt::Passage::Open);
+    body.cells.assign(70 * 16, TileCell{});
+    body.tilePixels.resize(4 * tilePixelCount);
     for(unsigned tile = 0; tile < 4; ++tile)
         for(unsigned i = 0; i < tilePixelCount; ++i)
-            scene.tilePixels[tile * tilePixelCount + i] = uint8_t((tile * 17 + i) % 16);
+            body.tilePixels[tile * tilePixelCount + i] = uint8_t((tile * 17 + i) % 16);
     for(unsigned i=0;i<16;++i){
         TileCell cell{ uint16_t(i % 4), uint8_t(i % 4), bool(i & 1), bool(i & 2),
                        bool(input.value("priority", false) && i % 3) };
-        for(unsigned block = 0; block < 70; ++block) scene.cells[block * 16 + i] = cell;
+        for(unsigned block = 0; block < 70; ++block) body.cells[block * 16 + i] = cell;
     }
     static constexpr unsigned channels[8] = { 0, 36, 73, 109, 146, 182, 219, 255 };
     for(unsigned i = 0; i < 64; ++i)
-        scene.palette[i] = (channels[i % 8] << 16) | (channels[(i / 2) % 8] << 8) | channels[(i / 3) % 8];
-    return scene;
+        body.palette[i] = (channels[i % 8] << 16) | (channels[(i / 2) % 8] << 8) | channels[(i / 3) % 8];
+    return Scene(std::move(body));
 }
 inline uint32_t pixelCrc(const std::vector<uint32_t>& pixels){
     std::string bytes;bytes.reserve(pixels.size()*4);

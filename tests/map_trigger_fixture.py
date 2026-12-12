@@ -4,9 +4,12 @@ import json
 import os
 from pathlib import Path
 import shutil
+import sys
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+from map_catalog import load
 NEW_MAP = 0x7AA0
 NEW_SCENE = '7AA0_7AA0'
 NEW_MAP_NAME = '夹具/地图'
@@ -50,9 +53,9 @@ def prepare(source, route):
     entrance = read(entrance_scene)
     entrance['passage'][5][7] = 'conditional'
     write(entrance_scene, entrance)
-    main['maps'][NEW_SCENE_NAME] = {'region': NEW_MAP // 256}
     main['world']['map_music'][NEW_MAP_NAME] = 7
-    start_region = main['maps'][main['start']['map']]['region']
+    original_catalog = load(source)
+    start_region = original_catalog.map(original_catalog.scene(main['start']['map']).map_name).region
     region_name = next(name for name, identity in main['regions'].items() if identity == start_region)
     trigger = main['start']['trigger']
     entrances = main['entries'][region_name]
@@ -95,7 +98,7 @@ def prepare(source, route):
 
     catalog_path = source / 'scenes/maps.json'
     catalog = read(catalog_path)
-    catalog['maps'][NEW_MAP_NAME] = {'id': NEW_MAP}
+    catalog['maps'][NEW_MAP_NAME] = {'id': NEW_MAP, 'region': 0x7A}
     catalog['scenes'][NEW_SCENE_NAME] = {'map': NEW_MAP_NAME, 'visual': NEW_MAP}
     write(catalog_path, catalog)
 

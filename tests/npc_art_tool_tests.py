@@ -118,8 +118,8 @@ class NpcArtTests(unittest.TestCase):
             (root / 'story/npc_dialogues.json').write_text(json.dumps({'schema': 3, 'groups': {}}), encoding='utf-8')
             (root / 'scenes').mkdir()
             (root / 'scenes/maps.json').write_text(json.dumps({
-                'schema': 1,
-                'maps': {'测试场景': {'id': 1}},
+                'schema': 2,
+                'maps': {'测试场景': {'id': 1, 'region': 0}},
                 'scenes': {'测试场景/主场景': {'map': '测试场景', 'visual': 0}},
             }, ensure_ascii=False), encoding='utf-8')
             (root / 'actors').mkdir()

@@ -202,7 +202,14 @@ InterfaceAssets::InterfaceAssets(const Content& content) : characterResources(co
     this->battle.divider = cellArray<9>(battle.at("divider"), "battle divider");
     this->battle.partyNames = glyphArray<16>(battle.at("party_names"), "battle party names");
     this->battle.partyTiles = tileArray<8>(battle.at("party_tiles"), "battle party tiles");
-    this->battle.enemyNames = glyphArray<429>(battle.at("enemy_names"), "battle enemy names");
+    const auto& enemyNames = battle.at("enemy_names");
+    if(!enemyNames.is_object() || enemyNames.empty()) throw std::runtime_error("Invalid battle enemy names");
+    for(const auto& row : enemyNames.items()) {
+        const auto id = std::stoul(row.key());
+        if(!id || id > UINT16_MAX || std::to_string(id) != row.key())
+            throw std::runtime_error("Invalid battle enemy name ID");
+        this->battle.enemyNames.emplace(unsigned(id), glyphArray<3>(row.value(), "battle enemy name"));
+    }
     this->battle.enemyTiles = tileArray<12>(battle.at("enemy_tiles"), "battle enemy tiles");
     this->battle.commandFonts = glyphArray<30>(battle.at("command_fonts"), "battle command fonts");
     this->battle.commandXy = coordinateArray<12>(battle.at("command_xy"), "battle command coordinates");
@@ -264,8 +271,8 @@ InterfaceAssets::InterfaceAssets(const Content& content) : characterResources(co
     }
     for(const auto& character : characterResources->characters()) {
         json_checks::requiredFields(character, { "id", "world_actor_id", "presentation" });
-        const auto id = unsigned(json_checks::bounded(character.at("id"), 65535));
-        const auto worldActor = unsigned(json_checks::bounded(character.at("world_actor_id"), 65535));
+        const auto id = unsigned(json_checks::positive(character.at("id"), UINT32_MAX));
+        const auto worldActor = unsigned(json_checks::positive(character.at("world_actor_id"), UINT32_MAX));
         const auto found = presentationInterfaces.find(character.at("presentation").get<std::string>());
         if(found == presentationInterfaces.end()) throw std::runtime_error("Unknown character presentation");
         if(!characterInterfaces.emplace(id, found->second).second ||
@@ -281,8 +288,8 @@ InterfaceAssets::InterfaceAssets(const Content& content) : characterResources(co
     if(itemsDoc.at("schema") != 1) throw std::runtime_error("Invalid items resource schema");
     for(const auto& row : itemsDoc.at("items")) {
         const unsigned id = row.at("id").get<unsigned>();
-        itemNames.emplace(id, glyphList(row.at("name_glyphs"), "item name"));
-        itemDescriptions.emplace(id, glyphList(row.at("description_glyphs"), "item description"));
+        itemNames.emplace(id, glyphList(row.at("name_glyphs"), "item name", UINT16_MAX));
+        itemDescriptions.emplace(id, glyphList(row.at("description_glyphs"), "item description", UINT16_MAX));
         const auto iconIt = icons.find(row.at("type").get_ref<const std::string&>());
         itemIcons.emplace(id, iconIt == icons.end() ? 0u : iconIt->second);
     }
@@ -293,8 +300,8 @@ InterfaceAssets::InterfaceAssets(const Content& content) : characterResources(co
     if(skillsDoc.at("schema") != 1) throw std::runtime_error("Invalid skills resource schema");
     for(const auto& row : skillsDoc.at("skills")) {
         const unsigned id = row.at("id").get<unsigned>();
-        skillNames.emplace(id, glyphList(row.at("name_glyphs"), "skill name"));
-        skillDescriptions.emplace(id, glyphList(row.at("description_glyphs"), "skill description"));
+        skillNames.emplace(id, glyphList(row.at("name_glyphs"), "skill name", UINT16_MAX));
+        skillDescriptions.emplace(id, glyphList(row.at("description_glyphs"), "skill description", UINT16_MAX));
         skillCosts.emplace(id, row.at("mp_cost").get<unsigned>());
         const auto iconIt = skillCategoryIcons.find(row.at("category").get_ref<const std::string&>());
         skillIcons.emplace(id, iconIt == skillCategoryIcons.end() ? 2u : iconIt->second);

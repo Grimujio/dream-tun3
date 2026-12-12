@@ -12,7 +12,8 @@ from PIL import Image
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from character_packages import compile_packages, read_source
-from character_runtime import authored, normalize_npcs, UNBOUND
+from character_runtime import authored, normalize_npcs, read_world_motion, UNBOUND
+from character_source import compile_character, validate_growth
 from combat_compiler import validate_traits
 from npc_art import compile_npc_art
 from palette import pack_words
@@ -33,6 +34,37 @@ def base_documents():
 
 
 class CharacterPipelineTests(unittest.TestCase):
+    def test_package_and_tactics_keep_sparse_ids_above_byte_boundaries(self):
+        manifest = read_source(SOURCE, MANIFEST)
+        package = next(row for row in manifest['packages'] if row['key'] == 'jiangwei')
+        package.update(id=257, world_actor_id=128, battle_actor_id=256)
+        source = read_source(SOURCE, package['definition'])
+        source['initial']['tactics'] = [{'slot': slot, 'skill': identity}
+                                       for slot, identity in enumerate((255, 256, 257))]
+        documents = base_documents()
+        skills = documents['skills.json']['skills']
+        skills.extend({**skills[0], 'id': identity} for identity in (255, 256, 257))
+
+        def read_fixture(root, name):
+            if name == MANIFEST:
+                return manifest
+            if name == package['definition']:
+                return source
+            return read_source(root, name)
+
+        with patch('character_packages.read_source', side_effect=read_fixture):
+            files, _ = compile_packages(SOURCE, documents, {'font_glyphs.json': b'{"glyphs": {}}'})
+        registry = json.loads(files['character_packages.json'])
+        entry = next(row for row in registry['characters'] if row['id'] == 257)
+        self.assertEqual((entry['world_actor_id'], entry['battle_actor_id']), (128, 256))
+        initial = json.loads(files[entry['definition_file']])['initial']
+        self.assertEqual(initial['tactic_slots'][:3], [255, 256, 257])
+
+        skills.pop(-2)
+        with self.assertRaisesRegex(ValueError, 'unknown skill ID 256'):
+            compile_character(source, package, documents['skills.json'], documents['items.json'],
+                              validate_traits(documents))
+
     def test_character_manifest_requires_package_owned_assets_and_png_frame_manifest(self):
         manifest = read_source(SOURCE, MANIFEST)
         legacy = {**manifest, 'schema': 3, 'presentations': {}}
@@ -71,6 +103,31 @@ class CharacterPipelineTests(unittest.TestCase):
             self.assertEqual(set(definition['growth']['stats']), {'hp', 'mp', 'strength', 'defense', 'intelligence', 'speed'})
             self.assertTrue(all(type(binding['id']) is int and 'min_level' in binding for binding in definition['traits']))
             self.assertTrue(all(len(tactic) == 2 for tactic in definition['initial']['tactics']))
+
+    def test_growth_and_special_progression_use_ordered_extended_levels(self):
+        package = next(row for row in read_source(SOURCE, MANIFEST)['packages'] if row['key'] == 'jiangwei')
+        source = read_source(SOURCE, package['definition'])
+        documents = base_documents()
+        trait_ids = validate_traits(documents)
+        source['growth'].update(middle_level=100, tail_start_level=270)
+        source['special_progression'] += [{'level_upper_bound': 1 << 32, 'skill': 85},
+                                          {'level_upper_bound': (1 << 32) + 1, 'skill': 86}]
+        compiled, _, progression, _ = compile_character(
+            source, package, documents['skills.json'], documents['items.json'], trait_ids)
+        self.assertEqual((compiled['growth']['middle_level'], compiled['growth']['tail_start_level']), (100, 270))
+        self.assertEqual(progression, source['special_progression'])
+        self.assertEqual(compiled['special_notifications'][-2:], [
+            {'level': 100, 'special_name_index': 85},
+            {'level': (1 << 32) + 1, 'special_name_index': 86},
+        ])
+        for middle, tail in ((15, 100), (270, 270), (270, 100), (100, 1 << 64)):
+            with self.subTest(middle=middle, tail=tail), self.assertRaises(ValueError):
+                validate_growth({**source['growth'], 'middle_level': middle, 'tail_start_level': tail})
+        for bound in (99, (1 << 32), True, 1 << 64):
+            invalid = copy.deepcopy(source)
+            invalid['special_progression'][-1]['level_upper_bound'] = bound
+            with self.subTest(bound=bound), self.assertRaises(ValueError):
+                compile_character(invalid, package, documents['skills.json'], documents['items.json'], trait_ids)
 
     def test_missing_name_background_fails_check_and_compilation(self):
         path = MANIFEST
@@ -146,7 +203,7 @@ class CharacterPipelineTests(unittest.TestCase):
             art['hit']['palette'] = [[255, 255, 255]]
             manifest_path.write_text(json.dumps(art, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
             with self.assertRaisesRegex(ValueError, 'hit/palette: character hit art must be true colour'):
-                authored(source, 'characters/jiangwei')
+                authored(source, 'characters/jiangwei', read_world_motion(SOURCE)['default'])
 
             del art['hit']['palette']
             manifest_path.write_text(json.dumps(art, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
@@ -155,11 +212,11 @@ class CharacterPipelineTests(unittest.TestCase):
             path = source / part['file']
             Image.new('RGBA', (part['width'], part['height']), (0, 0, 0, 255)).save(path)
             with self.assertRaisesRegex(ValueError, 'hit frame has no visible non-black colour'):
-                authored(source, 'characters/jiangwei')
+                authored(source, 'characters/jiangwei', read_world_motion(SOURCE)['default'])
 
             Image.new('P', (part['width'], part['height']), 1).save(path)
             with self.assertRaisesRegex(ValueError, 'character art must be a true colour PNG'):
-                authored(source, 'characters/jiangwei')
+                authored(source, 'characters/jiangwei', read_world_motion(SOURCE)['default'])
 
     def test_opaque_source_art_is_normalised_into_the_frame_box(self):
         manifest = read_source(SOURCE, MANIFEST)
@@ -177,7 +234,7 @@ class CharacterPipelineTests(unittest.TestCase):
                     drawing.paste((182, 0, 0), (x * 4, y * 4, x * 4 + 4, y * 4 + 4))
             drawing.save(source / part['file'])
             prefix = 'characters/jiangwei'
-            files = authored(source, prefix)
+            files = authored(source, prefix, read_world_motion(SOURCE)['default'])
             descriptor = json.loads(files[prefix + '/battle.json'])
             entry = descriptor['frames'][ko]['parts'][0]
             self.assertEqual((entry['width'], entry['height']), (width, height))
@@ -202,7 +259,7 @@ class CharacterPipelineTests(unittest.TestCase):
             frame = source / art['frames'][idle]['parts'][0]['file']
             image = Image.open(frame).convert('RGBA'); image.putpixel((40, 20), (17, 98, 203, 128)); image.save(frame)
             prefix = 'characters/jiangwei'
-            files = authored(source, prefix)
+            files = authored(source, prefix, read_world_motion(SOURCE)['default'])
             descriptor = json.loads(files[prefix + '/world.json']); part = descriptor['frames']['0']['parts'][0]
             self.assertEqual(files[descriptor['pixels']][part['offset'] * 4:part['offset'] * 4 + 4], bytes((17, 98, 203, 128)))
             self.assertNotIn('bindings', descriptor)
@@ -211,6 +268,31 @@ class CharacterPipelineTests(unittest.TestCase):
             self.assertEqual(files[descriptor['pixels']][offset:offset + 4], bytes((17, 98, 203, 128)))
             self.assertNotIn('bindings', descriptor)
             self.assertEqual(descriptor['clips'], art['clips'])
+
+    def test_authored_world_motion_can_add_a_fifth_frame(self):
+        manifest = read_source(SOURCE, MANIFEST)
+        package = next(row for row in manifest['packages'] if row['key'] == 'jiangwei')
+        motion = read_world_motion(SOURCE)
+        extra = copy.deepcopy(motion['default'])
+        extra['walk']['east'].append('17')
+        extra['jump'] = '18'
+        motion['characters']['jiangwei'] = extra
+        with tempfile.TemporaryDirectory(prefix='world-motion-') as directory:
+            root = Path(directory)
+            source = root / 'character'
+            shutil.copytree(SOURCE / package['assets']['source'], source)
+            (root / 'actors').mkdir()
+            (root / 'actors/world_motion.json').write_text(json.dumps(motion), encoding='utf-8')
+            profile = read_world_motion(root)['characters']['jiangwei']
+            prefix = 'characters/jiangwei'
+            frames = source / 'world/frames'
+            with self.assertRaisesRegex(ValueError, 'missing declared world motion frame 17'):
+                authored(source, prefix, profile)
+            shutil.copy2(frames / 'pose-13.png', frames / 'pose-17.png')
+            shutil.copy2(frames / 'pose-16.png', frames / 'pose-18.png')
+            files = authored(source, prefix, profile)
+            descriptor = json.loads(files[prefix + '/world.json'])
+            self.assertEqual(set(descriptor['frames']), {*map(str, range(16)), '17', '18'})
 
     def test_authored_npc_art_is_published_without_legacy_bindings(self):
         products = compile_npc_art(SOURCE)
@@ -253,7 +335,7 @@ class CharacterPipelineTests(unittest.TestCase):
 
         documents = base_documents()
         base_files = {k: v for k, v in files.items()
-                      if not k.startswith(('characters/', 'character_packages.json',
+                      if not k.startswith(('characters/', 'character_packages.json', 'npcs/world-motion.json',
                                            'assets/battle/trait_status_icons'))}
 
         def run_with_performance(char_key, trait_id, performance):

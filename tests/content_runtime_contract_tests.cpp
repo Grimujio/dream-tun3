@@ -1,15 +1,19 @@
 #include "source_fixture_bundle.hpp"
+#include "story_checkpoint_fixture.hpp"
 #include "tt/audio/audio.hpp"
+#include "tt/content/compressed_resource.hpp"
 #include "tt/content/interface_assets.hpp"
 #include "tt/content/world_map_catalog.hpp"
 #include "tt/render/battle_view.hpp"
 #include "tt/render/scene.hpp"
+#include "tt/render/sprite_bank.hpp"
 #include "tt/rules/combat.hpp"
 #include "tt/story/campaign.hpp"
 #include "tt/world/building_system.hpp"
 #include "tt/world/map_progress.hpp"
 #include "tt/world/session.hpp"
 #include "tt/world/terrain.hpp"
+#include <chrono>
 #include <iostream>
 #include <set>
 #include <stdexcept>
@@ -90,6 +94,52 @@ void rejectInvalidInterfaceAssets(const tt::Content& content, const tt::Resource
     reject("/battle/list_digits", badPixels, "Invalid palette index in battle digit sheet");
 }
 
+void spritePartBudgets(const tt::Content& content, const tt::ResourceBundle& resources) {
+    const InterfaceFixtureDirectory fixture;
+    const auto bank = content.characterResources()->worldAssets()->characterFiles.at(1);
+    auto descriptor = resources.json(bank);
+    const auto pixels = descriptor.at("pixels").get<std::string>();
+    auto manifest = tt::readJson(content.root / "build-manifest.json");
+    const auto originalFiles = manifest.at("files");
+    manifest["files"] = tt::Json::object();
+    manifest["inputs"] = tt::Json::object();
+    std::vector<std::string> files{ "font_glyphs.json", "character_packages.json", pixels };
+    if(descriptor.contains("bindings")) files.push_back(descriptor.at("bindings").get<std::string>());
+    for(const auto& file : files) {
+        tt::test::writeSourceFixtureFile(fixture.path / tt::fs::u8path(file), resources.bytes(file));
+        manifest["files"][file] = originalFiles.at(file);
+    }
+    const auto publish = [&](unsigned width, unsigned height, size_t count) {
+        const tt::Json part{ { "width", width }, { "height", height }, { "x", 0 },
+                             { "y", 0 },         { "offset", 0 },      { "priority", false } };
+        auto parts = tt::Json::array();
+        parts.get_ref<tt::Json::array_t&>().assign(count, part);
+        descriptor["frames"] = { { "fixture", { { "parts", std::move(parts) } } } };
+        tt::test::installSourceFixtureResources(fixture.path, manifest,
+                                                { { "schema", 2 }, { "resources", { { bank, descriptor } } } });
+    };
+    for(const auto count : { 79u, 80u, 81u }) {
+        publish(1, 1, count);
+        const tt::Content isolated(fixture.path);
+        const tt::SpriteBank sprites(*isolated.characterResources(), bank);
+        check(sprites.frame("fixture").parts.size() == count, "Sprite parts were truncated at a former part limit");
+    }
+    const auto pixelsInBank = tt::decompressResourceShared(resources.bytes(pixels))->size() / 4;
+    check(pixelsInBank >= 512, "Sprite budget fixture needs a populated pixel bank");
+    const unsigned width = unsigned(std::min<size_t>(512, pixelsInBank));
+    const unsigned height = unsigned(std::min<size_t>(512, pixelsInBank / width));
+    publish(width, height, (64u * 1024u * 1024u / 4) / (width * height) + 1);
+    try {
+        const tt::Content isolated(fixture.path);
+        const tt::SpriteBank rejected(*isolated.characterResources(), bank);
+    } catch(const std::runtime_error& error) {
+        check(std::string(error.what()).find("frame pixel budget") != std::string::npos,
+              "Oversized sprite frame was rejected for the wrong reason");
+        return;
+    }
+    throw std::runtime_error("Oversized sprite frame exceeded the pixel budget without rejection");
+}
+
 void retryFailedCatalogLoads(const tt::Content& content, const tt::ResourceBundle& resources) {
     const InterfaceFixtureDirectory fixture;
     auto inventory = resources.json("inventory.json");
@@ -130,10 +180,181 @@ tt::Scene loadScene(const tt::ResourceBundle& resources, const std::string& key)
     return scene;
 }
 
-bool walkable(const tt::Scene& scene, int x, int y) {
-    tt::MapTerrain terrain(scene.width, scene.height, scene.passage);
+void sharedSceneLoading(const tt::Content& content) {
+    using Clock = std::chrono::steady_clock;
+    const tt::ResourceBundle pack(content);
+    const tt::ResourceBundle anotherReader(content);
+    const auto sample = [&](const char* label, const auto& load, uint64_t reads, uint64_t decodes) {
+        const auto before = pack.statistics();
+        const auto start = Clock::now();
+        auto scene = load();
+        const auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(Clock::now() - start).count();
+        const auto after = pack.statistics();
+        check(after.fileReads - before.fileReads == reads, "Unexpected scene file read count");
+        check(after.sceneBodyDecodes - before.sceneBodyDecodes == decodes, "Unexpected scene body decode count");
+        std::cout << "Scene " << label << " bytes=" << after.bytesRead - before.bytesRead << " decodes=" << decodes
+                  << " microseconds=" << elapsed << '\n';
+        return scene;
+    };
+    const auto first = sample("cold", [&] { return loadScene(pack, "0000_0000"); }, 2, 1);
+    const auto revisited = sample("revisit", [&] { return loadScene(anotherReader, "0000_0000"); }, 0, 0);
+    const auto other = sample("other entry", [&] { return loadScene(anotherReader, "0000_0001"); }, 1, 0);
+    check(&first.body() == &revisited.body() && &first.body() == &other.body(),
+          "Same bundle did not reuse the decoded scene body");
+    check(first.entryX != other.entryX && first.entryY != other.entryY && first.cameraX != other.cameraX &&
+              first.cameraY != other.cameraY,
+          "Shared body replaced independent entry placement");
+    check(first.render(0, 0, 320, 224) == other.render(0, 0, 320, 224),
+          "Shared scene entries rendered different body pixels");
+    const auto& body = first.body();
+    const auto retainedBytes =
+        sizeof(body) + body.cells.capacity() * sizeof(tt::TileCell) + body.passage.capacity() * sizeof(tt::Passage) +
+        body.tilePixels.capacity() +
+        (body.palette.size() > tt::Palette::standardSize ? body.palette.size() * sizeof(uint32_t) : 0);
+    std::cout << "Scene decoded body retained bytes=" << retainedBytes << '\n';
+
+    const tt::Content independent(content.root);
+    const tt::ResourceBundle independentPack(independent);
+    const auto separate = loadScene(independentPack, "0000_0000");
+    check(&separate.body() != &body && independentPack.statistics().sceneBodyDecodes == 1,
+          "Different Content instances share a scene cache");
+}
+
+bool walkable(const tt::Scene& scene, const std::vector<tt::Passage>& passage, int x, int y) {
+    tt::MapTerrain terrain(scene.width, scene.height, passage);
     const auto* cell = terrain.at(x, y);
     return cell && cell->walkable(tt::TravelMode::Normal);
+}
+
+std::string fixtureSceneContainer(unsigned width, unsigned height) {
+    const unsigned area = width * height;
+    std::string scene(36 + 64 * 4 + area + area * 16 * 4 + 64, '\0');
+    scene.replace(0, 4, "TTSC");
+    const auto write = [&](size_t offset, unsigned value, unsigned bytes) {
+        for(unsigned index = 0; index < bytes; ++index) scene[offset + index] = char(value >> (index * 8));
+    };
+    write(4, 2, 2);
+    write(6, 36, 2);
+    write(8, width, 2);
+    write(10, height, 2);
+    write(16, width * 32 - 1, 2);
+    write(18, height * 32 - 1, 2);
+    write(22, 1, 2);
+    write(24, 64, 2);
+    write(28, area * 16, 4);
+    write(32, area, 4);
+    std::fill_n(scene.begin() + 36 + 64 * 4, area, char(tt::Passage::Open));
+    scene[36 + 64 * 4 + area - 1] = char(tt::Passage::Blocked);
+    return scene;
+}
+
+std::string storedSceneBody(const std::string& body) {
+    std::string packed("TTZ1");
+    for(unsigned shift = 0; shift < 32; shift += 8) packed.push_back(char(body.size() >> shift));
+    packed.append("\x78\x01", 2);
+    for(size_t offset = 0; offset < body.size();) {
+        const auto block = unsigned(std::min<size_t>(65535, body.size() - offset));
+        packed.push_back(char(offset + block == body.size()));
+        for(const unsigned field : { block, block ^ 65535u }) {
+            packed.push_back(char(field));
+            packed.push_back(char(field >> 8));
+        }
+        packed.append(body, offset, block);
+        offset += block;
+    }
+    const uint32_t adler = tt::compressed_resource_detail::adler32({ body.begin(), body.end() });
+    for(int shift = 24; shift >= 0; shift -= 8) packed.push_back(char(adler >> shift));
+    return packed;
+}
+
+void mapCapacity(const tt::Content& content, const tt::ResourceBundle& resources) {
+    const InterfaceFixtureDirectory fixture;
+    constexpr int width = 2048, height = 8;
+    constexpr int lastX = width - 1, lastY = height - 1;
+    const std::string flag = "capacity-fixture-last-cell";
+    const std::string target = "capacity-fixture/mark";
+    const std::string end = "capacity-fixture/end";
+    const tt::Json trigger{ { "on", "step" }, { "target", target } };
+    auto flags = resources.json("progress_flags.json");
+    flags["flags"].push_back(flag);
+    auto events = resources.json("events.json");
+    events["nodes"][target] = { { "op", "set_progress" }, { "flag", flag }, { "next", end } };
+    events["nodes"][end] = { { "op", "end" } };
+    events["map_music"]["65535"] = content.storyCatalog()->mapMusic(0);
+    events["map_regions"]["65535"] = content.storyCatalog()->mapRegion(0);
+    auto field = resources.json("field.json");
+    field["maps"]["65535"] = { { "objects", tt::Json::array() }, { "graphics", tt::Json::array() } };
+    auto progress = resources.json("map_progress.json");
+    progress["maps"]["65535"] = tt::Json::array(
+        { { { "when", true }, { "cell", width * height - 1 }, { "passage", "open" }, { "trigger", trigger } } });
+    const tt::Json overrides{ { "schema", 2 },
+                              { "resources",
+                                { { "progress_flags.json", flags },
+                                  { "events.json", events },
+                                  { "field.json", field },
+                                  { "map_progress.json", progress } } } };
+    const auto root = tt::test::sourceFixtureBundle(content.root, fixture.path, overrides);
+    auto manifest = tt::readJson(root / "build-manifest.json");
+    const auto put = [&](const std::string& name, const std::string& bytes) {
+        tt::test::writeSourceFixtureFile(root / tt::fs::u8path(name), bytes);
+        manifest["files"][name] = { { "bytes", bytes.size() }, { "sha256", tt::sha256(bytes) } };
+    };
+    const auto putScene = [&](const std::string& key, unsigned columns, unsigned rows) {
+        auto bytes = fixtureSceneContainer(columns, rows);
+        auto entry = std::string("TTSC\x03\0\x52\0", 8) + bytes.substr(12, 10);
+        std::fill_n(bytes.begin() + 12, 10, '\0');
+        const auto digest = tt::sha256(bytes);
+        put("assets/scene_bodies/" + digest + ".ttsc", storedSceneBody(bytes));
+        put("assets/scenes/" + key + "/scene.ttsc", entry + digest);
+    };
+    putScene("FFFF_FFFF", width, height);
+    putScene("FFFF_FFFE", 128, 64);
+    putScene("FFFF_FFFD", 128, 65);
+    putScene("FFFF_FFFC", 256, 16);
+    putScene("FFFF_FFFB", 145, 113);
+    tt::test::installSourceFixtureResources(root, std::move(manifest), overrides);
+    const tt::Content isolated(root);
+    const tt::ResourceBundle bundle(isolated);
+    const auto largest = loadScene(bundle, "FFFF_FFFF");
+    check(largest.body().passage.size() == 16384 && largest.entryX == 65535,
+          "A maximum-sized scene lost its last pixel");
+    check(loadScene(bundle, "FFFF_FFFE").body().passage.size() == 128 * 64, "8,192 cells did not load");
+    check(loadScene(bundle, "FFFF_FFFD").body().passage.size() == 128 * 65, "More than 8,192 cells did not load");
+    check(loadScene(bundle, "FFFF_FFFC").width == 256, "A 256-wide scene did not load");
+    bool rejected = false;
+    try {
+        loadScene(bundle, "FFFF_FFFB");
+    } catch(const tt::ResourceError& error) {
+        rejected = std::string(error.what()).find("Invalid scene dimensions") != std::string::npos;
+    }
+    check(rejected, "A scene one cell beyond the budget was accepted");
+
+    auto checkpoint = tt::test::faceLeader(tt::test::stableNewGameCheckpoint(content), (lastX - 1) * 32, lastY * 32, 3);
+    checkpoint["field"]["map"] = checkpoint["field"]["visual"] = 65535;
+    auto world = tt::WorldSession::fromCheckpoint(isolated, checkpoint);
+    const auto* cell = world->terrainCell(lastX, lastY);
+    const auto* onStep = world->mapTrigger(lastX, lastY, tt::MapTriggerKind::Step);
+    check(cell && cell->walkable() && onStep && onStep->node == target, "The final map cell lost passage or trigger");
+    world->step(tt::InputAction::East);
+    for(unsigned frame = 0; frame < 500 && !world->canSave(); ++frame) world->step({});
+    const auto saved = world->checkpoint();
+    const auto& savedFlags = saved.at("field").at("progress_flags");
+    check(std::find(savedFlags.begin(), savedFlags.end(), flag) != savedFlags.end(),
+          "The final cell trigger did not run");
+    const auto restored = tt::WorldSession::fromCheckpoint(isolated, saved);
+    const auto again = restored->checkpoint();
+    check(again.at("field").at("map") == 65535 && again.at("field").at("visual") == 65535 &&
+              again.at("field").at("progress_flags") == savedFlags && again.at("scene") == saved.at("scene"),
+          "The final cell or its trigger state did not survive checkpoint restore");
+    for(const auto* key : { "map", "visual" }) {
+        auto invalid = saved;
+        invalid["field"][key] = 65536;
+        rejected = false;
+        try {
+            tt::WorldSession::fromCheckpoint(isolated, invalid);
+        } catch(const std::runtime_error&) { rejected = true; }
+        check(rejected, "Checkpoint accepted a map or visual ID of 65536");
+    }
 }
 
 void walkSounds(const tt::Json& node, tt::AudioEngine& audio, unsigned& count) {
@@ -159,8 +380,11 @@ int main(int argc, char** argv) {
         check(argc == 2, "Expected current compiled resources");
         tt::Content content(tt::fs::u8path(argv[1]));
         tt::ResourceBundle resources(content);
+        sharedSceneLoading(content);
         rejectInvalidInterfaceAssets(content, resources);
+        spritePartBudgets(content, resources);
         retryFailedCatalogLoads(content, resources);
+        mapCapacity(content, resources);
         const auto catalog = content.worldMapCatalog();
         tt::BuildingSystem buildings(content.buildingCatalog());
         tt::Campaign noFlags(*content.storyCatalog());
@@ -181,7 +405,7 @@ int main(int argc, char** argv) {
             const unsigned visual = unsigned(std::stoul(key.substr(5, 4), nullptr, 16));
             auto scene = loadScene(resources, key);
             for(tt::Campaign* campaign : { &noFlags, &allFlags }) {
-                auto passage = scene.passage;
+                auto passage = scene.body().passage;
                 auto triggers = tt::sceneTriggers(*catalog, map, visual, passage.size());
                 for(const auto& row : triggers)
                     check(row.second.source == tt::MapTriggerSource::Scene, "Scene trigger lost its declared source");
@@ -272,17 +496,19 @@ int main(int argc, char** argv) {
         for(const char* flag : { "进度·四机关迷宫-机关室一·音效", "进度·四机关迷宫-机关室二·音效",
                                  "进度·四机关迷宫-机关室五·音效", "进度·四机关迷宫-机关室四·音效" })
             check(mechanisms.setMapFlag(flag, true), "Missing four-mechanism progress flag");
-        auto mechanismTriggers = tt::sceneTriggers(*catalog, 10244, 0x2811, mechanismScene.passage.size());
-        tt::applyMapProgress(*catalog, 10244, mechanisms, mechanismScene.passage, mechanismTriggers);
+        auto mechanismPassage = mechanismScene.body().passage;
+        auto mechanismTriggers = tt::sceneTriggers(*catalog, 10244, 0x2811, mechanismPassage.size());
+        tt::applyMapProgress(*catalog, 10244, mechanisms, mechanismPassage, mechanismTriggers);
         for(int y = 4; y <= 7; ++y)
-            check(walkable(mechanismScene, 4, y), "Four-mechanism progress did not open its cell");
+            check(walkable(mechanismScene, mechanismPassage, 4, y), "Four-mechanism progress did not open its cell");
 
         auto switchScene = loadScene(resources, "1601_1604");
         tt::Campaign switchOne(*content.storyCatalog());
         check(switchOne.setMapFlag("进度·左慈洞府-内府·音效·其二", true), "Missing switch progress flag");
-        auto switchTriggers = tt::sceneTriggers(*catalog, 5633, 0x1604, switchScene.passage.size());
-        tt::applyMapProgress(*catalog, 5633, switchOne, switchScene.passage, switchTriggers);
-        check(!walkable(switchScene, 12, 9) && walkable(switchScene, 15, 12),
+        auto switchPassage = switchScene.body().passage;
+        auto switchTriggers = tt::sceneTriggers(*catalog, 5633, 0x1604, switchPassage.size());
+        tt::applyMapProgress(*catalog, 5633, switchOne, switchPassage, switchTriggers);
+        check(!walkable(switchScene, switchPassage, 12, 9) && walkable(switchScene, switchPassage, 15, 12),
               "Switch progress changed the wrong door cells");
 
         tt::CombatRules rules(content.combatCatalog());

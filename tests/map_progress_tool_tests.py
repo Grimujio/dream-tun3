@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+from editable_assets import WORLD_PASSAGE_CELLS
 from map_progress import compile_map_progress, compile_progress_flags
 
 
@@ -16,14 +17,14 @@ def write(root, name, value):
 
 
 class MapProgressTests(unittest.TestCase):
-    def compile(self, rules):
+    def compile(self, rules, width=4, height=3, map_id=0, visual=0):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            write(root, "scenes/0000_0000/scene.json", {"width": 4, "height": 3})
+            write(root, f"scenes/{map_id:04X}_{visual:04X}/scene.json", {"width": width, "height": height})
             write(root, "scenes/maps.json", {
-                "schema": 1,
-                "maps": {"大地图": {"id": 0}},
-                "scenes": {"大地图/夹具": {"map": "大地图", "visual": 0}},
+                "schema": 2,
+                "maps": {"大地图": {"id": map_id, "region": 0}},
+                "scenes": {"大地图/夹具": {"map": "大地图", "visual": visual}},
             })
             write(root, "story/flags.json", {"schema": 1, "flags": ["夹具·门"]})
             write(root, "story/map_progress.json", {"schema": 3, "maps": {"大地图": rules}})
@@ -64,6 +65,29 @@ class MapProgressTests(unittest.TestCase):
             self.compile([{"when": {"flag": "不存在"}, "x": 1, "y": 1, "passage": "open"}])
         with self.assertRaisesRegex(ValueError, "declare exactly one"):
             self.compile([{"when": True, "x": 1, "y": 1, "cells": [[2, 2]], "passage": "open"}])
+
+    def test_map_and_visual_id_storage_boundaries(self):
+        rule = {"when": True, "x": 0, "y": 0, "passage": "open"}
+        self.assertEqual(self.compile([rule], map_id=65535, visual=65535)["maps"]["65535"][0]["cell"], 0)
+        for ids, field in (((65536, 0), "id"), ((0, 65536), "visual")):
+            with self.subTest(ids=ids), self.assertRaisesRegex(ValueError, f"/{field}:"):
+                self.compile([rule], map_id=ids[0], visual=ids[1])
+
+    def test_final_cell_and_area_budget(self):
+        for width, height in ((72, 60), (128, 64), (128, 65), (256, 16), (2048, 8)):
+            with self.subTest(width=width, height=height):
+                rule = {"when": True, "x": width - 1, "y": height - 1, "passage": "open"}
+                self.assertEqual(self.compile([rule], width, height)["maps"]["0"][0]["cell"], width * height - 1)
+        rectangle = {"when": True, "rect": [0, 0, 256, 64], "passage": "open"}
+        rules = self.compile([rectangle], 256, 64)["maps"]["0"]
+        self.assertEqual(len(rules), WORLD_PASSAGE_CELLS)
+        self.assertEqual(rules[-1]["cell"], WORLD_PASSAGE_CELLS - 1)
+        with self.assertRaisesRegex(ValueError, "16384 rules"):
+            self.compile([rectangle, {"when": True, "x": 0, "y": 0, "passage": "open"}], 256, 64)
+        with self.assertRaisesRegex(ValueError, "16384-cell map budget"):
+            self.compile([], 145, 113)
+        with self.assertRaisesRegex(ValueError, "1..2048"):
+            self.compile([], 2049, 1)
 
 
 if __name__ == "__main__":

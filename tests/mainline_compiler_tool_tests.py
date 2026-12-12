@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import resource_build as builder
 from chapter_test_source import authored_story
 from character_packages import read_source
+from editable_assets import WORLD_MAX_SIDE_CELLS
 from source_fixture_project import prepare_fixture_declarations
 from resource_build_fixture import shared_cache
 from mainline_graph import compile_graph
@@ -22,6 +23,23 @@ from story_chapters import load_chapters
 
 
 class MainlineCompilerTests(unittest.TestCase):
+    def test_large_campaign_counts_and_trigger_priorities(self):
+        from campaign_compiler import validate_trigger_priorities
+        from event_operations import compile_condition
+        namespace = {'characters': {}, 'state': {'counter': 0}}
+        for value in (65535, 65536, (1 << 64) - 1):
+            query = {'state': {'name': 'counter', 'at_least': value}}
+            self.assertEqual(compile_condition(namespace, 'main', query)['state']['at_least'], value)
+        with self.assertRaises(ValueError):
+            compile_condition(namespace, 'main', {'state': {'name': 'counter', 'equals': 1 << 64}})
+        triggers = [dict(on='step', map=1, order=0, name=str(i), at=[i % 128, i // 128])
+                    for i in range(4097)]
+        validate_trigger_priorities(triggers)
+        with self.assertRaisesRegex(ValueError, 'Ambiguous'):
+            validate_trigger_priorities(triggers + [dict(on='step', map=1, order=0, name='all')])
+        with self.assertRaisesRegex(ValueError, 'Ambiguous'):
+            validate_trigger_priorities(triggers + [dict(triggers[-1], name='duplicate')])
+
     def test_offscreen_geometry_is_signed_in_source_and_output(self):
         negatives=0
         for event,definition in self.source['events'].items():
@@ -216,7 +234,7 @@ class MainlineCompilerTests(unittest.TestCase):
 
     def test_named_objects_steps_and_progress_counter_compile(self):
         from event_resources import validate_resources
-        validate_resources(self.source,self.documents,self.catalog)
+        validate_resources(self.source,self.documents)
         known={row['name'] for row in self.documents['decorations.json']['objects']}
         self.assertFalse(self.rows('toggle_scene_object'))
         self.assertFalse(self.rows('scene_overlay'))
@@ -311,14 +329,27 @@ class MainlineCompilerTests(unittest.TestCase):
             with self.subTest(bad=bad),self.assertRaises(ValueError):self.compile()
 
     def test_scene_commands_reject_unexecutable_speed_coordinates_and_choices(self):
-        for op,field,value in (('set_walk_speed','speed',3),('set_walk_speed','speed',256),
-                               ('walk_leader','position',[256,0]),('walk_leader','position',[0,256]),
+        for op,field,value in (('set_walk_speed','speed',33),('set_walk_speed','speed',256),
+                               ('walk_leader','speed',33),
+                               ('walk_leader','position',[WORLD_MAX_SIDE_CELLS,0]),
+                               ('walk_leader','position',[0,WORLD_MAX_SIDE_CELLS]),
                                ('walk_leader','followers','unknown'),('walk_leader','await_arrival',1),
                                ('branch_facing','targets',{}),('branch_facing','targets',{'256':'$end'}),
                                ('branch_facing','targets',{'01':'$end'})):
             self.source=copy.deepcopy(type(self).source)
             _,row=self.rows(op)[0];row[field]=value
             with self.subTest(op=op,field=field,value=value),self.assertRaises(ValueError):self.compile()
+
+    def test_scene_commands_accept_speed_three(self):
+        commands = [('set_walk_speed', 'value'), ('walk_leader', 'speed')]
+        expected = {}
+        for operation, operand in commands:
+            event, row = self.rows(operation)[0]
+            row['speed'] = 3
+            expected[self.key(event, row)] = operand
+        nodes = self.compile()['nodes']
+        for key, operand in expected.items():
+            self.assertEqual(nodes[key][operand], 3)
 
     def test_editing_delay_changes_only_selected_operand(self):
         event,row=next((e,r) for e,r in self.rows('wait') if r['ticks']<65535)

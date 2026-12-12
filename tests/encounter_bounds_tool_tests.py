@@ -5,7 +5,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from combat_compiler import validate_encounters
+from combat_compiler import encounter_rows_by_id, validate_encounters
+from event_resources import battle_argument
 
 
 def minimal_documents(members):
@@ -13,6 +14,7 @@ def minimal_documents(members):
         "encounters.json": {
             "schema": 2,
             "encounters": [{
+                "id": 0,
                 "music": 6,
                 "can_escape": True,
                 "allow_defeat": False,
@@ -34,11 +36,13 @@ class EncounterBoundsTests(unittest.TestCase):
         cls.sizes = {int(key): (row["width"], row["height"]) for key, row in cls.art["enemies"].items()}
 
     def members(self, kind, choice):
-        formation = next(row for row in self.encounters["encounters"][kind]["formations"] if row["choice"] == choice)
+        encounter = next(row for row in self.encounters["encounters"] if row["id"] == kind)
+        formation = next(row for row in encounter["formations"] if row["choice"] == choice)
         return [(row["enemy"], row["x"], row["y"]) for row in formation["members"]]
 
     def test_production_members_stay_inside_the_battle_viewport(self):
-        for kind, encounter in enumerate(self.encounters["encounters"]):
+        for encounter in self.encounters["encounters"]:
+            kind = encounter["id"]
             for formation in encounter["formations"]:
                 for index, member in enumerate(formation["members"]):
                     width, height = self.sizes[member["enemy"]]
@@ -58,13 +62,43 @@ class EncounterBoundsTests(unittest.TestCase):
 
     def test_validator_rejects_members_that_leave_the_battle_viewport(self):
         member = {"enemy": 1, "x": 0, "y": 0}
-        validate_encounters(minimal_documents([dict(member)]), 1)
+        validate_encounters(minimal_documents([dict(member)]), {1})
         with self.assertRaisesRegex(ValueError, "enemy bottom leaves the battle viewport"):
-            validate_encounters(minimal_documents([{**member, "y": 105}]), 1)
+            validate_encounters(minimal_documents([{**member, "y": 105}]), {1})
         with self.assertRaisesRegex(ValueError, "enemy right edge leaves the battle viewport"):
-            validate_encounters(minimal_documents([{**member, "x": 145}]), 1)
+            validate_encounters(minimal_documents([{**member, "x": 145}]), {1})
         with self.assertRaisesRegex(ValueError, "enemy y must stay inside the battle viewport"):
-            validate_encounters(minimal_documents([{**member, "y": -1}]), 1)
+            validate_encounters(minimal_documents([{**member, "y": -1}]), {1})
+
+    def test_sparse_explicit_identities_survive_reordering(self):
+        first = minimal_documents([{"enemy": 255, "x": 0, "y": 0}])
+        second = minimal_documents([{"enemy": 256, "x": 0, "y": 0}])
+        left = first["encounters.json"]["encounters"][0]
+        right = second["encounters.json"]["encounters"][0]
+        left["id"], right["id"] = 255, 256
+        doc = first["encounters.json"]
+        first["battle_art.json"]["enemies"] = {str(identity): {"width": 32, "height": 40} for identity in (255, 256)}
+        doc["map_encounters"] = {"1": 255, "2": 256}
+        for rows in ([left, right], [right, left]):
+            doc["encounters"] = rows
+            validate_encounters(first, {255, 256})
+            by_id = encounter_rows_by_id(doc)
+            for identity in (255, 256):
+                self.assertEqual(battle_argument({"kind": identity}), identity)
+                self.assertEqual(by_id[identity]["formations"][0]["members"][0]["enemy"], identity)
+        with self.assertRaisesRegex(ValueError, "unknown enemy ID 256"):
+            validate_encounters(first, {255})
+        doc["encounters"] = [left]
+        with self.assertRaisesRegex(ValueError, "expected encounter references"):
+            validate_encounters(first, {255, 256})
+        doc["encounters"] = [left, left]
+        with self.assertRaisesRegex(ValueError, "duplicate ID 255"):
+            validate_encounters(first, {255, 256})
+        missing_id = dict(right)
+        del missing_id["id"]
+        doc["encounters"] = [left, missing_id]
+        with self.assertRaisesRegex(ValueError, "/id:"):
+            validate_encounters(first, {255, 256})
 
 
 if __name__ == "__main__":

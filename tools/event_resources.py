@@ -1,6 +1,4 @@
 """Typed resource declarations shared by mainline and independent event packages."""
-import json
-from pathlib import Path
 from story_schema import fields,name,number
 
 RESOURCE_OPERATIONS={'music':('music','track'),'sound':('sounds','sound'),
@@ -13,7 +11,7 @@ def battle_argument(definition):
         if definition['encounter'] is not True:raise ValueError('Map encounter declaration must be true')
         return None
     fields(definition,('kind',))
-    return number(definition['kind'],255)
+    return number(definition['kind'],65535)
 
 
 def resource_argument(source,table,alias):
@@ -29,7 +27,7 @@ def resource_argument(source,table,alias):
     return value
 
 
-def validate_scene_objects(definitions, map_regions=None, catalog=None):
+def validate_scene_objects(definitions, catalog=None):
     fields(definitions,('schema','objects','screen_commands','banks','effect_frames'))
     if type(definitions['schema']) is not int or definitions['schema']!=4:raise ValueError('Unsupported scene object schema')
     effects=definitions['effect_frames']
@@ -64,11 +62,12 @@ def validate_scene_objects(definitions, map_regions=None, catalog=None):
                 maps.add(map_id)
                 resolved.append(map_id)
             bank['maps']=resolved
+    map_regions = catalog.map_regions() if catalog is not None else {}
     def holds(map_id,frame):
         for bank in banks:
             if frame not in frames[bank['name']]:continue
             if 'map_group' in bank:
-                if map_regions is None or map_regions.get(map_id)!=bank['map_group']:continue
+                if map_regions.get(map_id)!=bank['map_group']:continue
             elif map_id not in bank['maps']:continue
             return True
         return False
@@ -92,30 +91,6 @@ def validate_scene_objects(definitions, map_regions=None, catalog=None):
     return names
 
 
-def map_regions_from_source(root):
-    root = Path(root)
-    path = next((candidate / 'story/chapters/world.json' for candidate in (root, root.parent)
-                 if (candidate / 'story/chapters/world.json').is_file()), None)
-    if path is None:
-        return None
-    from map_catalog import load as load_map_catalog
-    catalog_root = next((candidate for candidate in (root, root.parent)
-                         if (candidate / 'scenes/maps.json').is_file()), None)
-    if catalog_root is None:
-        raise ValueError(f'{root}: missing scenes/maps.json')
-    catalog = load_map_catalog(catalog_root)
-    document = json.loads(path.read_text(encoding='utf-8'))
-    regions = {}
-    for alias, row in document.get('maps', {}).items():
-        if not isinstance(row, dict) or 'region' not in row:
-            raise ValueError(f'{alias}: map declaration is missing its region')
-        map_id = catalog.map_id(catalog.scene(alias).map_name)
-        region = number(row['region'], 255)
-        if regions.setdefault(map_id, region) != region:
-            raise ValueError(f'Map {map_id} is declared in two regions')
-    return regions
-
-
 def validate_shop_shelves(shops_doc, items_doc):
     shelves=shops_doc['shops']
     if not isinstance(shelves,dict):raise ValueError('shops.json/shops: expected named shelves')
@@ -131,15 +106,7 @@ def validate_shop_shelves(shops_doc, items_doc):
     return shelves
 
 
-def validate_resources(source,documents,catalog=None):
-    map_regions={}
-    for alias,declaration in source.get('maps',{}).items():
-        if not isinstance(declaration,dict) or 'region' not in declaration:
-            raise ValueError('Map declaration is missing its region')
-        if catalog is None:raise ValueError('A map catalog is required')
-        map_id=catalog.map_id(catalog.scene(alias).map_name);region=number(declaration['region'],255)
-        if map_regions.setdefault(map_id,region)!=region:
-            raise ValueError(f'Map {map_id} is declared in two regions')
+def validate_resources(source,documents):
     # The decorations document was validated and converted when it was decoded.
     objects={row['name'] for row in documents['decorations.json'].get('objects', [])} \
         if 'decorations.json' in documents else set()
@@ -168,12 +135,15 @@ def validate_resources(source,documents,catalog=None):
             elif str(value) not in documents['narration.json']['messages']:raise ValueError('Missing narration resource: '+alias)
     battles=source.get('battles',{})
     if not isinstance(battles,dict):raise ValueError('Expected battle declarations')
+    encounters = None
     for alias,definition in battles.items():
         name(alias);value=battle_argument(definition)
         if value is None:continue
-        encounters=documents['encounters.json']['encounters'];kind=value&255
-        number(kind,len(encounters)-1)
-        if not encounters[kind]['formations']:raise ValueError('Missing battle formation: '+alias)
+        if encounters is None:
+            from combat_compiler import encounter_rows_by_id
+            encounters = encounter_rows_by_id(documents['encounters.json'])
+        if value not in encounters or not encounters[value]['formations']:
+            raise ValueError(f'Missing battle formation: {alias} ({value})')
 
 
 def resource_documents(files):

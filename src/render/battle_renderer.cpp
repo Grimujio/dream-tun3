@@ -159,7 +159,7 @@ std::vector<uint32_t> BattleView::render(const CombatSetup& setup) const {
             const int top=sprite.parts.at(0).y;
             y = std::max(y, -top);
         }
-        int depth=layer&&layer->effectDepth[slot]?layer->effectDepth[slot]:int(uint16_t(y+height));
+        int depth = layer && layer->effectDepth[slot] ? layer->effectDepth[slot] : y + height;
         if(guardLeaps[slot].phase!=GuardLeapState::Phase::Inactive)depth=std::max(depth,280);
         sprites.push_back({frameIds[slot],0,x,y,depth,flash[slot]||bool(koTicks[slot]),bool(koTicks[slot]),age,std::nullopt,flashWhite[slot],bool(layer&&layer->effectTint[slot]),int(slot),false,255,{},frameLibraries[slot]});
         const auto& ai=afterimages[slot];

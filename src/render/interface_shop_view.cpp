@@ -11,9 +11,11 @@ public:
     enum class Caption {Actions,Stock,BuyQuantity,SellQuantity,Total};
     enum class Comparison {Increase,Same,Decrease};
 
-    ShopCanvas(const Content& content, const InterfaceAssets& assets, const std::vector<uint8_t>& base,
+    ShopCanvas(const Content& content, const InterfaceAssets& assets, const std::vector<uint8_t>& base, unsigned frame,
                bool forge = false)
-        : plane(content, assets, true, base), shop(assets.shop), numberBank(forge ? 1u : 0u) {}
+        : plane(content, assets, true, base), shop(assets.shop), numberBank(forge ? 1u : 0u) {
+        plane.textFrame = frame;
+    }
 
     void frame(int x,int y,unsigned width,unsigned height){
         plane.frame(column(x),row(y),width/8,height/8);
@@ -64,8 +66,10 @@ public:
                   const std::vector<bool>& foreground)const{
         characterSprite(image,sprite,name,x-32,y,&foreground);
     }
-    void text(std::vector<uint32_t>& image, GlyphListView glyphs, int x, int y, bool selectedMaterial = false) const {
-        panelText(plane.content,image,glyphs,x,y,selectedMaterial?0xffdf70:plane.palette[2]);
+    void text(std::vector<uint32_t>& image, GlyphListView glyphs, int x, int y, bool selectedMaterial = false,
+              int right = 280) const {
+        panelText(plane.content, image, glyphs, x, y, selectedMaterial ? 0xffdf70 : plane.palette[2], right,
+                  plane.textFrame);
     }
     void multiplier(std::vector<uint32_t>& image,int x,int y)const{
         static const std::array<uint32_t, 1> multiplierGlyph{ uint32_t('x') };
@@ -88,7 +92,7 @@ std::vector<uint32_t> InterfaceView::shop(const ShopPresentation& presentation)c
 
     using Caption=ShopCanvas::Caption;
     using Comparison=ShopCanvas::Comparison;
-    ShopCanvas view(content,*this->assets,shopTiles);
+    ShopCanvas view(content, *this->assets, shopTiles, presentation.frame);
     view.frame(40,8,120,24);
     view.frame(168,8,104,24);
     view.frame(40,40,232,24);
@@ -116,7 +120,7 @@ std::vector<uint32_t> InterfaceView::shop(const ShopPresentation& presentation)c
         view.number(selected?presentation.selectedQuantity:0,5,264,96);
     }
     if(state.stage==ShopStage::Quantity){
-        const unsigned price=presentation.price;
+        const auto price = presentation.price;
         view.clear(56,80,144,80);
         view.quantityName(selected,72,80);
         view.itemIcon(presentation.selectedDefinition?presentation.selectedDefinition->shopIcon():0,56,80);
@@ -124,7 +128,10 @@ std::vector<uint32_t> InterfaceView::shop(const ShopPresentation& presentation)c
         view.caption(Caption::Total,56,128);
         view.number(price,5,184,80);
         view.number(state.quantity,2,192,104);
-        view.number(uint64_t(price) * state.quantity, 7, 184, 128);
+        if(const auto total = tradeTotal(price, state.quantity))
+            view.number(*total, 7, 184, 128);
+        else
+            for(int x = 136; x <= 184; x += 8) view.minus(x, 128);
         view.currency(192,80);
         view.currency(192,128);
     }
@@ -162,7 +169,7 @@ std::vector<uint32_t> InterfaceView::crafting(const ShopPresentation& presentati
     const auto& first=presentation.firstMaterials;
     const auto& second=presentation.secondMaterials;
     const auto* recipe=presentation.recipe?&*presentation.recipe:nullptr;
-    ShopCanvas view(content,*this->assets,shopTiles,true);
+    ShopCanvas view(content, *this->assets, shopTiles, presentation.frame, true);
     view.frame(40,8,112,120);
     view.frame(160,8,112,120);
     view.frame(40,128,232,64);
@@ -175,10 +182,10 @@ std::vector<uint32_t> InterfaceView::crafting(const ShopPresentation& presentati
         view.number(recipe?recipe->product.quantity:2,2,200,136);
         if(recipe&&presentation.recipeProduct){
             const auto& prod=*presentation.recipeProduct;
-            view.number(unsigned(std::max(0,prod.attack)),2,88,168);
-            view.number(unsigned(std::max(0,prod.defense)),3,144,168);
-            view.number(unsigned(std::abs(prod.intelligence)),2,200,168);
-            view.number(unsigned(std::abs(prod.speed)),2,264,168);
+            view.number(prod.attack, 2, 88, 168);
+            view.number(prod.defense, 3, 144, 168);
+            view.number(uint64_t(std::abs(int64_t(prod.intelligence))), 2, 200, 168);
+            view.number(uint64_t(std::abs(int64_t(prod.speed))), 2, 264, 168);
             if(prod.intelligence<0)view.minus(184,168);
             if(prod.speed<0)view.minus(240,168);
             if(state.stage==ShopStage::CraftConfirm)view.number(recipe->gold,5,152,200);
@@ -191,17 +198,18 @@ std::vector<uint32_t> InterfaceView::crafting(const ShopPresentation& presentati
     text(labels.materialTwo, 168, 16);
     const auto& names=this->assets->itemNames;
     for(unsigned i=state.first;i<first.size()&&i<state.first+5;++i)
-        view.text(image,names.at(first[i]),48,40+int(i-state.first)*16,state.firstMaterial==first[i]);
+        view.text(image, names.at(first[i]), 48, 40 + int(i - state.first) * 16, state.firstMaterial == first[i], 120);
     for(unsigned i=state.secondFirst;i<second.size()&&i<state.secondFirst+5;++i)
-        view.text(image,names.at(second[i]),168,40+int(i-state.secondFirst)*16,state.secondMaterial==second[i]);
+        view.text(image, names.at(second[i]), 168, 40 + int(i - state.secondFirst) * 16,
+                  state.secondMaterial == second[i], 248);
     if(state.stage==ShopStage::Items)view.cursor(image,32,40+int(state.row-state.first)*16,presentation.frame);
     if(state.stage==ShopStage::CraftSecond)view.cursor(image,152,40+int(state.secondRow-state.secondFirst)*16,presentation.frame);
     if(state.firstMaterial&&state.secondMaterial){
         const unsigned product=recipe?recipe->product.item:12;
         text(labels.result, 48, 136);
-        text(names.at(product),104,136);
+        view.text(image, names.at(product), 104, 136, false, 176);
         view.multiplier(image,176,136);
-        text(this->assets->itemDescriptions.at(product),48,152);
+        view.text(image, this->assets->itemDescriptions.at(product), 48, 152, false, 272);
         if(recipe){
             text(labels.attack, 48, 168);
             text(labels.defense, 96, 168);

@@ -100,11 +100,12 @@ class ResourceCacheTests(unittest.TestCase):
             self.assertEqual(edited, load_groups('map-cold', ['remaining', 'documents']))
             self.assertEqual(load_groups('warm', []), edited)
 
-            original_world = world.read_bytes()
-            world_definitions = json.loads(original_world)
-            alias = next(iter(world_definitions['maps']))
-            del world_definitions['maps'][alias]['region']
-            world.write_text(json.dumps(world_definitions, ensure_ascii=False), encoding='utf-8')
+            world.write_bytes(world.read_bytes() + b'\n')
+            self.assertEqual(load_groups('warm', []), edited)
+            original_maps = maps.read_bytes()
+            map_name = next(iter(map_definitions['maps']))
+            del map_definitions['maps'][map_name]['region']
+            maps.write_text(json.dumps(map_definitions, ensure_ascii=False), encoding='utf-8')
             failures = []
             for name, expected_compiled in (
                 ('warm', ['documents']), ('region-cold', ['remaining', 'documents'])
@@ -115,9 +116,9 @@ class ResourceCacheTests(unittest.TestCase):
                 self.assertEqual(cache.visited, ['remaining', 'documents'])
                 self.assertEqual(cache.compiled, expected_compiled)
                 failures.append(str(failure.exception))
-            self.assertEqual(failures, [f'{alias}: map declaration is missing its region'] * 2)
+            self.assertEqual(failures, [f'{maps}/maps/{map_name}: expected id and region'] * 2)
 
-            world.write_bytes(original_world)
+            maps.write_bytes(original_maps)
             self.assertEqual(load_groups('warm', []), edited)
             manifest.write_text(manifest.read_text(encoding='utf-8') + '\n', encoding='utf-8')
             self.assertEqual(load_groups('warm', ['remaining']), edited)

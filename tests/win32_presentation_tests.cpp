@@ -1,5 +1,7 @@
 #include "../src/platform/sdl_client_surface.hpp"
 #include "../src/render/interface_ending_overlay.hpp"
+#include "../src/render/interface_plane.hpp"
+#include "source_fixture_bundle.hpp"
 #include <fstream>
 #include <iostream>
 #include <memory>
@@ -12,6 +14,142 @@ namespace {
 void require(bool ok, const char* message) {
     if(!ok) throw std::runtime_error(message);
 }
+
+void verifyPagedPanels(const tt::Content& original) {
+    auto font = tt::ResourceBundle(original).json("font_glyphs.json");
+    auto items = tt::ResourceBundle(original).json("items.json");
+    auto skills = tt::ResourceBundle(original).json("skills.json");
+    auto row = [](tt::Json& rows, unsigned id) -> tt::Json& {
+        const auto found =
+            std::find_if(rows.begin(), rows.end(), [id](const auto& value) { return value.at("id") == id; });
+        if(found == rows.end()) throw std::runtime_error("Missing panel fixture resource");
+        return *found;
+    };
+    const auto itemName = tt::utf8Glyphs(u8"回春药测试");
+    const auto skillName = tt::utf8Glyphs(u8"高阶夺魂计");
+    const auto glyphs = tt::utf8Glyphs(u8"测试高");
+    font["glyphs"][std::to_string(skillName[1])] = font["glyphs"].at(std::to_string(glyphs[0]));
+    std::vector<unsigned> longDescription(14, glyphs[0]);
+    longDescription.insert(longDescription.end(), { glyphs[2], '\n', glyphs[1] });
+    auto& item = row(items.at("items"), 1);
+    item["name_glyphs"] = itemName;
+    item["description_glyphs"] = longDescription;
+    auto& skill = row(skills.at("skills"), 14);
+    skill["name_glyphs"] = skillName;
+    skill["description_glyphs"] = longDescription;
+    const auto root = tt::test::sourceFixtureBundle(original.root, "test-output/win32-presentation/text-content",
+                                                    { { "schema", 2 },
+                                                      { "resources",
+                                                        { { "font_glyphs.json", std::move(font) },
+                                                          { "items.json", std::move(items) },
+                                                          { "skills.json", std::move(skills) } } } });
+    const tt::Content content(root);
+    const tt::InterfaceView view(content);
+    const auto assets = content.interfaceAssets();
+    const auto ink = assets->menu.palette[2];
+    const auto expectGlyph = [&](const auto& pixels, int x, int y, unsigned id, uint32_t color) {
+        const auto& rows = content.dialogueGlyph(id);
+        bool present = false;
+        for(int dy = 0; dy < 16; ++dy)
+            for(int dx = 0; dx < 16; ++dx)
+                if(rows[dy] & (0x8000u >> dx)) {
+                    present = true;
+                    if(pixels[(y + dy) * 320 + x + dx] != color)
+                        throw std::runtime_error("Panel glyph " + std::to_string(id) + " did not render at " +
+                                                 std::to_string(x) + "," + std::to_string(y));
+                }
+        require(present, "Panel fixture selected a blank glyph");
+    };
+
+    tt::MenuPresentation menu;
+    menu.actors.resize(1);
+    auto& actor = menu.actors.front();
+    actor.present = true;
+    actor.sprite = 1;
+    actor.mp = 999;
+    menu.state.page = tt::MenuPage::Items;
+    menu.state.stage = tt::MenuStage::List;
+    menu.bagEntries = { { 0, 1, 19 }, { 1, 2, 21 } };
+    const auto itemsFirst = view.menu(menu);
+    expectGlyph(itemsFirst, 72, 80, itemName.front(), ink);
+    menu.frame = 120;
+    const auto itemsNext = view.menu(menu);
+    expectGlyph(itemsNext, 72, 80, itemName.back(), ink);
+    expectGlyph(itemsNext, 48, 48, glyphs[2], ink);
+    menu.frame = 240;
+    const auto itemsLast = view.menu(menu);
+    expectGlyph(itemsLast, 48, 48, glyphs[1], ink);
+    for(int y = 80; y < 96; ++y)
+        for(int x = 88; x < 136; ++x)
+            require(itemsNext[y * 320 + x] != ink, "Item name page left stale text in its slot");
+
+    menu.state.page = tt::MenuPage::Tactics;
+    actor.tactics = { 14 };
+    expectGlyph(view.menu(menu), 48, 80, glyphs[1], ink);
+
+    menu.state.page = tt::MenuPage::Status;
+    menu.state.stage = tt::MenuStage::Overview;
+    actor.specialSkills = { 1, 1, 1, 1, 1, 14 };
+    constexpr int statusColumns = 8;
+    const auto& status = assets->menu.statusLeft;
+    const auto firstSlot = std::find_if(status.begin(), status.end(), [&](const tt::TileCell& cell) {
+        return cell.tile == assets->menu.skillTileBase;
+    });
+    require(firstSlot != status.end(), "Status layout lost its first special-skill slot");
+    const auto offset = firstSlot - status.begin();
+    const int specialX = 56 + int(offset % statusColumns) * 8;
+    const int specialY = 64 + int(offset / statusColumns) * 8;
+    menu.frame = 240;
+    expectGlyph(view.menu(menu), specialX, specialY, skillName.front(), ink);
+    menu.frame = 360;
+    expectGlyph(view.menu(menu), specialX, specialY, skillName.back(), ink);
+
+    std::string traitDetails;
+    for(unsigned glyph = 0; glyph < 8 * 15; ++glyph) traitDetails += u8"测";
+    traitDetails += u8"高";
+    actor.traits = { { 1, 1, true, u8"测试测试高", traitDetails }, { 2, 1, true, u8"测试", "" } };
+    menu.frame = 120;
+    expectGlyph(view.menu(menu), 192, 160, glyphs[1], ink);
+    menu.state.stage = tt::MenuStage::List;
+    expectGlyph(view.menu(menu), 40, 82, glyphs[2], ink);
+
+    tt::BattleView battle(content);
+    battle.begin(tt::CombatSetup{});
+    tt::BattleHudPresentation hud;
+    hud.atlas = &battle.tileAtlas();
+    hud.palette = &battle.colors();
+    hud.command = tt::BattleCommandKind::Tactic;
+    hud.menu.panel = tt::BattlePanel::List;
+    hud.menu.listTextReady = true;
+    hud.listIds = { 1, 2, 3, 4, 5, 6, 14 };
+    hud.listValues.assign(hud.listIds.size(), 99);
+    hud.menu.displayedList.begin(6, unsigned(hud.listIds.size()));
+    const auto logical = hud.menu.displayedList.cursor;
+    require(hud.menu.displayedList.hasSelectedEntry() && hud.menu.displayedList.index() == 6,
+            "The last-page tactic did not have a visible row");
+    const auto& battleMap = assets->battle.listMap;
+    const auto skillSlot = std::find_if(battleMap.begin(), battleMap.end(), [&](const tt::TileCell& cell) {
+        return cell.tile == assets->battle.listTextTileBase + logical * 16;
+    });
+    require(skillSlot != battleMap.end(), "Battle list lost the last-page tactic slot");
+    const auto battleOffset = skillSlot - battleMap.begin();
+    const int x = 120 + int(battleOffset % 21) * 8, y = 152 + int(battleOffset / 21) * 8;
+    std::vector<uint32_t> first(320 * 224, 0), last = first;
+    view.battle(hud, first, false);
+    hud.frame = 120;
+    view.battle(hud, last, false);
+    expectGlyph(first, x, y, skillName.front(), hud.palette->at(2));
+    expectGlyph(last, x, y, skillName.back(), hud.palette->at(2));
+    for(int row = 0; row < 224; ++row)
+        for(int column = 0; column < 320; ++column) {
+            const auto at = row * 320 + column;
+            if(row >= y && row < y + 16 && column >= x + 16 && column < x + 64)
+                require(last[at] == hud.palette->at(11), "Battle name page left stale text in the slot");
+            if(row < y || row >= y + 16 || column < x || column >= x + 64)
+                require(last[at] == first[at], "Paged battle skill name overwrote its cost or a neighboring row");
+        }
+}
+
 struct SdlTarget {
     SDL_Surface* pixels;
     SDL_Renderer* renderer;
@@ -172,6 +310,27 @@ int main(int argc, char** argv) {
         SdlClientSurface surface;
         surface.attach(target.renderer);
         tt::Content content(tt::fs::u8path(argv[1]));
+        verifyPagedPanels(content);
+        const std::vector<uint32_t> longText{ 39640, 22842, 39746, 35745, 27979, '\n', 35797 };
+        const auto firstTextPage = tt::textPage(longText, 64, 0, false);
+        const auto overflowTextPage = tt::textPage(longText, 64, 120, false);
+        const auto finalTextPage = tt::textPage(longText, 64, 240, false);
+        require(firstTextPage.first == 0 && firstTextPage.end == 4 && overflowTextPage.first == 4 &&
+                    overflowTextPage.end == 5 && finalTextPage.first == 6 && finalTextPage.end == 7,
+                "Panel text lost a wrapped or explicit final line");
+        std::vector<uint32_t> textPixels(320 * 224, 0x123456);
+        tt::panelText(content, textPixels, longText, 48, 64, 0xffffff, 112, 240);
+        unsigned textInk = 0;
+        for(int y = 0; y < 224; ++y) {
+            for(int x = 0; x < 320; ++x) {
+                const auto pixel = textPixels[y * 320 + x];
+                if(x >= 48 && x < 112 && y >= 64 && y < 80)
+                    textInk += pixel == 0xffffff;
+                else
+                    require(pixel == 0x123456, "Last page wrote pixels outside its layout");
+            }
+        }
+        require(textInk > 0, "Last page was never rendered");
         auto inkPixels = [&](const std::vector<uint32_t>& pixels, int left, int top, int right, int bottom,
                              uint32_t ink) {
             unsigned count = 0;
@@ -362,7 +521,7 @@ int main(int argc, char** argv) {
         require(!sameRegion(withHpBonus, withoutHpBonus, 48, 80, 160, 96),
                 "Equipment HP bonus was not shown in the effect band");
 
-        auto renderCashPopup = [&](unsigned amount) {
+        auto renderCashPopup = [&](uint64_t amount) {
             tt::TreasurePresentation tp;
             tp.state.stage = tt::TreasureStage::Notice;
             tp.state.reward = tt::Reward{ tt::RewardKind::Cash, 0, amount };
@@ -376,6 +535,8 @@ int main(int argc, char** argv) {
         const auto cash100 = renderCashPopup(100);
         const auto cash1000 = renderCashPopup(1000);
         const auto cash100000 = renderCashPopup(100000);
+        require(renderCashPopup(10000000) != cash100 && renderCashPopup(UINT64_MAX) != renderCashPopup(UINT32_MAX),
+                "Cash popup lost an authored amount outside the preset tiers");
         require(cash100 != cash1000 && cash1000 != cash100000 && cash100 != cash100000,
                 "Cash treasure popups rendered identical text for different amounts");
 

@@ -95,10 +95,15 @@ void BattleSession::beginPrepared(const PartyRoster& party, const BattlePrepared
             throw std::runtime_error("Prepared ally resources do not match its record");
         bindings[slot] = record.id;
     }
+    uint64_t gold = 0;
     for(unsigned slot = 4; slot < 4u + setup.clock.enemyCount; ++slot) {
         const auto& unit = setup.units.at(slot);
-        if(unit.ally || !unit.enemyId || unit.enemyId > engine.rules.definitions().enemies.size())
+        if(unit.ally || !engine.rules.definitions().hasEnemy(unit.enemyId))
             throw std::runtime_error("Invalid prepared enemy identity or slot");
+        const auto reward = engine.rules.enemy(unit.enemyId).goldReward;
+        if(reward > UINT64_MAX - gold)
+            throw std::runtime_error("Prepared battle total gold reward exceeds 64-bit range");
+        gold += reward;
     }
     for(unsigned combatant = 0; combatant < setup.units.size(); ++combatant) {
         const auto& bound = setup.traitsFor(combatant).bindings();
@@ -110,6 +115,8 @@ void BattleSession::beginPrepared(const PartyRoster& party, const BattlePrepared
                 throw std::runtime_error("Prepared battle binds an unknown or duplicate trait");
     }
     for(const auto& memory : prepared.menuMemory) {
+        if(memory.skill && !engine.rules.definitions().hasSkill(memory.skill))
+            throw std::runtime_error("Prepared menu remembers an unknown skill");
         if(memory.targetSlot && *memory.targetSlot >= 8)
             throw std::runtime_error("Prepared menu target is outside battle slots");
     }

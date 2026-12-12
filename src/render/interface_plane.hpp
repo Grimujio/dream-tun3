@@ -6,6 +6,7 @@
 #include "tt/content/interface_assets.hpp"
 #include "tt/render/pixel_ops.hpp"
 #include "tt/render/sprite_bank.hpp"
+#include <algorithm>
 #include <array>
 #include <map>
 #include <string>
@@ -27,13 +28,55 @@ inline void rasterGlyph(std::vector<uint8_t>& tiles, const Content& content, uns
             }
         }
 }
-inline void panelText(const Content& content, std::vector<uint32_t>& pixels, GlyphListView glyphs, int x, int y,
-                      uint32_t ink) {
+struct TextPage {
+    size_t first = 0, end = 0;
+    bool multiple = false;
+};
+inline int glyphWidth(uint32_t id, bool compactAscii) { return compactAscii && id < 0x80 ? 8 : 16; }
+inline TextPage textPage(GlyphListView glyphs, int availableWidth, unsigned frame, bool compactAscii) {
+    if(availableWidth < 16 || !glyphs.size) return {};
+    int width = 0;
+    size_t fit = 0;
+    for(; fit < glyphs.size; ++fit) {
+        const auto id = glyphs[fit];
+        width += glyphWidth(id, compactAscii);
+        if(id == '\n' || width > availableWidth) break;
+    }
+    if(fit == glyphs.size) return { 0, glyphs.size };
+
+    std::vector<TextPage> pages;
+    size_t first = 0;
+    width = 0;
     for(size_t i = 0; i < glyphs.size; ++i) {
+        const auto id = glyphs[i];
+        if(id == '\n') {
+            pages.push_back({ first, i });
+            first = i + 1;
+            width = 0;
+            continue;
+        }
+        const int advance = glyphWidth(id, compactAscii);
+        if(width + advance > availableWidth) {
+            pages.push_back({ first, i });
+            first = i;
+            width = 0;
+        }
+        width += advance;
+    }
+    pages.push_back({ first, glyphs.size });
+    // Give each page time to be read, including the last partial page.
+    constexpr unsigned pageFrames = 120;
+    auto page = pages[frame / pageFrames % pages.size()];
+    page.multiple = true;
+    return page;
+}
+inline void panelText(const Content& content, std::vector<uint32_t>& pixels, GlyphListView glyphs, int x, int y,
+                      uint32_t ink, int right = 280, unsigned frame = 0) {
+    const auto page = textPage(glyphs, right - x, frame, true);
+    for(size_t i = page.first; i < page.end; ++i) {
         const auto id = glyphs[i];
         const bool ascii = id < 0x80;
         const int width = ascii ? 8 : 16;
-        if(x + width > 280) break;
         const auto& rows = content.dialogueGlyph(id);
         for(int row = 0; row < 16; ++row) {
             const auto bits = rows[size_t(row)];
@@ -125,6 +168,7 @@ inline void characterSprite(std::vector<uint32_t>& out, const SpriteBank& images
 
 struct Plane {
     const Content& content;
+    unsigned textFrame = 0;
     const InterfaceAssets& assets;
     const MenuInterfaceLayout& menu;
     const ShopInterfaceLayout& shop;
@@ -158,8 +202,17 @@ struct Plane {
     void glyph(unsigned id, unsigned tile, unsigned ink = 2, unsigned background = 0) {
         rasterGlyph(tiles, content, id, tile, ink, background);
     }
-    void text(GlyphListView glyphs, unsigned tile, unsigned limit = 4, unsigned ink = 2) {
-        for(unsigned i = 0; i < std::min(limit, unsigned(glyphs.size)); ++i) glyph(glyphs[i], tile + i * 4, ink);
+    void text(GlyphListView glyphs, unsigned tile, unsigned cells = 4, unsigned ink = 2, unsigned background = 0) {
+        const auto page = textPage(glyphs, int(cells * 16), textFrame, false);
+        if(page.multiple) {
+            const size_t start = size_t(tile) * tilePixelCount;
+            const size_t count = size_t(cells) * 4 * tilePixelCount;
+            if(start > tiles.size() || count > tiles.size() - start)
+                throw std::out_of_range("Interface text page outside atlas");
+            std::fill_n(tiles.begin() + start, count, uint8_t(background));
+        }
+        for(size_t i = page.first; i < page.end; ++i)
+            glyph(glyphs[i], tile + unsigned(i - page.first) * 4, ink, background);
     }
     void map(TileMapView cells, unsigned width, unsigned height, int x, int y, unsigned offset = 0,
              int paletteBank = -1, bool foreground = false) {

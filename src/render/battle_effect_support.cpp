@@ -198,9 +198,9 @@ bool BattleView::EffectInstance::stepSupportEffect(const CombatSetup& setup, uin
             else if(angle >= 360)
                 angle -= 360;
             p.angle = uint16_t(angle);
-            auto xy = originalEffectOrbit(view.orbitSine, p.angle, 20);
-            p.x = carrier.x + int(int16_t(xy[0]));
-            p.y = carrier.y + int(int16_t(xy[1]));
+            const auto xy = effectOrbit(view.orbitSine, p.angle, 20);
+            p.x = moveEffectCoordinate(carrier.x, xy[0]);
+            p.y = moveEffectCoordinate(carrier.y, xy[1]);
         }
     }
     if(skillStage == SkillStage::UtilityPulse) {
@@ -353,9 +353,9 @@ void BattleView::EffectInstance::stepRecoveryOrbit(const CombatSetup&, uint8_t) 
             if(!p.frame) continue;
             any = true;
             if(p.delay) continue;
-            auto xy = originalEffectOrbit(view.orbitSine, p.angle, 8);
-            p.x = p.originX + int(int16_t(xy[0]));
-            p.y = p.originY + int(int16_t(xy[1]));
+            const auto xy = effectOrbit(view.orbitSine, p.angle, 8);
+            p.x = moveEffectCoordinate(p.originX, xy[0]);
+            p.y = moveEffectCoordinate(p.originY, xy[1]);
             p.angle = uint16_t(p.angle + 30);
         }
         if(!any) {

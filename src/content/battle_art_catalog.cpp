@@ -173,8 +173,8 @@ BattleEffectDef decodeEffect(const Json& source) {
     ints("orbit_frames", effect.orbitFrames);
     ints("row_deltas", effect.rowDeltas);
     ints("row_pattern", effect.rowPattern);
-    if(source.contains("code_frames"))
-        for(const auto& value : source.at("code_frames")) effect.codeFrames.push_back(value.get<unsigned>());
+    if(source.contains("stage_frames"))
+        for(const auto& value : source.at("stage_frames")) effect.stageFrames.push_back(value.get<unsigned>());
     rows("placements", effect.placements);
     rows("impacts", effect.impacts);
     rows("motion", effect.motion);
@@ -273,13 +273,12 @@ BattleArtCatalog::BattleArtCatalog(const Content& content) {
                                                        item.value().at("bytes").get<size_t>()});
     for(const auto& item : art.at("summon_forms").items())
         summonForms.emplace(unsigned(std::stoul(item.key())), decodeWordArray<13>(item.value().at("palette")));
-    for(const auto& background : art.at("backgrounds")) {
-        BattleBackgroundArt entry;
-        if(!background.is_null()) {
-            entry.valid = true;
-            entry.palette = decodeWordArray<16>(background.at("palette"));
-        }
-        backgroundArt.push_back(entry);
+    const auto& backgrounds = art.at("backgrounds");
+    if(!backgrounds.is_object()) throw std::runtime_error("Expected battle backgrounds by encounter ID");
+    for(const auto& item : backgrounds.items()) {
+        const auto id = std::stoul(item.key());
+        if(id > 65535 || std::to_string(id) != item.key()) throw std::runtime_error("Invalid background ID");
+        backgroundArt.emplace(unsigned(id), BattleBackgroundArt{ decodeWordArray<16>(item.value().at("palette")) });
     }
     for(const auto& item : art.at("enemies").items()) {
         BattleEnemyArt entry;

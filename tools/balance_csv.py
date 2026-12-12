@@ -19,7 +19,7 @@ INTERFACE_FILE = Path('documents/json/interface.json')
 
 ITEM_COLUMNS = ('id', 'name', 'type', 'price', 'sellable', 'sell_price',
                  'attack', 'defense', 'intelligence', 'speed', 'hit_rate',
-                 'critical_rate', 'atb_rate_percent', 'use_hp', 'use_mp')
+                 'critical_rate', 'atb_rate_percent', 'max_hp', 'use_hp', 'use_mp', 'use_max_hp', 'use_max_mp')
 ENEMY_COLUMNS = ('id', 'name', 'category', 'element', 'level', 'hp', 'mp',
                  'attack', 'defense', 'intelligence', 'speed', 'hit_rate',
                  'critical_rate', 'gold_reward', 'xp_reward', 'hard_hp_percent', 'effect_band')
@@ -27,21 +27,24 @@ ENEMY_COLUMNS = ('id', 'name', 'category', 'element', 'level', 'hp', 'mp',
 # The editable numbers of one item: the column, the field in the JSON entry
 # and the range the resource compiler accepts.
 ITEM_NUMBERS = (
-    ('attack', 'attack', 0, 65535),
-    ('defense', 'defense', 0, 65535),
-    ('intelligence', 'intelligence', -128, 127),
-    ('speed', 'speed', -128, 255),
+    ('attack', 'attack', 0, 0xFFFF_FFFF),
+    ('defense', 'defense', 0, 0xFFFF_FFFF),
+    ('intelligence', 'intelligence', -(1 << 31), (1 << 31) - 1),
+    ('speed', 'speed', -(1 << 31), (1 << 31) - 1),
     ('hit_rate', 'hit_rate', 0, 100),
     ('critical_rate', 'critical_rate', 0, 100),
     ('atb_rate_percent', 'atb_rate_percent', 0, 100),
+    ('max_hp', 'max_hp', 0, 0xFFFF_FFFF_FFFF_FFFF),
 )
 # The consumable amounts live inside the use object of the entry.
 ITEM_USE_NUMBERS = (
-    ('use_hp', 'hp', 0, 65535),
-    ('use_mp', 'mp', 0, 65535),
+    ('use_hp', 'hp', 0, 0xFFFF_FFFF),
+    ('use_mp', 'mp', 0, 0xFFFF_FFFF),
+    ('use_max_hp', 'max_hp', 0, 0xFFFF_FFFF_FFFF_FFFF),
+    ('use_max_mp', 'max_mp', 0, 0xFFFF_FFFF_FFFF_FFFF),
 )
 ENEMY_NUMBERS = (
-    ('level', 'level', 0, 99),
+    ('level', 'level', 0, 0xFFFF_FFFF),
     ('hp', 'hp', 0, 0xFFFFFFFF),
     ('mp', 'mp', 0, 0xFFFFFFFF),
     ('attack', 'attack', 0, 0xFFFFFFFF),
@@ -50,13 +53,13 @@ ENEMY_NUMBERS = (
     ('speed', 'speed_tier', 0, 0xFFFFFFFF),
     ('hit_rate', 'hit_rate', 0, 100),
     ('critical_rate', 'critical_rate', 0, 100),
-    ('gold_reward', 'gold_reward', 0, 0xFFFFFFFF),
+    ('gold_reward', 'gold_reward', 0, 0xFFFF_FFFF_FFFF_FFFF),
     ('xp_reward', 'xp_reward', 0, 0xFFFFFFFF),
     ('hard_hp_percent', 'hard_hp_percent', 1, 10000),
     ('effect_band', 'effect_band', 0, 65535),
 )
-PRICE_RANGE = (0, 9999999)
-SELL_PRICE_RANGE = (0, 9999999)
+PRICE_RANGE = (0, 0xFFFF_FFFF_FFFF_FFFF)
+SELL_PRICE_RANGE = (0, 0xFFFF_FFFF_FFFF_FFFF)
 
 
 def read_json(path):
@@ -83,11 +86,8 @@ def enemy_names(source):
     path = source / INTERFACE_FILE
     if not path.is_file():
         return {}
-    text = read_json(path).get('battle', {}).get('enemy_names')
-    if not isinstance(text, str):
-        return {}
-    return {identity: text[identity * 3:identity * 3 + 3].strip()
-            for identity in range(len(text) // 3)}
+    by_id = read_json(path)['battle']['enemy_names']
+    return {int(identity): text.strip() for identity, text in by_id.items()}
 
 
 def item_row(entry):

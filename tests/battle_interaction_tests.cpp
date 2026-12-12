@@ -2,6 +2,7 @@
 #include "../src/render/battle_render_common.hpp"
 #include "tt/content/battle_art_catalog.hpp"
 #include "tt/content/audio_requests.hpp"
+#include "tt/render/effect_motion.hpp"
 #include "tt/render/palette.hpp"
 #include "tt/render/pixel_ops.hpp"
 #include "tt/render/interface_view.hpp"
@@ -24,6 +25,38 @@ using tt::Json;
 void check(bool ok, const std::string& message) {
     if(!ok) throw std::runtime_error(message);
 }
+void verifyWideEffectMotion() {
+    tt::TargetShake shake;
+    shake.begin({ { 70000, -50000 }, { -70000, 50000 } }, 1);
+    shake.step();
+    check(shake.displacement() == std::array<int, 2>{ 70000, -50000 }, "Shake displacement wrapped");
+    shake.step();
+    shake.step();
+    check(!shake.active() && shake.displacement() == std::array<int, 2>{ 0, 0 }, "Shake did not finish at its origin");
+
+    tt::EffectPath path;
+    path.begin({ { { 70000, -300 } }, false, true, -1 }, 260, 260, 0, true, false);
+    int x = -8, y = -1;
+    bool present = true, hidden = false;
+    for(unsigned tick = 0; tick < 259; ++tick) path.step(x, y, present, hidden);
+    check(x == -8 && y == -1 && present, "Effect path period wrapped before its first step");
+    path.step(x, y, present, hidden);
+    check(x == -70008 && y == -301, "Mirrored effect path truncated a signed displacement");
+
+    tt::EffectLine line;
+    x = -65540;
+    y = -17;
+    int depth = 8;
+    line.begin(65548, 301, 257, false);
+    unsigned frames = 0;
+    while(line.active() && frames < 600) {
+        line.step(x, y, depth);
+        ++frames;
+    }
+    check(!line.active() && frames == 511 && x == 65548 && y == 301 && depth == 326,
+          "Effect line wrapped a signed destination, fractional remainder or travel count");
+}
+
 // Observation goes through the session's public views.
 Json observe(const tt::WorldSession& w) {
     const auto& m = w.battleMenu();
@@ -40,10 +73,17 @@ Json observe(const tt::WorldSession& w) {
 }
 
 void verifyWideTacticCosts(const tt::Content& official, const tt::fs::path& output) {
-    const std::vector<unsigned> ids{ 1, 2, 3, 4 };
-    const std::vector<unsigned> costs{ 99, 100, 260, 65535 };
+    const std::vector<unsigned> ids{ 1, 2, 3, 4, 5, 257 };
+    const std::vector<unsigned> costs{ 99, 100, 260, 65535, 65536, UINT32_MAX };
     auto skills = tt::ResourceBundle(official).json("skills.json");
     auto& definitions = skills.at("skills");
+    const auto original =
+        std::find_if(definitions.begin(), definitions.end(), [](const auto& row) { return row.at("id") == 1; });
+    check(original != definitions.end(), "Missing base heal tactic");
+    auto wide = *original;
+    wide["id"] = ids.back();
+    wide["presentation_skill"] = 1;
+    definitions.push_back(std::move(wide));
     for(size_t i = 0; i < ids.size(); ++i) {
         const auto found = std::find_if(definitions.begin(), definitions.end(),
                                         [&](const auto& row) { return row.at("id") == ids[i]; });
@@ -59,16 +99,20 @@ void verifyWideTacticCosts(const tt::Content& official, const tt::fs::path& outp
     tt::PartyRoster party(battle.rules);
     party.recruit(1);
     auto hero = party.character(1);
-    hero.mp = hero.maxMp = 65535;
+    hero.mp = hero.maxMp = UINT32_MAX;
     hero.tactics.fill(0);
-    for(size_t i = 0; i < ids.size(); ++i) hero.tactics[i] = uint8_t(ids[i]);
+    for(size_t i = 0; i < ids.size(); ++i) hero.tactics[i] = ids[i];
     party.replaceRecord(1, hero);
+    check(battle.rules.skill(1).mpCost == costs.front() && battle.rules.skill(ids.back()).mpCost == costs.back() &&
+              !battle.rules.definitions().hasSkill(256),
+          "Sparse tactic IDs aliased or filled an undeclared ID");
 
     tt::BattlePrepared prepared;
     prepared.setup = battle.rules.prepareBattle(512, tt::FormationBattle{ 0 }, { { hero, 0, false } }, prepared.random);
     for(unsigned slot = 1; slot < 8; ++slot) prepared.setup.clock.pause(slot);
     prepared.setup.clock.markReady(0);
     prepared.menuMemory[0].command = tt::battleCommandGridIndex(tt::BattleCommandKind::Tactic);
+    prepared.menuMemory[0].skill = ids.back();
     session.beginPrepared(party, prepared);
     for(unsigned frame = 0; frame < 400 && battle.phase == tt::BattlePhase::Opening; ++frame) session.step();
     check(battle.phase == tt::BattlePhase::Running, "HUD fixture did not finish the battle opening");
@@ -90,7 +134,7 @@ void verifyWideTacticCosts(const tt::Content& official, const tt::fs::path& outp
     press();
     auto hud = tt::buildBattleHud(battle, interaction.state());
     check(hud.stage == tt::BattleMenuStage::List && hud.menu.listTextReady && hud.menu.ring == 0 &&
-              hud.listIds == ids && hud.listValues == costs,
+              hud.listIds == ids && hud.listValues == costs && interaction.state().skillIndex == ids.size() - 1,
           "The real tactic menu lost a cost before drawing the HUD");
 
     const tt::InterfaceView view(content);
@@ -105,7 +149,7 @@ void verifyWideTacticCosts(const tt::Content& official, const tt::fs::path& outp
 
     // Read the original 99 glyphs from the shipped sheet. For expanded
     // values compare every bit of the expected 3x5 digit strokes.
-    constexpr std::array<std::array<unsigned, 5>, 10> expectedShapes{ {
+    constexpr std::array<std::array<unsigned, 5>, 12> expectedShapes{ {
         { 7, 5, 5, 5, 7 },
         { 2, 6, 2, 2, 7 },
         { 7, 1, 7, 4, 7 },
@@ -116,8 +160,10 @@ void verifyWideTacticCosts(const tt::Content& official, const tt::fs::path& outp
         { 7, 1, 2, 2, 2 },
         { 7, 5, 7, 5, 7 },
         { 7, 5, 7, 1, 7 },
+        { 5, 5, 6, 5, 5 },
+        { 5, 7, 5, 5, 5 },
     } };
-    const std::array<std::string_view, 4> labels{ "99", "100", "260", "65535" };
+    const std::array<std::string_view, 6> labels{ "99", "100", "260", "65535", "65536", "4294M" };
     std::vector<bool> costPixels(pixels.size(), false);
     for(size_t logical = 0; logical < costs.size(); ++logical) {
         check(hud.menu.displayedList.rows[logical] == int(logical), "Tactic cost row is not visible");
@@ -147,15 +193,18 @@ void verifyWideTacticCosts(const tt::Content& official, const tt::fs::path& outp
                         const auto start = 16 - (label.size() - 1) * advance - 3;
                         for(size_t digit = 0; digit < label.size(); ++digit) {
                             const auto anchor = start + digit * advance;
+                            const auto glyph = label[digit] == 'M' ? 11u : unsigned(label[digit] - '0');
                             if(column >= anchor && column < anchor + 3 &&
-                               (expectedShapes[label[digit] - '0'][(row - 3) / 2] & (4u >> (column - anchor))))
+                               (expectedShapes[glyph][(row - 3) / 2] & (4u >> (column - anchor))))
                                 ink = 3;
                         }
                     }
                     const auto expected = ink            ? hud.palette->at(cell->paletteBank * 16 + ink)
                                           : logical == 0 ? hud.palette->at(0)
                                                          : reference[at];
-                    check(pixels[at] == expected, "Tactic cost glyph changed, clipped or rendered a different digit");
+                    if(pixels[at] != expected)
+                        throw std::runtime_error("Tactic cost " + std::string(label) + " differs at glyph pixel " +
+                                                 std::to_string(column) + "," + std::to_string(row));
                     count += pixels[at] != reference[at];
                 }
         }
@@ -435,6 +484,7 @@ int main(int argc, char** argv) {
         tt::Content content(tt::fs::u8path(argv[1]));
         const auto output = tt::fs::u8path(argv[2]);
         tt::fs::create_directories(output);
+        verifyWideEffectMotion();
         {
             // A zero interval or cycle count used to wrap through 256 frames per
             // cycle and leave palette-driven effects waiting indefinitely.

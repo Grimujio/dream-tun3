@@ -5,6 +5,34 @@
 #include <stdexcept>
 
 namespace tt {
+namespace {
+constexpr unsigned menuTextPageFrames = 120;
+constexpr int traitNameLeft(size_t index) { return 192 + int(index) * 48; }
+constexpr int traitNameRight(size_t index, size_t count) { return index == 0 && count > 1 ? 240 : 272; }
+
+void drawTraitDescription(const Content& content, std::vector<uint32_t>& pixels, const std::string& text,
+                          unsigned frame, uint32_t ink) {
+    constexpr int left = 40, top = 82, right = 280, lineHeight = 16;
+    constexpr size_t visibleLines = (224 - top) / lineHeight;
+    std::vector<std::vector<uint32_t>> lines(1);
+    int lineWidth = 0;
+    for(auto id : utf8Glyphs(text)) {
+        const auto width = glyphWidth(id, true);
+        if(id == '\n' || lineWidth + width > right - left) {
+            lines.emplace_back();
+            lineWidth = 0;
+            if(id == '\n') continue;
+        }
+        lines.back().push_back(id);
+        lineWidth += width;
+    }
+    const auto pages = (lines.size() + visibleLines - 1) / visibleLines;
+    const auto first = (frame / menuTextPageFrames % pages) * visibleLines;
+    for(size_t line = first; line < std::min(lines.size(), first + visibleLines); ++line)
+        panelText(content, pixels, lines[line], left, top + int(line - first) * lineHeight, ink, right);
+}
+} // namespace
+
 InterfaceView::InterfaceView(const Content& content)
     : content(content), assets(content.interfaceAssets()), menuTiles(buildTiles(false)), shopTiles(buildTiles(true)) {}
 std::vector<uint8_t> InterfaceView::buildTiles(bool shopMode) const {
@@ -45,6 +73,7 @@ unsigned InterfaceView::imageSpacing(const std::vector<unsigned>& actors, bool r
 std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) const {
     const auto& menu = presentation.state;
     Plane v(content, *this->assets, false, menuTiles);
+    v.textFrame = presentation.frame;
     const auto& a = assets->menu;
     const auto& s = assets->shop;
     struct Portrait {
@@ -162,19 +191,32 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
         v.clear(14, 20, 16, 2);
         const auto gear = c->equipmentStats;
         const uint64_t base[] = { c->strength, c->defense, c->intelligence, c->speed };
-        const int contributions[] = { gear.attack, gear.defense, gear.intelligence, gear.speed };
+        const int64_t contributions[] = { gear.attack, gear.defense, gear.intelligence, gear.speed };
         for(unsigned i = 0; i < 4; ++i) {
             v.number(base[i], 3, 23, 8 + i * 3);
-            v.number(unsigned(std::abs(contributions[i])), 3, 29, 8 + i * 3, contributions[i] < 0 ? 1 : 0);
-            if(contributions[i] < 0) v.map(a.minus, 1, 2, 27, 17);
+            const auto amount = uint64_t(std::abs(contributions[i]));
+            v.number(amount, 3, 29, 8 + i * 3, contributions[i] < 0 ? 1 : 0);
+            if(contributions[i] < 0) v.map(a.minus, 1, 2, amount < 100 ? 27 : 26, 8 + i * 3);
         }
         v.number(c->remainingXp, 5, 29, 23);
         v.text(assets->cashSkillNames.at(11), a.textTileBase);
-        unsigned skillTile = a.skillTileBase;
-        for(auto skill : c->specialSkills) {
-            if(skillTile >= a.skillTileEnd) break;
-            v.text(this->assets->skillNames.at(skill), skillTile);
-            skillTile += 16;
+        constexpr unsigned skillRowTiles = 16;
+        const size_t slots = (a.skillTileEnd - a.skillTileBase) / skillRowTiles;
+        if(slots && !c->specialSkills.empty()) {
+            constexpr size_t glyphsPerRow = skillRowTiles / 4;
+            size_t namePages = 1;
+            for(const auto skill : c->specialSkills) {
+                const auto size = assets->skillNames.at(skill).size();
+                namePages = std::max(namePages, (size + glyphsPerRow - 1) / glyphsPerRow);
+            }
+            const auto pageFrames = namePages * menuTextPageFrames;
+            const auto pages = (c->specialSkills.size() + slots - 1) / slots;
+            const auto first = (presentation.frame / pageFrames % pages) * slots;
+            v.textFrame = unsigned(presentation.frame % pageFrames);
+            for(size_t row = 0; row < slots && first + row < c->specialSkills.size(); ++row)
+                v.text(assets->skillNames.at(c->specialSkills[first + row]),
+                       a.skillTileBase + unsigned(row) * skillRowTiles);
+            v.textFrame = presentation.frame;
         }
         if(menu.stage != MenuStage::Overview && !c->traits.empty()) {
             v.clear(0, 7, 32, 20);
@@ -183,6 +225,11 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
         } else if(!c->traits.empty()) {
             const unsigned selectedTrait = menu.row % unsigned(c->traits.size());
             arrowX = 144 + int(selectedTrait) * 48;
+            const auto name = utf8Glyphs(c->traits[selectedTrait].name);
+            if(textPage(name, traitNameRight(selectedTrait, c->traits.size()) - traitNameLeft(selectedTrait),
+                        presentation.frame, true)
+                   .multiple)
+                arrowX -= 2;
             arrowY = 160;
             showArrow = true;
         } else {
@@ -231,10 +278,11 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
             if(id && type && type <= 12) v.map(s.icons, 2, 2, a.iconXy[i * 2], a.iconXy[i * 2 + 1], (type - 1) * 4);
         }
         const auto gear = c->equipmentStats;
-        const int contributions[] = { gear.attack, gear.defense, gear.intelligence, gear.speed };
+        const int64_t contributions[] = { gear.attack, gear.defense, gear.intelligence, gear.speed };
         for(unsigned i = 0; i < 4; ++i) {
-            v.number(unsigned(std::abs(contributions[i])), 3, 25, 14 + i * 3, contributions[i] < 0 ? 1 : 0);
-            if(contributions[i] < 0) v.map(a.minus, 1, 2, 23, 23);
+            const auto amount = uint64_t(std::abs(contributions[i]));
+            v.number(amount, 3, 25, 14 + i * 3, contributions[i] < 0 ? 1 : 0);
+            if(contributions[i] < 0) v.map(a.minus, 1, 2, amount < 100 ? 23 : 22, 14 + i * 3);
         }
         arrowX = a.cursorXy[menu.field * 2];
         arrowY = a.cursorXy[menu.field * 2 + 1];
@@ -250,20 +298,19 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
                 const auto entry = rows[menu.row];
                 id = entry ? entry->item : 0;
                 const auto candidate = c->equipmentPreview ? *c->equipmentPreview : gear;
-                const int values[] = { candidate.attack, candidate.defense, candidate.intelligence, candidate.speed },
-                          current[] = { gear.attack, gear.defense, gear.intelligence, gear.speed };
+                const int64_t values[] = { candidate.attack, candidate.defense, candidate.intelligence,
+                                           candidate.speed },
+                              current[] = { gear.attack, gear.defense, gear.intelligence, gear.speed };
                 for(unsigned i = 0; i < 4; ++i) {
-                    v.number(unsigned(std::abs(values[i])), 3, 29, 14 + i * 3,
-                             values[i] < current[i]   ? 1
-                             : values[i] > current[i] ? 2
-                                                      : 0);
-                    if(values[i] < 0) v.map(a.minus, 1, 2, 27, 23);
+                    const auto amount = uint64_t(std::abs(values[i]));
+                    v.number(amount, 3, 29, 14 + i * 3, values[i] < current[i] ? 1 : values[i] > current[i] ? 2 : 0);
+                    if(values[i] < 0) v.map(a.minus, 1, 2, amount < 100 ? 27 : 26, 14 + i * 3);
                 }
             }
             arrowX = 8;
             arrowY = 112 + int(menu.row - menu.first) * 16;
         }
-        const unsigned selectedMaxHp = menu.field < c->equipmentMaxHp.size() ? c->equipmentMaxHp[menu.field] : 0;
+        const auto selectedMaxHp = menu.field < c->equipmentMaxHp.size() ? c->equipmentMaxHp[menu.field] : 0;
         if(selectedMaxHp)
             equipmentHpLabel = "MAX HP +" + std::to_string(selectedMaxHp);
         else if(const auto it = this->assets->itemDescriptions.find(id); it != this->assets->itemDescriptions.end())
@@ -417,16 +464,31 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
             panelUtf8Line(content, out, "特性", 144, 160, 176, v.palette[2]);
             for(size_t i = 0; i < std::min<size_t>(2, c->traits.size()); ++i) {
                 const auto& trait = c->traits[i];
-                panelUtf8Line(content, out, trait.name, 192 + int(i) * 48, 160, 272,
-                              trait.unlocked ? v.palette[2] : v.palette[3]);
+                panelText(content, out, utf8Glyphs(trait.name), traitNameLeft(i), 160,
+                          trait.unlocked ? v.palette[2] : v.palette[3], traitNameRight(i, c->traits.size()),
+                          presentation.frame);
             }
         } else if(!c->traits.empty()) {
             const auto& trait = c->traits[menu.row % c->traits.size()];
             const std::string status = trait.unlocked ? " 已解锁" : (" " + std::to_string(trait.minLevel) + "级解锁");
-            panelUtf8Line(content, out, trait.name, 40, 64, 280, v.palette[2]);
-            panelUtf8Line(content, out, status, 40 + int(utf8Glyphs(trait.name).size()) * 16, 64, 280,
-                          trait.unlocked ? v.palette[2] : v.palette[3]);
-            panelUtf8Wrapped(content, out, trait.description, 40, 82, 240, 8, v.palette[2]);
+            auto nameGlyphs = utf8Glyphs(trait.name);
+            const auto statusGlyphs = utf8Glyphs(status);
+            int statusWidth = 0;
+            for(auto id : statusGlyphs) statusWidth += glyphWidth(id, true);
+            if(statusWidth <= 240 && nameGlyphs.size() <= size_t((240 - statusWidth) / 16)) {
+                const int statusLeft = 40 + int(nameGlyphs.size()) * 16;
+                panelText(content, out, nameGlyphs, 40, 64, v.palette[2]);
+                panelText(content, out, statusGlyphs, statusLeft, 64, trait.unlocked ? v.palette[2] : v.palette[3]);
+            } else {
+                const auto nameLength = nameGlyphs.size();
+                nameGlyphs.push_back('\n');
+                nameGlyphs.insert(nameGlyphs.end(), statusGlyphs.begin(), statusGlyphs.end());
+                const auto page = textPage(nameGlyphs, 240, presentation.frame, true);
+                const auto statusPage = page.first > nameLength;
+                panelText(content, out, nameGlyphs, 40, 64, statusPage && !trait.unlocked ? v.palette[3] : v.palette[2],
+                          280, presentation.frame);
+            }
+            drawTraitDescription(content, out, trait.description, presentation.frame, v.palette[2]);
         }
     }
 
@@ -506,12 +568,13 @@ void InterfaceView::treasure(const TreasurePresentation& presentation, std::vect
     };
     const auto textTile = v.allocateTiles(4);
     auto text = [&](GlyphListView glyphs, unsigned left, unsigned top, unsigned limit) {
-        for(unsigned i = 0; i < std::min(unsigned(glyphs.size), limit); ++i) {
+        const auto page = textPage(glyphs, int(limit * 16), presentation.frame, false);
+        for(size_t i = page.first; i < page.end; ++i) {
             v.glyph(glyphs[i], textTile, 15);
             for(unsigned y = 0; y < 16; ++y)
                 for(unsigned x = 0; x < 16; ++x) {
                     unsigned p = v.pixel(TileCell{ uint16_t(textTile + (y / 8) * 2 + x / 8) }, x & 7, y & 7);
-                    out[(top + y) * 320 + left + i * 16 + x] = v.palette[32 + (p ? p : 9)];
+                    out[(top + y) * 320 + left + (i - page.first) * 16 + x] = v.palette[32 + (p ? p : 9)];
                 }
         }
     };
@@ -520,13 +583,17 @@ void InterfaceView::treasure(const TreasurePresentation& presentation, std::vect
     std::vector<uint32_t> glyphs;
     if(reward.kind == RewardKind::Cash) {
         static constexpr unsigned cashTiers[] = { 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000 };
-        unsigned cashIndex = 0;
-        for(unsigned i = 0; i < 10; ++i)
-            if(reward.amount == cashTiers[i]) {
-                cashIndex = i;
-                break;
-            }
-        glyphs = assets->cashSkillNames.at(cashIndex);
+        const auto tier = std::find(std::begin(cashTiers), std::end(cashTiers), reward.amount);
+        if(tier != std::end(cashTiers))
+            glyphs = assets->cashSkillNames.at(size_t(tier - std::begin(cashTiers)));
+        else {
+            v.number(reward.amount, 12, 11, 0);
+            for(unsigned y = 0; y < 16; ++y)
+                for(unsigned x = 0; x < 96; ++x) {
+                    const auto ink = v.pixel(v.front[(y / 8) * 32 + x / 8], x % 8, y % 8);
+                    out[(40 + y) * 320 + 112 + x] = v.palette[32 + (ink ? 15 : 9)];
+                }
+        }
     } else if(reward.kind == RewardKind::Item) {
         glyphs = assets->itemNames.at(reward.id);
     } else if(reward.kind == RewardKind::Tactic) {

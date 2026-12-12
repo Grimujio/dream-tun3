@@ -8,8 +8,8 @@ def encode_reward(row):
     if not isinstance(row,dict) or row.get('kind') not in REWARD_FIELDS:raise ValueError('Reward declaration needs a known kind')
     kind=row['kind']
     fields(row,REWARD_FIELDS[kind])
-    if kind=='cash':return {'kind':'cash','amount':number(row['amount'],9999999,1)}
-    return {'kind':kind,'id':number(row['id'],{'item':65535,'tactic':255,'key':9}[kind],1)}
+    if kind=='cash':return {'kind':'cash','amount':number(row['amount'],0xFFFF_FFFF_FFFF_FFFF,1)}
+    return {'kind':kind,'id':number(row['id'],{'item':65535,'tactic':0xFFFF_FFFF,'key':9}[kind],1)}
 
 
 def item_ids(items_doc):
@@ -40,7 +40,7 @@ def validate_rewards(source, inventory, items_doc, skills_doc):
         if row.get('kind') == 'item':
             validate_item(row.get('id'), items_doc)
         elif row.get('kind') == 'tactic':
-            tid = number(row.get('id'), 255, 1)
+            tid = number(row.get('id'), 0xFFFF_FFFF, 1)
             if tid not in learnable_tactics:
                 raise ValueError('Unregistered or non-learnable reward tactic')
         encode_reward(row)

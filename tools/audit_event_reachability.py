@@ -46,8 +46,13 @@ def audit(content):
     scenes = sorted((content / 'assets/scenes').glob('*/scene.ttsc'))
     for path in scenes:
         data = read(path)
-        if len(data) < 36 or data[:4] != b'TTSC':
+        if len(data) != 82 or data[:8] != b'TTSC\x03\x00\x52\x00' or not re.fullmatch(b'[0-9a-f]{64}', data[18:]):
             raise ValueError(f'Invalid scene container: {path}')
+        from resource_pipeline import decompress_resource
+        key = data[18:].decode('ascii')
+        body = content / 'assets/scene_bodies' / (key + '.ttsc')
+        if hashlib.sha256(decompress_resource(read(body))).hexdigest() != key:
+            raise ValueError(f'Invalid scene body: {body}')
     for scene_key, rows in map_triggers['scenes'].items():
         for cell, row in rows.items():
             seeds[row['target']].add(f'map:{scene_key}:{cell}')

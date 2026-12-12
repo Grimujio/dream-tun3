@@ -8,37 +8,9 @@ namespace tt {
 namespace {
 std::string hex(unsigned id){std::ostringstream out;out<<std::uppercase<<std::hex<<std::setw(2)<<std::setfill('0')<<id;return out.str();}
 }
-WorldView::WorldView(const Content& content):resources(content.characterResources()){
-    const auto& layouts = resources->json("npcs/layouts.json");
-    if(layouts->at("schema")!=2 || !layouts->at("profiles").is_object() || layouts->at("profiles").empty()
-       || !layouts->at("profiles").contains(layouts->at("default").get<std::string>()))throw std::runtime_error("Invalid NPC layouts");
-    defaultNpcProfile=layouts->at("default").get<std::string>();
-    for(const auto& profile:layouts->at("profiles").items()){
-        const auto& poses=profile.value();
-        if(poses.size()!=17)throw std::runtime_error("Invalid NPC layout poses");
-        std::array<NpcLayoutPose,17> parsed{};
-        for(size_t index=0;index<parsed.size();++index){
-            const auto& row=poses.at(index);
-            row.at("x").get<int>();row.at("y").get<int>();
-            if(!row.at("flip_x").is_boolean()||!row.at("flip_y").is_boolean()||!row.at("priority").is_boolean()
-               ||row.at("palette").get<unsigned>()>3)throw std::runtime_error("Invalid NPC layout geometry");
-            parsed[index].x=row.at("x").get<int>();
-            parsed[index].y=row.at("y").get<int>();
-            parsed[index].palette=uint8_t(row.at("palette").get<unsigned>());
-            parsed[index].flipX=row.at("flip_x").get<bool>();
-            parsed[index].flipY=row.at("flip_y").get<bool>();
-            parsed[index].priority=row.at("priority").get<bool>();
-        }
-        npcProfiles.emplace(profile.key(),parsed);
-    }
-    // Character art is addressed by character identity, not by scene role.
-    const auto& presentations=resources->presentations();
-    for(const auto& character:resources->characters()){
-        const unsigned id=character.at("id");
-        characterWorldFiles.emplace(id,presentations.at(character.at("presentation").get<std::string>()).at("world").at("file").get<std::string>());
-    }
-}
-Palette WorldView::palette(const Scene& scene) { return scene.palette; }
+WorldView::WorldView(const Content& content)
+    : resources(content.characterResources()), worldAssets(resources->worldAssets()) {}
+Palette WorldView::palette(const Scene& scene) { return scene.body().palette; }
 std::vector<uint32_t> WorldView::render(const Scene& source,const SceneActors& actors,const WorldViewOptions& options) const{
     std::vector<uint32_t> pixels;
     renderInto(pixels, source, actors, options);
@@ -77,8 +49,8 @@ const SpriteBank& WorldView::actorBank(const SceneActor& actor) const {
     if(cached != banks.end()) return *cached->second;
     std::string file;
     if(character) {
-        const auto found = characterWorldFiles.find(actor.reference.id);
-        if(found == characterWorldFiles.end())
+        const auto found = worldAssets->characterFiles.find(actor.reference.id);
+        if(found == worldAssets->characterFiles.end())
             throw std::runtime_error("Missing world character presentation: " + actor.name);
         file = found->second;
     } else {
@@ -88,11 +60,6 @@ const SpriteBank& WorldView::actorBank(const SceneActor& actor) const {
     if(images == characterImages.end()) images = characterImages.emplace(file, SpriteBank(*resources, file)).first;
     banks.emplace(actor.reference.id, &images->second);
     return images->second;
-}
-const SpriteFrame& WorldView::actorFrame(const SpriteBank& bank, uint8_t pose) const {
-    auto& frames = actorFrames[&bank];
-    if(!frames[pose]) frames[pose] = &bank.frame(std::to_string(unsigned(pose)));
-    return *frames[pose];
 }
 void WorldView::drawActorList(std::vector<uint32_t>& pixels, const Scene& scene, const SceneActorSnapshot& snapshot,
                               const std::vector<uint8_t>* mask, const WorldViewOptions& options,
@@ -114,19 +81,25 @@ void WorldView::drawActorList(std::vector<uint32_t>& pixels, const Scene& scene,
         if(actor.visibility==SceneActorVisibility::Hidden
            || (actor.visibility==SceneActorVisibility::Blink && !(options.frame&1)))continue;
         const bool character=actor.reference.kind==SceneActorKind::Character;
-        const auto pose = actor.position.pose();
+        const auto& position = actor.position;
+        const auto custom =
+            character ? worldAssets->characterMotion.find(actor.reference.id) : worldAssets->characterMotion.end();
+        const auto& motion = custom == worldAssets->characterMotion.end() ? worldAssets->defaultMotion : custom->second;
+        const auto& walk = motion.walk.at(facingIndex(position.facing));
+        const auto phase = position.gaitPhase.value_or(position.frame);
+        const auto& frame = position.jump ? motion.jump : walk[phase % walk.size()];
         const auto& images = actorBank(actor);
         const NpcLayoutPose* layout=nullptr;
         if(!character){
-            const auto profile=actor.layout.empty()?defaultNpcProfile:actor.layout;
-            const auto profiles=npcProfiles.find(profile);
-            if(profiles==npcProfiles.end())throw std::runtime_error("Unknown NPC layout profile: "+profile);
-            if(pose>=profiles->second.size())throw std::out_of_range("NPC layout pose out of range");
-            layout=&profiles->second[pose];
+            const auto profile = actor.layout.empty() ? worldAssets->defaultNpcProfile : actor.layout;
+            const auto profiles = worldAssets->npcProfiles.find(profile);
+            if(profiles == worldAssets->npcProfiles.end())
+                throw std::runtime_error("Unknown NPC layout profile: " + profile);
+            layout = &profiles->second.at(std::stoul(frame));
         }
         const auto colors = SpriteColors::local(options.palette, layout ? layout->palette * 16 : 0,
                                                 layout ? Palette::rowSize : Palette::standardSize);
-        for(const auto& part : actorFrame(images, pose).parts) {
+        for(const auto& part : images.frame(frame).parts) {
             const int left=int(actor.position.x)-options.cameraX+part.x+(layout?layout->x:0);
             const int top=int(actor.position.y)-options.cameraY+part.y+(layout?layout->y:0);
             const auto width=unsigned(part.width),height=unsigned(part.height);

@@ -114,7 +114,7 @@ class CompleteResourceTests(unittest.TestCase):
   base=copy.deepcopy(valid_registry)
   cases=(
    ('duplicate actor',{'world_actor_id':base['characters'][0]['world_actor_id']},'Duplicate character world_actor_id'),
-   ('field bound',{'battle_actor_id':128},'Invalid character definition field'),
+   ('field bound',{'battle_actor_id':0x1_0000_0000},'Invalid character definition field'),
    ('unknown presentation',{'presentation':'missing'},'Missing character presentation'),
    ('unknown definition',{'definition_file':'missing.json'},'Missing character definition reference'),
    ('missing format',None,'Missing unified character definition'),

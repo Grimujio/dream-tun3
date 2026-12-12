@@ -6,7 +6,19 @@ from event_resources import validate_resources
 from mainline_text import compile_dialogue
 
 
-def compile_campaign(source, project, documents, files, linker, known, catalog):
+def validate_trigger_priorities(triggers):
+    groups = {}
+    for trigger in triggers:
+        key = trigger['on'], trigger['map'], trigger['order']
+        group = groups.setdefault(key, {})
+        at = tuple(trigger['at']) if 'at' in trigger else None
+        if group and (at is None or None in group or at in group):
+            previous = group.get(at) or group.get(None) or next(iter(group.values()))
+            raise ValueError('Ambiguous campaign trigger priority: '+previous+' / '+trigger['name'])
+        group[at] = trigger['name']
+
+
+def compile_campaign(source, project, documents, linker, known, catalog):
     graph = documents['events.json']
     known_items = {row['id'] for row in documents['items.json']['items']}
     glyphs = documents['font_glyphs.json']['glyphs']
@@ -15,13 +27,13 @@ def compile_campaign(source, project, documents, files, linker, known, catalog):
     for namespace in project.namespaces.values():
         package = namespace['package']
         try:
-            validate_resources(namespace, documents, catalog)
+            validate_resources(namespace, documents)
             for alias, identity in namespace['characters'].items():
                 name(alias)
                 if type(identity) is not int or identity not in known:
                     raise ValueError(f'Unknown character {alias}')
             for alias, initial in namespace.get('state', {}).items():
-                progress['state'][package+'/'+name(alias)] = number(initial, 65535)
+                progress['state'][package+'/'+name(alias)] = number(initial, (1 << 64) - 1)
             for alias, identity in namespace.get('items', {}).items():
                 name(alias)
                 number(identity, 65535, 1)
@@ -31,35 +43,20 @@ def compile_campaign(source, project, documents, files, linker, known, catalog):
                 compile_condition(namespace, package, query, progress_flags=progress_flags)
             target = lambda event, value: linker.target(package, event, value)
             if namespace is not project.entry:
-                compile_namespace(source, project, namespace, graph, files, glyphs, target,
+                compile_namespace(source, project, namespace, graph, glyphs, target,
                                   party_capacity=declared_party_capacity(project.entry),
                                   progress_flags=progress_flags, catalog=catalog)
             compile_triggers(namespace, target, progress, progress_flags, catalog=catalog)
         except (KeyError, TypeError, ValueError) as error:
             raise ValueError(f'{project.locations[package]}: {error}') from error
-    if len(graph['nodes']) > 65536 or len(progress['state']) > 4096 or len(progress['triggers']) > 4096:
-        raise ValueError('Story tables outside supported range')
-    for index, trigger in enumerate(progress['triggers']):
-        for previous in progress['triggers'][:index]:
-            if all(trigger[key] == previous[key] for key in ('on', 'map', 'order')) and ('at' not in trigger or 'at' not in previous or trigger['at'] == previous['at']):
-                raise ValueError('Ambiguous campaign trigger priority: '+previous['name']+' / '+trigger['name'])
+    validate_trigger_priorities(progress['triggers'])
     progress['triggers'].sort(key=lambda row: (row['order'], row['name']))
     graph['campaign'] = progress
 
 
-def compile_namespace(source, project, namespace, graph, files, glyphs, target, selection=None, party_capacity=None,
+def compile_namespace(source, project, namespace, graph, glyphs, target, selection=None, party_capacity=None,
                       progress_flags=None, catalog=None):
-    from story_schema import fields
-
     package = namespace['package']
-    for alias, mapping in namespace['maps'].items():
-        if catalog is None:
-            raise ValueError('A map catalog is required')
-        fields(mapping, ('region',))
-        scene = catalog.scene(alias)
-        map_id, visual = catalog.scene_id(alias)
-        if f"assets/scenes/{map_id:04X}_{visual:04X}/scene" not in files:
-            raise ValueError(f'Missing scene: {alias}')
     for identity in namespace.get('npcs', {}).values():
         number(identity, 255, 1)
     events = namespace['events']

@@ -8,6 +8,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 option(TUNSHI_WARNINGS_AS_ERRORS "Treat compiler warnings in project targets as errors" ON)
 option(TUNSHI_SANITIZE "Enable address and undefined-behavior sanitizers" OFF)
 
+set(tunshi_static_link "$<$<NOT:$<BOOL:${TUNSHI_SANITIZE}>>:-static>")
 if(TUNSHI_SANITIZE)
   if(MSVC)
     set(TUNSHI_SANITIZE_COMPILE_OPTIONS /fsanitize=address)
@@ -144,8 +145,11 @@ add_library(tunshi_base STATIC
   src/content/character_catalog.cpp
   src/content/combat_catalog.cpp
   src/content/interface_assets.cpp
+  src/content/sprite_bank.cpp
   src/content/building_catalog.cpp
   src/content/story_catalog.cpp
+  src/content/story_catalog_dialogue.cpp
+  src/content/story_catalog_operations.cpp
   src/content/world_map_catalog.cpp
 )
 target_include_directories(tunshi_base PUBLIC include PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/generated")
@@ -195,12 +199,13 @@ add_library(tunshi_render STATIC
   src/render/scene.cpp
   src/render/world_view.cpp
   src/render/world_map.cpp
-  src/render/sprite_bank.cpp
   src/render/interface_plane.hpp
   src/render/interface_menu_view.cpp
   src/render/interface_shop_view.cpp
   src/render/interface_battle_view.cpp
   src/render/battle_view.cpp
+  src/render/battle_view_traits.cpp
+  src/render/battle_view_animation.cpp
   src/render/battle_renderer.cpp
   src/render/battle_overlays.cpp
   src/render/battle_effect_instance.cpp
@@ -232,6 +237,9 @@ add_library(tunshi_game STATIC
   src/ui/shop.cpp
   src/ui/treasure.cpp
   src/battle/runtime.cpp
+  src/battle/runtime_actions.cpp
+  src/battle/runtime_attack.cpp
+  src/battle/runtime_presentation.cpp
   src/battle/runtime_escape.cpp
   src/battle/runtime_outcome.cpp
   src/battle/session.cpp
@@ -287,7 +295,7 @@ add_executable(tunshi_save_repair WIN32 src/app/save_repair.cpp src/app/save_rep
 target_link_libraries(tunshi_save_repair PRIVATE tunshi_core comdlg32 shell32 user32)
 target_compile_definitions(tunshi_save_repair PRIVATE UNICODE _UNICODE NOMINMAX)
 if(MINGW)
-  target_link_options(tunshi_save_repair PRIVATE -static -municode)
+  target_link_options(tunshi_save_repair PRIVATE ${tunshi_static_link} -municode)
 endif()
 
 if(WIN32)
@@ -343,8 +351,8 @@ if(WIN32)
   target_link_libraries(tunshi_client PRIVATE tunshi_core tunshi_presentation tunshi_platform tunshi_game_preferences user32 gdi32 gdiplus winmm shell32 shlwapi dinput8 dxguid)
   target_compile_definitions(tunshi_client PRIVATE UNICODE _UNICODE NOMINMAX)
   if(MINGW)
-    target_link_options(tunshi_client PRIVATE -static -municode)
-    target_link_options(tunshi_game_settings PRIVATE -static -municode)
+    target_link_options(tunshi_client PRIVATE ${tunshi_static_link} -municode)
+    target_link_options(tunshi_game_settings PRIVATE ${tunshi_static_link} -municode)
   endif()
 endif()
 
@@ -355,22 +363,22 @@ if(BUILD_TESTING)
   add_executable(equipment_effect_tests tests/equipment_effect_tests.cpp)
   target_link_libraries(equipment_effect_tests PRIVATE tunshi_core)
   if(MINGW)
-    target_link_options(equipment_effect_tests PRIVATE -static)
+    target_link_options(equipment_effect_tests PRIVATE ${tunshi_static_link})
   endif()
   add_executable(economy_integration_tests tests/economy_integration_tests.cpp)
   target_link_libraries(economy_integration_tests PRIVATE tunshi_core)
   if(MINGW)
-    target_link_options(economy_integration_tests PRIVATE -static)
+    target_link_options(economy_integration_tests PRIVATE ${tunshi_static_link})
   endif()
   add_executable(inventory_transaction_tests tests/inventory_transaction_tests.cpp)
   target_link_libraries(inventory_transaction_tests PRIVATE tunshi_core)
   if(MINGW)
-    target_link_options(inventory_transaction_tests PRIVATE -static)
+    target_link_options(inventory_transaction_tests PRIVATE ${tunshi_static_link})
   endif()
   add_executable(tunshi_route src/app/route.cpp)
   target_link_libraries(tunshi_route PRIVATE tunshi_core)
   if(MINGW)
-    target_link_options(tunshi_route PRIVATE -static)
+    target_link_options(tunshi_route PRIVATE ${tunshi_static_link})
   endif()
   # Test executables parse narrow argv as UTF-8. Use paths relative to CTest's
   # build-directory working directory to keep the checkout path out of argv.
@@ -384,7 +392,7 @@ if(BUILD_TESTING)
     add_executable(win32_presentation_tests tests/win32_presentation_tests.cpp)
     target_link_libraries(win32_presentation_tests PRIVATE tunshi_core tunshi_presentation user32 gdi32)
     if(MINGW)
-      target_link_options(win32_presentation_tests PRIVATE -static)
+      target_link_options(win32_presentation_tests PRIVATE ${tunshi_static_link})
     endif()
     add_test(NAME win32_presentation COMMAND win32_presentation_tests "${test_content}")
     add_executable(render_equivalence_tests tests/render_equivalence_tests.cpp)
@@ -392,7 +400,7 @@ if(BUILD_TESTING)
     target_compile_definitions(render_equivalence_tests PRIVATE UNICODE _UNICODE NOMINMAX)
     target_link_libraries(render_equivalence_tests PRIVATE tunshi_core tunshi_presentation user32 gdi32 gdiplus shlwapi)
     if(MINGW)
-      target_link_options(render_equivalence_tests PRIVATE -static)
+      target_link_options(render_equivalence_tests PRIVATE ${tunshi_static_link})
     endif()
     add_dependencies(render_equivalence_tests tunshi_resources)
     add_test(NAME render_equivalence COMMAND "${Python3_EXECUTABLE}"
@@ -402,7 +410,7 @@ if(BUILD_TESTING)
     target_compile_definitions(tunshi_windows_checks PRIVATE UNICODE _UNICODE NOMINMAX)
     target_link_libraries(tunshi_windows_checks PRIVATE tunshi_core tunshi_presentation user32 gdi32 gdiplus winmm shlwapi dinput8 dxguid)
     if(MINGW)
-      target_link_options(tunshi_windows_checks PRIVATE -static -municode)
+      target_link_options(tunshi_windows_checks PRIVATE ${tunshi_static_link} -municode)
     endif()
     add_test(NAME windows_smoke COMMAND tunshi_windows_checks smoke "${TUNSHI_TEST_CONTENT}" "${CMAKE_CURRENT_BINARY_DIR}/test-output/window-smoke")
     set_tests_properties(windows_smoke PROPERTIES TIMEOUT 120)
@@ -410,7 +418,7 @@ if(BUILD_TESTING)
     target_link_libraries(crash_report_tests PRIVATE tunshi_platform)
     target_include_directories(crash_report_tests PRIVATE "${tunshi_generated_dir}")
     if(MINGW)
-      target_link_options(crash_report_tests PRIVATE -static)
+      target_link_options(crash_report_tests PRIVATE ${tunshi_static_link})
     endif()
     add_test(NAME crash_report COMMAND crash_report_tests "test-output/crash-report")
   endif()
@@ -418,7 +426,7 @@ if(BUILD_TESTING)
     add_executable(${component}_tests tests/${component}_tests.cpp)
     target_link_libraries(${component}_tests PRIVATE tunshi_core)
     if(MINGW)
-      target_link_options(${component}_tests PRIVATE -static)
+      target_link_options(${component}_tests PRIVATE ${tunshi_static_link})
     endif()
   endforeach()
   set(audio_output "test-output/audio")
@@ -435,7 +443,7 @@ if(BUILD_TESTING)
     target_compile_definitions(gamepad_tests PRIVATE NOMINMAX)
   endif()
   if(MINGW)
-    target_link_options(gamepad_tests PRIVATE -static)
+    target_link_options(gamepad_tests PRIVATE ${tunshi_static_link})
   endif()
   add_test(NAME gamepad COMMAND gamepad_tests)
   add_test(NAME frame_pacer COMMAND frame_pacer_tests "${audio_output}")
@@ -445,13 +453,13 @@ if(BUILD_TESTING)
   add_executable(battle_interaction_tests tests/battle_interaction_tests.cpp)
   target_link_libraries(battle_interaction_tests PRIVATE tunshi_core)
   if(MINGW)
-    target_link_options(battle_interaction_tests PRIVATE -static)
+    target_link_options(battle_interaction_tests PRIVATE ${tunshi_static_link})
   endif()
   add_test(NAME battle_interaction COMMAND battle_interaction_tests "${test_content}" "test-output/battle-interaction")
   add_executable(battle_traits_tests tests/battle_traits_tests.cpp)
   target_link_libraries(battle_traits_tests PRIVATE tunshi_core)
   if(MINGW)
-    target_link_options(battle_traits_tests PRIVATE -static)
+    target_link_options(battle_traits_tests PRIVATE ${tunshi_static_link})
   endif()
   add_test(NAME battle_traits COMMAND battle_traits_tests "${test_content}")
   if(TUNSHI_RESOURCE_TOOL_TESTS)
@@ -469,7 +477,7 @@ if(BUILD_TESTING)
   add_executable(content_runtime_contract_tests tests/content_runtime_contract_tests.cpp)
   target_link_libraries(content_runtime_contract_tests PRIVATE tunshi_core)
   if(MINGW)
-    target_link_options(content_runtime_contract_tests PRIVATE -static)
+    target_link_options(content_runtime_contract_tests PRIVATE ${tunshi_static_link})
   endif()
   add_test(NAME content_runtime_contract COMMAND content_runtime_contract_tests "${test_content}")
   add_executable(scene_motion_tests tests/scene_motion_tests.cpp)
@@ -496,7 +504,7 @@ if(BUILD_TESTING)
   add_executable(save_repair_tests tests/save_repair_tests.cpp src/app/save_repair_core.cpp)
   target_link_libraries(save_repair_tests PRIVATE tunshi_core)
   if(MINGW)
-    target_link_options(save_repair_tests PRIVATE -static)
+    target_link_options(save_repair_tests PRIVATE ${tunshi_static_link})
   endif()
   add_test(NAME save_repair COMMAND save_repair_tests "${test_content}" "test-output/save-repair")
   add_executable(party_roster_tests tests/party_roster_tests.cpp)
@@ -507,18 +515,18 @@ if(BUILD_TESTING)
   add_test(NAME building_system COMMAND building_system_tests "${test_content}")
 endif()
 if(MINGW)
-  target_link_options(tunshi_inspect PRIVATE -static)
+  target_link_options(tunshi_inspect PRIVATE ${tunshi_static_link})
   if(BUILD_TESTING)
-    target_link_options(world_view_tests PRIVATE -static)
-    target_link_options(scene_motion_tests PRIVATE -static)
-    target_link_options(scene_reaction_tests PRIVATE -static)
-    target_link_options(scene_camera_tests PRIVATE -static)
-    target_link_options(scene_effect_state_tests PRIVATE -static)
-    target_link_options(battle_session_domain_tests PRIVATE -static)
-    target_link_options(event_domain_tests PRIVATE -static)
-    target_link_options(party_save_tests PRIVATE -static)
-    target_link_options(party_roster_tests PRIVATE -static)
-    target_link_options(building_system_tests PRIVATE -static)
+    target_link_options(world_view_tests PRIVATE ${tunshi_static_link})
+    target_link_options(scene_motion_tests PRIVATE ${tunshi_static_link})
+    target_link_options(scene_reaction_tests PRIVATE ${tunshi_static_link})
+    target_link_options(scene_camera_tests PRIVATE ${tunshi_static_link})
+    target_link_options(scene_effect_state_tests PRIVATE ${tunshi_static_link})
+    target_link_options(battle_session_domain_tests PRIVATE ${tunshi_static_link})
+    target_link_options(event_domain_tests PRIVATE ${tunshi_static_link})
+    target_link_options(party_save_tests PRIVATE ${tunshi_static_link})
+    target_link_options(party_roster_tests PRIVATE ${tunshi_static_link})
+    target_link_options(building_system_tests PRIVATE ${tunshi_static_link})
   endif()
 endif()
 

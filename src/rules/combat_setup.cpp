@@ -43,10 +43,11 @@ CombatSetup CombatRules::prepareBattle(uint16_t map, BattleSelection selection,
         if(found==catalog->mapKinds.end())throw std::runtime_error("Encounter kind is unknown for map "+std::to_string(map));
         kind=found->second;
     }else kind=std::get<FormationBattle>(selection).kind;
-    if(kind>=catalog->battleMusic.size())throw std::runtime_error("Battle kind out of range");
-    result.kind=uint16_t(kind);result.music=catalog->battleMusic.at(kind);
-    result.allowDefeat = catalog->defeatAllowed.at(kind) != 0;
-    const unsigned choices=catalog->formationChoices.at(kind);
+    const auto& encounter = catalog->encounter(kind);
+    result.kind = uint16_t(kind);
+    result.music = encounter.music;
+    result.allowDefeat = encounter.allowDefeat;
+    const auto choices = encounter.choiceCount;
     if(choices)result.choice=uint8_t(random.formationChoice(choices));
     const auto& members=catalog->formation(kind,result.choice).members;
     for(const auto& participant:participants){

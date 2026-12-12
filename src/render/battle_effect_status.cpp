@@ -178,7 +178,7 @@ bool BattleView::EffectInstance::stepStatusEffect(const CombatSetup& setup, uint
     if(skillStage == SkillStage::QuakeDarken) {
         if(paletteFade.active()) return true;
         skillStage = SkillStage::QuakeShake;
-        targetShake.begin(view.defaultTargetShake, uint8_t(effect.cycles));
+        targetShake.begin(view.defaultTargetShake, effect.cycles);
         view.soundRequests.push_back(effectSound(effect.sound));
         return true;
     }

@@ -15,7 +15,7 @@ RewardClaimResult WorldSession::claimReward(const Reward& reward,CharacterId cha
         break;
     case RewardKind::Tactic:{
         const unsigned id=reward.id;
-        if(!id||id>=256)throw std::logic_error("Invalid reward tactic identity");
+        if(!id) throw std::logic_error("Invalid reward tactic identity");
         const auto found=candidate.records.find(characterId);
         if(found==candidate.records.end())return RewardClaimResult::RecipientUnavailable;
         if(!candidateInventory.canLearn(characterId,id))return RewardClaimResult::TacticIneligible;
@@ -23,7 +23,7 @@ RewardClaimResult WorldSession::claimReward(const Reward& reward,CharacterId cha
         if(std::find(tactics.begin(),tactics.end(),id)!=tactics.end())return RewardClaimResult::TacticKnown;
         const auto empty=std::find(tactics.begin(),tactics.end(),0);
         if(empty==tactics.end())return RewardClaimResult::TacticSlotsFull;
-        *empty=uint8_t(id);
+        *empty = id;
         break;}
     case RewardKind::Cash:
         if(reward.amount > goldHeadroom(candidateGold)) return RewardClaimResult::GoldLimit;
@@ -64,7 +64,9 @@ EquipmentStats WorldSession::equipmentPreview(CharacterId actor, EquipmentSlot s
             throw std::logic_error("Invalid equipment preview candidate");
         character.equipment[equipmentSlotIndex(slot)] = uint16_t(selected->item);
     }
-    return rules.equipmentStats(character);
+    try {
+        return rules.equipmentStats(character);
+    } catch(const std::overflow_error&) { return rules.equipmentStats(roster.character(actor)); }
 }
 InventoryResult WorldSession::craftAtMerchant(unsigned first,unsigned second){
     return economy.craftPair(first,second,inventory,gold,&roster);
@@ -78,11 +80,9 @@ void WorldSession::assembleEventFormation(const std::vector<unsigned>& members, 
     for(size_t seat=0;seat<order.size();++seat){
         const auto id = members.at(seat);
         if(!id) continue;
-        if(id > 255) throw std::runtime_error("Invalid assembled formation member");
         order[seat]=id;
     }
     for(const auto& member:retained){
-        if(member > 255) throw std::runtime_error("Invalid retained formation member");
         retainedMembers.push_back(member);
     }
     if(playthroughValue >= 2) {
@@ -138,7 +138,6 @@ void WorldSession::setEventFormation(const std::vector<unsigned>& members) {
                                  ", expected=" + std::to_string(roster.formationCapacity()) + ".");
     PartyFormation formation(roster.formationCapacity(), 0);
     for(size_t seat = 0; seat < formation.size(); ++seat) {
-        if(members.at(seat) > 255) throw std::runtime_error("Invalid event formation member");
         formation[seat] = members.at(seat);
     }
     if(!formation[0])throw std::runtime_error("Event formation must retain a leader");

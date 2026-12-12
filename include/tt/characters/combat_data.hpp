@@ -19,12 +19,12 @@ inline EquipmentSlot equipmentSlotFromIndex(unsigned index) {
     return equipmentSlots.at(index);
 }
 struct CharacterCombatData {
-    uint8_t id=0;
+    uint32_t id = 0;
     uint64_t level=1,intelligence=0,speed=0,maxHp=0,maxMp=0,strength=0,defense=0;
     uint64_t remainingXp=0,xp=0;
     uint64_t bonusHp = 0, bonusMp = 0, equipmentHp = 0;
     std::array<uint16_t,6> equipment{};
-    std::array<uint8_t,30> tactics{};
+    std::array<uint32_t, 30> tactics{};
     uint8_t recoveryQueue = 0, recoveryMeter = 0;
     uint16_t recoveryCarry = 0;
 };
@@ -51,8 +51,8 @@ struct CharacterGrowthCurve;
 struct WeiYanV3GrowthRefs;
 struct CharacterGrowthCurve {
     GrowthShape shape{};
-    unsigned middleLevel=0;
-    unsigned tailStartLevel=0;
+    uint64_t middleLevel = 0;
+    uint64_t tailStartLevel = 0;
     double tailWidth=0;
     std::array<CharacterStatGrowth,6> stats{};
     std::shared_ptr<const WeiYanV3GrowthRefs> weiYanV3;
@@ -71,6 +71,12 @@ struct CharacterExperienceCurve {
     uint64_t toNextLevel(uint64_t level) const;
     uint64_t atLevel(uint64_t level) const;
 };
-struct CharacterSpecialTier {unsigned levelLimit=0,skill=0;};
-struct CharacterSkillNotice {unsigned level=0,name=0;};
+struct CharacterSpecialTier {
+    uint64_t levelLimit = 0;
+    unsigned skill = 0;
+};
+struct CharacterSkillNotice {
+    uint64_t level = 0;
+    unsigned name = 0;
+};
 }

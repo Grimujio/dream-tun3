@@ -51,7 +51,7 @@ private:
     using IconClip = BattleClip;
     struct Icon {
         unsigned source=0,index=0;
-        uint8_t ticks=0;
+        unsigned ticks = 0;
         bool stopped=false;
         void step(unsigned frame,const IconClip& clip);
     };

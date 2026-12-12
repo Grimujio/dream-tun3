@@ -1,7 +1,9 @@
 #include "tt/battle/battle.hpp"
+#include "tt/characters/character_record.hpp"
 #include "tt/inventory/inventory.hpp"
 #include "tt/world/session.hpp"
 #include "inventory_fixture.hpp"
+#include "source_fixture_bundle.hpp"
 #include "story_checkpoint_fixture.hpp"
 #include <iostream>
 
@@ -10,6 +12,85 @@ void check(bool value,const char* message){if(!value)throw std::runtime_error(me
 void openMenu(tt::WorldSession& world){world.step(tt::InputAction::Menu);}
 void menuKey(tt::WorldSession& world,tt::InputAction key){world.step(tt::InputActions{});world.step(key);}
 const tt::MenuState& menuState(const tt::WorldSession& world){return world.fieldInteraction().menuState();}
+void wideEquipmentAndRestoration(const tt::Content& original) {
+    constexpr uint64_t equipmentHp = uint64_t(1) << 40, growth = uint64_t(1) << 42;
+    auto items = tt::ResourceBundle(original).json("items.json");
+    auto row = [&](unsigned id) -> tt::Json& {
+        auto& rows = items.at("items");
+        const auto found =
+            std::find_if(rows.begin(), rows.end(), [=](const auto& item) { return item.at("id") == id; });
+        if(found == rows.end()) throw std::runtime_error("Missing wide equipment fixture definition");
+        return *found;
+    };
+    for(unsigned id : { 242u, 291u }) {
+        row(id)["attack"] = UINT32_MAX;
+        row(id)["defense"] = 65536;
+        row(id)["intelligence"] = INT32_MIN;
+        row(id)["speed"] = INT32_MAX;
+        row(id)["max_hp"] = equipmentHp;
+    }
+    row(290)["max_hp"] = UINT64_MAX;
+    row(1).at("use")["hp"] = 65536;
+    row(1).at("use")["mp"] = 999;
+    row(47).at("use")["max_hp"] = growth;
+    row(48).at("use")["max_mp"] = UINT64_MAX;
+    const auto root = tt::test::sourceFixtureBundle(original.root, "test-output/cap04-wide-items",
+                                                    { { "schema", 2 }, { "resources", { { "items.json", items } } } });
+    const tt::Content content(root);
+    const tt::CombatRules rules(content.combatCatalog());
+    tt::Inventory stock(content);
+    tt::test::installInventorySlots(stock, { { 0, { 242, 1 } },
+                                             { 1, { 291, 1 } },
+                                             { 2, { 290, 1 } },
+                                             { 3, { 1, 1 } },
+                                             { 4, { 47, 1 } },
+                                             { 5, { 48, 1 } } });
+    tt::PartyRoster party(rules);
+    party.recruit(1);
+    auto baselineLoadout = party.character(1);
+    baselineLoadout.equipment[tt::equipmentSlotIndex(tt::EquipmentSlot::Helmet)] = 0;
+    baselineLoadout.equipment[tt::equipmentSlotIndex(tt::EquipmentSlot::Armor)] = 0;
+    const auto baseline = rules.equipmentStats(baselineLoadout);
+    check(party.changeEquipment(stock, 1, tt::EquipmentSlot::Helmet, stock.referenceAt(0)) &&
+              party.changeEquipment(stock, 1, tt::EquipmentSlot::Armor, stock.referenceAt(1)),
+          "Wide equipment could not be installed");
+    const auto equipped = party.character(1);
+    const auto stats = rules.equipmentStats(equipped);
+    check(stats.attack == baseline.attack + int64_t(UINT32_MAX) * 2 && stats.defense == baseline.defense + 131072 &&
+              stats.intelligence == baseline.intelligence + int64_t(INT32_MIN) * 2 &&
+              stats.speed == baseline.speed + int64_t(INT32_MAX) * 2 &&
+              stats.maxHp == baseline.maxHp + equipmentHp * 2 && equipped.equipmentHp == stats.maxHp,
+          "Equipment aggregation narrowed a flat value or changed its sign");
+    const auto before = stock.snapshot();
+    check(!party.changeEquipment(stock, 1, tt::EquipmentSlot::Armor, stock.referenceAt(2)) &&
+              stock.snapshot() == before && tt::Json(party.character(1)) == tt::Json(equipped),
+          "An overflowing equipment loadout was partially installed");
+    auto hero = equipped;
+    hero.hp = 1;
+    hero.maxMp = 2000;
+    hero.mp = 1;
+    check(stock.use(3, hero) && hero.hp == 65537 && hero.mp == 1000 && rules.battleItem(1)->hp == 65536 &&
+              rules.battleItem(1)->mp == 999,
+          "A fixed restoration used a narrower amount or interpreted 999 as full");
+    hero.maxMp = equipped.maxMp;
+    hero.mp = std::min(hero.mp, hero.maxMp);
+    check(stock.use(4, hero) && hero.bonusHp == growth, "Permanent growth narrowed its stored bonus");
+    const auto beforeTonic = stock.snapshot();
+    const tt::Json beforeHero = hero;
+    check(!stock.use(5, hero) && stock.snapshot() == beforeTonic && tt::Json(hero) == beforeHero,
+          "An overflowing permanent bonus was partially applied");
+    party.replaceRecord(1, hero);
+    const auto path = root.parent_path() / "cap04-wide-party.json";
+    party.saveFile(path);
+    tt::PartyRoster restored(rules);
+    restored.loadFile(path);
+    check(restored.character(1).maxHp == hero.maxHp && restored.character(1).bonusHp == growth &&
+              restored.character(1).equipmentHp == stats.maxHp,
+          "The new save discarded equipment or a permanent bonus");
+    const auto leveled = rules.gainExperience(restored.character(1), restored.character(1).remainingXp).character;
+    check(leveled.maxHp == rules.characterDefinition(1).growth.at(leveled.level).maxHp + stats.maxHp + growth,
+          "Growth after loading discarded the wide equipment or permanent bonus");
+}
 void arithmeticBoundaries(const tt::CombatRules& rules){
     auto signedCatalog=std::make_shared<tt::CombatCatalog>(rules.definitions());
     signedCatalog->equipment.at(49).intelligence=-1;
@@ -68,9 +149,11 @@ void arithmeticBoundaries(const tt::CombatRules& rules){
     battle.units[4].enemyId=100;
     battle.units[4].hp=20;
     const auto& skills=rules.definitions().skills;
-    unsigned skill=0;
-    while(skill<skills.size()&&skills.at(skill).operation!=tt::SkillOperation::Assassinate)++skill;
-    check(skill<skills.size(),"Assassination skill missing");
+    const auto found = std::find_if(skills.begin(), skills.end(), [](const auto& entry) {
+        return entry.second.operation == tt::SkillOperation::Assassinate;
+    });
+    check(found != skills.end(), "Assassination skill missing");
+    const auto skill = found->first;
     const auto assn = rules.resolveSkill(battle, 0, skill, { 4 }, random);
     check(!assn.changes.empty()||!assn.misses.empty(),"Assassination formula produced no outcome");
 }
@@ -191,6 +274,7 @@ void baseAccessoryDefinitions(const tt::CombatRules& rules){
 int main(int argc,char** argv){try{
     check(argc==2,"Expected current content");tt::Content content(tt::fs::u8path(argv[1]));tt::CombatRules rules(content.combatCatalog());
     arithmeticBoundaries(rules);
+    wideEquipmentAndRestoration(content);
     explicitEquipmentEligibility(content,rules);
     sharedEquipmentStats(content,rules);
     baseAccessoryDefinitions(rules);
@@ -228,7 +312,12 @@ int main(int argc,char** argv){try{
         {403,{tt::SkillOperation::Sleep,tt::SkillOperation::Blind,tt::SkillOperation::Poison,tt::SkillOperation::Confusion,tt::SkillOperation::Silence}},
         {406,{tt::SkillOperation::Sleep,tt::SkillOperation::Confusion}}};
     for(const auto& item:immunities)for(const auto& operation:item.second){
-        unsigned skill=0;for(const auto& definition:rules.definitions().skills)if(definition.operation==operation){skill=definition.id;break;}
+            unsigned skill = 0;
+            for(const auto& entry : rules.definitions().skills)
+                if(entry.second.operation == operation) {
+                    skill = entry.first;
+                    break;
+                }
         check(skill!=0,"Missing original status operation");bool verified=false;
         for(unsigned seed=0;seed<256&&!verified;++seed){
             character.equipment={};character.level=1;character.hp=character.maxHp=1000;
@@ -259,7 +348,7 @@ int main(int argc,char** argv){try{
     character.equipment={};character.equipment[3]=410;
     // Assemble the attacker and its initial turn before publishing the battle.
     auto fixture=std::make_shared<tt::CombatCatalog>(rules.definitions());
-    fixture->enemies[0].attack=200;
+    fixture->enemy(1).attack = 200;
     battle.rules=tt::CombatRules(std::move(fixture));
     tt::CombatRandom reflectionOpening;
     auto reflection =

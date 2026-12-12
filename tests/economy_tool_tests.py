@@ -16,7 +16,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 BASE = Path(sys.argv.pop(1)) if len(sys.argv) > 1 else ROOT / 'build/local/resources'
 MATERIALS = ROOT / 'tests/fixtures/economy'
-TREASURE_SLOTS = ROOT / 'editable_assets/economy/treasure_slots.json'
 sys.path.insert(0, str(ROOT / 'tools'))
 from economy_compiler import compile_economy
 from resource_build import encode_json
@@ -41,7 +40,7 @@ class EconomyCompilerTests(unittest.TestCase):
             'forge_failure': {'item': 12, 'quantity': 2},
         }
 
-    def compile(self, data, items_override=None, shops_override=None, treasures_override=None, slots_override=None):
+    def compile(self, data, items_override=None, shops_override=None, treasures_override=None):
         work = ROOT / 'build/tmp'
         work.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(prefix='economy-compiler-', dir=work) as folder:
@@ -59,11 +58,6 @@ class EconomyCompilerTests(unittest.TestCase):
             else:
                 (source / 'items/shops.json').write_text(json.dumps(shops_override, ensure_ascii=False), encoding='utf-8')
             (source / 'economy/economy.json').write_text(json.dumps(data), encoding='utf-8')
-            slots_file = source / 'economy/treasure_slots.json'
-            if slots_override is None:
-                shutil.copy2(TREASURE_SLOTS, slots_file)
-            else:
-                slots_file.write_text(json.dumps(slots_override, ensure_ascii=False), encoding='utf-8')
             files = self.files.copy()
             if treasures_override is not None:
                 inventory = json.loads(files['inventory.json'])
@@ -71,79 +65,19 @@ class EconomyCompilerTests(unittest.TestCase):
                 files['inventory.json'] = encode_json(inventory)
             return compile_economy(source, files)
 
-    def test_published_treasure_slots_are_frozen(self):
+    def test_treasure_identity_independent_of_position_and_order(self):
         original = self.documents['inventory.json']['treasures']['objects']
-        slots = json.loads(TREASURE_SLOTS.read_text(encoding='utf-8'))
-        released = slots['slots'][:232]
-        self.assertEqual(len(released), 232)
-        for index, row in enumerate(released):
-            self.assertEqual(row, {'slot': index, **{field: original[index][field] for field in ('id', 'map', 'cell')}})
-        self.assertEqual((released[101]['map'], released[101]['cell']), (5377, 924))
-        self.assertEqual((released[104]['map'], released[104]['cell']), (5378, 139))
-
-        for first, second in ((101, 104), (31, 32)):
-            changed = copy.deepcopy(original)
-            changed[first], changed[second] = changed[second], changed[first]
-            with self.subTest(change='same-length swap', first=first, second=second), self.assertRaises(ValueError):
-                self.compile(self.valid, treasures_override=changed)
-
-        changed = copy.deepcopy(original)
-        del changed[101]
-        with self.subTest(change='delete'), self.assertRaises(ValueError):
-            self.compile(self.valid, treasures_override=changed)
-
-        changed = copy.deepcopy(original)
-        changed[101]['id'] += '-renamed'
-        with self.subTest(change='rename'), self.assertRaises(ValueError):
-            self.compile(self.valid, treasures_override=changed)
-
-        taken = {(row['map'], row['cell']) for row in original}
-        new_map = released[101]['map']
-        free_cell = next(cell for cell in range(65536) if (new_map, cell) not in taken)
-        new_cell = {
-            'id': 'isolated-new-treasure-one', 'map': new_map, 'cell': free_cell,
-            'reward': copy.deepcopy(original[101]['reward']),
-        }
-        changed = copy.deepcopy(original)
-        changed.insert(101, new_cell)
-        with self.subTest(change='insert'), self.assertRaises(ValueError):
-            self.compile(self.valid, treasures_override=changed)
-
-        changed = copy.deepcopy(original)
-        changed[101] = {**new_cell, 'id': original[101]['id']}
-        with self.subTest(change='reuse old ID for a new position'), self.assertRaises(ValueError):
-            self.compile(self.valid, treasures_override=changed)
-
-        changed_slots = copy.deepcopy(slots)
-        changed_slots['slots'][101]['cell'] = free_cell
-        with self.subTest(change='move treasure and edit its frozen slot'), self.assertRaises(ValueError):
-            self.compile(self.valid, treasures_override=changed, slots_override=changed_slots)
-
-    def test_treasure_slots_require_ordered_registration_of_appended_objects(self):
-        original = self.documents['inventory.json']['treasures']['objects']
-        slots = json.loads(TREASURE_SLOTS.read_text(encoding='utf-8'))
-        next_slot = len(original)
-        self.assertEqual(len(slots['slots']), next_slot)
-        map_id = original[101]['map']
-        occupied = {row['cell'] for row in original if row['map'] == map_id}
-        free_cells = [cell for cell in range(65536) if cell not in occupied][:256 - next_slot]
-        added = [{'id': f'isolated-new-treasure-{index}', 'map': map_id, 'cell': cell,
-                  'reward': copy.deepcopy(original[101]['reward'])} for index, cell in enumerate(free_cells)]
-        changed = original + added
-        with self.subTest(change='append without registering'), self.assertRaises(ValueError):
-            self.compile(self.valid, treasures_override=changed)
-
-        registered = copy.deepcopy(slots)
-        for index, row in enumerate(added, next_slot):
-            registered['slots'].append({'slot': index, **{field: row[field] for field in ('id', 'map', 'cell')}})
-        encoded = self.compile(self.valid, treasures_override=changed, slots_override=registered)['inventory.json']
-        self.assertEqual(json.loads(encoded)['treasures']['objects'], changed)
-        with self.subTest(change='append entries in the wrong order'), self.assertRaises(ValueError):
-            self.compile(self.valid, treasures_override=original + added[::-1], slots_override=registered)
-        extra = dict(added[-1], id='first-ninth-word', cell=max(free_cells + list(occupied)) + 1)
-        registered['slots'].append({'slot': 256, **{field: extra[field] for field in ('id', 'map', 'cell')}})
-        with self.assertRaisesRegex(ValueError, 'collection word count'):
-            self.compile(self.valid, treasures_override=changed + [extra], slots_override=registered)
+        changed = copy.deepcopy(original[::-1])
+        changed.pop(25)
+        changed[0]['map'], changed[0]['cell'] = 0, 65535
+        for i in range(50):
+            changed.append(dict(changed[0], id=f'added-{i}', cell=65000+i))
+        encoded = self.compile(self.valid, treasures_override=changed)
+        self.assertEqual(json.loads(encoded['inventory.json'])['treasures']['objects'], changed)
+        with self.assertRaisesRegex(ValueError, 'duplicate treasure identity'):
+            self.compile(self.valid, treasures_override=changed+[dict(changed[0], cell=64800)])
+        with self.assertRaisesRegex(ValueError, 'duplicate treasure position'):
+            self.compile(self.valid, treasures_override=changed+[dict(changed[0], id='duplicate-position')])
 
     def test_recipe_and_complete_font(self):
         result = self.compile(self.valid)
@@ -189,11 +123,14 @@ class EconomyCompilerTests(unittest.TestCase):
         self.assertEqual(by_id[8]['use'], {'kind': 'restore', 'full_mp': True, 'all_targets': False, 'battle': True})
         self.assertEqual(by_id[11]['use'], {'kind': 'restore', 'full_hp': True, 'full_mp': True,
                                            'all_targets': False, 'battle': True})
-        for field in ('hp', 'mp'):
-            broken = copy.deepcopy(base_items)
-            next(row for row in broken['items'] if row['id'] == 4)['use'][field] = 999
-            with self.assertRaisesRegex(ValueError, '999 is not a restoration amount'):
-                self.compile(self.valid, items_override=broken)
+        for amount in (999, 65535, 65536, 0xFFFF_FFFF):
+            edited = copy.deepcopy(base_items)
+            medicine = next(row for row in edited['items'] if row['id'] == 4)
+            medicine['use']['mp'] = amount
+            compiled = json.loads(self.compile(self.valid, items_override=edited)['items.json'])
+            row = next(row for row in compiled['items'] if row['id'] == 4)
+            self.assertEqual(row['use']['mp'], amount)
+            self.assertTrue(row['use']['full_hp'])
         broken = copy.deepcopy(base_items)
         next(row for row in broken['items'] if row['id'] == 4)['use']['hp'] = 100
         with self.assertRaisesRegex(ValueError, 'mutually exclusive'):
@@ -211,15 +148,13 @@ class EconomyCompilerTests(unittest.TestCase):
         taken = {row['cell'] for row in treasure if row['map'] == treasure[0]['map']}
         free_cell = next(cell for cell in range(65536) if cell not in taken)
         added = dict(treasure[0], id='isolated-treasure-high-position', cell=free_cell, x=65280, y=65535)
-        slots = json.loads(TREASURE_SLOTS.read_text(encoding='utf-8'))
-        slots['slots'].append({'slot': len(treasure), **{field: added[field] for field in ('id', 'map', 'cell')}})
         treasure.append(added)
-        result = self.compile(self.valid, treasures_override=treasure, slots_override=slots)
+        result = self.compile(self.valid, treasures_override=treasure)
         self.assertEqual(json.loads(result['inventory.json'])['treasures']['objects'][-1], added)
         for invalid in (-1, 65536):
             added['x'] = invalid
             with self.subTest(x=invalid), self.assertRaisesRegex(ValueError, r'objects/\d+/x'):
-                self.compile(self.valid, treasures_override=treasure, slots_override=slots)
+                self.compile(self.valid, treasures_override=treasure)
 
     def test_independent_health_and_mana_restoration(self):
         from combat_compiler import validate_restore_use
@@ -246,8 +181,23 @@ class EconomyCompilerTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'mutually exclusive'):
                     validate_restore_use(use, 'fixture/restore')
 
+    def test_cash_uses_full_balance_range(self):
+        from event_rewards import encode_reward
+        items = json.loads((ROOT / 'editable_assets/items/items.json').read_bytes())
+        data = copy.deepcopy(self.valid)
+        for amount in (9999999, 10000000, (1 << 64) - 1):
+            data['recipes'][0]['gold'] = amount
+            items['items'][0].update(price=amount, sell_price=amount)
+            result = self.compile(data, items_override=items)
+            self.assertEqual(json.loads(result['economy.json'])['recipes'][0]['gold'], amount)
+            item = json.loads(result['items.json'])['items'][0]
+            self.assertEqual((item['price'], item['sell_price']), (amount, amount))
+            self.assertEqual(encode_reward(dict(kind='cash', amount=amount))['amount'], amount)
+        with self.assertRaises(ValueError):
+            encode_reward(dict(kind='cash', amount=1 << 64))
+
     def test_rejects_unknown_items_counts_duplicates_and_money(self):
-        for field, value in [('gold', -1), ('gold', 10000000), ('gold', True)]:
+        for field, value in [('gold', -1), ('gold', 1 << 64), ('gold', True)]:
             data = copy.deepcopy(self.valid); data['recipes'][0][field] = value
             with self.assertRaises(ValueError): self.compile(data)
         for item, count in [(0, 1), (65535, 1), (353, 1), (178, 0), (178, 100), (178, True)]:

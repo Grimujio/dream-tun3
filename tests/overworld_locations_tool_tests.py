@@ -10,6 +10,7 @@ from types import SimpleNamespace
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT/'tools'))
 import overworld_locations  # noqa: E402
+from map_catalog import load_path
 
 
 class OverworldLocationsToolTests(unittest.TestCase):
@@ -20,6 +21,43 @@ class OverworldLocationsToolTests(unittest.TestCase):
     def read(self, path):
         return json.loads(path.read_text(encoding='utf-8'))
 
+    def test_explicit_region_and_alias_survive_renumbering(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'maps.json'
+            document = {
+                'schema': 2,
+                'maps': {'测试/大地图': {'id': 255, 'region': 7}},
+                'scenes': {
+                    '测试/大地图/入口': {'map': '测试/大地图', 'visual': 66},
+                    '测试/旧名': {'alias_of': '测试/大地图/入口', 'reason': '基准入口的旧名称'},
+                    '测试/未用': {'map': '测试/大地图', 'visual': 0, 'unused': True},
+                },
+            }
+            for identity in (255, 256):
+                document['maps']['测试/大地图']['id'] = identity
+                self.write(path, document)
+                catalog = load_path(path)
+                self.assertEqual(catalog.map_regions(), {identity: 7})
+                self.assertEqual(catalog.scene_id('测试/旧名'), (identity, 66))
+                self.assertEqual(catalog.scene_name('测试/大地图', 66), '测试/大地图/入口')
+                catalog.check_scene_keys({f'{identity:04X}_0042'}, path)
+                with self.assertRaisesRegex(ValueError, '测试/大地图/入口: missing compiled scene'):
+                    catalog.check_scene_keys(set(), path)
+                with self.assertRaisesRegex(ValueError, 'has no active declaration'):
+                    catalog.check_scene_keys({f'{identity:04X}_0042', f'{identity:04X}_0000'}, path)
+                with self.assertRaisesRegex(ValueError, 'Unused scene cannot be entered'):
+                    catalog.playable_scene('测试/未用')
+            for candidate, reason in (
+                ({'map': '测试/大地图', 'visual': 66}, 'duplicate scene identity'),
+                ({'alias_of': '测试/无效', 'reason': '悬空'}, 'expected an active primary scene'),
+                ({'alias_of': '测试/未用', 'reason': '未使用'}, 'expected an active primary scene'),
+                ({'alias_of': '测试/旧名', 'reason': '环'}, 'expected an active primary scene'),
+            ):
+                document['scenes']['测试/旧名'] = candidate
+                self.write(path, document)
+                with self.subTest(candidate=candidate), self.assertRaisesRegex(ValueError, reason):
+                    load_path(path)
+
     def test_add_registers_the_scene_in_the_single_catalog(self):
         with tempfile.TemporaryDirectory() as folder:
             assets = Path(folder)/'editable_assets'
@@ -27,8 +65,8 @@ class OverworldLocationsToolTests(unittest.TestCase):
             table = scenes/'overworld_locations.json'
             catalog_path = scenes/'maps.json'
             self.write(catalog_path, {
-                'schema': 1,
-                'maps': {'测试/大地图': {'id': 256}},
+                'schema': 2,
+                'maps': {'测试/大地图': {'id': 256, 'region': 1}},
                 'scenes': {'测试/大地图/徐州': {'map': '测试/大地图', 'visual': 0}},
             })
             self.write(table, {
@@ -70,8 +108,8 @@ class OverworldLocationsToolTests(unittest.TestCase):
             scenes = assets/'scenes'
             table = scenes/'overworld_locations.json'
             self.write(scenes/'maps.json', {
-                'schema': 1,
-                'maps': {'测试/大地图': {'id': 256}},
+                'schema': 2,
+                'maps': {'测试/大地图': {'id': 256, 'region': 1}},
                 'scenes': {'测试/大地图/徐州': {'map': '测试/大地图', 'visual': 0}},
             })
             self.write(table, {

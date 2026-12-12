@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from combat_compiler import NGPLUS_FIELDS, parse_ngplus, read_speed_roles, validate_ngplus
+from combat_compiler import NGPLUS_FIELDS, parse_ngplus, read_speed_roles, validate_encounter_gold, validate_ngplus
 from enemy_speed_anchor import SpeedAnchor
 
 
@@ -68,6 +68,28 @@ class PlaythroughTableTests(unittest.TestCase):
                 for name in ("hp", "attack", "defense", "speed"):
                     self.assertGreater(row[name], 0)
 
+    def test_wide_gold_rewards_survive_the_playthrough_csv(self):
+        gold = (1 << 64) - 1
+        definitions = copy.deepcopy(self.enemies)
+        next(row for row in definitions["enemies"] if row["id"] == 1)["gold_reward"] = gold
+        rows = [{**row, "金币": str(gold)} if row["敌人ID"] == "1" else row for row in self.rows]
+        document = parse_ngplus(csv_text(rows), "enemies/ngplus.csv", definitions, self.anchor, self.roles)
+        rewards = [row["gold_reward"] for row in document["enemies"] if row["id"] == 1]
+        self.assertEqual(rewards, [gold] * 4)
+        next(row for row in rows if row["敌人ID"] == "1")["金币"] = str(gold + 1)
+        with self.assertRaisesRegex(ValueError, "金币: expected integer"):
+            parse_ngplus(csv_text(rows), "enemies/ngplus.csv", definitions, self.anchor, self.roles)
+
+    def test_formation_gold_sum_counts_each_enemy_instance(self):
+        encounters = {"encounters": [{"id": 700, "formations": [
+            {"choice": 1, "members": [{"enemy": 255}, {"enemy": 255}, {"enemy": 256}]}
+        ]}]}
+        enemies = {255: {"gold_reward": (1 << 63) - 1}, 256: {"gold_reward": 1}}
+        validate_encounter_gold(encounters, enemies)
+        enemies[256]["gold_reward"] = 2
+        with self.assertRaisesRegex(ValueError, "700/formations/1: total gold reward exceeds 64-bit range"):
+            validate_encounter_gold(encounters, enemies)
+
     def test_compiled_document_is_sorted_and_has_only_runtime_columns(self):
         self.assertEqual(set(self.document), {"schema", "enemies"})
         self.assertEqual(self.document["schema"], 3)
@@ -77,6 +99,22 @@ class PlaythroughTableTests(unittest.TestCase):
                          {"playthrough", "id", "hp", "attack", "defense", "intelligence", "speed",
                           "target_level", "xp_reward", "gold_reward"})
         validate_ngplus(self.document, self.enemies)
+
+    def test_sparse_enemy_ids_use_the_definition_across_playthroughs(self):
+        ids = {1: 255, 2: 256}
+        definitions = {**self.enemies, "enemies": [
+            {**row, "id": ids.get(row["id"], row["id"])} for row in reversed(self.enemies["enemies"])
+        ]}
+        rows = [{**row, "敌人ID": str(ids.get(int(row["敌人ID"]), int(row["敌人ID"])))} for row in self.rows]
+        document = parse_ngplus(csv_text(rows), "enemies/ngplus.csv", definitions, self.anchor, self.roles)
+        validate_ngplus(document, definitions)
+        expected = {(row["playthrough"], ids[row["id"]]): {**row, "id": ids[row["id"]]}
+                    for row in self.document["enemies"] if row["id"] in ids}
+        actual = {(row["playthrough"], row["id"]): row for row in document["enemies"] if row["id"] in ids.values()}
+        self.assertEqual(actual, expected)
+        next(row for row in document["enemies"] if row["id"] == 256)["id"] = 254
+        with self.assertRaisesRegex(ValueError, "unknown enemy"):
+            validate_ngplus(document, definitions)
 
     def test_speed_follows_the_recommended_level_anchor(self):
         roles = {(int(row["周目"]), int(row["敌人ID"])): row["速度定位"] for row in self.rows}
@@ -216,9 +254,9 @@ class PlaythroughTableTests(unittest.TestCase):
 
         requirements = load("characters/experience.json")["requirements"]
         encounters = load("encounters/encounters.json")
-        formations = [entry["formations"] for entry in encounters["encounters"]]
+        formations = {entry["id"]: entry["formations"] for entry in encounters["encounters"]}
         bosses = {enemy["id"] for enemy in self.enemies["enemies"] if enemy["category"] == "boss"}
-        boss_fights = [f for group in formations for f in group if any(m["enemy"] in bosses for m in f["members"])]
+        boss_fights = [f for group in formations.values() for f in group if any(m["enemy"] in bosses for m in f["members"])]
         # Approximate exploration by weighting maps by placed field encounters.
         # This is a balance sample, not a required fight count for the player.
         maps = load("documents/json/field.json")["maps"]
@@ -255,12 +293,15 @@ class PlaythroughTableTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "schema 3"):
             validate_ngplus(document, self.enemies)
 
-    def test_target_level_must_advance_by_fifty(self):
+    def test_target_levels_follow_the_declared_increasing_values(self):
         document = copy.deepcopy(self.document)
-        for row in document["enemies"]:
-            if row["id"] == 1 and row["playthrough"] == 3:
-                row["target_level"] = 140
-        with self.assertRaisesRegex(ValueError, "advance by 50"):
+        changes = {2: 89, 3: 101, 4: 270, 5: 271}
+        rows = [row for row in document["enemies"] if row["id"] == 1]
+        for row in rows:
+            row["target_level"] = changes[row["playthrough"]]
+        validate_ngplus(document, self.enemies)
+        rows[-1]["target_level"] = 270
+        with self.assertRaisesRegex(ValueError, "target level must increase"):
             validate_ngplus(document, self.enemies)
 
     def test_unknown_enemy_is_rejected(self):

@@ -23,8 +23,7 @@ void WorldSession::playerInput(InputActions held,TravelMode travel){
     auto position=actor.position;
     position.heading = ActorFacing(unsigned(direction));
     position.facing = *position.heading;
-    position.frame = 0;
-    position.jump = false;
+    position.setPose(uint8_t(facingIndex(position.facing) * sceneGaitPoseCount));
     instances.setPosition(actor.name,position);
     const int x=terrainCoordinate(position.x)+dx[direction],y=terrainCoordinate(position.y)+dy[direction];
     const auto tile=terrainCell(x,y);

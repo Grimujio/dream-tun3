@@ -12,8 +12,9 @@ import uuid
 from pathlib import Path
 from resource_pipeline import (ROOT, atomic_rename, safe, digest, read_json, write_json, output_directory,
                                protect_project_inputs, compress_resource)
-from editable_assets import WORLD_PASSAGE_CELLS, compiled_file_units, compiled_files, finalize_scene_assets
-from map_catalog import load as load_map_catalog
+from editable_assets import (WORLD_PASSAGE_CELLS, compiled_file_units, compiled_files, finalize_scene_assets,
+                             validate_scene_extent)
+from map_catalog import MAX_MAP_ID, load as load_map_catalog
 from resource_pipeline import compiled_graphics
 from resource_codecs import compiled_remaining,compiled_documents,compiled_scores,validate_psg
 from pcm_assets import compile_pcm, pcm_descriptors, validate_pcm_code
@@ -49,7 +50,7 @@ def source_data(source, cache=None):
         ('npc-art', ('actors', 'world_layouts.json'), lambda: compile_npc_art(source).items()),
         ('graphics', ('graphics',), lambda: ((name, data) for name, data, _ in compiled_graphics(source/'graphics'))),
         ('remaining', ('remaining',), lambda: compiled_remaining(source/'remaining')),
-        ('documents', ('documents', 'scenes/maps.json', 'story/chapters/world.json'),
+        ('documents', ('documents', 'scenes/maps.json'),
          lambda: compiled_documents(source/'documents')),
         ('pcm', ('pcm',), audio_pcm),
         ('scores', ('scores', 'documents'), lambda: compiled_scores(source/'scores')),
@@ -144,7 +145,7 @@ def compile_story_project(source, files, documents, chapter=None):
             graph = documents['events.json']
         else:
             graph = {'nodes': {}, 'dialogues': {}}
-            compile_namespace(source, project, namespace, graph, files, glyphs,
+            compile_namespace(source, project, namespace, graph, glyphs,
                               lambda event, value: linker.target(package, event, value), selected,
                               party_capacity=declared_party_capacity(project.entry),
                               progress_flags=set(progress_flags['flags']),
@@ -160,7 +161,7 @@ def compile_story_project(source, files, documents, chapter=None):
     for namespace in project.namespaces.values():
         validate_rewards(namespace, documents['inventory.json'], documents['items.json'], documents['skills.json'])
     buildings = compile_mainline(source, project, documents, glyphs, linker, files=files, catalog=catalog)
-    compile_campaign(source, project, documents, files, linker, known, catalog)
+    compile_campaign(source, project, documents, linker, known, catalog)
     declaration = project.manifest.get('map_triggers')
     documents['map_triggers.json'] = compile_map_triggers(
         files, documents['events.json'], documents['map_progress.json'],
@@ -171,12 +172,20 @@ def compile_story_project(source, files, documents, chapter=None):
     return len(documents['map_triggers.json']['scenes']), None
 
 
+def validate_scene_catalog(source, files):
+    prefix, suffix = 'assets/scenes/', '/scene'
+    keys = {name[len(prefix):-len(suffix)] for name in files
+            if name.startswith(prefix) and name.endswith(suffix)}
+    load_map_catalog(source).check_scene_keys(keys, source / 'scenes/maps.json')
+
+
 def build(source, cache=None):
     if cache is not None:
         cached = cache.load_build()
         if cached is not None:
             return cached
     files,documents=source_data(source, cache)
+    validate_scene_catalog(source, files)
     compile_declarations(source, files, documents)
     compile_story_project(source, files, documents)
     from battle_art import compile_battle_effect_art,compile_enemy_art
@@ -245,6 +254,7 @@ def check_content(source, chapter=None):
             {binding['id'] for binding in definition['traits']}, valid_ids, name_to_id, source, f"{package['key']}/traits")
     for name, data in compiled_files(source):
         files[name if name.startswith('source/') else 'assets/' + name] = data
+    validate_scene_catalog(source, files)
     count, path = compile_story_project(source, files, documents, chapter)
     if chapter is None:
         finalize_scene_assets(files)
@@ -334,16 +344,19 @@ def validate_static_content(files):
             raise ValueError(f'Invalid scene resource directory: {prefix}')
         name = prefix + '/scene.ttsc'
         data = files.get(name)
-        if data is None or len(data) < 36 or data[:4] != b'TTSC' or int.from_bytes(data[4:6], 'little') != 2:
+        if data is None or len(data) < 36 or data[:8] != b'TTSC\x02\x00\x24\x00':
             raise ValueError(f'Missing or invalid scene container: {name}')
         width = int.from_bytes(data[8:10], 'little')
         height = int.from_bytes(data[10:12], 'little')
         tile_count = int.from_bytes(data[22:24], 'little')
+        palette_count = int.from_bytes(data[24:26], 'little')
         cell_count = int.from_bytes(data[28:32], 'little')
         passage_count = int.from_bytes(data[32:36], 'little')
-        if not width or not height or width * height > WORLD_PASSAGE_CELLS or cell_count != width * height * 16:
+        validate_scene_extent(width, height, name)
+        if (cell_count != width * height * 16 or passage_count != width * height or not tile_count
+                or not 64 <= palette_count <= 4096 or palette_count % 16):
             raise ValueError(f'Invalid scene dimensions: {name}')
-        expected = 36 + 256 + passage_count + cell_count * 4 + tile_count * 64
+        expected = 36 + palette_count * 4 + passage_count + cell_count * 4 + tile_count * 64
         if len(data) != expected:
             raise ValueError(f'Invalid scene container length: {name}')
         scene_sizes[prefix.rsplit('/',1)[1]]=(width,height)
@@ -427,6 +440,7 @@ def validate_content_contracts(documents, files, scene_sizes):
     """Cross-check identities that only meet in the runtime scene and battle layers."""
     by_map = {}
     for key, (width, height) in scene_sizes.items():
+        validate_scene_extent(width, height, f'assets/scenes/{key}')
         by_map.setdefault(int(key[:4], 16), []).append(width * height)
 
     def scene_limit(map_id):
@@ -440,6 +454,10 @@ def validate_content_contracts(documents, files, scene_sizes):
         if progress.get('schema') != 3:
             raise ValueError('map_progress.json: expected schema 3')
         for map_key, rules in progress.get('maps', {}).items():
+            if re.fullmatch(r'0|[1-9][0-9]{0,4}', map_key) is None or int(map_key) > MAX_MAP_ID:
+                raise ValueError(f'map_progress/maps/{map_key}: invalid map identity')
+            if not isinstance(rules, list) or len(rules) > WORLD_PASSAGE_CELLS:
+                raise ValueError(f'map_progress/maps/{map_key}: invalid progress rule count')
             limit = scene_limit(int(map_key))
             for index, rule in enumerate(rules):
                 cell = rule.get('cell') if isinstance(rule, dict) else None
@@ -458,7 +476,7 @@ def validate_content_contracts(documents, files, scene_sizes):
                 raise ValueError(f'map_triggers/scenes/{scene_key}: missing compiled scene')
             width, height = scene_sizes[scene_key]
             for cell_key in rows:
-                if not cell_key.isdigit() or int(cell_key) >= width * height:
+                if re.fullmatch(r'0|[1-9][0-9]{0,4}', cell_key) is None or int(cell_key) >= width * height:
                     raise ValueError(f'map_triggers/scenes/{scene_key}/{cell_key}: cell outside {width * height} cells')
 
     buildings = documents.get('buildings.json')
@@ -561,21 +579,33 @@ def validate_content_contracts(documents, files, scene_sizes):
 
     encounters = documents.get('encounters.json')
     if encounters is not None and psg is not None:
+        from combat_compiler import encounter_rows_by_id
+        encounters_by_id = encounter_rows_by_id(encounters)
         enemy_ids = {row['id'] for row in documents.get('enemies.json', {}).get('enemies', [])}
-        for index, enc in enumerate(encounters.get('encounters', [])):
+        backgrounds = documents['battle_art.json']['backgrounds']
+        if not isinstance(backgrounds, dict):
+            raise ValueError('battle_art.json/backgrounds: expected encounter ID keys')
+        for identity, enc in encounters_by_id.items():
+            if enc.get('formations') and str(identity) not in backgrounds:
+                raise ValueError(f'encounters.json/encounters/{identity}: missing battle background')
             if enc.get('music') not in music_ids:
-                raise ValueError(f'encounters.json/encounters/{index}/music: unknown music ID {enc.get("music")}')
+                raise ValueError(f'encounters.json/encounters/{identity}/music: unknown music ID {enc.get("music")}')
             for formation in enc.get('formations', []):
                 for member in formation.get('members', []):
                     enemy = member.get('enemy')
                     x, y = member.get('x'), member.get('y')
                     if enemy not in enemy_ids:
-                        raise ValueError(f'encounters.json/encounters/{index}: unknown enemy ID {enemy}')
+                        raise ValueError(f'encounters.json/encounters/{identity}: unknown enemy ID {enemy}')
                     if type(x) is not int or type(y) is not int or not -512 <= x <= 512 or not -512 <= y <= 512:
-                        raise ValueError(f'encounters.json/encounters/{index}: invalid member coordinate ({x},{y})')
+                        raise ValueError(f'encounters.json/encounters/{identity}: invalid member coordinate ({x},{y})')
         for map_key, kind in encounters.get('map_encounters', {}).items():
-            if type(kind) is not int or not 0 <= kind < len(encounters.get('encounters', [])):
+            if type(kind) is not int or kind not in encounters_by_id or not encounters_by_id[kind].get('formations'):
                 raise ValueError(f'encounters.json/map_encounters/{map_key}: invalid encounter kind {kind}')
+        for node_key, node in documents.get('events.json', {}).get('nodes', {}).items():
+            if isinstance(node, dict) and node.get('op') == 'battle' and 'value' in node:
+                kind = node['value']
+                if type(kind) is not int or kind not in encounters_by_id or not encounters_by_id[kind].get('formations'):
+                    raise ValueError(f'events.json/nodes/{node_key}/value: invalid encounter kind {kind}')
 
 
 def validate_story_graphs(documents, files):
@@ -658,16 +688,30 @@ def build_manifest(files,source):
                                'inputs':inputs,'files':outputs})
 
 
-def publication_bytes(name, data):
-    if ((name.startswith('assets/scenes/') and name.endswith('.ttsc'))
-            or name.endswith(('.rgba', '.roles'))):
-        return compress_resource(data)
-    return data
+def publication_files(files):
+    """Keep entry-specific fields local and compress each distinct body once."""
+    result = {}
+    for name, data in files.items():
+        if name.startswith('assets/scene_bodies/'):
+            raise ValueError(f'Reserved scene body path: {name}')
+        if name.startswith('assets/scenes/') and name.endswith('/scene.ttsc'):
+            if len(data) < 36 or data[:8] != b'TTSC\x02\x00\x24\x00':
+                raise ValueError(f'Invalid compiled scene: {name}')
+            body = data[:12] + bytes(10) + data[22:]
+            key = digest(body)
+            path = f'assets/scene_bodies/{key}.ttsc'
+            if path not in result:
+                result[path] = compress_resource(body)
+            data = b'TTSC\x03\x00\x52\x00' + data[12:22] + key.encode('ascii')
+        elif name.endswith(('.rgba', '.roles')):
+            data = compress_resource(data)
+        result[name] = data
+    return result
 
 
 def write_build(files,output,source,pack=False):
     if pack:
-        files = {name: publication_bytes(name, data) for name, data in files.items()}
+        files = publication_files(files)
     manifest=build_manifest(files,source)
     output.mkdir(parents=True,exist_ok=True)
     for name,data in sorted(files.items()):

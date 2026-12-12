@@ -6,6 +6,7 @@
 namespace tt {
 BattleHudPresentation buildBattleHud(const BattleRuntime& runtime,const BattleMenuState& menu){
     BattleHudPresentation hud;
+    hud.frame = runtime.elapsed;
     const auto& state=runtime.state;
     const auto ready=runtime.readyAllies();
     hud.menu=runtime.menuPresentation;

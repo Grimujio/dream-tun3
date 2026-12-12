@@ -170,7 +170,7 @@ AilmentAttempt CombatRules::tryAilment(CombatSetup& state,unsigned caster,unsign
     if(status==CombatStatus::Sleep||status==CombatStatus::Silence)
         baseTurns=std::max(1u,baseTurns/2);
     const auto turns=combat_traits::shortenedAilmentDuration(state,*catalog,target,baseTurns);
-    unit.ailment.apply(status,uint8_t(turns),uint16_t(catalog->statusFrames.at(unsigned(status))));
+    unit.ailment.apply(status, uint8_t(turns), catalog->statusFrames.at(unsigned(status)));
     if(unit.ailment.blocksChoice()){
         unit.guarding=false;
         if(state.clock.ready(target))state.clock.interrupt(target);

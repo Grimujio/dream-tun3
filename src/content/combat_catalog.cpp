@@ -35,12 +35,15 @@ SkillDefinition readSkill(const Json& row){
         {"none",0},{"ice",1},{"earth",2},{"thunder",3},{"wind",4},{"fire",5}};
     static const std::map<std::string,unsigned> statusNames{{"sleep",0},{"blind",1},{"poison",2},{"confusion",3},{"silence",4}};
     SkillDefinition skill;
-    skill.id=row.at("id");skill.mpCost=row.at("mp_cost");
-    skill.visual=row.value("presentation_skill",skill.id);
+    skill.id = unsigned(json_checks::positive(row.at("id"), UINT32_MAX));
+    skill.mpCost = unsigned(json_checks::bounded(row.at("mp_cost"), UINT32_MAX));
+    skill.visual = unsigned(json_checks::positive(row.value("presentation_skill", Json(skill.id)), UINT32_MAX));
     skill.operation=namedValue(row.at("operation"),operations);
-    if(skill.operation==SkillOperation::Heal)skill.healingPower=row.at("power");
+    if(skill.operation == SkillOperation::Heal)
+        skill.healingPower = unsigned(json_checks::bounded(row.at("power"), UINT32_MAX));
     if(skill.operation==SkillOperation::ElementalDamage){
-        skill.offensivePower=row.at("power");skill.element=namedValue(row.at("element"),elementNames);
+        skill.offensivePower = unsigned(json_checks::bounded(row.at("power"), UINT32_MAX));
+        skill.element = namedValue(row.at("element"), elementNames);
     }
     if(skill.operation==SkillOperation::Modifier)skill.modifier=namedValue(row.at("modifier"),modifiers);
     const bool ally=skill.operation==SkillOperation::Heal||skill.operation==SkillOperation::Revive||
@@ -61,7 +64,7 @@ EnemyDefinition readEnemy(const Json& row){
     const auto& ai=row.at("ai");
     EnemyAiWeights weights{ai.at("attack"),ai.at("wait"),ai.at("escape"),ai.at("cast")};
     EnemyDefinition definition;
-    definition.id=row.at("id");
+    definition.id = unsigned(json_checks::positive(row.at("id"), UINT16_MAX));
     definition.effectBand = unsigned(json_checks::bounded(row.at("effect_band"), UINT16_MAX));
     if(row.contains("effect_immunities")) {
         static const std::map<std::string, bool EnemyEffectImmunities::*> immunities{
@@ -79,12 +82,19 @@ EnemyDefinition readEnemy(const Json& row){
         }
     }
     definition.hp=row.at("hp");definition.maxMp=row.at("mp");definition.attack=row.at("attack");definition.defense=row.at("defense");
-    definition.intelligence=row.at("intelligence");definition.speed=row.at("speed");definition.level=row.at("level");
+    definition.intelligence = row.at("intelligence");
+    definition.speed = row.at("speed");
+    definition.level = unsigned(json_checks::bounded(row.at("level"), UINT32_MAX));
     definition.element=namedValue(row.at("element"),elements);
     definition.hitRate=row.at("hit_rate");definition.criticalRate=row.at("critical_rate");
-    definition.goldReward=row.at("gold_reward");definition.xpReward=row.at("xp_reward");
+    definition.goldReward = json_checks::bounded(row.at("gold_reward"), UINT64_MAX);
+    definition.xpReward = row.at("xp_reward");
     definition.hardHpPercent = unsigned(json_checks::positive(row.value("hard_hp_percent", 100u), 10000));
-    definition.ai=weights;definition.skills=row.at("skills").get<std::vector<unsigned>>();
+    definition.ai = weights;
+    const auto& enemySkills = row.at("skills");
+    if(!enemySkills.is_array()) throw std::runtime_error("Invalid enemy skill list");
+    for(const auto& skill : enemySkills)
+        definition.skills.push_back(unsigned(json_checks::positive(skill, UINT32_MAX)));
     if(definition.ai.cast && definition.maxMp && definition.skills.empty())
         throw std::runtime_error("Enemy " + std::to_string(definition.id) +
                                  "/skills: a positive cast weight with positive MP requires at least one skill");
@@ -122,9 +132,20 @@ EquipmentBattleDefinition readEquipment(const Json& row){
         {"immune_sleep_confusion",EquipmentPassive::ImmuneSleepConfusion}
     };
     EquipmentBattleDefinition result;
-    result.attack=row.at("attack");result.defense=row.at("defense");
-    result.maxHp = row.value("max_hp", 0u);
-    result.intelligence=row.at("intelligence");result.speed=row.at("speed");
+    const auto signedModifier = [&](const char* key) {
+        const auto& value = row.at(key);
+        if(!value.is_number_integer() || (value.is_number_unsigned() && value.get<uint64_t>() > INT32_MAX))
+            throw std::runtime_error(std::string("Invalid equipment modifier: ") + key);
+        const auto parsed = value.get<int64_t>();
+        if(parsed < INT32_MIN || parsed > INT32_MAX)
+            throw std::runtime_error(std::string("Invalid equipment modifier: ") + key);
+        return int32_t(parsed);
+    };
+    result.attack = uint32_t(json_checks::bounded(row.at("attack"), UINT32_MAX));
+    result.defense = uint32_t(json_checks::bounded(row.at("defense"), UINT32_MAX));
+    result.maxHp = json_checks::bounded(row.value("max_hp", Json(0)), UINT64_MAX);
+    result.intelligence = signedModifier("intelligence");
+    result.speed = signedModifier("speed");
     result.hitRate=row.at("hit_rate");result.criticalRate=row.at("critical_rate");
     result.atbRatePercent = row.at("atb_rate_percent");
     if(row.contains("passive")){
@@ -133,17 +154,19 @@ EquipmentBattleDefinition readEquipment(const Json& row){
     }
     return result;
 }
-std::optional<BattleItemDefinition> readBattleItem(const Json& row,const std::vector<SkillDefinition>& skills){
+std::optional<BattleItemDefinition> readBattleItem(const Json& row, const std::map<unsigned, SkillDefinition>& skills) {
     if(!row.contains("use"))return std::nullopt;
     const auto& use=row.at("use");
     const auto& kind=use.at("kind").get_ref<const std::string&>();
     BattleItemDefinition item;
     if(kind=="restore"){
         if(!use.value("battle",false))return std::nullopt;
-        item.hp = use.value("hp", 0u);
-        item.mp = use.value("mp", 0u);
+        item.hp = uint32_t(json_checks::bounded(use.value("hp", Json(0)), UINT32_MAX));
+        item.mp = uint32_t(json_checks::bounded(use.value("mp", Json(0)), UINT32_MAX));
         item.fullHp = use.value("full_hp", false);
         item.fullMp = use.value("full_mp", false);
+        if((item.hp && item.fullHp) || (item.mp && item.fullMp))
+            throw std::runtime_error("Fixed and full battle restoration are mutually exclusive");
         const bool healsHp = item.hp || item.fullHp, healsMp = item.mp || item.fullMp;
         if(!healsHp && !healsMp) return std::nullopt;
         if(healsHp && healsMp)
@@ -158,7 +181,8 @@ std::optional<BattleItemDefinition> readBattleItem(const Json& row,const std::ve
     }
     if(kind=="skill"||kind=="revive_full"){
         item.operation=kind=="revive_full"?BattleItemOperation::ReviveFull:BattleItemOperation::Skill;
-        item.skill=use.at("skill").get<unsigned>();
+        item.skill = unsigned(json_checks::positive(use.at("skill"), UINT32_MAX));
+        if(!skills.count(item.skill)) throw std::runtime_error("Unknown battle item skill");
         item.targets=skills.at(item.skill).targets;
         return item;
     }
@@ -170,20 +194,40 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
     resourceIdentity=resources.identity();
     const auto& skillsDoc = resources.json("skills.json");
     if(skillsDoc.at("schema")!=1)throw std::runtime_error("Invalid compiled skills schema");
-    unsigned maxSkillId=0;
-    std::vector<SkillDefinition> parsedSkills;
-    parsedSkills.reserve(skillsDoc.at("skills").size());
-    for(const auto& row:skillsDoc.at("skills")){
-        auto parsed=readSkill(row);
-        maxSkillId = std::max(maxSkillId, unsigned(parsed.id));
-        parsedSkills.push_back(std::move(parsed));
+    const auto& skillRows = skillsDoc.at("skills");
+    if(!skillRows.is_array() || skillRows.empty()) throw std::runtime_error("Invalid compiled skills list");
+    for(const auto& row : skillRows) {
+        auto definition = readSkill(row);
+        if(!skills.emplace(definition.id, std::move(definition)).second) throw std::runtime_error("Duplicate skill ID");
     }
-    skills.resize(maxSkillId + 1);
-    for(unsigned i = 0; i <= maxSkillId; ++i) skills[i].id = i;
-    for(auto& parsed : parsedSkills) skills.at(parsed.id) = std::move(parsed);
+    for(const auto& [id, definition] : skills) {
+        if(id == definition.visual) continue;
+        const auto visual = skills.find(definition.visual);
+        if(visual == skills.end() || visual->second.operation != definition.operation)
+            throw std::runtime_error("Invalid skill presentation reference");
+    }
+    const auto checkCharacterSkill = [this](unsigned skill) {
+        if(skill && !hasSkill(skill)) throw std::runtime_error("Unknown character skill reference");
+    };
+    for(const auto& entry : characters.entries()) {
+        const auto& character = entry.second;
+        for(const auto skill : character.initial.tactics) checkCharacterSkill(skill);
+        for(const auto& tier : character.specialProgression) checkCharacterSkill(tier.skill);
+        for(const auto& notice : character.skillNotices) checkCharacterSkill(notice.name);
+        for(const auto skill : character.excludedSkills) checkCharacterSkill(skill);
+    }
     const auto& enemiesDoc = resources.json("enemies.json");
     if(enemiesDoc.at("schema")!=1)throw std::runtime_error("Invalid compiled enemies schema");
-    for(const auto& row:enemiesDoc.at("enemies"))enemies.push_back(readEnemy(row));
+    const auto& enemyRows = enemiesDoc.at("enemies");
+    if(!enemyRows.is_array() || enemyRows.empty()) throw std::runtime_error("Invalid compiled enemies list");
+    enemies.reserve(enemyRows.size());
+    for(const auto& row : enemyRows) {
+        auto definition = readEnemy(row);
+        for(const auto skill : definition.skills)
+            if(!hasSkill(skill)) throw std::runtime_error("Unknown enemy skill");
+        if(!enemyIndex.emplace(definition.id, enemies.size()).second) throw std::runtime_error("Duplicate enemy ID");
+        enemies.push_back(std::move(definition));
+    }
     const auto& itemsDoc = resources.json("items.json");
     if(itemsDoc.at("schema")!=1)throw std::runtime_error("Invalid compiled items schema");
     for(const auto& row:itemsDoc.at("items")){
@@ -197,31 +241,52 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
     }
     const auto& encountersDoc = resources.json("encounters.json");
     if(encountersDoc.at("schema") != 2) throw std::runtime_error("Invalid compiled encounters schema");
-    // An encounter is identified by its position; maps and story battles reference that index.
-    unsigned kind=0;
-    for(const auto& enc:encountersDoc.at("encounters")){
-        battleMusic.push_back(readMusicId(enc.at("music")));
-        escapeAllowed.push_back(enc.at("can_escape").get<bool>()?1u:0u);
-        defeatAllowed.push_back(enc.value("allow_defeat", false) ? 1u : 0u);
-        formationChoices.push_back(enc.at("choice_count").get<unsigned>());
-        for(const auto& row:enc.at("formations")){
-            EnemyFormation formation{kind,row.at("choice"),{}};
-            for(const auto& member:row.at("members")){
-                const unsigned enemy = member.at("enemy").get<unsigned>();
+    const auto& encounterRows = encountersDoc.at("encounters");
+    if(!encounterRows.is_array() || encounterRows.empty()) throw std::runtime_error("Invalid compiled encounters list");
+    for(const auto& enc : encounterRows) {
+        const auto kind = unsigned(json_checks::bounded(enc.at("id"), UINT16_MAX));
+        const auto choiceCount = unsigned(json_checks::bounded(enc.at("choice_count"), UINT8_MAX));
+        if(!encounters
+                .emplace(kind,
+                         EncounterDefinition{ readMusicId(enc.at("music")), choiceCount,
+                                              enc.at("can_escape").get<bool>(), enc.at("allow_defeat").get<bool>() })
+                .second)
+            throw std::runtime_error("Duplicate encounter ID");
+        const auto& formationRows = enc.at("formations");
+        const auto choices = std::max(1u, choiceCount);
+        if(!formationRows.is_array() || (!formationRows.empty() && formationRows.size() != choices))
+            throw std::runtime_error("Invalid formation choices");
+        for(const auto& row : formationRows) {
+            const auto choice = unsigned(json_checks::bounded(row.at("choice"), choices - 1));
+            EnemyFormation formation{ kind, choice, {} };
+            const auto& members = row.at("members");
+            if(!members.is_array() || members.empty() || members.size() > 4)
+                throw std::runtime_error("Invalid formation members");
+            uint64_t gold = 0;
+            for(const auto& member : members) {
+                const auto enemyId = unsigned(json_checks::positive(member.at("enemy"), UINT16_MAX));
                 const int x = member.at("x").get<int>();
                 const int y = member.at("y").get<int>();
-                if(!enemy || enemy > enemies.size()) throw std::runtime_error("Encounter enemy ID out of range");
+                if(!hasEnemy(enemyId)) throw std::runtime_error("Unknown encounter enemy ID");
                 if(x < -512 || x > 512 || y < -512 || y > 512)
                     throw std::runtime_error("Encounter member coordinate out of range");
-                formation.members.push_back({ enemy, x, y });
+                const auto reward = enemy(enemyId).goldReward;
+                if(reward > UINT64_MAX - gold)
+                    throw std::runtime_error("Encounter " + std::to_string(kind) + "/" + std::to_string(choice) +
+                                             ": total gold reward exceeds 64-bit range");
+                gold += reward;
+                formation.members.push_back({ enemyId, x, y });
             }
-            formationIndex.emplace(std::make_pair(formation.kind,formation.choice),formations.size());
+            if(!formationIndex.emplace(std::make_pair(kind, choice), formations.size()).second)
+                throw std::runtime_error("Duplicate formation choice");
             formations.push_back(std::move(formation));
         }
-        ++kind;
     }
-    for(const auto& entry:encountersDoc.at("map_encounters").items())
-        mapKinds.emplace(unsigned(std::stoul(entry.key())),entry.value().get<unsigned>());
+    for(const auto& entry : encountersDoc.at("map_encounters").items()) {
+        const auto kind = unsigned(json_checks::bounded(entry.value(), UINT16_MAX));
+        if(!formationIndex.count({ kind, 0 })) throw std::runtime_error("Unknown map encounter ID");
+        mapKinds.emplace(unsigned(std::stoul(entry.key())), kind);
+    }
     const auto& rulesDoc = resources.json("combat_rules.json");
     if(rulesDoc.at("schema") != 3) throw std::runtime_error("Invalid compiled combat rules schema");
     const auto& party = rulesDoc.at("party_formation");
@@ -233,10 +298,15 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
     using Row=std::vector<unsigned>;
     const auto& acc=rulesDoc.at("accuracy");
     const auto& atbDoc = rulesDoc.at("atb");
+    const auto validateLevel = [](std::vector<unsigned>& levels, const Json& row) {
+        const auto level = unsigned(json_checks::positive(row.at("level_up_to"), UINT32_MAX));
+        if(!levels.empty() && level <= levels.back()) throw std::runtime_error("Combat level bands must increase");
+        levels.push_back(level);
+    };
     for(const auto& row:acc.at("level_bands")){
-        accuracy.levels.push_back(row.at("level_up_to"));
-        accuracy.partyLevelHitRates.push_back(row.at("party_hit_percent"));
-        accuracy.enemyLevelHitRates.push_back(row.at("enemy_hit_percent"));
+        validateLevel(accuracy.levels, row);
+        accuracy.partyLevelHitRates.push_back(unsigned(json_checks::bounded(row.at("party_hit_percent"), 100)));
+        accuracy.enemyLevelHitRates.push_back(unsigned(json_checks::bounded(row.at("enemy_hit_percent"), 100)));
     }
     atb = { atbDoc.at("base_rate").get<double>(), atbDoc.at("speed_exponent").get<double>(),
             atbDoc.at("max_rate").get<double>(), atbDoc.at("haste_rate_percent").get<unsigned>(),
@@ -247,12 +317,12 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
         throw std::runtime_error("Invalid ATB curve definition");
     // Rolls 0 and 9 restart at the edge bound, 1..4 at the low and 5..8 at the high bound.
     const auto& reset = atbDoc.at("enemy_action_reset");
-    const unsigned edge=reset.at("edge_restart_bound");
+    const unsigned edge = unsigned(json_checks::bounded(reset.at("edge_restart_bound"), 32));
     for(const auto& row:reset.at("bands")){
-        enemyRecoveryLevels.push_back(row.at("level_up_to"));
-        recoveryRows.push_back(Row{edge,row.at("low_restart_bound"),row.at("low_restart_bound"),row.at("low_restart_bound"),
-            row.at("low_restart_bound"),row.at("high_restart_bound"),row.at("high_restart_bound"),row.at("high_restart_bound"),
-            row.at("high_restart_bound"),edge});
+        validateLevel(enemyRecoveryLevels, row);
+        const auto high = unsigned(json_checks::bounded(row.at("high_restart_bound"), 32));
+        const auto low = unsigned(json_checks::bounded(row.at("low_restart_bound"), high));
+        recoveryRows.push_back(Row{ edge, low, low, low, low, high, high, high, high, edge });
     }
     // elementalDefense[attacker][defender]: 1 resisted, 2 weak, 0 neutral.
     static const std::array<const char*,5> elemOrder{"ice","earth","thunder","wind","fire"};
@@ -269,7 +339,7 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
     const auto& rec=rulesDoc.at("recovery");
     for(const auto& row:rec.at("level_bands")){
         const auto band = recoveryLevels.size();
-        recoveryLevels.push_back(row.at("level_up_to"));
+        validateLevel(recoveryLevels, row);
         try {
             recoveryDivisors.push_back(unsigned(json_checks::positive(row.at("divisor"), maxRecoveryDivisor)));
         } catch(const std::exception& error) {
@@ -277,6 +347,8 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
                                      "/divisor: " + error.what());
         }
     }
+    if(accuracy.levels.empty() || enemyRecoveryLevels.empty() || recoveryLevels.empty())
+        throw std::runtime_error("Missing combat level bands");
     const auto& ec = rulesDoc.at("effect_chance");
     json_checks::fields(ec, { "base_percent", "band_step_percent", "penalty_step_percent", "min_percent", "max_percent",
                               "levels_per_band", "max_level_band", "assassination_penalty" });
@@ -302,11 +374,20 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
     enemyEffectLimits = { readLimit("drain_hp"), readLimit("drain_mp"), readLimit("assassinate"),
                           readLimit("assassinate_item") };
     const auto& pd = rulesDoc.at("poison_damage");
-    poisonDamage = { pd.at("minimum"), pd.at("maximum") };
+    poisonDamage.maximum = unsigned(json_checks::positive(pd.at("maximum"), UINT32_MAX));
+    poisonDamage.minimum = unsigned(json_checks::positive(pd.at("minimum"), poisonDamage.maximum));
     static const std::array<const char*,5> statusOrder{"sleep","blind","poison","confusion","silence"};
     const auto& sf=rulesDoc.at("status_frames");
+    const auto& clips = resources.json("battle_art.json").at("presentation").at("status_animations");
+    std::set<unsigned> statusStarts;
+    for(const auto& clip : clips)
+        statusStarts.insert(unsigned(json_checks::bounded(clip.at("frames").at(0).at(0), UINT32_MAX)));
     statusFrames.clear();
-    for(const char* name:statusOrder)statusFrames.push_back(sf.at(name).get<unsigned>());
+    for(const char* name : statusOrder) {
+        const auto frame = unsigned(json_checks::positive(sf.at(name), UINT32_MAX));
+        if(!statusStarts.count(frame)) throw std::runtime_error(std::string("Unknown status animation frame: ") + name);
+        statusFrames.push_back(frame);
+    }
     const auto& traitData = resources.json("battle_traits.json");
     if(traitData.at("schema")!=2)throw std::runtime_error("Invalid battle trait schema");
     static const std::map<std::string,TraitEvent> traitEvents{
@@ -381,14 +462,36 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
     const auto readEffect=[&](const Json& row){
         TraitEffect definition;
         definition.event=namedValue(row.at("event"),traitEvents);
-        const unsigned hpThreshold=row.value("owner_hp_below_percent",0u);
+        const auto readUnsigned = [&](const char* key, uint64_t fallback, uint64_t maximum) {
+            return json_checks::bounded(row.value(key, Json(fallback)), maximum);
+        };
+        const auto readSigned = [&](const char* key) {
+            const auto value = row.value(key, Json(0));
+            if(!value.is_number_integer() ||
+               (value.is_number_unsigned() && value.get<uint64_t>() > uint64_t(INT64_MAX)))
+                throw std::runtime_error(std::string("Invalid battle trait ") + key);
+            return value.get<int64_t>();
+        };
+        const auto hpThreshold = readUnsigned("owner_hp_below_percent", 0, 100);
         definition.effect=namedValue(row.at("effect"),traitEffects);
-        const int primary=row.value("primary",0),secondary=row.value("secondary",0);
-        if(primary<-65535||primary>65535||secondary<-65535||secondary>65535)
-            throw std::runtime_error("Battle trait effect parameters out of range");
+        const auto primary = readSigned("primary"), secondary = readSigned("secondary");
+        using Kind = TraitEffectKind;
+        const bool damageEvent =
+            definition.event == TraitEvent::DamageDealt || definition.event == TraitEvent::DamageTaken;
+        const int64_t primaryMaximum = definition.effect == Kind::SurviveLethalDamage ? INT64_MAX
+                                       : definition.effect == Kind::SealCombatTraits  ? UINT32_MAX
+                                                                                      : 100;
+        const bool usesStrengthMultiplier =
+            definition.effect == Kind::RemainingHpDamage || definition.effect == Kind::ExecuteLowHpTarget;
+        const int64_t secondaryMaximum = usesStrengthMultiplier                           ? INT64_MAX
+                                         : definition.effect == Kind::HealAttackBoost     ? UINT32_MAX
+                                         : definition.effect == Kind::ActionChainRecovery ? 1000
+                                                                                          : 100;
+        if(primary < (damageEvent ? -100 : 0) || primary > primaryMaximum || secondary < 0 ||
+           secondary > secondaryMaximum)
+            throw std::runtime_error("Battle trait effect parameter outside its semantic range");
         definition.primary=primary;
         definition.secondary=secondary;
-        const bool damageEvent=definition.event==TraitEvent::DamageDealt||definition.event==TraitEvent::DamageTaken;
         if(row.contains("damage_filter")){
             if(!damageEvent)throw std::runtime_error("Damage filter is only valid on a damage event");
             definition.damageFilter=namedValue(row.at("damage_filter"),damageFilters);
@@ -427,7 +530,7 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
             throw std::runtime_error("Invalid action chain recovery ratio or cap");
         if(definition.effect==TraitEffectKind::QimouFollowUp&&(primary<1||primary>100))
             throw std::runtime_error("Invalid Qimou HP cost percentage");
-        const unsigned probability=row.value("probability",100u);
+        const auto probability = readUnsigned("probability", 100, 100);
         if(row.contains("low_hp_guard_probability")){
             const auto& value=row.at("low_hp_guard_probability");
             if(definition.effect!=TraitEffectKind::GuardSubstitute||!value.is_number_unsigned()||
@@ -445,11 +548,11 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
         if((definition.effect==TraitEffectKind::DefenseAttackBonus||definition.effect==TraitEffectKind::DefenseReflection||
             definition.effect==TraitEffectKind::RepeatOffensiveTactic)&&(primary<1||primary>100))
             throw std::runtime_error("Invalid defense or tactic power rate");
-        const unsigned maxUses=row.value("max_uses",0u);
+        const auto maxUses = readUnsigned("max_uses", 0, UINT32_MAX);
         if(definition.effect==TraitEffectKind::SurviveLethalDamage&&(primary<1||maxUses!=1))
             throw std::runtime_error("Lethal damage protection needs retained HP and exactly one use");
-        const unsigned cooldown=row.value("cooldown_steps",0u);
-        const int priority=row.value("priority",0);
+        const auto cooldown = readUnsigned("cooldown_steps", 0, UINT32_MAX);
+        const auto priority = readSigned("priority");
         if((definition.effect==TraitEffectKind::AllyHealthRecovery||definition.effect==TraitEffectKind::TacticHealthRecovery||
             definition.effect==TraitEffectKind::ItemRecovery||definition.effect==TraitEffectKind::Wound||
             definition.effect==TraitEffectKind::TacticMpReduction)&&(primary<1||primary>100))
@@ -482,15 +585,13 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
             throw std::runtime_error("Trait seal needs a positive allied action limit");
         if((!probability&&!definition.lowHpGuardProbability)||probability>100)
             throw std::runtime_error("Battle trait probability out of range");
-        if(maxUses>255)throw std::runtime_error("Battle trait max_uses out of range");
-        if(cooldown>65535)throw std::runtime_error("Battle trait cooldown out of range");
-        if(priority<-128||priority>127)throw std::runtime_error("Battle trait priority out of range");
+        if(priority < INT32_MIN || priority > INT32_MAX) throw std::runtime_error("Battle trait priority out of range");
         if(hpThreshold>100)throw std::runtime_error("Battle trait hp threshold out of range");
         definition.ownerHpBelowPercent=uint8_t(hpThreshold);
         definition.probability=uint8_t(probability);
-        definition.maxUses=uint8_t(maxUses);
-        definition.cooldownSteps=uint16_t(cooldown);
-        definition.priority=int8_t(priority);
+        definition.maxUses = uint32_t(maxUses);
+        definition.cooldownSteps = uint32_t(cooldown);
+        definition.priority = int32_t(priority);
         // Every effect kind is bound to the trigger events whose settlement
         // stage provides the data the effect needs.
         auto eventCompatible=[&]() -> bool {
@@ -615,15 +716,14 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
 }
 // The catalog is static content, so its lookups live with the decoder and
 // the rule layer only consumes the decoded definitions.
-const EnemyDefinition& CombatCatalog::enemy(unsigned id) const{
-    if(!id||id>enemies.size())throw std::out_of_range("Unknown enemy ID");
-    return enemies[id-1];
-}
+const EnemyDefinition& CombatCatalog::enemy(unsigned id) const { return enemies.at(enemyIndex.at(id)); }
+EnemyDefinition& CombatCatalog::enemy(unsigned id) { return enemies.at(enemyIndex.at(id)); }
 const SkillDefinition& CombatCatalog::skill(unsigned id) const{return skills.at(id);}
 const EquipmentBattleDefinition& CombatCatalog::equipmentItem(unsigned id) const{return equipment.at(id);}
 const EnemyFormation& CombatCatalog::formation(unsigned kind,unsigned choice) const {
     return formations.at(formationIndex.at({kind,choice}));
 }
+const EncounterDefinition& CombatCatalog::encounter(unsigned id) const { return encounters.at(id); }
 const TraitDefinition* CombatCatalog::trait(unsigned id) const {
     if(traitIndexSize != traits.size()) rebuildTraitIndex();
     const auto found = traitIndex.find(id);

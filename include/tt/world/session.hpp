@@ -148,7 +148,7 @@ public:
     void playFieldSound(SoundSignal sound);
     PsgCommand soundCommand(SoundSignal signal) const { return content.soundCommand(signal); }
     const std::vector<unsigned>& merchantStock(const std::string& shelfId) const;
-    std::optional<unsigned> merchantPrice(unsigned item, bool selling) const;
+    std::optional<GoldBalance> merchantPrice(unsigned item, bool selling) const;
     unsigned merchantPurchaseCapacity(unsigned item, bool checkFunds) const;
     unsigned merchantSaleCapacity(InventoryEntryReference entry) const;
     InventoryEntryReference merchantSaleEntry(unsigned slot) const { return inventory.referenceAt(slot); }

@@ -89,6 +89,12 @@ struct MotionFixture {
         campaign.restore(saved);
         check(campaign.checkpoint() == saved, "Named counter did not round trip with campaign state");
         event(world,{{"op","set_variable"},{"key",key},{"value",65535}});
+        event(world, { { "op", "increment_variable" }, { "key", key }, { "value", 1 } });
+        check(world.storyProgress().matches(
+                  tt::test::condition({ { "state", { { "name", key }, { "at_least", 65536 } } } }), world.party(),
+                  inventory),
+              "Named counter did not cross the former 16-bit boundary");
+        event(world, { { "op", "set_variable" }, { "key", key }, { "value", UINT64_MAX } });
         const auto before = world.storyProgress().checkpoint();
         rejects([&]{event(world,{{"op","increment_variable"},{"key",key},{"value",1}});});
         check(world.storyProgress().checkpoint() == before, "Rejected counter overflow changed state");
@@ -167,6 +173,27 @@ int main(int argc,char** argv){try{
     for(unsigned frame=2;frame<40&&motion.busy();++frame)motion.step(scene,frame);
     check(!motion.busy() && scene.actor("moving").position.x == 64 && scene.actor("moving").position.pose() == 12,
           "Grid movement did not commit final pose");
+    auto varied = actor("varied", 0, 64, 12);
+    scene.place(std::move(varied));
+    tt::SceneMotionOptions variedOptions;
+    variedOptions.speed = 3;
+    motion.begin(scene, tt::SceneMotionKind::Grid, { { "varied", 2, 2, 16 } }, variedOptions);
+    for(unsigned tick = 1; tick <= 22; ++tick) {
+        motion.step(scene, tick + 64);
+        const auto& position = scene.actor("varied").position;
+        const unsigned completedCells = (tick - 1) / 11;
+        const unsigned cellTicks = (tick - 1) % 11 + 1;
+        check(position.x == int(completedCells * 32 + std::min(32u, cellTicks * 3)) && position.y == 64 &&
+                  position.facing == tt::ActorFacing::East && !position.jump,
+              "A speed of 3 skipped a cell, turned the actor, or overshot the endpoint");
+        if(tick == 7)
+            check(position.gaitPhase && *position.gaitPhase == 8, "Grid gait skipped the non-divisor half-cell");
+    }
+    motion.step(scene, 87);
+    const auto& settled = scene.actor("varied").position;
+    check(!motion.busy() && settled.x == 64 && settled.pose() == 16 && !settled.gaitPhase,
+          "Non-divisor speed did not settle to the declared jump pose");
+    scene.erase("varied");
     options={};options.speed=2;options.disabledAnimation.insert("moving");
     motion.begin(scene,tt::SceneMotionKind::Pixel,{{"moving",96,32,8}},options);
     motion.step(scene,1);

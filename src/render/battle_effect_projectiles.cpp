@@ -121,7 +121,7 @@ bool BattleView::EffectInstance::stepProjectileEffect(const CombatSetup& setup, 
                 if(--p.period) continue;
                 p.hidden = false;
                 p.motion = 1;
-                p.line.begin(p.originX, p.originY, uint8_t(p.countdown), true);
+                p.line.begin(p.originX, p.originY, p.countdown, true);
             }
             if(p.motion == 2) {
                 ++finished;
@@ -145,7 +145,7 @@ bool BattleView::EffectInstance::stepProjectileEffect(const CombatSetup& setup, 
                 debris.x = p.originX + place.at(0);
                 debris.y = p.originY - 1 + place.at(1);
                 debris.depth = p.originY - 1;
-                debris.frame = 256 + place.at(2);
+                debris.frame = place.at(2);
                 debris.hidden = true;
                 const auto& path = effect.trajectories.at(place.at(3));
                 EffectPath::Clip clip{ path.steps, path.repeats, path.removes, path.blinkFrom };
@@ -385,7 +385,7 @@ bool BattleView::EffectInstance::stepProjectileEffect(const CombatSetup& setup, 
             if(p.active) continue;
             if(p.motion == 0) {
                 p.motion = 1;
-                p.frame = p.frame == 0x10b ? 0x10f : 0x111;
+                p.frame = effect.stageFrames.at(p.frame == effect.stageFrames.at(0) ? 2 : 4);
                 p.line.begin(p.originX, p.originY, 7, true);
                 effectLinesRunning = true;
                 continue;
@@ -393,7 +393,7 @@ bool BattleView::EffectInstance::stepProjectileEffect(const CombatSetup& setup, 
             if(p.motion == 1) {
                 if(p.line.active()) continue;
                 p.motion = 2;
-                ++p.frame;
+                p.frame = effect.stageFrames.at(p.frame == effect.stageFrames.at(2) ? 3 : 5);
                 landed = true;
                 if(!targetShake.active()) targetShake.begin(view.defaultTargetShake, uint8_t(1));
                 p.period = 24;

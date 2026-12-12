@@ -2,6 +2,8 @@
 #include "tt/scene/actors.hpp"
 
 namespace tt {
+inline constexpr unsigned sceneCellPixels = 32;
+inline constexpr unsigned maximumSceneMotionSpeed = sceneCellPixels;
 enum class SceneMotionKind {None,Pixel,Grid};
 enum class SceneMotionStatus {Idle,Running,Completed,Cancelled};
 struct SceneMotionTarget {

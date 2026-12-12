@@ -7,6 +7,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+from editable_assets import WORLD_MAX_SIDE_CELLS
 from event_operations import EventOperations
 from event_resources import battle_argument
 
@@ -62,7 +63,7 @@ class SharedOperationBoundaries(unittest.TestCase):
 
     def test_camera_and_actor_bad_values(self):
         bad = []
-        for position in ([0], [0, 0, 0], [-1, 0], [256, 0], [0, True]):
+        for position in ([0], [0, 0, 0], [-1, 0], [WORLD_MAX_SIDE_CELLS, 0], [0, True]):
             bad.append({'op': 'pan_camera', 'position': position})
         for speed in (True, -1, 3, 5, None):
             bad.append({'op': 'pan_camera', 'position': [0, 0], 'speed': speed})
@@ -95,7 +96,7 @@ class SharedOperationBoundaries(unittest.TestCase):
                     self.compile(source, row)
                 self.assertEqual(source, before)
             for speed in (0, 1, 2, 4):
-                node = self.compile(source, {'op': 'pan_camera', 'position': [0, 255],
+                node = self.compile(source, {'op': 'pan_camera', 'position': [0, WORLD_MAX_SIDE_CELLS - 1],
                                              'speed': speed, 'asynchronous': True})
                 self.assertEqual(node['speed'], speed)
                 self.assertEqual(node['policy'],'start')
@@ -135,7 +136,7 @@ class SharedOperationBoundaries(unittest.TestCase):
         from event_resources import validate_resources,validate_scene_objects
         from map_catalog import MapCatalog,MapRecord,SceneRecord
         catalog=MapCatalog(
-            {'测试/营地':MapRecord('测试/营地',1)},
+            {'测试/营地':MapRecord('测试/营地',1,1)},
             {'测试/营地/主场景':SceneRecord('测试/营地/主场景','测试/营地',0,False)})
         definitions={'schema':4,'effect_frames':{'screen_overlay':{'first':63,'count':4},
                                                   'scene_sequence':{'first':76,'count':9},
@@ -145,7 +146,7 @@ class SharedOperationBoundaries(unittest.TestCase):
         documents={'decorations.json':definitions}
         source={'resources':{'scene_objects':{'last':'object-79'}},
                 'world':{'start':{'visible_objects':['object-79']}}}
-        validate_resources(source,documents,catalog=catalog)
+        validate_resources(source,documents)
         node=self.compile({**self.source('actors'),**source},
                           {'op':'scene_object','object':'last','visible':True})
         self.assertEqual(node['object'],'object-79');self.assertNotIn('value',node)
@@ -154,11 +155,11 @@ class SharedOperationBoundaries(unittest.TestCase):
         for reference in (0,True,{'group':0,'index':0},'missing'):
             draft=copy.deepcopy(source);draft['resources']['scene_objects']['last']=reference
             with self.subTest(reference=reference),self.assertRaises(ValueError):
-                validate_resources(draft,documents,catalog=catalog)
+                validate_resources(draft,documents)
         for visible in ([False],['missing'],['object-79','object-79']):
             draft=copy.deepcopy(source);draft['world']['start']['visible_objects']=visible
             with self.subTest(visible=visible),self.assertRaises(ValueError):
-                validate_resources(draft,documents,catalog=catalog)
+                validate_resources(draft,documents)
 
     def test_named_counter_conditions_reject_ambiguous_or_unknown_state(self):
         from event_operations import compile_condition

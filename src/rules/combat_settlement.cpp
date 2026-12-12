@@ -9,12 +9,7 @@ using namespace combat_arithmetic;
 constexpr unsigned recoveryLimit=33;
 void chargeRecovery(CharacterCombatData& character,uint64_t damage,const CombatCatalog& rules){
     if(character.recoveryMeter>=recoveryLimit)return;
-    const auto& thresholds=rules.recoveryLevels;
-    const auto band=std::find_if(thresholds.begin(),thresholds.end(),[&](unsigned limit){
-        return std::min<uint64_t>(character.level,thresholds.back())<=limit;
-    });
-    if(band==thresholds.end())throw std::runtime_error("Recovery level outside source table");
-    const unsigned divisor=rules.recoveryDivisors.at(size_t(band-thresholds.begin()));
+    const unsigned divisor = rules.recoveryDivisors.at(levelBandIndex(rules.recoveryLevels, character.level));
     if(!divisor || divisor > maxRecoveryDivisor) throw std::runtime_error("Recovery divisor outside supported range");
     const auto room=recoveryLimit-character.recoveryMeter;
     const auto fractional=(damage%divisor)*10+character.recoveryCarry;

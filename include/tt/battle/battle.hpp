@@ -59,7 +59,8 @@ struct BattleCommandOptions {
 };
 // The menu keeps one choice per participant for the duration of a battle.
 struct BattleMenuMemory {
-    uint8_t command = 0, skill = 0;
+    uint8_t command = 0;
+    uint32_t skill = 0;
     unsigned item = 0;
     InventoryEntryReference itemEntry;
     std::optional<unsigned> targetSlot;

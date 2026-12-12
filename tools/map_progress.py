@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 
 from character_packages import read_source
-from editable_assets import WORLD_PASSAGE_CELLS
+from editable_assets import WORLD_PASSAGE_CELLS, validate_scene_extent
 from map_catalog import load as load_map_catalog
 from story_schema import PASSAGES, fields, name, number, progress_trigger
 
@@ -24,8 +24,9 @@ def _load_scene_dimensions(source_root):
         overworld_map = catalog.map_id(doc["map"])
         base_record = catalog.scene(doc["base_scene"])
         base_name = f'{catalog.map_id(base_record.map_name):04X}_{base_record.visual:04X}'
-        base_scene = json.loads((scenes_dir / base_name / "scene.json").read_text(encoding="utf-8"))
-        dims[overworld_map] = (base_scene["width"], base_scene["height"])
+        base_file = scenes_dir / base_name / "scene.json"
+        base_scene = json.loads(base_file.read_text(encoding="utf-8"))
+        dims[overworld_map] = validate_scene_extent(base_scene["width"], base_scene["height"], base_file)
         for loc in doc["locations"]:
             if "tile" in loc:
                 overworld_locations[loc["name"]] = (loc["tile"]["x"], loc["tile"]["y"])
@@ -41,7 +42,7 @@ def _load_scene_dimensions(source_root):
         scene_file = scene / "scene.json"
         if scene_file.is_file():
             sc = json.loads(scene_file.read_text(encoding="utf-8"))
-            dims[map_id] = (sc["width"], sc["height"])
+            dims[map_id] = validate_scene_extent(sc["width"], sc["height"], scene_file)
     return dims, overworld_map, overworld_locations
 
 
@@ -126,7 +127,7 @@ def compile_map_progress(source_root, path, flags_document):
             if len(set(cells)) != len(cells):
                 raise ValueError(f"{location}: duplicate cell in one progress rule")
             if len(compiled_rules) + len(cells) > WORLD_PASSAGE_CELLS:
-                raise ValueError(f"{location}: map progress exceeds the compact cell workspace")
+                raise ValueError(f"{location}: map progress exceeds {WORLD_PASSAGE_CELLS} rules")
 
             condition = rule["when"]
             if type(condition) is not bool:

@@ -63,7 +63,10 @@ Economy::Economy(const Content& content){
     if(shops.at("schema")!=1)throw std::runtime_error("Invalid shops schema");
     shopShelves=shops.at("shops").get<decltype(shopShelves)>();
     for(const auto& row:data.at("recipes")){
-        CraftRecipe recipe;recipe.id=row.at("id");recipe.product=amount(row.at("product"));recipe.gold=row.at("gold");
+        CraftRecipe recipe;
+        recipe.id = row.at("id");
+        recipe.product = amount(row.at("product"));
+        recipe.gold = json_checks::bounded(row.at("gold"), UINT64_MAX);
         for(const auto& material:row.at("materials"))recipe.materials.push_back(amount(material));
         recipe.equippedMaterial=row.value("equipped_material",0u);
         if(recipe.equippedMaterial)equippedMaterials.insert(recipe.equippedMaterial);
@@ -71,8 +74,10 @@ Economy::Economy(const Content& content){
     }
     // Drops and first-win rewards belong to the enemy that yields them.
     const auto& enemies = resources.json("enemies.json");
+    std::set<unsigned> identities;
     for(const auto& enemy:enemies.at("enemies")){
-        const unsigned identity=enemy.at("id");
+        const auto identity = unsigned(json_checks::positive(enemy.at("id"), UINT16_MAX));
+        if(!identities.insert(identity).second) throw std::runtime_error("Duplicate enemy reward ID");
         for(const auto& entry:enemy.value("drops",Json::array()))
             drops[identity].push_back({amount(entry),entry.at("chance")});
         if(enemy.contains("first_win"))firstWinRewards.emplace(identity,amount(enemy.at("first_win")));
@@ -110,7 +115,7 @@ InventoryResult Economy::craftPair(unsigned first, unsigned second, Inventory& i
     if(!first||!second)return InventoryResult::InvalidItem;
     if(const auto* recipe=recipeForPair(first,second))return craft(recipe->id,inventory,gold,party);
     if(!inventory.quantity(first)||!inventory.quantity(second))return InventoryResult::MissingItems;
-    return inventory.transact({ { first, 1 }, { second, 1 } }, { forgeFailure }, 0, gold);
+    return inventory.transact({ { first, 1 }, { second, 1 } }, { forgeFailure }, {}, gold);
 }
 unsigned Economy::materialQuantity(unsigned item,const Inventory& inventory,const PartyRoster* party,unsigned other) const {
     unsigned count=inventory.quantity(item);
@@ -125,7 +130,8 @@ InventoryResult Economy::craft(const std::string& identity, Inventory& inventory
                                PartyRoster* party) const {
     const auto recipe=std::find_if(crafting.begin(),crafting.end(),[&](const auto& candidate){return candidate.id==identity;});
     if(recipe==crafting.end())return InventoryResult::InvalidItem;
-    if(!party)return inventory.transact(recipe->materials,{recipe->product},-int64_t(recipe->gold),gold);
+    if(!party)
+        return inventory.transact(recipe->materials, { recipe->product }, GoldTransfer::debit(recipe->gold), gold);
     auto candidate=inventory;auto cash=gold;
     std::map<unsigned,unsigned> materials;for(const auto& item:recipe->materials)materials[item.item]+=item.quantity;
     std::vector<ItemAmount> bagCosts;
@@ -140,7 +146,7 @@ InventoryResult Economy::craft(const std::string& identity, Inventory& inventory
             equippedCosts.push_back({item.first,remaining});
         }
     }
-    const auto result=candidate.transact(bagCosts,{recipe->product},-int64_t(recipe->gold),cash);
+    const auto result = candidate.transact(bagCosts, { recipe->product }, GoldTransfer::debit(recipe->gold), cash);
     if(result!=InventoryResult::Success){
         return result;
     }
@@ -200,7 +206,7 @@ std::vector<LootLine> LootProgress::claim(Inventory& inventory){
         for(const auto& entry:inventory.entries()){if(entry.empty())capacity+=99;else if(entry.item==item.item&&entry.quantity<99)capacity+=99-entry.quantity;}
         const auto count=std::min(capacity,item.quantity);
         if(count){
-            if(inventory.transact({},{{item.item,count}},0,transactionGold)!=InventoryResult::Success)
+            if(inventory.transact({}, { { item.item, count } }, {}, transactionGold) != InventoryResult::Success)
                 throw std::runtime_error("Pending loot cannot be delivered");
             receipt.push_back({{item.item,count},true});
         }
@@ -220,8 +226,10 @@ void LootProgress::restore(const Json& value,const Inventory& inventory){
     LootProgress candidate;
     candidate.random = uint32_t(value.contains("random") ? json_checks::bounded(value.at("random"), 0xffffffff) : 0);
     const auto firstWins = value.contains("first_wins") ? value.at("first_wins") : Json::array();
+    if(!firstWins.is_array() || firstWins.size() > UINT16_MAX)
+        throw std::runtime_error("Invalid first-win reward list");
     for(const auto& enemy : firstWins)
-        if(!candidate.firstWins.insert(unsigned(json_checks::bounded(enemy, 65535))).second)
+        if(!candidate.firstWins.insert(unsigned(json_checks::positive(enemy, UINT16_MAX))).second)
             throw std::runtime_error("Duplicate first-win reward record");
     const auto items = value.contains("pending") ? value.at("pending") : Json::array();
     if(!items.is_array()||items.size()>65536)throw std::runtime_error("Invalid pending loot list");
@@ -231,7 +239,8 @@ void LootProgress::restore(const Json& value,const Inventory& inventory){
         auto probe = inventory;
         probe.reset();
         GoldBalance gold = 0;
-        if(!item.item||!item.quantity||probe.transact({},{{item.item,1}},0,gold)!=InventoryResult::Success)
+        if(!item.item || !item.quantity ||
+           probe.transact({}, { { item.item, 1 } }, {}, gold) != InventoryResult::Success)
             throw std::runtime_error("Invalid pending loot item");
         candidate.defer(item);
     }

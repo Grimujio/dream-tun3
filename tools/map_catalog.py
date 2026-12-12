@@ -12,7 +12,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 CATALOG_PATH = 'scenes/maps.json'
-SCHEMA = 1
+SCHEMA = 2
+MAX_MAP_ID = (1 << 16) - 1
 
 
 def _name(value, location):
@@ -33,10 +34,7 @@ def _integer(value, location, maximum):
 class MapRecord:
     name: str
     id: int
-
-    @property
-    def region(self):
-        return self.id >> 8
+    region: int
 
 
 @dataclass(frozen=True)
@@ -45,6 +43,7 @@ class SceneRecord:
     map_name: str
     visual: int
     unused: bool
+    alias_of: str | None = None
 
 
 class MapCatalog:
@@ -52,9 +51,8 @@ class MapCatalog:
         self.maps = maps
         self.scenes = scenes
         self._maps_by_id = {record.id: record for record in maps.values()}
-        self._scenes_by_pair = {}
-        for record in scenes.values():
-            self._scenes_by_pair.setdefault((record.map_name, record.visual), []).append(record)
+        self._scenes_by_pair = {(record.map_name, record.visual): record
+                                for record in scenes.values() if record.alias_of is None}
 
     def map(self, name):
         try:
@@ -81,15 +79,35 @@ class MapCatalog:
         record = self.scene(name)
         return self.map_id(record.map_name), record.visual
 
+    def playable_scene(self, name):
+        record = self.scene(name)
+        if record.unused:
+            raise ValueError(f'Unused scene cannot be entered: {name!r}')
+        return record
+
+    def map_regions(self):
+        return {record.id: record.region for record in self.maps.values()}
+
+    def check_scene_keys(self, scene_keys, location):
+        expected = {f'{self.map_id(row.map_name):04X}_{row.visual:04X}': row.name
+                    for row in self.scenes.values() if not row.unused and row.alias_of is None}
+        missing = expected.keys() - scene_keys
+        if missing:
+            key = min(missing)
+            raise ValueError(f'{location}/scenes/{expected[key]}: missing compiled scene {key}')
+        extra = scene_keys - expected.keys()
+        if extra:
+            raise ValueError(f'{location}/scenes: compiled scene {min(extra)} has no active declaration')
+
     def scene_names(self, map_name):
         self.map(map_name)
         return [record.name for record in self.scenes.values() if record.map_name == map_name]
 
     def scene_name(self, map_name, visual):
-        names = self._scenes_by_pair.get((map_name, visual))
-        if not names:
+        record = self._scenes_by_pair.get((map_name, visual))
+        if record is None:
             raise ValueError(f'Unknown scene variant: {map_name!r} visual {visual}')
-        return names[0].name
+        return record.name
 
 
 def load(source_root):
@@ -121,28 +139,46 @@ def load_path(path):
     used_ids = set()
     for name, row in document['maps'].items():
         _name(name, f'{path}/maps')
-        if not isinstance(row, dict) or set(row) != {'id'}:
-            raise ValueError(f'{path}/maps/{name}: expected id')
-        identity = _integer(row['id'], f'{path}/maps/{name}/id', 65535)
+        if not isinstance(row, dict) or set(row) != {'id', 'region'}:
+            raise ValueError(f'{path}/maps/{name}: expected id and region')
+        identity = _integer(row['id'], f'{path}/maps/{name}/id', MAX_MAP_ID)
+        region = _integer(row['region'], f'{path}/maps/{name}/region', 255)
         if identity in used_ids:
             raise ValueError(f'{path}/maps/{name}: duplicate map identity {identity}')
         used_ids.add(identity)
-        maps[name] = MapRecord(name, identity)
+        maps[name] = MapRecord(name, identity, region)
 
     scenes = {}
+    aliases = {}
+    pairs = {}
     for name, row in document['scenes'].items():
         _name(name, f'{path}/scenes')
+        location = f'{path}/scenes/{name}'
+        if name in maps:
+            raise ValueError(f'{location}: name is both a map and a scene')
+        if isinstance(row, dict) and 'alias_of' in row:
+            if set(row) != {'alias_of', 'reason'} or not isinstance(row['reason'], str) or not row['reason'].strip():
+                raise ValueError(f'{location}: expected alias_of and a reason')
+            aliases[name] = _name(row['alias_of'], f'{location}/alias_of')
+            continue
         if not isinstance(row, dict) or set(row) - {'map', 'visual', 'unused'} or not {'map', 'visual'} <= set(row):
-            raise ValueError(f'{path}/scenes/{name}: expected map, visual and optional unused')
+            raise ValueError(f'{location}: expected map, visual and optional unused')
         map_name = row['map']
-        if map_name not in maps:
-            raise ValueError(f'{path}/scenes/{name}: unknown map {map_name!r}')
-        visual = _integer(row['visual'], f'{path}/scenes/{name}/visual', 65535)
+        if not isinstance(map_name, str) or map_name not in maps:
+            raise ValueError(f'{location}: unknown map {map_name!r}')
+        visual = _integer(row['visual'], f'{location}/visual', MAX_MAP_ID)
         unused = row.get('unused', False)
         if type(unused) is not bool:
-            raise ValueError(f'{path}/scenes/{name}/unused: expected a boolean')
-        if name in maps:
-            raise ValueError(f'{path}: {name!r} is both a map and a scene')
+            raise ValueError(f'{location}/unused: expected a boolean')
+        pair = map_name, visual
+        if pair in pairs:
+            raise ValueError(f'{location}: duplicate scene identity, declare an alias of {pairs[pair]!r}')
+        pairs[pair] = name
         scenes[name] = SceneRecord(name, map_name, visual, unused)
 
-    return MapCatalog(maps, scenes)
+    for name, primary in aliases.items():
+        if primary not in scenes or primary in aliases or scenes[primary].unused:
+            raise ValueError(f'{path}/scenes/{name}/alias_of: expected an active primary scene, got {primary!r}')
+        record = scenes[primary]
+        scenes[name] = SceneRecord(name, record.map_name, record.visual, False, primary)
+    return MapCatalog(maps, {name: scenes[name] for name in document['scenes']})

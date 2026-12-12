@@ -34,7 +34,7 @@ Campaign::Checkpoint campaignCheckpoint(const Json& value) {
     if(!value.at("state").is_object()) throw std::runtime_error("Campaign state table mismatch");
     Campaign::Checkpoint result;
     for(const auto& entry : value.at("state").items())
-        result.variables.emplace(entry.key(), unsigned(bounded(entry.value(), 65535)));
+        result.variables.emplace(entry.key(), json_checks::bounded(entry.value(), UINT64_MAX));
     if(value.contains("consumed")) {
         if(!value.at("consumed").is_array()) throw std::runtime_error("Invalid campaign trigger checkpoint");
         for(const auto& row : value.at("consumed")) result.consumedTriggers.insert(row.get<std::string>());
@@ -129,9 +129,9 @@ void WorldSession::saveFile(const fs::path& file) const {
 void WorldSession::restoreCheckpoint(const Json& checkpoint) {
     json_checks::requiredFields(checkpoint, { "format", "party", "scene", "inventory", "field", "campaign", "loot" });
     if(checkpoint.at("format") != "tunshi.world") throw std::runtime_error("Unsupported world checkpoint format");
-    const auto version =
-        checkpoint.contains("version") ? bounded(checkpoint.at("version"), worldSaveVersion) : oldestWorldSaveVersion;
-    if(version < oldestWorldSaveVersion) throw std::runtime_error("Unsupported world checkpoint version");
+    if(!checkpoint.contains("version") || !checkpoint.at("version").is_number_integer() ||
+       checkpoint.at("version") != worldSaveVersion)
+        throw std::runtime_error("Unsupported world checkpoint version");
     playthroughValue =
         unsigned(checkpoint.contains("playthrough") ? json_checks::positive(checkpoint.at("playthrough"), 5) : 1);
     // The bundle label is provenance, not a save compatibility gate.
@@ -176,8 +176,8 @@ void WorldSession::restoreField(const Json& value) {
     const auto optionalNumber = [&](const char* key, uint64_t high, uint64_t fallback) {
         return value.contains(key) ? bounded(value.at(key), high) : fallback;
     };
-    mapId = uint16_t(number("map", 65535));
-    visualId = uint16_t(number("visual", 65535));
+    mapId = uint16_t(number("map", std::numeric_limits<uint16_t>::max()));
+    visualId = uint16_t(number("visual", std::numeric_limits<uint16_t>::max()));
     scene = loadScene(mapId, visualId, SceneLookup::SavedReference);
     const auto& authoredNpcs = story.npcActors(mapId);
     auto savedActors = instances.snapshot();
@@ -240,7 +240,7 @@ void WorldSession::restoreField(const Json& value) {
             if(roster.snapshot().formation[seat]) presentedPartyRoles.insert(formationRole(seat));
     }
     if(value.contains("remembered_formation"))
-        numbers(value.at("remembered_formation"), rememberedFormation, 255);
+        numbers(value.at("remembered_formation"), rememberedFormation, UINT32_MAX);
     else
         rememberedFormation.assign(roster.formationCapacity(), 0);
     for(const auto id : rememberedFormation)

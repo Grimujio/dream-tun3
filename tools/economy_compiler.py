@@ -1,8 +1,8 @@
 """Validate and compile unified items, shops and crafting recipes."""
 import copy
 import json
-from resource_pack import fingerprint
 from unicode_font import register
+from glyph_text import panel_glyphs
 
 
 LABELS = {
@@ -46,14 +46,12 @@ def validate_use(use, skills, location):
         allowed = {'kind', 'hp', 'mp', 'full_hp', 'full_mp', 'all_targets', 'battle'}
         if not set(use).issubset(allowed) or not isinstance(use.get('all_targets'), bool) or not isinstance(use.get('battle'), bool):
             raise ValueError(f'{location}: invalid restore use fields')
-        hp = integer(use.get('hp', 0), 0, 65535, f'{location}/hp')
-        mp = integer(use.get('mp', 0), 0, 65535, f'{location}/mp')
+        hp = integer(use.get('hp', 0), 0, 0xFFFF_FFFF, f'{location}/hp')
+        mp = integer(use.get('mp', 0), 0, 0xFFFF_FFFF, f'{location}/mp')
         full_hp = use.get('full_hp', False)
         full_mp = use.get('full_mp', False)
         if not isinstance(full_hp, bool) or not isinstance(full_mp, bool):
             raise ValueError(f'{location}: full_hp and full_mp must be booleans')
-        if hp == 999 or mp == 999:
-            raise ValueError(f'{location}: 999 is not a restoration amount, use full_hp or full_mp')
         if (full_hp and hp) or (full_mp and mp):
             raise ValueError(f'{location}: amount and full restore are mutually exclusive for the same resource')
         if not hp and not mp and not full_hp and not full_mp:
@@ -62,14 +60,14 @@ def validate_use(use, skills, location):
         allowed = {'kind', 'max_hp', 'max_mp'}
         if not set(use).issubset(allowed):
             raise ValueError(f'{location}: invalid increase_maximum use fields')
-        max_hp = integer(use.get('max_hp', 0), 0, 65535, f'{location}/max_hp')
-        max_mp = integer(use.get('max_mp', 0), 0, 65535, f'{location}/max_mp')
+        max_hp = integer(use.get('max_hp', 0), 0, 0xFFFF_FFFF_FFFF_FFFF, f'{location}/max_hp')
+        max_mp = integer(use.get('max_mp', 0), 0, 0xFFFF_FFFF_FFFF_FFFF, f'{location}/max_mp')
         if not max_hp and not max_mp:
             raise ValueError(f'{location}: increase_maximum item needs max_hp or max_mp')
     elif kind in ('skill', 'revive_full'):
         if set(use) != {'kind', 'skill'}:
             raise ValueError(f'{location}: invalid skill use fields')
-        skill = integer(use['skill'], 1, 255, f'{location}/skill')
+        skill = integer(use['skill'], 1, 0xFFFF_FFFF, f'{location}/skill')
         if skill not in skills:
             raise ValueError(f'{location}/skill: unknown skill {skill}')
     else:
@@ -98,16 +96,10 @@ def compile_items(source, skills_doc, font):
             raise ValueError(f'{location}/type: unknown item type {item_type!r}')
         name = entry.get('name')
         description = entry.get('description')
-        if not isinstance(name, str) or len(name) > 4:
-            raise ValueError(f'{location}/name: expected string of at most 4 characters')
-        if not isinstance(description, str):
-            raise ValueError(f'{location}/description: expected string')
-        if any(ch in description for ch in '\r\n\t') or sum(8 if ord(ch) < 128 else 16 for ch in description) > 232:
-            raise ValueError(f'{location}/description: exceeds one line (232 pixels)')
-        integer(entry.get('price'), 0, 9999999, f'{location}/price')
+        integer(entry.get('price'), 0, 0xFFFF_FFFF_FFFF_FFFF, f'{location}/price')
         sell_price = entry.get('sell_price')
         if sell_price is not None:
-            integer(sell_price, 0, 9999999, f'{location}/sell_price')
+            integer(sell_price, 0, 0xFFFF_FFFF_FFFF_FFFF, f'{location}/sell_price')
 
         row = copy.deepcopy(entry)
         if item_type in CONSUMABLE_TYPES:
@@ -126,12 +118,12 @@ def compile_items(source, skills_doc, font):
                 allowed.add('max_hp')
             if not required.issubset(entry) or not set(entry).issubset(allowed):
                 raise ValueError(f'{location}: invalid equipment fields')
-            integer(entry['attack'], 0, 65535, f'{location}/attack')
-            integer(entry['defense'], 0, 65535, f'{location}/defense')
+            integer(entry['attack'], 0, 0xFFFF_FFFF, f'{location}/attack')
+            integer(entry['defense'], 0, 0xFFFF_FFFF, f'{location}/defense')
             if 'max_hp' in entry:
-                integer(entry['max_hp'], 0, 65535, f'{location}/max_hp')
-            integer(entry['intelligence'], -128, 127, f'{location}/intelligence')
-            integer(entry['speed'], -128, 255, f'{location}/speed')
+                integer(entry['max_hp'], 0, 0xFFFF_FFFF_FFFF_FFFF, f'{location}/max_hp')
+            integer(entry['intelligence'], -(1 << 31), (1 << 31) - 1, f'{location}/intelligence')
+            integer(entry['speed'], -(1 << 31), (1 << 31) - 1, f'{location}/speed')
             hit_rate = integer(entry['hit_rate'], 0, 100, f'{location}/hit_rate')
             critical_rate = integer(entry['critical_rate'], 0, 100, f'{location}/critical_rate')
             if item_type in WEAPON_TYPES:
@@ -151,9 +143,8 @@ def compile_items(source, skills_doc, font):
                 if 'inherited_horse' in passive:
                     integer(passive['inherited_horse'], 1, 65535, f'{location}/passive/inherited_horse')
 
-        padded_name = name.ljust(4, '　')
-        row['name_glyphs'] = [register(ch, font['glyphs'], f'{location}/name') for ch in padded_name]
-        row['description_glyphs'] = [register(ch, font['glyphs'], f'{location}/description') for ch in description]
+        row['name_glyphs'] = panel_glyphs(name, font['glyphs'], f'{location}/name', minimum=4)
+        row['description_glyphs'] = panel_glyphs(description, font['glyphs'], f'{location}/description', allow_lines=True)
         by_id[identity] = row
         compiled.append(row)
 
@@ -188,35 +179,6 @@ def compile_shops(source, items_by_id):
     return raw
 
 
-def validate_treasure_slots(source, objects):
-    # Save files store bits in inventory order. Pin the published prefix separately
-    # so reordering both editable lists cannot silently reassign existing saves.
-    path = source / 'economy/treasure_slots.json'
-    table = json.loads(path.read_bytes())
-    if (not isinstance(table, dict) or set(table) != {'schema', 'slots'}
-            or type(table['schema']) is not int or table['schema'] != 1 or not isinstance(table['slots'], list)):
-        raise ValueError('treasure_slots.json: invalid schema')
-    slots = table['slots']
-    published_count = 232
-    published_hash = 'e3d10bf4e2e20962818c85c2b391c967d31b39fc0d86948670ef95a7b2ac2cea'
-    if fingerprint(slots[:published_count]) != published_hash:
-        raise ValueError('treasure_slots.json: published treasure slots changed, save migration required')
-    if len(slots) != len(objects):
-        raise ValueError('inventory.json: treasure count differs from treasure_slots.json, register additions at the end')
-    # Inventory::restore requires the exact word count until the save migration.
-    if (len(slots) + 31) // 32 != (published_count + 31) // 32:
-        raise ValueError('treasure_slots.json: changing the collection word count requires save migration')
-    positions = set()
-    for index, (slot, obj) in enumerate(zip(slots, objects)):
-        expected = {'slot': index, 'id': obj['id'], 'map': obj['map'], 'cell': obj['cell']}
-        if slot != expected or any(type(slot[key]) is not int for key in ('slot', 'map', 'cell')):
-            raise ValueError(f'inventory.json: treasure slot {index} does not match treasure_slots.json')
-        position = obj['map'], obj['cell']
-        if position in positions:
-            raise ValueError(f'inventory.json: duplicate treasure position at slot {index}')
-        positions.add(position)
-
-
 def compile_economy(source, files):
     path = source / 'economy' / 'economy.json'
     data = json.loads(path.read_text(encoding='utf-8'))
@@ -234,7 +196,7 @@ def compile_economy(source, files):
     # A treasure is a map cell with one collection flag and the reward it grants.
     from event_rewards import encode_reward
     learnable = {row['id'] for row in skills_doc['skills'] if row.get('learnable')}
-    flags = set()
+    flags, positions = set(), set()
     for index, treasure in enumerate(inventory['treasures']['objects']):
         at = f'inventory.json/treasures/objects/{index}'
         if not isinstance(treasure, dict) or not {'map', 'cell', 'id', 'reward'} <= set(treasure) <= {'map', 'cell', 'x', 'y', 'id', 'reward'}:
@@ -245,6 +207,10 @@ def compile_economy(source, files):
         if not isinstance(identity, str) or not identity or len(identity) > 100 or identity in flags:
             raise ValueError(f'{at}/id: invalid or duplicate treasure identity')
         flags.add(identity)
+        position = treasure['map'], treasure['cell']
+        if position in positions:
+            raise ValueError(f'{at}: duplicate treasure position')
+        positions.add(position)
         if ('x' in treasure) != ('y' in treasure):
             raise ValueError(f'{at}: a treasure position needs both x and y')
         for axis in ('x', 'y'):
@@ -256,7 +222,6 @@ def compile_economy(source, files):
             raise ValueError(f'{at}/reward: unknown item')
         if encoded['kind'] == 'tactic' and encoded['id'] not in learnable:
             raise ValueError(f'{at}/reward: unknown or non-learnable tactic')
-    validate_treasure_slots(source, inventory['treasures']['objects'])
     inventory['schema'] = 6
 
     def amount(row, location):
@@ -281,7 +246,7 @@ def compile_economy(source, files):
             raise ValueError('Invalid or duplicate recipe ID')
         ids.add(identity)
         amount(recipe['product'], identity + '/product')
-        integer(recipe['gold'], 0, 9999999, identity + '/gold')
+        integer(recipe['gold'], 0, 0xFFFF_FFFF_FFFF_FFFF, identity + '/gold')
         if not isinstance(recipe['materials'], list) or len(recipe['materials']) != 2:
             raise ValueError(identity + ': V4 requires exactly two materials')
         for row in recipe['materials']:

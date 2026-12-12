@@ -162,10 +162,10 @@ const std::vector<unsigned>& WorldSession::merchantStock(const std::string& shel
     return economy.shopShelf(shelfId);
 }
 
-std::optional<unsigned> WorldSession::merchantPrice(unsigned item,bool selling) const {
+std::optional<GoldBalance> WorldSession::merchantPrice(unsigned item, bool selling) const {
     const auto* definition=inventory.itemDefinition(item);
     if(!definition)return {};
-    return selling?definition->sellPrice:std::optional<unsigned>(definition->price);
+    return selling ? definition->sellPrice : std::optional<GoldBalance>(definition->price);
 }
 
 unsigned WorldSession::merchantPurchaseCapacity(unsigned item,bool checkFunds) const {

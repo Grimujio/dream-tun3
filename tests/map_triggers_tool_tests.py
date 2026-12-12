@@ -28,9 +28,9 @@ class MapTriggerTests(unittest.TestCase):
         self.events = {"nodes": {"door": {"op": "end"}}, "entries": {}}
         self.progress = {"schema": 3, "maps": {}}
         self.catalog = MapCatalog(
-            {"测试/主城": MapRecord("测试/主城", 0x7000),
-             "测试/副城": MapRecord("测试/副城", 0x7001),
-             "测试/空城": MapRecord("测试/空城", 0x7002)},
+            {"测试/主城": MapRecord("测试/主城", 0x7000, 0x70),
+             "测试/副城": MapRecord("测试/副城", 0x7001, 0x70),
+             "测试/空城": MapRecord("测试/空城", 0x7002, 0x70)},
             {"测试/主城/场景一": SceneRecord("测试/主城/场景一", "测试/主城", 0x0300, False),
              "测试/主城/场景二": SceneRecord("测试/主城/场景二", "测试/主城", 0x0301, False),
              "测试/副城/场景一": SceneRecord("测试/副城/场景一", "测试/副城", 0x0307, False)})
@@ -62,6 +62,20 @@ class MapTriggerTests(unittest.TestCase):
             "测试/主城": [{"on": "bump", "at": [4, 1], "target": "door"}]}}
         with self.assertRaisesRegex(ValueError, "Story number outside supported range"):
             compile_map_triggers(self.files, self.events, self.progress, invalid,
+                                 catalog=self.catalog)
+
+    def test_final_cell_on_wide_and_tall_maps(self):
+        target = {"on": "step", "target": "door"}
+        for width, height in ((128, 64), (128, 65), (256, 16), (2048, 8)):
+            files = scene(0x7000, 0x0300, width, height)
+            declarations = {"schema": 2, "scenes": {"测试/主城/场景一": [
+                {**target, "at": [width - 1, height - 1]}]}}
+            with self.subTest(width=width, height=height):
+                compiled = compile_map_triggers(files, self.events, self.progress, declarations,
+                                                catalog=self.catalog)
+                self.assertEqual(compiled["scenes"]["7000_0300"], {str(width * height - 1): target})
+        with self.assertRaisesRegex(ValueError, "16384-cell map budget"):
+            compile_map_triggers(scene(0x7000, 0x0300, 145, 113), self.events, self.progress, declarations,
                                  catalog=self.catalog)
 
 

@@ -435,28 +435,49 @@ int main(int argc,char** argv){try{
         check(closed != reset.end() && !closed->collected, "Next-cycle carry kept the collected state");
         check(carry.quantity(1) == 1, "Next-cycle carry lost the bag");
     }
-    check(inventory.transact({{1,1},{1,2}},{{2,100}},-25,gold)==R::Success,"Batch transaction failed");
+    check(inventory.transact({ { 1, 1 }, { 1, 2 } }, { { 2, 100 } }, tt::GoldTransfer::debit(25), gold) == R::Success,
+          "Batch transaction failed");
     check(inventory.quantity(1)==0&&inventory.quantity(2)==100&&gold==75,"Batch totals or price incorrect");
-    unchanged([&]{return inventory.transact({{2,101}},{{3,1}},0,gold);},R::MissingItems);
-    unchanged([&]{return inventory.transact({},{{3,1}},-76,gold);},R::InsufficientGold);
-    unchanged([&]{return inventory.transact({},{{0,1}},0,gold);},R::InvalidItem);
-    unchanged([&]{return inventory.transact({},{{1,0}},0,gold);},R::InvalidQuantity);
-    unchanged([&]{return inventory.transact({},{{1,std::numeric_limits<unsigned>::max()},{1,2}},0,gold);},R::InvalidQuantity);
-    unchanged([&] { return inventory.transact({}, { { 1, 1 } }, INT64_MIN, gold); }, R::InsufficientGold);
-    check(inventory.transact({}, {}, INT64_MAX, gold) == R::Success && gold == uint64_t(INT64_MAX) + 75,
+    unchanged([&] { return inventory.transact({ { 2, 101 } }, { { 3, 1 } }, {}, gold); }, R::MissingItems);
+    unchanged([&] { return inventory.transact({}, { { 3, 1 } }, tt::GoldTransfer::debit(76), gold); },
+              R::InsufficientGold);
+    unchanged([&] { return inventory.transact({}, { { 0, 1 } }, {}, gold); }, R::InvalidItem);
+    unchanged([&] { return inventory.transact({}, { { 1, 0 } }, {}, gold); }, R::InvalidQuantity);
+    unchanged(
+        [&] { return inventory.transact({}, { { 1, std::numeric_limits<unsigned>::max() }, { 1, 2 } }, {}, gold); },
+        R::InvalidQuantity);
+    unchanged(
+        [&] { return inventory.transact({}, { { 1, 1 } }, tt::GoldTransfer::debit(uint64_t(INT64_MAX) + 1), gold); },
+        R::InsufficientGold);
+    check(inventory.transact({}, {}, tt::GoldTransfer::credit(INT64_MAX), gold) == R::Success &&
+              gold == uint64_t(INT64_MAX) + 75,
           "Large transaction credit crossed the signed boundary incorrectly");
-    unchanged([&] { return inventory.transact({}, { { 1, 1 } }, INT64_MAX, gold); }, R::GoldLimit);
-    check(inventory.transact({}, {}, INT64_MIN, gold) == R::Success && gold == 74,
-          "Largest transaction debit was not exact");
+    unchanged([&] { return inventory.transact({}, { { 1, 1 } }, tt::GoldTransfer::credit(INT64_MAX), gold); },
+              R::GoldLimit);
+    check(inventory.transact({}, {}, tt::GoldTransfer::debit(uint64_t(INT64_MAX) + 1), gold) == R::Success &&
+              gold == 74,
+          "Debit above the signed range was not exact");
+    check(tt::tradeTotal(UINT64_MAX, 1) == UINT64_MAX && !tt::tradeTotal(UINT64_MAX, 2) &&
+              tt::tradeTotal(UINT64_MAX / 3, 3) == UINT64_MAX && tt::tradeTotal(0, 99) == 0,
+          "Batch trade total wrapped");
+    check(inventory.transact({}, {}, tt::GoldTransfer::debit(74), gold) == R::Success && gold == 0,
+          "Could not clear test balance");
+    check(inventory.transact({}, {}, tt::GoldTransfer::credit(UINT64_MAX), gold) == R::Success && gold == UINT64_MAX,
+          "Full-width credit failed");
+    unchanged([&] { return inventory.transact({}, { { 1, 1 } }, tt::GoldTransfer::credit(1), gold); }, R::GoldLimit);
+    check(inventory.transact({}, {}, tt::GoldTransfer::debit(UINT64_MAX), gold) == R::Success && gold == 0,
+          "Full-width debit failed");
     fillInventorySlots(inventory,1,99);
-    unchanged([&]{return inventory.transact({},{{2,1}},0,gold);},R::Full);
-    check(inventory.transact({{1,99}},{{2,99}},0,gold)==R::Success,"Consumed materials did not free space");
-    check(inventory.transact({{2,99}},{{2,99}},0,gold)==R::Success,"Same input/product identity failed");
+    unchanged([&] { return inventory.transact({}, { { 2, 1 } }, {}, gold); }, R::Full);
+    check(inventory.transact({ { 1, 99 } }, { { 2, 99 } }, {}, gold) == R::Success,
+          "Consumed materials did not free space");
+    check(inventory.transact({ { 2, 99 } }, { { 2, 99 } }, {}, gold) == R::Success,
+          "Same input/product identity failed");
     // Isolated extended item definition checks full identity preservation.
     installInventorySlots(inventory,{{253,{410,2}},{125,{257,7}}});
     const auto before=inventory.snapshot();
     const auto a=inventory.reserve(253),b=inventory.reserve(253);check(a&&b,"Inventory reservation failed");
-    unchanged([&]{return inventory.transact({},{{1,1}},0,gold);},R::Reserved);
+    unchanged([&] { return inventory.transact({}, { { 1, 1 } }, {}, gold); }, R::Reserved);
     check(!inventory.sort()&&inventory.removeForSale(inventory.referenceAt(253),1)==R::Reserved,"Reserved inventory was tradable");
     inventory.release(*a);inventory.release(*b);check(inventory.snapshot()==before,"Extended item refund corrupted identity");
     rejects([&]{inventory.release(*a);});

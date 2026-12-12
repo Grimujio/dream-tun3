@@ -255,13 +255,13 @@ void FieldEncounters::consumeContact(){
     contactedActor.reset();
     contact=false;
 }
-std::vector<std::array<int,4>> FieldEncounters::drawCommands(uint16_t cameraX,uint16_t cameraY) const {
+std::vector<std::array<int, 4>> FieldEncounters::drawCommands(int cameraX, int cameraY) const {
     std::vector<std::array<int,4>> result;
     for(const auto& actor:actors){
         if(!actor.active)continue;
-        const int x = actor.x - int(cameraX), y = actor.y - int(cameraY);
+        const int64_t x = int64_t(actor.x) - cameraX, y = int64_t(actor.y) - cameraY;
         if(x>320||x<-32||y>240||y<-32)continue;
-        result.push_back({ x, y, int(pose(animationFrame, actor)), int(actor.bank) });
+        result.push_back({ int(x), int(y), int(pose(animationFrame, actor)), int(actor.bank) });
     }
     return result;
 }

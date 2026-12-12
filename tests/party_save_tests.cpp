@@ -54,7 +54,11 @@ int main(int argc,char** argv){
         record["recovery_carry"] = 0;
         record["extra"] = true;
         check(record.get<tt::Character>().id == 1, "Unknown character record field was rejected");
-        record.erase("extra");record["id"]=256;rejects([&]{record.get<tt::Character>();});
+        record.erase("extra");
+        record["id"] = 256;
+        check(record.get<tt::Character>().id == 256, "Extended character identity was truncated");
+        record["id"] = uint64_t(1) << 32;
+        rejects([&] { record.get<tt::Character>(); });
 
         const auto directory=tt::fs::absolute(tt::fs::u8path(argv[2]));
         tt::fs::create_directories(directory);

@@ -29,8 +29,6 @@ def compile_project(root,files,documents,mainline,modules=(),npc_scenes=None,npc
         for bfile in ('buildings/prototypes.json', 'buildings/visuals.json', 'buildings/instances.json'):
             if (root / bfile).is_file():
                 inputs[bfile] = read_source(root, bfile)
-        if (root / 'story/chapters/world.json').is_file():
-            inputs['story/chapters/world.json'] = read_source(root, 'story/chapters/world.json')
         manifest['chapters']=['story/chapters/fixture-mainline.json']
         inputs[manifest['chapters'][0]]={'schema':2,'chapter':'fixture-mainline',**copy.deepcopy(mainline)}
         for index, module in enumerate(modules):

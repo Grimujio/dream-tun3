@@ -2,12 +2,13 @@
 import copy
 import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from resource_build import validate_content_contracts
-from combat_compiler import validate_enemies, validate_rules
+from combat_compiler import compile_skills, validate_enemies, validate_rules, validate_status_frame_references
 
 
 class ContentContractTests(unittest.TestCase):
@@ -28,7 +29,8 @@ class ContentContractTests(unittest.TestCase):
             'npc_scenes.json': {'schema': 3, 'maps': {'0': {'actors': [
                 {'facing': 'north', 'position': [0, 0]}]}}},
             'events.json': {'nodes': {}, 'map_music': {}},
-            'encounters.json': {'encounters': [{'music': 2, 'formations': [
+            'battle_art.json': {'backgrounds': {'0': {'palette': [0] * 16}}},
+            'encounters.json': {'schema': 2, 'encounters': [{'id': 0, 'music': 2, 'formations': [
                 {'members': [{'enemy': 1, 'x': -4, 'y': 8}]}]}], 'map_encounters': {'0': 0}},
             'enemies.json': {'enemies': [{'id': 1}]},
         }
@@ -38,6 +40,21 @@ class ContentContractTests(unittest.TestCase):
 
     def test_current_shapes_pass(self):
         self.validate(self.documents())
+
+    def test_numbered_encounter_requires_its_explicit_background(self):
+        documents = self.documents()
+        encounters = documents['encounters.json']
+        encounters['encounters'][0]['id'] = 256
+        encounters['map_encounters']['0'] = 256
+        backgrounds = documents['battle_art.json']['backgrounds']
+        backgrounds['256'] = backgrounds.pop('0')
+        self.validate(documents)
+        backgrounds['0'] = backgrounds.pop('256')
+        with self.assertRaisesRegex(ValueError, '/256: missing battle background'):
+            self.validate(documents)
+        documents['battle_art.json']['backgrounds'] = [{'palette': [0] * 16}]
+        with self.assertRaisesRegex(ValueError, 'expected encounter ID keys'):
+            self.validate(documents)
 
     def test_recovery_divisor_accepts_full_range_and_rejects_overflow(self):
         root = Path(__file__).resolve().parents[1]
@@ -108,6 +125,39 @@ class ContentContractTests(unittest.TestCase):
         del enemy['effect_band']
         with self.assertRaisesRegex(ValueError, 'effect_band'):
             validate_enemies(documents, {})
+
+    def test_skill_amounts_poison_and_status_references_have_separate_bounds(self):
+        root = Path(__file__).resolve().parents[1] / 'editable_assets'
+        authored = json.loads((root / 'skills/skills.json').read_bytes())
+        skill = next(row for row in authored['skills'] if row['id'] == 1)
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory)
+            (source / 'skills').mkdir()
+            path = source / 'skills/skills.json'
+            for cost, potency in ((0, 65535), (65536, 65536), (0xFFFF_FFFF, 0xFFFF_FFFF), (1 << 32, 1), (1, 1 << 32)):
+                edited = {**skill, 'mp_cost': cost, 'power': potency}
+                path.write_text(json.dumps({'schema': 1, 'skills': [edited]}, ensure_ascii=False), encoding='utf-8')
+                documents = {'font_glyphs.json': {'glyphs': {}}}
+                with self.subTest(cost=cost, potency=potency):
+                    if max(cost, potency) > 0xFFFF_FFFF:
+                        with self.assertRaisesRegex(ValueError, r'/mp_cost|/power'):
+                            compile_skills(source, documents)
+                    else:
+                        compile_skills(source, documents)
+                        compiled = documents['skills.json']['skills'][0]
+                        self.assertEqual((compiled['mp_cost'], compiled['power']), (cost, potency))
+        rules = json.loads((root / 'combat/rules.json').read_bytes())
+        art = json.loads((root / 'documents/json/battle_art.json').read_bytes())
+        rules['poison_damage'] = {'minimum': 65536, 'maximum': 0xFFFF_FFFF}
+        rules['status_frames']['poison'] = 65536
+        validate_rules(rules)
+        with self.assertRaisesRegex(ValueError, r'poison: unknown status animation'):
+            validate_status_frame_references(rules, art)
+        art['presentation']['status_animations'].append({'frames': [[65536, 1]]})
+        validate_status_frame_references(rules, art)
+        rules['poison_damage']['maximum'] = 1 << 32
+        with self.assertRaisesRegex(ValueError, 'poison_damage/maximum'):
+            validate_rules(rules)
 
     def test_scene_cells_must_stay_inside_every_consumer(self):
         documents = self.documents()

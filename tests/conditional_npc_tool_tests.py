@@ -15,7 +15,7 @@ class ConditionalNpcSourceTests(unittest.TestCase):
         for _ in range(10):deep={'not':deep}
         invalid=[0,[],{},'missing','cycle',{'owned':'missing'},{'active':8},
                  {'in_party':None},{'state':{'name':'missing','equals':0}},
-                 {'state':{'name':'gate','equals':65536}},
+                 {'state':{'name':'gate','equals':1 << 64}},
                  {'state':{'name':'gate','equals':True}},
                  {'item':{'name':'missing','at_least':1}},
                  {'item':{'name':'medicine','at_least':0}},

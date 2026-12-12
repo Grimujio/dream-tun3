@@ -25,6 +25,7 @@ struct BattleHudEnemy {
 };
 // The read-only battle HUD: what the interface draws, with no battle state behind it.
 struct BattleHudPresentation {
+    unsigned frame = 0; // Presentation clock for paged labels.
     std::vector<BattleHudAlly> allies;
     std::vector<BattleHudEnemy> enemies;
     BattleMenuPresentation menu;

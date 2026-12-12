@@ -1,4 +1,5 @@
 #include "tt/scene/camera.hpp"
+#include "tt/scene/motion.hpp"
 #include "tt/core/validated_json.hpp"
 #include <algorithm>
 #include <array>
@@ -42,7 +43,7 @@ void SceneCamera::reset(int x,int y){
     validatePixels(x,y);pixelX=x;pixelY=y;verticalOrigin=y;scroll.reset();pan.reset();
 }
 void SceneCamera::setSpeed(unsigned value){
-    if(value!=0&&value!=1&&value!=2&&value!=4)throw std::runtime_error("Invalid camera speed");
+    if(value > maximumSceneMotionSpeed) throw std::runtime_error("Invalid camera speed");
     pace=value;
 }
 void SceneCamera::beginScroll(CameraDirection directionValue){
@@ -83,7 +84,7 @@ void SceneCamera::restore(const Json& state){
     json_checks::fields(state,{"x","y","vertical_origin","speed","scroll","pan"});SceneCamera candidate;
     candidate.pixelX=coordinate(state.at("x"),1048576);candidate.pixelY=coordinate(state.at("y"),1048576);
     candidate.verticalOrigin=coordinate(state.at("vertical_origin"),1048576);
-    candidate.setSpeed(unsigned(json_checks::bounded(state.at("speed"),4)));
+    candidate.setSpeed(unsigned(json_checks::bounded(state.at("speed"), maximumSceneMotionSpeed)));
     const auto& motion=state.at("scroll");
     if(!motion.is_null())candidate.scroll=direction(motion);
     if(candidate.scroll){const auto [dx,dy]=delta(*candidate.scroll);const int remaining=int(candidate.remainingPixels());validatePixels(candidate.pixelX+dx*remaining,candidate.pixelY+dy*remaining);}

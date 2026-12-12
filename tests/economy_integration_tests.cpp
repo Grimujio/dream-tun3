@@ -251,18 +251,277 @@ struct EconomyFixture {
         auto inputs=recipe.materials;
         if(mounted)inputs.erase(std::remove_if(inputs.begin(),inputs.end(),[](const auto& item){return item.item==351;}),inputs.end());
         auto cash=gold(*world);
-        check(stock.transact({},inputs,0,cash)==InventoryResult::Success,"Cannot prepare UI materials");
+        check(stock.transact({}, inputs, {}, cash) == InventoryResult::Success, "Cannot prepare UI materials");
         world=changeStock(content,*world,stock);
         selectRecipe(*world,recipe);
     }
 };
+
+void explicitEncounterRewards(const Content& production, const tt::fs::path& output) {
+    const ResourceBundle source(production);
+    auto enemies = source.json("enemies.json");
+    auto encounters = source.json("encounters.json");
+    auto events = source.json("events.json");
+    auto art = source.json("battle_art.json");
+    const auto backgroundFile = art.at("background_sprites").get<std::string>();
+    auto backgrounds = source.json(backgroundFile);
+    auto interface = source.json("interface.json");
+    auto ngplus = source.json("ngplus.json");
+    const auto& definitions = enemies.at("enemies");
+    const auto definition =
+        std::find_if(definitions.begin(), definitions.end(), [](const auto& row) { return row.at("id") == 1; });
+    check(definition != definitions.end(), "Identity fixture needs the enemy with ID 1");
+    const auto baseEnemy = *definition;
+    const auto baseArt = art.at("enemies").at("1");
+    const auto baseBackground = art.at("backgrounds").at("1");
+    const auto baseBackgroundFrame = backgrounds.at("frames").at("1");
+    const auto baseName = interface.at("battle").at("enemy_names").at("1");
+    const auto opened = test::stableNewGameCheckpoint(production);
+    const auto startingMap = std::to_string(opened.at("field").at("map").get<unsigned>());
+    const auto baseOverrides = ngplus.at("enemies");
+    for(const auto id : { 256u, 255u }) {
+        auto enemy = baseEnemy;
+        enemy["id"] = id;
+        enemy["hp"] = 1;
+        enemy["drops"] = Json::array({ { { "item", id == 255 ? 177 : 179 }, { "quantity", 1 }, { "chance", 10000 } } });
+        enemy["first_win"] = { { "item", id == 255 ? 2 : 1 }, { "quantity", 1 } };
+        enemies["enemies"].push_back(enemy);
+        const auto key = std::to_string(id);
+        art["enemies"][key] = baseArt;
+        art["backgrounds"][key] = baseBackground;
+        backgrounds["frames"][key] = baseBackgroundFrame;
+        interface["battle"]["enemy_names"][key] = baseName;
+        for(auto row : baseOverrides) {
+            if(row.at("id") != 1) continue;
+            row["id"] = id;
+            row["hp"] = 1;
+            ngplus["enemies"].push_back(std::move(row));
+        }
+        auto members = Json::array({ { { "enemy", id }, { "x", 0 }, { "y", 16 } } });
+        auto formations = Json::array({ { { "choice", 0 }, { "members", std::move(members) } } });
+        encounters["encounters"].push_back({ { "id", id },
+                                             { "music", 6 },
+                                             { "can_escape", false },
+                                             { "allow_defeat", false },
+                                             { "choice_count", 0 },
+                                             { "formations", std::move(formations) } });
+    }
+    encounters["map_encounters"][startingMap] = 255;
+    const std::string mapNode = "identity-fixture/map", storyNode = "identity-fixture/story",
+                      end = "identity-fixture/end";
+    events["nodes"][mapNode] = { { "op", "battle" }, { "next", end } };
+    events["nodes"][storyNode] = { { "op", "battle" }, { "value", 256 }, { "next", end } };
+    events["nodes"][end] = { { "op", "end" } };
+    auto reversed = encounters;
+    auto& rows = reversed.at("encounters");
+    std::reverse(rows.begin(), rows.end());
+    auto& enemyRows = enemies.at("enemies");
+    std::reverse(enemyRows.begin(), enemyRows.end());
+    const Content content(tt::test::sourceFixtureBundle(production.root, output / "encounter-ids",
+                                                        { { "schema", 2 },
+                                                          { "resources",
+                                                            { { "enemies.json", enemies },
+                                                              { "encounters.json", reversed },
+                                                              { "events.json", events },
+                                                              { "battle_art.json", art },
+                                                              { backgroundFile, backgrounds },
+                                                              { "interface.json", interface },
+                                                              { "ngplus.json", ngplus } } } }));
+    const auto catalog = content.combatCatalog();
+    check(catalog->enemy(255).id == 255 && catalog->enemy(256).id == 256 && !catalog->hasEnemy(254),
+          "Sparse enemy definitions still depended on row order");
+    check(catalog->formation(255, 0).members.front().enemy == 255 &&
+              catalog->formation(256, 0).members.front().enemy == 256 &&
+              content.combatCatalog(5)->enemy(256).targetLevel > content.combatCatalog(2)->enemy(256).targetLevel,
+          "Formation or playthrough overrides lost a sparse ID");
+
+    auto world = test::stableNewGameSession(content);
+    const auto win = [&](const std::string& node, unsigned id) {
+        test::prepareStoryVanguard(*world);
+        world->startEvent({ node, 0 });
+        bool sawBattle = false;
+        for(unsigned frame = 0; frame < 12000; ++frame) {
+            if(world->battling()) {
+                const auto& runtime = world->battle();
+                check(runtime.state.kind == id && runtime.state.units[4].enemyId == id,
+                      ("Battle expected encounter/enemy " + std::to_string(id) + " but selected " +
+                       std::to_string(runtime.state.kind) + "/" + std::to_string(runtime.state.units[4].enemyId))
+                          .c_str());
+                sawBattle = true;
+                for(const auto actor : runtime.readyAllies()) world->battleCommand({ actor, BattleAttack{ 4 } });
+            }
+            world->step(frame % 17 ? InputActions{} : InputAction::Confirm);
+            if(sawBattle && world->canSave()) break;
+        }
+        check(sawBattle && world->canSave() && world->battle().outcome == BattlePhase::Victory,
+              "Sparse-ID battle did not settle as a victory");
+    };
+    const auto startOne = EconomyFixture::quantity(*world, 1);
+    const auto startTwo = EconomyFixture::quantity(*world, 2);
+    win(mapNode, 255);
+    win(storyNode, 256);
+    check(EconomyFixture::quantity(*world, 177) == 1 && EconomyFixture::quantity(*world, 179) == 1 &&
+              EconomyFixture::quantity(*world, 1) == startOne + 1 &&
+              EconomyFixture::quantity(*world, 2) == startTwo + 1,
+          "Regular and first-win drops did not follow their explicit enemy IDs");
+    const auto save = output / "encounter-ids-save.json";
+    world->saveFile(save);
+    world = WorldSession::fromSave(content, save);
+    check(EconomyFixture::loot(content, *world).firstWins == std::set<unsigned>{ 255, 256 },
+          "First-win IDs did not round trip");
+    std::string next;
+    check(world->executeEventAction(test::event({ { "op", "ending_card" } }), next), "Could not enter the next cycle");
+    world->startNextCycle();
+    for(unsigned frame = 0; frame < 8000 && !world->freeToMove(); ++frame)
+        world->step(frame % 17 ? InputActions{} : InputAction::Confirm);
+    check(world->playthrough() == 2 && world->canSave(), "Second cycle did not become playable");
+    const auto cycleOne = EconomyFixture::quantity(*world, 1);
+    const auto cycleTwo = EconomyFixture::quantity(*world, 2);
+    win(mapNode, 255);
+    win(storyNode, 256);
+    check(EconomyFixture::quantity(*world, 177) == 2 && EconomyFixture::quantity(*world, 179) == 2 &&
+              EconomyFixture::quantity(*world, 1) == cycleOne && EconomyFixture::quantity(*world, 2) == cycleTwo &&
+              EconomyFixture::loot(content, *world).firstWins == std::set<unsigned>{ 255, 256 },
+          "A second playthrough lost regular drops or repeated first-win rewards");
 }
+
+void lousangTradeAndSave(const Content& content, const tt::fs::path& output) {
+    using A = EconomyFixture;
+    constexpr unsigned woodenSword = 49, medicine = 1;
+    auto world = A::session(content, 9999999, { { 0, woodenSword, 1 } });
+    world->startEvent(world->eventEntrance(256, 81));
+    for(unsigned frame = 0; frame < 1000 && !world->canSave(); ++frame) world->step();
+    check(world->canSave() && world->checkpoint().at("field").at("map") == 257,
+          "The Lousang item shop could not be reached");
+    world = WorldSession::fromCheckpoint(content, test::faceLeader(world->checkpoint(), 160, 192, 0));
+
+    const auto openShop = [&] {
+        for(unsigned frame = 0; frame < 1000 && world->interaction().kind != WorldInteractionKind::Shop; ++frame)
+            world->step(frame % 17 ? InputActions{} : InputAction::Confirm);
+        check(world->interaction().kind == WorldInteractionKind::Shop &&
+                  A::ui(*world).shopState().shelfId == "shop_000",
+              "The Lousang merchant did not open its authored stock");
+    };
+    const auto press = [&](InputAction action) { A::step(*world, action); };
+    const auto tradeOne = [&] {
+        press(InputAction::Confirm);
+        press(InputAction::Confirm);
+        check(A::ui(*world).shopState().stage == ShopStage::Quantity, "Lousang shop item cannot be selected");
+        press(InputAction::East);
+        check(A::ui(*world).shopState().quantity == 1, "Lousang shop cannot trade one item");
+        press(InputAction::Confirm);
+    };
+    const auto roundTrip = [&](const char* filename, GoldBalance balance, unsigned swords, unsigned medicines) {
+        press(InputAction::Cancel);
+        press(InputAction::Cancel);
+        for(unsigned frame = 0; frame < 200 && !world->canSave(); ++frame) world->step();
+        const auto verify = [&] {
+            check(A::gold(*world) == balance && A::quantity(*world, woodenSword) == swords &&
+                      A::quantity(*world, medicine) == medicines,
+                  "Lousang trade changed the expected balance or inventory");
+        };
+        verify();
+        const auto path = output / filename;
+        world->saveFile(path);
+        world = WorldSession::fromSave(content, path);
+        verify();
+    };
+
+    openShop();
+    press(InputAction::East);
+    check(A::ui(*world).shopState().sell, "The Lousang merchant did not enter sell mode");
+    tradeOne();
+    roundTrip("lousang-sold-save.json", 10000034, 0, 0);
+    openShop();
+    check(!A::ui(*world).shopState().sell, "The reopened Lousang merchant did not enter buy mode");
+    tradeOne();
+    roundTrip("lousang-bought-save.json", 10000019, 0, 1);
+}
+}
+void wideEnemyGold(const Content& original, const tt::fs::path& output) {
+    using A = EconomyFixture;
+    const tt::ResourceBundle resources(original);
+    auto enemies = resources.json("enemies.json");
+    auto playthroughs = resources.json("ngplus.json");
+    constexpr uint64_t largeReward = UINT64_MAX / 2;
+    const auto rewardFor = [](unsigned id) { return id == 1 ? largeReward : uint64_t(id == 3); };
+    for(auto& row : enemies.at("enemies")) row["gold_reward"] = rewardFor(row.at("id"));
+    for(auto& row : playthroughs.at("enemies")) row["gold_reward"] = rewardFor(row.at("id"));
+    const auto bundle = [&](const tt::fs::path& target) {
+        return tt::test::sourceFixtureBundle(
+            original.root, target,
+            { { "schema", 2 }, { "resources", { { "enemies.json", enemies }, { "ngplus.json", playthroughs } } } });
+    };
+    const tt::Content content(bundle(output / "wide-enemy-gold"));
+    check(content.combatCatalog()->enemy(1).goldReward == largeReward &&
+              content.combatCatalog(5)->enemy(1).goldReward == largeReward,
+          "A published per-enemy gold reward was narrowed");
+
+    unsigned seed = 0;
+    while(seed <= UINT16_MAX && tt::CombatRandom(seed).formationChoice(8) != 2) ++seed;
+    check(seed <= UINT16_MAX, "Could not select the exact-maximum gold formation");
+    auto world = A::session(content, 0);
+    check(A::finishBattle(content, world, tt::BattlePhase::Victory, 0, seed, std::nullopt, false, true) == 3 &&
+              world->battle().goldReward == UINT64_MAX && A::gold(*world) == UINT64_MAX,
+          "Battle settlement did not preserve the exact maximum gold reward");
+    tt::BattleView banner(content);
+    const tt::CombatSetup empty;
+    banner.begin(empty);
+    banner.resultNotice(tt::BattleNotice::Gold, 0, 25);
+    const auto shortAmount = banner.render(empty);
+    banner.resultNotice(tt::BattleNotice::Gold, 0, UINT64_MAX);
+    const auto fullAmount = banner.render(empty);
+    const auto ink = banner.colors().at(3);
+    constexpr unsigned amountX = 200, amountY = 16, advance = 4;
+    for(unsigned digit = 0; digit < 20; ++digit) {
+        bool visible = false;
+        for(unsigned y = amountY; y < amountY + 16; ++y)
+            for(unsigned x = amountX + digit * advance; x < amountX + digit * advance + 3; ++x)
+                visible |= fullAmount.at(y * 320 + x) == ink;
+        check(visible, "Full-width battle gold notice hid a digit");
+    }
+    banner.resultNotice(tt::BattleNotice::Gold, 0, UINT64_MAX - 1);
+    check(banner.render(empty) != fullAmount, "The battle gold notice clipped its last digit");
+    banner.resultNotice(tt::BattleNotice::Gold, 0, 25);
+    check(banner.render(empty) == shortAmount, "The battle gold notice left digits from a previous larger value");
+    A::closeReceipt(*world);
+    const auto file = output / "wide-enemy-gold-save.json";
+    world->saveFile(file);
+    check(A::gold(*tt::WorldSession::fromSave(content, file)) == UINT64_MAX,
+          "Save and load changed a full-width battle gold award");
+
+    tt::BattleSession battle(content);
+    tt::PartyRoster party(battle.runtime().rules);
+    party.recruit(1);
+    tt::BattlePrepared prepared;
+    prepared.random = tt::CombatRandom(seed);
+    prepared.setup = battle.runtime().rules.prepareBattle(512, tt::FormationBattle{ 0 },
+                                                          { { party.character(1), 0, false } }, prepared.random);
+    prepared.setup.units[6].enemyId = 1;
+    rejects([&] { battle.beginPrepared(party, prepared); });
+
+    for(auto& row : enemies.at("enemies"))
+        if(row.at("id") == 3) row["gold_reward"] = 2;
+    const tt::Content invalid(bundle(output / "overflowing-enemy-gold"));
+    bool rejectedOverflow = false;
+    try {
+        static_cast<void>(tt::CombatCatalog(invalid));
+    } catch(const std::runtime_error& error) {
+        rejectedOverflow =
+            std::string(error.what()).find("total gold reward exceeds 64-bit range") != std::string::npos;
+    }
+    check(rejectedOverflow, "A compiled formation with overflowing gold rewards was accepted");
+}
+
 int main(int argc,char** argv){try{
     check(argc==3,"Expected content and isolated output");const auto base=tt::fs::u8path(argv[1]),output=tt::fs::u8path(argv[2]);
     tt::fs::create_directories(output);
     {
         tt::Content content(base);
         EconomyFixture::captureShop(content,output);
+        lousangTradeAndSave(content, output);
+        wideEnemyGold(content, output);
+        explicitEncounterRewards(content, output);
     }
     // Production definitions and per-enemy probabilities, with controlled victory/outcome and RNG fixtures.
     // No replacement recipe or drop table is used in this linked flow.
@@ -382,7 +641,8 @@ int main(int argc,char** argv){try{
     tt::Content content(root);const auto& economy=content.economy();uint32_t random=0;
     tt::Inventory fallback(content);
     uint64_t fallbackGold = 0;
-    check(fallback.transact({},{{1,1},{2,1}},0,fallbackGold)==tt::InventoryResult::Success,"Fallback materials unavailable");
+    check(fallback.transact({}, { { 1, 1 }, { 2, 1 } }, {}, fallbackGold) == tt::InventoryResult::Success,
+          "Fallback materials unavailable");
     check(economy.craftPair(1,2,fallback,fallbackGold)==tt::InventoryResult::Success&&
         fallback.quantity(1)==0&&fallback.quantity(2)==0&&fallback.quantity(12)==2,"Fallback recovery medicine transaction failed");
     check(economy.craftPair(1,2,fallback,fallbackGold)==tt::InventoryResult::MissingItems&&fallback.quantity(12)==2,

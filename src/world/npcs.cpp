@@ -126,10 +126,10 @@ void WorldSession::updateNpcRoaming() {
                 position.heading = choose();
         }
         position.facing = *position.heading;
-        position.frame = uint8_t((frame >> 4) & 3);
-        position.jump = false;
+        position.animateGait(frame / 16);
         if(position.x != found->position.x || position.y != found->position.y ||
-           position.pose() != found->position.pose() || position.heading != found->position.heading)
+           position.pose() != found->position.pose() || position.heading != found->position.heading ||
+           position.gaitPhase != found->position.gaitPhase)
             updates.emplace_back(name, std::move(position));
     }
     if(!updates.empty()) instances.applyPositions(updates);

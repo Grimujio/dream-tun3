@@ -185,6 +185,16 @@ int main(int argc, char** argv) {
                   "First-playthrough report counted party repairs");
 
             auto base = tt::test::stableNewGameCheckpoint(content);
+            bool currentRejected = false;
+            try {
+                tt::SaveRepairReport ignored;
+                tt::repairLegacySaveState(content, base, ignored);
+            } catch(const std::runtime_error& error) {
+                currentRejected = std::string(error.what()).find("Unsupported legacy save version") == 0;
+            }
+            check(currentRejected, "Offline legacy tool accepted a current world checkpoint");
+            base["version"] = ngState.at("version");
+            base["inventory"] = ngState.at("inventory");
             base["playthrough"] = 5;
             // Leave one active and one reserve seat vacant, keeping both permanent records.
             auto incomplete = snapshot.formation;
@@ -210,8 +220,15 @@ int main(int argc, char** argv) {
                   "Repeated NG+ repair recounted members or changed the full party");
             const auto ngFile = output / "ng-repaired.json";
             tt::writeCheckedJson(ngFile, tt::worldSaveEnvelope, identity, healedState);
-            auto ngWorld = tt::WorldSession::fromSave(content, ngFile);
-            check(ngWorld && ngWorld->freeToMove(), "Repaired NG+ save did not restore field control");
+            check(tt::readSaveState(ngFile, tt::worldSaveEnvelope) == healedState,
+                  "Offline NG+ repair changed during checked file round-trip");
+            bool legacyRejected = false;
+            try {
+                tt::WorldSession::fromSave(content, ngFile);
+            } catch(const tt::SaveError& error) {
+                legacyRejected = error.detail() == "Unsupported world checkpoint version";
+            }
+            check(legacyRejected, "Current runtime accepted an obsolete repaired checkpoint");
         }
         std::cout << "save repair tests passed\n";
         return 0;

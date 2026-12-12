@@ -1,8 +1,7 @@
 #pragma once
 #include "tt/world/session.hpp"
 namespace tt {
-inline constexpr unsigned worldSaveVersion = 12;
-inline constexpr unsigned oldestWorldSaveVersion = 10;
+inline constexpr unsigned worldSaveVersion = 13;
 inline constexpr char worldSaveEnvelope[]="tunshi-world-v8";
 
 // The host supplies a directory. Tests never discover an OS/user save path.

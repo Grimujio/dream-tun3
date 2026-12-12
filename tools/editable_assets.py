@@ -9,8 +9,9 @@ from map_catalog import load as load_map_catalog
 from palette import pack
 
 ROOT = Path(__file__).resolve().parents[1]
-# Expanded semantic passage workspace (supports larger overworld maps such as 72x66 / 72x72).
-WORLD_PASSAGE_CELLS = 8192
+# TTSC stores entry pixels as unsigned 16-bit coordinates and each map cell is 32 pixels.
+WORLD_MAX_SIDE_CELLS = (1 << 16) // 32
+WORLD_PASSAGE_CELLS = 16384
 # Facing names in walking order; the standing pose of a facing is its index times four.
 DIRECTIONS = ('north', 'south', 'west', 'east')
 
@@ -121,21 +122,19 @@ def passage_grid(grid, width, height):
     return bytes(terrain_passage(value) for row in grid for value in row)
 
 
-def scene_dimensions(data, source):
-    width, height = data['width'], data['height']
-    if data['schema'] != 4:
-        raise ValueError(f'{source}/scene.json/schema: unsupported scene schema')
-    for name,value in (('width',width),('height',height)):
-        if type(value) is not int or not 1<=value<=255:
-            raise ValueError(f'{source}/scene.json/{name}: expected integer in 1..255')
-    if width*height>WORLD_PASSAGE_CELLS:
-        raise ValueError(f'{source}/scene.json/dimensions: exceeds semantic {WORLD_PASSAGE_CELLS}-cell workspace')
+def validate_scene_extent(width, height, location):
+    for name, value in (('width', width), ('height', height)):
+        if type(value) is not int or not 1 <= value <= WORLD_MAX_SIDE_CELLS:
+            raise ValueError(f'{location}/{name}: expected integer in 1..{WORLD_MAX_SIDE_CELLS}')
+    if width * height > WORLD_PASSAGE_CELLS:
+        raise ValueError(f'{location}/dimensions: exceeds {WORLD_PASSAGE_CELLS}-cell map budget')
     return width, height
 
 
-def scene_trigger_inputs(data, source):
-    width, height = scene_dimensions(data, source)
-    return bytes((width, height)), passage_grid(data['passage'], width, height)
+def scene_dimensions(data, source):
+    if data['schema'] != 4:
+        raise ValueError(f'{source}/scene.json/schema: unsupported scene schema')
+    return validate_scene_extent(data['width'], data['height'], f'{source}/scene.json')
 
 
 def scene_direction(entry, source):
@@ -301,8 +300,8 @@ def scene_tileset(data):
 def compile_scene(source, data=None):
     if data is None:
         data = read_json(source / 'scene.json')
-    dimensions, passage = scene_trigger_inputs(data, source)
-    width, height = dimensions
+    width, height = scene_dimensions(data, source)
+    passage = passage_grid(data['passage'], width, height)
     count, columns = data['tile_count'], data['tile_sheet_columns']
     image = open_indices(source.parent / 'tilesets' / (scene_tileset(data) + '.png'),
                          (columns * 8, ((count + columns - 1) // columns) * 8))
@@ -345,7 +344,7 @@ def compile_scene(source, data=None):
 
 def scene_bundle(scene):
     """Write one structured scene as the versioned TTSC container."""
-    width, height = scene.width, scene.height
+    width, height = validate_scene_extent(scene.width, scene.height, 'TTSC')
     layout = scene.layout
     passage = scene.passage
     tiles = scene.tiles

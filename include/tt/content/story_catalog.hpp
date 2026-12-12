@@ -106,8 +106,8 @@ struct ConstantCondition {
 };
 struct StateCondition {
     std::string name;
-    std::optional<unsigned> equals;
-    std::optional<unsigned> atLeast;
+    std::optional<uint64_t> equals;
+    std::optional<uint64_t> atLeast;
 };
 struct ItemCondition {
     unsigned id = 0;
@@ -182,7 +182,7 @@ struct StoryReward {
     enum class Kind : uint8_t { Item, Tactic, Cash, Key };
     Kind kind = Kind::Item;
     unsigned id = 0;
-    unsigned amount = 0;
+    uint64_t amount = 0;
 };
 
 enum class StoryBattleKind : uint8_t { MapEncounter, Formation };
@@ -193,6 +193,7 @@ struct StoryOperation {
     std::string yes, no, success, failure;
     std::string dialogue, key, group, stage, building, part, action, actor, direction, effect, policy, mode;
     std::string object, shop, reason, space;
+    uint64_t counterValue = 0;
     unsigned value = 0, x = 0, y = 0, speed = 0, phase = 0, map = 0, visual = 0, mask = 0, rate = 0, sound = 0;
     uint8_t pose = 0;
     bool enabled = false, visible = false, await = false, asynchronous = false, frozen = false;
@@ -325,7 +326,7 @@ public:
     const std::vector<std::string>& roles() const { return roleNames; }
     const std::vector<std::string>& followingRoles() const { return followingRoleNames; }
     const std::vector<unsigned>& retainedPartyMembers() const { return retainedMembers; }
-    const std::map<std::string, unsigned>& initialCampaignState() const { return campaignState; }
+    const std::map<std::string, uint64_t>& initialCampaignState() const { return campaignState; }
     const std::vector<CampaignTrigger>& campaignTriggers() const { return triggers; }
     const std::vector<std::string>& progressFlags() const { return mapFlags; }
     std::optional<uint16_t> progressFlagId(const std::string& flag) const;
@@ -345,7 +346,7 @@ private:
     std::map<uint16_t, std::vector<NpcSceneActor>> npcMaps;
     std::vector<std::string> partyRoleNames, roleNames, followingRoleNames;
     std::vector<unsigned> retainedMembers;
-    std::map<std::string, unsigned> campaignState;
+    std::map<std::string, uint64_t> campaignState;
     std::vector<CampaignTrigger> triggers;
     std::vector<std::string> mapFlags;
     std::map<std::string, uint16_t> mapFlagIds;

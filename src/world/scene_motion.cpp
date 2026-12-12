@@ -22,7 +22,7 @@ void WorldSession::queueRoleStep(const StoryOperation& instruction) {
     movement.op = StoryOp::MoveRoles;
     movement.space = "grid";
     movement.followFormation = true;
-    movement.motions.push_back({ instruction.actor, x, y, uint8_t(index * 4) });
+    movement.motions.push_back({ instruction.actor, x, y, uint8_t(index * sceneGaitPoseCount) });
     queueRoleMovement(movement);
 }
 

@@ -14,7 +14,7 @@ unsigned FieldInteraction::shopItem() const {
     unsigned row = rows[shop.row % rows.size()];
     return shop.sell ? menuWorld.bagEntry(row).item : row;
 }
-unsigned FieldInteraction::shopPrice() const { return shopWorld.merchantPrice(shopItem(), shop.sell).value_or(0); }
+GoldBalance FieldInteraction::shopPrice() const { return shopWorld.merchantPrice(shopItem(), shop.sell).value_or(0); }
 unsigned FieldInteraction::shopCapacity() const {
     auto rows=shopRows();if(rows.empty())return 0;
     if(shop.sell){

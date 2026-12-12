@@ -337,13 +337,41 @@ class BattleTraitDocumentTests(unittest.TestCase):
                 validate(broken)
         for field, value in (
             ('probability', 0), ('probability', 101),
-            ('max_uses', 256), ('cooldown_steps', 65536),
-            ('owner_hp_below_percent', 101), ('primary', -65536), ('priority', -129),
+            ('max_uses', 1 << 32), ('cooldown_steps', 1 << 32),
+            ('owner_hp_below_percent', 101), ('primary', -101), ('priority', -(1 << 31) - 1),
+            ('priority', 1 << 31), ('max_uses', True), ('cooldown_steps', -1),
         ):
             broken = traits()
             broken['traits'][0]['effects'][0][field] = value
             with self.assertRaises(ValueError, msg=f'{field}={value}'):
                 validate(broken)
+
+    def test_trait_boundaries_follow_parameter_semantics(self):
+        data = traits()
+        effect = data['traits'][0]['effects'][0]
+        for uses, cooldown, priority in ((255, 65535, -128), (256, 65536, -129),
+                                         (0xFFFF_FFFF, 0xFFFF_FFFF, 0x7FFF_FFFF)):
+            effect.update(max_uses=uses, cooldown_steps=cooldown, priority=priority)
+            validate(data)
+        effect.update(event='lethal_damage', effect='survive_lethal_damage',
+                      primary=(1 << 63) - 1, max_uses=1)
+        validate(data)
+        for amount in (0, 1 << 63):
+            effect['primary'] = amount
+            with self.subTest(amount=amount), self.assertRaises(ValueError):
+                validate(data)
+        effect.update(event='primary_attack_settled', effect='remaining_hp_damage', primary=100, secondary=1 << 32)
+        validate(data)
+        effect.update(event='effective_ally_treatment', effect='heal_attack_boost', secondary=0xFFFF_FFFF)
+        validate(data)
+        effect['secondary'] += 1
+        with self.assertRaises(ValueError):
+            validate(data)
+        defined = validate_traits({'battle_traits.json': traits()})
+        self.assertEqual(validate_character_traits([{'id': 1, 'min_level': (1 << 64) - 1}], defined, 'c')[0]['min_level'],
+                         (1 << 64) - 1)
+        with self.assertRaises(ValueError):
+            validate_character_traits([{'id': 1, 'min_level': 1 << 64}], defined, 'c')
 
     def test_rejects_duplicate_ids(self):
         duplicate = traits()
@@ -351,11 +379,19 @@ class BattleTraitDocumentTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate(duplicate)
 
-    def test_rejects_enemy_whose_id_leaves_its_index(self):
+    def test_enemy_identity_is_explicit_and_unique(self):
         docs = documents()
-        docs['enemies.json']['enemies'][0]['id'] = 4
-        with self.assertRaises(ValueError):
-            validate_enemies(docs, validate_traits(docs))
+        rows = docs['enemies.json']['enemies']
+        rows[0]['id'] = 256
+        rows.reverse()
+        defined = validate_traits(docs)
+        self.assertEqual(set(validate_enemies(docs, defined)), {2, 3, 256})
+        rows[0]['id'] = 256
+        with self.assertRaisesRegex(ValueError, 'duplicate ID 256'):
+            validate_enemies(docs, defined)
+        del rows[0]['id']
+        with self.assertRaisesRegex(ValueError, '/id:'):
+            validate_enemies(docs, defined)
 
 
 class EnemyRowTests(unittest.TestCase):
@@ -408,7 +444,7 @@ class EnemyRowTests(unittest.TestCase):
         docs = documents(1)
         row = docs['enemies.json']['enemies'][0]
         for field, value in (('category', 'BOSS'), ('element', 'water'), ('ai', {'attack': 90, 'wait': 0, 'escape': 0, 'cast': 0}),
-                             ('ai', {'attack': 90, 'wait': 0, 'escape': 0}), ('hit_rate', 101), ('level', 100)):
+                             ('ai', {'attack': 90, 'wait': 0, 'escape': 0}), ('hit_rate', 101), ('level', 1 << 32)):
             previous = row[field]
             with self.subTest(field=field, value=value), self.assertRaises(ValueError):
                 row[field] = value
@@ -419,26 +455,26 @@ class EnemyRowTests(unittest.TestCase):
 class EncounterTests(unittest.TestCase):
     def test_members_carry_only_identity_and_position(self):
         docs = documents(1)
-        docs['encounters.json'] = {'schema': 2, 'map_encounters': {'256': 0, '0': 1}, 'encounters': [
-            {'music': 6, 'can_escape': True, 'allow_defeat': False, 'choice_count': 1, 'formations': [
+        docs['encounters.json'] = {'schema': 2, 'map_encounters': {'256': 0}, 'encounters': [
+            {'id': 0, 'music': 6, 'can_escape': True, 'allow_defeat': False, 'choice_count': 1, 'formations': [
                 {'choice': 0, 'members': [{'enemy': 1, 'x': 16, 'y': 32}]}]},
-            {'music': 6, 'can_escape': True, 'allow_defeat': False, 'choice_count': 0, 'formations': []},
+            {'id': 1, 'music': 6, 'can_escape': True, 'allow_defeat': False, 'choice_count': 0, 'formations': []},
         ]}
         docs['battle_art.json'] = {'enemies': {'1': {'width': 32, 'height': 32}}}
-        validate_encounters(docs, 1)
+        validate_encounters(docs, {1})
         for field, value in (('kind', 0), ('load_art', True), ('rom_offset', 1)):
             member = docs['encounters.json']['encounters'][0]['formations'][0]['members'][0]
             with self.subTest(field=field), self.assertRaises(ValueError):
                 member[field] = value
-                validate_encounters(docs, 1)
+                validate_encounters(docs, {1})
             del member[field]
         docs['encounters.json']['encounters'][0].pop('music')
         with self.assertRaises(ValueError):
-            validate_encounters(docs, 1)
+            validate_encounters(docs, {1})
         docs['encounters.json']['encounters'][0]['music'] = 6
         docs['encounters.json']['map_encounters']['7'] = 2
         with self.assertRaises(ValueError):
-            validate_encounters(docs, 1)
+            validate_encounters(docs, {1})
 
 
 class RuleTableTests(unittest.TestCase):

@@ -5,7 +5,8 @@ INTERFACE_SOURCE_SCHEMA = 3
 NARRATION_SCHEMA = 1
 NARRATION_COLUMNS = 16
 NARRATION_CELLS = 144
-INTERFACE_TEXT = (('menu', 'labels'), ('shop', 'labels'), ('battle', 'party_names'), ('battle', 'enemy_names'))
+PANEL_TEXT_LIMIT = 65_535
+INTERFACE_TEXT = (('menu', 'labels'), ('shop', 'labels'), ('battle', 'party_names'))
 INTERFACE_TEXT_LISTS = (('key_names',), ('cash_names',), ('skill_names',), ('prompts',),
                         ('treasure', 'party_names'))
 
@@ -15,6 +16,21 @@ def glyph_cells(text, glyphs, location):
     if not isinstance(text, str):
         raise ValueError(f'{location}: expected text with one glyph per cell')
     return [register(char, glyphs, f'{location}/{offset}') for offset, char in enumerate(text)]
+
+
+def panel_glyphs(text, glyphs, location, *, allow_lines=False, minimum=0):
+    """Encode display text without deciding how many glyphs a panel can show."""
+    if not isinstance(text, str) or len(text) > PANEL_TEXT_LIMIT:
+        raise ValueError(f'{location}: expected text within the {PANEL_TEXT_LIMIT}-glyph resource limit')
+    result = []
+    for offset, char in enumerate(text.ljust(minimum, '　')):
+        if char == '\n' and allow_lines:
+            result.append(ord(char))
+            continue
+        if ord(char) < 32 or 127 <= ord(char) <= 159:
+            raise ValueError(f'{location}/{offset}: unsupported panel text control')
+        result.append(register(char, glyphs, f'{location}/{offset}'))
+    return result
 
 
 def resolve(document, path):
@@ -35,6 +51,15 @@ def compile_interface_text(document, glyphs):
         location = 'interface.json/' + '/'.join(path)
         node = resolve(document, path)
         node[path[-1]] = [glyph_cells(row, glyphs, f'{location}/{index}') for index, row in enumerate(node[path[-1]])]
+    enemy_names = document['battle']['enemy_names']
+    if not isinstance(enemy_names, dict) or not enemy_names:
+        raise ValueError('interface.json/battle/enemy_names: expected names by enemy ID')
+    for key, row in enemy_names.items():
+        location = f'interface.json/battle/enemy_names/{key}'
+        if (not key.isascii() or not key.isdecimal() or key.startswith('0') or len(key) > 5
+                or int(key) > 65535 or not isinstance(row, str) or len(row) != 3):
+            raise ValueError(f'{location}: expected an enemy ID in 1..65535 with three glyphs')
+        enemy_names[key] = glyph_cells(row, glyphs, location)
     # The runtime keeps one cash-then-skill table; the authored source keeps the
     # currency labels separate from the skill names.
     cash = document.pop('cash_names')

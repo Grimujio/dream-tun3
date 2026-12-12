@@ -147,7 +147,7 @@ def bands(rows, limit, location):
         at = f"{location}/{index}"
         if not isinstance(row, dict) or limit not in row:
             raise ValueError(f"{at}: band needs {limit}")
-        current = number(row[limit], 65535, f"{at}/{limit}", 1)
+        current = number(row[limit], 0xFFFF_FFFF, f"{at}/{limit}", 1)
         if current <= previous:
             raise ValueError(f"{at}/{limit}: band limits must increase")
         limits.append(current)
@@ -169,7 +169,7 @@ def skill_reference(skills, identity, location):
 
 def compile_skills(source, documents):
     import copy, json
-    from unicode_font import register
+    from glyph_text import panel_glyphs
     path = source / "skills" / "skills.json"
     raw = json.loads(path.read_text(encoding="utf-8"))
     if set(raw) != {"schema", "skills"} or raw.get("schema") != 1 or not isinstance(raw["skills"], list) or not raw["skills"]:
@@ -180,22 +180,16 @@ def compile_skills(source, documents):
     for entry in raw["skills"]:
         if not isinstance(entry, dict):
             raise ValueError("skills/skills.json: skill must be an object")
-        identity = number(entry.get("id"), 255, "skills/skills.json/id")
+        identity = number(entry.get("id"), 0xFFFF_FFFF, "skills/skills.json/id")
         if not identity or identity in by_id:
             raise ValueError(f"skills/skills.json/{identity}: invalid or duplicate skill ID")
         location = f"skills/skills.json/{identity}"
         name = entry.get("name")
         description = entry.get("description")
-        if not isinstance(name, str) or len(name) > 4:
-            raise ValueError(f"{location}/name: expected string of at most 4 characters")
-        if not isinstance(description, str) or any(ch in description for ch in "\r\n\t"):
-            raise ValueError(f"{location}/description: invalid description")
-        if sum(8 if ord(ch) < 128 else 16 for ch in description) > 232:
-            raise ValueError(f"{location}/description: exceeds one line (232 pixels)")
         category = entry.get("category")
         if category not in SKILL_CATEGORIES:
             raise ValueError(f"{location}/category: unknown category {category!r}")
-        number(entry.get("mp_cost"), 65535, f"{location}/mp_cost")
+        number(entry.get("mp_cost"), 0xFFFF_FFFF, f"{location}/mp_cost")
         if type(entry.get("all_targets")) is not bool:
             raise ValueError(f"{location}/all_targets: expected boolean")
         if type(entry.get("learnable")) is not bool:
@@ -207,9 +201,9 @@ def compile_skills(source, documents):
         if extra:
             raise ValueError(f"{location}: unexpected fields for {operation}: {sorted(extra)}")
         if operation == "heal_hp":
-            number(entry.get("power"), 65535, f"{location}/power")
+            number(entry.get("power"), 0xFFFF_FFFF, f"{location}/power")
         if operation == "elemental_damage":
-            number(entry.get("power"), 65535, f"{location}/power")
+            number(entry.get("power"), 0xFFFF_FFFF, f"{location}/power")
             named(entry.get("element"), ELEMENT_NAMES, f"{location}/element")
         if operation == "timed_modifier" and entry.get("modifier") not in MODIFIERS:
             raise ValueError(f"{location}/modifier: unknown battle modifier")
@@ -218,8 +212,8 @@ def compile_skills(source, documents):
         if "full_revival" in entry and type(entry["full_revival"]) is not bool:
             raise ValueError(f"{location}/full_revival: expected boolean")
         row = copy.deepcopy(entry)
-        row["name_glyphs"] = [register(ch, glyphs, f"{location}/name") for ch in name.ljust(4, "　")]
-        row["description_glyphs"] = [register(ch, glyphs, f"{location}/description") for ch in description]
+        row["name_glyphs"] = panel_glyphs(name, glyphs, f"{location}/name", minimum=4)
+        row["description_glyphs"] = panel_glyphs(description, glyphs, f"{location}/description", allow_lines=True)
         by_id[identity] = row
         compiled.append(row)
     for row in compiled:
@@ -269,21 +263,40 @@ def csv_number(value, minimum, maximum, location):
 
 
 def ngplus_enemy_categories(enemies_doc):
-    if not isinstance(enemies_doc, dict) or enemies_doc.get("schema") != 1 \
-            or not isinstance(enemies_doc.get("enemies"), list) or not enemies_doc["enemies"]:
-        raise ValueError("enemies.json: expected schema 1 with non-empty enemies list")
     expected = {}
-    for row in enemies_doc["enemies"]:
-        if not isinstance(row, dict) or type(row.get("id")) is not int:
-            raise ValueError("enemies.json: invalid enemy identity")
-        category = named(row.get("category"), ENEMY_CATEGORIES, f"enemies.json/{row['id']}/category")
+    for identity, row in enemy_rows_by_id(enemies_doc).items():
+        category = named(row.get("category"), ENEMY_CATEGORIES, f"enemies.json/{identity}/category")
         if category != "story_special":
-            expected[row["id"]] = category
+            expected[identity] = category
     return expected
 
 
 def ngplus_story_specials(enemies_doc):
     return {row["id"] for row in enemies_doc["enemies"] if row["category"] == "story_special"}
+
+
+def rows_by_id(document, rows_key, schema, minimum):
+    path = f"{rows_key}.json/{rows_key}"
+    if (not isinstance(document, dict) or document.get("schema") != schema
+            or not isinstance(document.get(rows_key), list) or not document[rows_key]):
+        raise ValueError(f"{path}: expected schema {schema} with a non-empty list")
+    by_id = {}
+    for index, row in enumerate(document[rows_key]):
+        if not isinstance(row, dict):
+            raise ValueError(f"{path}/{index}: expected a definition")
+        identity = number(row.get("id"), 65535, f"{path}/{index}/id", minimum)
+        if identity in by_id:
+            raise ValueError(f"{path}/{index}/id: duplicate ID {identity}")
+        by_id[identity] = row
+    return by_id
+
+
+def enemy_rows_by_id(document):
+    return rows_by_id(document, "enemies", 1, 1)
+
+
+def encounter_rows_by_id(document):
+    return rows_by_id(document, "encounters", 2, 0)
 
 
 def compile_ngplus(source, documents, anchor):
@@ -352,9 +365,7 @@ def parse_ngplus(text, location, enemies_doc, anchor, roles):
                                       ("智力", "intelligence")):
             row[json_field] = csv_number(raw[csv_field], NGPLUS_STAT_MINIMUMS[csv_field], 0xFFFF_FFFF,
                                          f"{at}/{csv_field}")
-        target_level = csv_number(raw["目标等级"], 70, 270, f"{at}/目标等级")
-        if target_level % 10:
-            raise ValueError(f"{at}/目标等级: expected a ten-level stage boundary")
+        target_level = csv_number(raw["目标等级"], 1, 0xFFFF_FFFF, f"{at}/目标等级")
         role = raw["速度定位"].strip()
         if role not in roles["roles"]:
             raise ValueError(f"{at}/速度定位: unknown role {role!r}")
@@ -363,15 +374,15 @@ def parse_ngplus(text, location, enemies_doc, anchor, roles):
         row["speed"] = anchor.multiplier_speed(multiplier, target_level)
         row["target_level"] = target_level
         row["xp_reward"] = csv_number(raw["经验"], 0 if story_special else 1, 0xFFFF_FFFF, f"{at}/经验")
-        row["gold_reward"] = csv_number(raw["金币"], 0, 0xFFFF_FFFF, f"{at}/金币")
+        row["gold_reward"] = csv_number(raw["金币"], 0, 0xFFFF_FFFF_FFFF_FFFF, f"{at}/金币")
         target_by_enemy.setdefault(identity, {})[playthrough] = target_level
         rows.append(row)
     for identity, levels in target_by_enemy.items():
         if sorted(levels) != [2, 3, 4, 5]:
             raise ValueError(f"{location}/{identity}: target levels do not cover playthroughs 2..5")
         for playthrough in range(3, 6):
-            if levels[playthrough] - levels[playthrough - 1] != 50:
-                raise ValueError(f"{location}/{identity}: target level must advance by 50 per playthrough")
+            if levels[playthrough] <= levels[playthrough - 1]:
+                raise ValueError(f"{location}/{identity}: target level must increase each playthrough")
     document = {"schema": 3, "enemies": sorted(rows, key=lambda row: (row["playthrough"], row["id"]))}
     validate_ngplus(document, enemies_doc)
     return document
@@ -395,17 +406,15 @@ def validate_ngplus(document, enemies_doc):
         playthrough = number(row["playthrough"], 5, f"{path}/playthrough", 1)
         if playthrough == 1:
             raise ValueError(f"{path}/playthrough: playthrough 1 must use enemies.json")
-        identity = number(row["id"], len(enemies_doc["enemies"]), f"{path}/id", 1)
+        identity = number(row["id"], 65535, f"{path}/id", 1)
         if identity not in expected and identity not in special:
             raise ValueError(f"{path}/id: unknown enemy")
         story_special = identity in special
         for name, minimum in (("hp", 1), ("attack", 1), ("defense", 1), ("intelligence", 0), ("speed", 1)):
             number(row[name], 0xFFFF_FFFF, f"{path}/{name}", minimum)
-        target_level = number(row["target_level"], 270, f"{path}/target_level", 70)
-        if target_level % 10:
-            raise ValueError(f"{path}/target_level: expected a ten-level stage boundary")
+        target_level = number(row["target_level"], 0xFFFF_FFFF, f"{path}/target_level", 1)
         xp_reward = number(row["xp_reward"], 0xFFFF_FFFF, f"{path}/xp_reward", 0 if story_special else 1)
-        gold_reward = number(row["gold_reward"], 0xFFFF_FFFF, f"{path}/gold_reward")
+        gold_reward = number(row["gold_reward"], 0xFFFF_FFFF_FFFF_FFFF, f"{path}/gold_reward")
         if story_special:
             if xp_reward or gold_reward:
                 raise ValueError(f"{path}: story special enemies must keep zero reward overrides")
@@ -427,8 +436,8 @@ def validate_ngplus(document, enemies_doc):
         if sorted(levels) != [2, 3, 4, 5]:
             raise ValueError(f"ngplus.json: enemy {identity} target levels do not cover playthroughs 2..5")
         for playthrough in range(3, 6):
-            if levels[playthrough] - levels[playthrough - 1] != 50:
-                raise ValueError(f"ngplus.json: enemy {identity} target level must advance by 50 per playthrough")
+            if levels[playthrough] <= levels[playthrough - 1]:
+                raise ValueError(f"ngplus.json: enemy {identity} target level must increase each playthrough")
 
 
 def section(document, keys, location):
@@ -477,8 +486,6 @@ def validate_rules(rules):
         if number(row["high_restart_bound"], 32, f"{at}/high_restart_bound") < low:
             raise ValueError(f"{at}: high_restart_bound is below low_restart_bound")
     bands(reset["bands"], "level_up_to", f"{location}/atb/enemy_action_reset/bands")
-    if reset["bands"][-1]["level_up_to"] < 270:
-        raise ValueError(f"{location}/atb/enemy_action_reset/bands: final band must cover NG+ target level 270")
     matchup = section(rules["element_matchup"], ("physical_defense_change_percent", "spell_damage_change_percent",
                                                  "resisted", "weak"), f"{location}/element_matchup")
     number(matchup["physical_defense_change_percent"], 100, f"{location}/element_matchup/physical_defense_change_percent")
@@ -516,12 +523,26 @@ def validate_rules(rules):
         if limit is not None:
             number(limit, 0xFFFF_FFFF_FFFF_FFFF, f"{location}/enemy_effect_limits/{effect}")
     poison = section(rules["poison_damage"], ("minimum", "maximum"), f"{location}/poison_damage")
-    minimum = number(poison["minimum"], 65535, f"{location}/poison_damage/minimum", 1)
-    if number(poison["maximum"], 65535, f"{location}/poison_damage/maximum", 1) < minimum:
+    minimum = number(poison["minimum"], 0xFFFF_FFFF, f"{location}/poison_damage/minimum", 1)
+    if number(poison["maximum"], 0xFFFF_FFFF, f"{location}/poison_damage/maximum", 1) < minimum:
         raise ValueError("combat_rules.json/poison_damage: maximum is below minimum")
     frames = section(rules["status_frames"], STATUS_NAMES, f"{location}/status_frames")
     for st, frame in frames.items():
-        number(frame, 65535, f"{location}/status_frames/{st}")
+        number(frame, 0xFFFF_FFFF, f"{location}/status_frames/{st}", 1)
+
+
+def validate_status_frame_references(rules, battle_art):
+    location = "battle_art.json/presentation/status_animations"
+    starts = set()
+    for index, clip in enumerate(battle_art["presentation"]["status_animations"]):
+        at = f"{location}/{index}/frames"
+        rows = clip.get("frames")
+        if not isinstance(rows, list) or not rows or not isinstance(rows[0], list) or len(rows[0]) != 2:
+            raise ValueError(f"{at}: expected an opening frame")
+        starts.add(number(rows[0][0], 0xFFFF_FFFF, f"{at}/0/frame"))
+    for status, frame in rules["status_frames"].items():
+        if frame not in starts:
+            raise ValueError(f"combat_rules.json/status_frames/{status}: unknown status animation start {frame}")
 
 
 def validate_enemy_rewards(enemy, path, items):
@@ -551,15 +572,10 @@ def validate_enemy_rewards(enemy, path, items):
 
 
 def validate_enemies(documents, defined, items=None):
-    enemies_doc = documents["enemies.json"]
-    if enemies_doc.get("schema") != 1 or not isinstance(enemies_doc.get("enemies"), list) or not enemies_doc["enemies"]:
-        raise ValueError("enemies.json: expected schema 1 with non-empty enemies list")
+    enemies = enemy_rows_by_id(documents["enemies.json"])
     skills = skill_map(documents["skills.json"])
-    enemies = enemies_doc["enemies"]
-    for identity, enemy in enumerate(enemies, 1):
+    for identity, enemy in enemies.items():
         path = f"enemies.json/enemies/{identity}"
-        if not isinstance(enemy, dict) or enemy.get("id") != identity:
-            raise ValueError(f"{path}/id: must equal its catalog index")
         required = {"id", "level", "hp", "mp", "attack", "defense", "intelligence", "speed", "element", "hit_rate",
                     "critical_rate", "ai", "skills", "gold_reward", "xp_reward", "category", "effect_band"}
         optional = {"traits", "drops", "first_win", "hard_hp_percent", "effect_immunities"}
@@ -573,12 +589,13 @@ def validate_enemies(documents, defined, items=None):
             named(immunity, ENEMY_EFFECTS, f"{path}/effect_immunities/{index}")
         if len(set(immunities)) != len(immunities):
             raise ValueError(f"{path}/effect_immunities: duplicate effect")
-        for name in ("hp", "mp", "attack", "defense", "intelligence", "speed", "gold_reward"):
+        for name in ("hp", "mp", "attack", "defense", "intelligence", "speed"):
             number(enemy[name], 0xFFFF_FFFF, f"{path}/{name}")
+        number(enemy["gold_reward"], 0xFFFF_FFFF_FFFF_FFFF, f"{path}/gold_reward")
         for name in ("hit_rate", "critical_rate"):
             number(enemy[name], 100, f"{path}/{name}")
         number(enemy["xp_reward"], 0xFFFF_FFFF, f"{path}/xp_reward")
-        number(enemy["level"], 99, f"{path}/level")
+        number(enemy["level"], 0xFFFF_FFFF, f"{path}/level")
         named(enemy["element"], ELEMENT_NAMES, f"{path}/element")
         ai = section(enemy["ai"], AI_ACTIONS, f"{path}/ai")
         total_ai = sum(number(ai[k], 100, f"{path}/ai/{k}") for k in AI_ACTIONS)
@@ -613,22 +630,20 @@ def validate_enemies(documents, defined, items=None):
     return enemies
 
 
-def validate_encounters(documents, enemy_count):
+def validate_encounters(documents, enemy_ids):
     encounters_doc = documents["encounters.json"]
     battle_art = documents.get("battle_art.json")
     if not isinstance(battle_art, dict) or not isinstance(battle_art.get("enemies"), dict):
         raise ValueError("battle_art.json: expected an enemies table for encounter bounds")
     enemy_sizes = {int(identity): (row["width"], row["height"]) for identity, row in battle_art["enemies"].items()}
-    if encounters_doc.get("schema") != 2 or not isinstance(encounters_doc.get("encounters"), list) \
-            or not encounters_doc["encounters"]:
-        raise ValueError("encounters.json: expected schema 2 with a non-empty encounters list")
+    encounters = encounter_rows_by_id(encounters_doc)
     if not isinstance(encounters_doc.get("map_encounters"), dict) \
-            or any(type(kind) is not int or not 0 <= kind < len(encounters_doc["encounters"])
+            or any(type(kind) is not int or kind not in encounters or not encounters[kind].get("formations")
                    for kind in encounters_doc["map_encounters"].values()):
         raise ValueError("encounters.json/map_encounters: expected encounter references")
-    for kind, enc in enumerate(encounters_doc["encounters"]):
+    for kind, enc in encounters.items():
         path = f"encounters.json/encounters/{kind}"
-        section(enc, ("music", "can_escape", "allow_defeat", "choice_count", "formations"), path)
+        section(enc, ("id", "music", "can_escape", "allow_defeat", "choice_count", "formations"), path)
         number(enc["music"], 255, f"{path}/music")
         if type(enc["can_escape"]) is not bool:
             raise ValueError(f"{path}/can_escape: expected boolean")
@@ -637,18 +652,24 @@ def validate_encounters(documents, enemy_count):
         number(enc["choice_count"], 255, f"{path}/choice_count")
         if not isinstance(enc["formations"], list):
             raise ValueError(f"{path}/formations: expected a formation list")
+        choices = set()
         for form in enc["formations"]:
             if not isinstance(form, dict) or set(form) != {"choice", "members"}:
                 raise ValueError(f"{path}/formations: expected choice and members")
             fpath = f"{path}/formations/{form['choice']}"
             number(form["choice"], 255, f"{fpath}/choice")
+            if form["choice"] in choices:
+                raise ValueError(f"{fpath}: duplicate choice")
+            choices.add(form["choice"])
             members = form["members"]
             if not isinstance(members, list) or not 1 <= len(members) <= 4:
                 raise ValueError(f"{fpath}: expected 1..4 enemies")
             for idx, m in enumerate(members):
                 if not isinstance(m, dict) or set(m) != {"enemy", "x", "y"}:
                     raise ValueError(f"{fpath}/{idx}: invalid formation member")
-                number(m["enemy"], enemy_count, f"{fpath}/{idx}/enemy", 1)
+                number(m["enemy"], 65535, f"{fpath}/{idx}/enemy", 1)
+                if m["enemy"] not in enemy_ids:
+                    raise ValueError(f"{fpath}/{idx}/enemy: unknown enemy ID {m['enemy']}")
                 number(m["x"], 65535, f"{fpath}/{idx}/x", -65535)
                 number(m["y"], 65535, f"{fpath}/{idx}/y", -65535)
                 if m["enemy"] not in enemy_sizes:
@@ -660,6 +681,17 @@ def validate_encounters(documents, enemy_count):
                     raise ValueError(f"{fpath}/{idx}: enemy bottom leaves the battle viewport")
                 if m["x"] + width > 176:
                     raise ValueError(f"{fpath}/{idx}: enemy right edge leaves the battle viewport")
+        if choices and choices != set(range(max(1, enc["choice_count"]))):
+            raise ValueError(f"{path}/formations: choices do not match choice_count")
+
+
+def validate_encounter_gold(encounters, enemies):
+    for encounter in encounters["encounters"]:
+        for formation in encounter["formations"]:
+            gold = sum(enemies[member["enemy"]]["gold_reward"] for member in formation["members"])
+            if gold > 0xFFFF_FFFF_FFFF_FFFF:
+                raise ValueError(f"encounters.json/encounters/{encounter['id']}/formations/{formation['choice']}: "
+                                 "total gold reward exceeds 64-bit range")
 
 
 def validate_combat(documents):
@@ -670,11 +702,20 @@ def validate_combat(documents):
         raise ValueError("skills.json: expected schema 1 with non-empty skills")
     skills = skill_map(skills_doc)
 
-    validate_rules(documents["combat_rules.json"])
+    rules = documents["combat_rules.json"]
+    validate_rules(rules)
+    validate_status_frame_references(rules, documents["battle_art.json"])
     defined = validate_traits(documents)
     items = {item["id"] for item in documents["items.json"]["items"]} if "items.json" in documents else None
     enemies = validate_enemies(documents, defined, items)
-    validate_encounters(documents, len(enemies))
+    if "interface.json" in documents:
+        display_ids = set(documents["interface.json"]["battle"]["enemy_names"])
+        expected_ids = {str(identity) for identity in enemies}
+        if display_ids != expected_ids:
+            raise ValueError(f"interface.json/battle/enemy_names: missing {sorted(expected_ids - display_ids)}, "
+                             f"unknown {sorted(display_ids - expected_ids)}")
+    validate_encounters(documents, enemies)
+    validate_encounter_gold(documents["encounters.json"], enemies)
     if "ngplus.json" not in documents:
         raise ValueError("ngplus.json: missing compiled playthrough table")
     validate_ngplus(documents["ngplus.json"], documents["enemies.json"])
@@ -694,10 +735,8 @@ def validate_restore_use(use, path):
     for field in ("full_hp", "full_mp"):
         if field in use and type(use[field]) is not bool:
             raise ValueError(f"{path}/{field}: expected boolean")
-    hp = use.get("hp", 0)
-    mp = use.get("mp", 0)
-    if hp == 999 or mp == 999:
-        raise ValueError(f"{path}: 999 is not a restoration amount, use full_hp or full_mp")
+    hp = number(use.get("hp", 0), 0xFFFF_FFFF, f"{path}/hp")
+    mp = number(use.get("mp", 0), 0xFFFF_FFFF, f"{path}/mp")
     if (use.get("full_hp") and hp) or (use.get("full_mp") and mp):
         raise ValueError(f"{path}: amount and full restore are mutually exclusive for the same resource")
     if not hp and not mp and not use.get("full_hp") and not use.get("full_mp"):
@@ -719,11 +758,12 @@ def validate_effect(entry, path):
         number(entry.get(name, 100), maximum, f"{path}/{name}")
     if entry.get("probability", 100) < 1 and "low_hp_guard_probability" not in entry:
         raise ValueError(f"{path}/probability: expected 1..100")
-    for name in ("primary", "secondary"):
-        value = entry.get(name, 0)
-        if type(value) is not int or not -65535 <= value <= 65535:
-            raise ValueError(f"{path}/{name}: expected integer -65535..65535")
     damage_event = event in {"damage_dealt", "damage_taken"}
+    primary_maximum = {"survive_lethal_damage": (1 << 63) - 1, "seal_combat_traits": 0xFFFF_FFFF}.get(effect, 100)
+    secondary_maximum = {"remaining_hp_damage": (1 << 63) - 1, "execute_low_hp_target": (1 << 63) - 1,
+                         "heal_attack_boost": 0xFFFF_FFFF, "action_chain_recovery": 1000}.get(effect, 100)
+    number(entry.get("primary", 0), primary_maximum, f"{path}/primary", -100 if damage_event else 0)
+    number(entry.get("secondary", 0), secondary_maximum, f"{path}/secondary")
     if "damage_filter" in entry:
         mode = entry["damage_filter"]
         if not damage_event or not isinstance(mode, str) or mode not in DAMAGE_FILTERS:
@@ -807,17 +847,15 @@ def validate_effect(entry, path):
             raise ValueError(f"{path}/primary: expected a positive HP cost percentage")
     if effect == "seal_combat_traits" and entry.get("primary", 0) < 1:
         raise ValueError(f"{path}/primary: trait seal needs a positive allied action limit")
-    number(entry.get("max_uses", 0), 255, path + "/max_uses")
+    number(entry.get("max_uses", 0), 0xFFFF_FFFF, path + "/max_uses")
     if effect == "survive_lethal_damage" and (entry.get("primary", 0) < 1 or entry.get("max_uses") != 1):
         raise ValueError(f"{path}: lethal damage protection needs retained HP and exactly one use")
-    number(entry.get("cooldown_steps", 0), 65535, path + "/cooldown_steps")
+    number(entry.get("cooldown_steps", 0), 0xFFFF_FFFF, path + "/cooldown_steps")
     if effect in {"tactic_mp_reduction", "team_active_damage", "exchange_attack_element", "initial_atb", "shorten_ailment"} and (entry.get("probability", 100) != 100 or any(
         entry.get(field, 0) for field in ("max_uses", "cooldown_steps", "owner_hp_below_percent")
     )):
         raise ValueError(f"{path}: passive trait property must be unconditional")
-    value = entry.get("priority", 0)
-    if type(value) is not int or not -128 <= value <= 127:
-        raise ValueError(f"{path}/priority: expected integer -128..127")
+    number(entry.get("priority", 0), (1 << 31) - 1, path + "/priority", -(1 << 31))
     return event, effect
 
 

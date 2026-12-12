@@ -10,11 +10,11 @@ namespace tt {
 namespace {
 using json_checks::bounded;
 using json_checks::requiredFields;
-std::set<CharacterId> identities(const Json& array){
-    if(!array.is_array() || array.size()>255)throw std::runtime_error("Invalid party identity list");
+std::set<CharacterId> identities(const Json& array, size_t capacity) {
+    if(!array.is_array() || array.size() > capacity) throw std::runtime_error("Invalid party identity list");
     std::set<CharacterId> result;
     for(const auto& value:array){
-        const unsigned id=unsigned(bounded(value,255));
+        const unsigned id = unsigned(bounded(value, UINT32_MAX));
         if(!id || !result.insert(id).second)throw std::runtime_error("Zero or duplicate party identity");
     }
     return result;
@@ -38,7 +38,8 @@ void PartyRoster::decode(const Json& document){
         if(!content.at("bundle").is_string()) throw std::runtime_error("Invalid party content label");
     }
     const auto& records=document.at("records");
-    if(!records.is_array() || records.size()>255)throw std::runtime_error("Invalid party record table");
+    if(!records.is_array() || records.size() > rules->characterCatalog().entries().size())
+        throw std::runtime_error("Invalid party record table");
     PartySnapshot candidate;
     for(const auto& value:records){
         auto record=decodeCharacterRecord(value);
@@ -50,7 +51,7 @@ void PartyRoster::decode(const Json& document){
         const unsigned id=record.id;
         if(!candidate.records.emplace(id,std::move(record)).second)throw std::runtime_error("Duplicate party character record");
     }
-    candidate.rear=identities(document.at("rear"));
+    candidate.rear = identities(document.at("rear"), capacity);
     const auto& formation=document.at("formation");
     if(!formation.is_array() || formation.size() > capacity)
         throw std::runtime_error("Party save formation capacity mismatch");
@@ -58,7 +59,7 @@ void PartyRoster::decode(const Json& document){
     // This keeps one tolerant decode path for older, shorter formations.
     candidate.formation.assign(capacity, 0);
     for(size_t slot = 0; slot < formation.size(); ++slot)
-        candidate.formation[slot] = unsigned(bounded(formation[slot], 255));
+        candidate.formation[slot] = unsigned(bounded(formation[slot], UINT32_MAX));
     restore(std::move(candidate));
 }
 void PartyRoster::saveFile(const fs::path& file) const {

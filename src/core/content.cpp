@@ -21,8 +21,8 @@ void applyPlaythroughOverrides(CombatCatalog& catalog, const Json& document, uns
     for(const auto& row : document.at("enemies")) {
         if(!row.is_object() || json_checks::bounded(row.at("playthrough"), 5) != playthrough) continue;
         const auto id = unsigned(json_checks::positive(row.at("id"), 65535));
-        if(!id || id > catalog.enemies.size()) throw std::runtime_error("Playthrough enemy ID is out of range");
-        auto& enemy = catalog.enemies[id - 1];
+        if(!catalog.hasEnemy(id)) throw std::runtime_error("Unknown playthrough enemy ID");
+        auto& enemy = catalog.enemy(id);
         if(!seen.insert(id).second) throw std::runtime_error("Duplicate playthrough enemy override");
         const bool storySpecial = enemy.category == EnemyCategory::StorySpecial;
         const auto hp = json_checks::positive(row.at("hp"), 0xffffffffu);
@@ -30,11 +30,9 @@ void applyPlaythroughOverrides(CombatCatalog& catalog, const Json& document, uns
         const auto defense = json_checks::positive(row.at("defense"), 0xffffffffu);
         const auto intelligence = json_checks::bounded(row.at("intelligence"), 0xffffffffu);
         const auto speed = json_checks::positive(row.at("speed"), 0xffffffffu);
-        const auto targetLevel = json_checks::bounded(row.at("target_level"), 270);
-        if(targetLevel < 70 || targetLevel % 10)
-            throw std::runtime_error("Playthrough target level is outside the ten-level stages");
+        const auto targetLevel = json_checks::positive(row.at("target_level"), UINT32_MAX);
         const auto xpReward = json_checks::bounded(row.at("xp_reward"), 0xffffffff);
-        const auto goldReward = json_checks::bounded(row.at("gold_reward"), 0xffffffff);
+        const auto goldReward = json_checks::bounded(row.at("gold_reward"), UINT64_MAX);
         if(storySpecial && (xpReward || goldReward))
             throw std::runtime_error("Story special enemy must keep zero reward overrides");
         if(!storySpecial && (!xpReward || goldReward != enemy.goldReward))
@@ -46,7 +44,7 @@ void applyPlaythroughOverrides(CombatCatalog& catalog, const Json& document, uns
         enemy.speed = unsigned(speed);
         enemy.targetLevel = unsigned(targetLevel);
         enemy.xpReward = unsigned(xpReward);
-        enemy.goldReward = unsigned(goldReward);
+        enemy.goldReward = goldReward;
     }
     for(const auto& enemy : catalog.enemies)
         if(seen.find(enemy.id) == seen.end()) throw std::runtime_error("Playthrough table does not cover every enemy");
@@ -115,6 +113,10 @@ std::shared_ptr<const CombatCatalog> Content::combatCatalog(unsigned playthrough
         for(unsigned cycle = 2; cycle <= 5; ++cycle) {
             auto catalog = std::make_shared<CombatCatalog>(*base);
             applyPlaythroughOverrides(*catalog, document, cycle);
+            if(cycle > 2)
+                for(const auto& enemy : catalog->enemies)
+                    if(enemy.targetLevel <= catalogs[cycle - 3]->enemy(enemy.id).targetLevel)
+                        throw std::runtime_error("Enemy target level must increase each playthrough");
             catalogs[cycle - 2] = std::move(catalog);
         }
         playthroughCaches = std::move(catalogs);

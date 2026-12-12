@@ -185,7 +185,7 @@ std::vector<PlaybackRequest> BattleInteraction::step(const InputFrame& input,boo
                 memory.item = item->id;
                 memory.itemEntry = item->entry;
             } else if(choosingSkill)
-                memory.skill = uint8_t(skill);
+                memory.skill = skill;
             menu.stage = BattleMenuStage::Ready;
             battle.menuConfirmRepeat = 0;
             battle.targetMenuInitialized = false;
