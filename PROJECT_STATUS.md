@@ -1,5 +1,7 @@
 # 当前状态
 
-- `[IN_PROGRESS]` `DOC-02` 对照两轮 ROM 审计修订任务文档，并审计编辑源、编译、发布、运行时加载和存档引用。
-- 白名单仅含 `PROJECT_STATUS.md`、`TASKS.md` 和 `RESOURCE_AUDIT.md`。修正已完成或重复的要求，保留独立工程任务和已验收的金币修复。此项不改玩法、资源文件、存档及发行包。
-- 验收以实际候选清单和源码为准。核验源文件与产物哈希、场景索引与 TTSC 内容分组、压缩往返和资源引用，核对任务编号、文档链接和白名单。运行 `python tools/resource_build.py validate`、`python tools/check_md_remnants.py`、`python tools/check_rule_dependencies.py`、`python tools/check_format.py --base HEAD` 和 `git diff --check`。
+- `[DONE]` `DOC-02` 已核对两轮 ROM 审计与[任务队列](TASKS.md)，发布[资源结构审计](RESOURCE_AUDIT.md)。报告与任务修订见 `59d304d5`。
+- 首个待办是 `RES-01`。仅在隔离副本交换地图编号 260 和 261，文档组增量编译沿用宝箱原地图编号 260，冷编译得到 261。已记录复现方法，本次未修编译器。
+- 现有候选包 `content/` 为 43,015,689 字节，2,470 个源文件与清单一致，1,084 项资源无缓存重编后与候选文件逐字节一致。共享图集和 TTZ1 压缩已经生效。`OPT-02` 改为处理 719 个入口对应的 243 种场景主体及加载成本，后续保留 `OPT-03` 与 `OPT-04`。
+- 两段复核命令均已运行。资源校验、依赖检查、残留扫描、格式检查、文档链接及任务编号核对通过。CodeGraph 在本机不可用，调用关系已检索并回读源码。仅更新文档，没有改动客户端、正式资源、玩家存档和候选包，未重跑整套游戏测试。
+- 最近客户端修复为 `ebe73b9e`，金币余额已支持 64 位。候选包仍对应该版本。本机使用 w64devkit、`.tools/ngxp/` 下的 clang-format 20 和 `.tools/ngxp-ninja/bin/` 下的 Ninja。构建路径含中文，重新配置后需检查生成的 RC 图标路径和 CTest 开局路线参数。
