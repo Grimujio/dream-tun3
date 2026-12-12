@@ -1,8 +1,8 @@
 {
   "schema": 3,
   "format": "tunshi-resource-pack",
-  "content_id": "9608f3c2805012acf567e9787ef329389dd4fcf50cf89b2f80f5decab82f98fd",
-  "source_id": "d5842ba920646ddd2ec7dfed52d27125e27812a2a27462eea6581bc9203181b5",
+  "content_id": "b9a8b998bd86b48705a609630f8b5a30bad8809337028fbe82110442eec2cba3",
+  "source_id": "28de7132b3b5a19e431fe92b9f874ea84dd8a6aab488fad597ab7e2376f229b9",
   "inputs": {
     "actors/01.png": "017b6408ca38cdee4154ef47e634c2928c8bf2f32bdc3b1ef09cf362a204ffc7",
     "actors/02.png": "92fd81ff6150ce14f7d8f4068f4a7b4c7c1ec0a1edbd69f1bc956add026d7c9a",
@@ -1250,10 +1250,12 @@
     "graphics/enemies/enemy_137.png": "bfa514b3a387b5fb1b6183687e4a3823200d808face9681b2d72af0b1e90581a",
     "graphics/enemies/enemy_138.png": "3749b6d8d63f4df3e6155ea9b75a59db7a869a7bf147e7fef3534f35c7eb05bf",
     "graphics/enemies/gongsunzan.png": "06eaba34ded37fe530272687e2505111a0256eb0f81805bdc616124afa5188e9",
+    "graphics/enemies/gongsunzan_17.png": "b2cc80e59b546cba9bfcb475468ba1a37901442cd98ba19b905002a4f693c617",
     "graphics/enemies/guosi.png": "284fedf48614f6a7870221957b9004f37448ff17e690faaac9870190709ce555",
     "graphics/enemies/huaxiong.png": "a64403150dce257b95c78aef070f14b8f9b9080d634d3e575246fe487c48bd2f",
+    "graphics/enemies/huaxiong_19.png": "bd32f34858c70548991758dd50fe2f37ca413bff56c3d893fa95608400fe990c",
     "graphics/enemies/lvqian.png": "1921733b0b30cbf3c1a35da6ccfa66ae456c0bb038980af6f5cbc916b0cf632e",
-    "graphics/enemies/manifest.json": "c760f159297f75da57a004cad7eaa2ac7aea79fbd4916881f9e7e817316d818a",
+    "graphics/enemies/manifest.json": "d2183efa465167b0daf4da874a6cdd750cf83f7c0f7beb0617182ac0e4165f2a",
     "graphics/enemies/yuanshu.png": "f42ac5c0368b1c7e15feb7226dd96a52eca8d0dbaef341f99a12fdf8ef9d9d25",
     "graphics/enemies/冥鬼.png": "bb83609fd23a8b0167c5fab30394e7d0f1a3d4cfa6fc0c0b39f8194e516c0102",
     "graphics/enemies/冰之女王.png": "5b318e9d64987ed3ca06cef1ca51804b65372ff45e56d2b0e9d82f84171c75d6",
@@ -2725,12 +2727,12 @@
       "bytes": 63418
     },
     "assets/battle/enemy_sprites.json": {
-      "sha256": "1e6448f918ae6551ff96d9f6f33f3182ee9104c3130bbf55b63d1575e6595c49",
-      "bytes": 28988
+      "sha256": "985bac18ab1370087a25c2120a155d6a1bfb269262fbef440c7b677aa49a000c",
+      "bytes": 29054
     },
     "assets/battle/enemy_sprites.rgba": {
-      "sha256": "c2430d52425627379aa0649d725f56df27ea2ccb927f9a79d6bbdf097808a7dc",
-      "bytes": 189067
+      "sha256": "b31a9a4f871380d73ef9e147790cbd9ce84069f3d15442f1b2e0ee2b6de033a5",
+      "bytes": 184531
     },
     "assets/battle/enemy_sprites.roles": {
       "sha256": "cb434eac7070c01b10ef5197390d61363a0457458613d7bf57f02f64e811c05c",

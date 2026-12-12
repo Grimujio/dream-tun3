@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "revision_label": "fc79a509390be89df1112387f39336bab968656c",
+  "revision_label": "643e47e292cffc2b30577cbecfacdfc05a5dcb7b",
   "resource_pack": {
     "format": "tunshi-resource-pack",
     "schema": 3,
-    "source_id": "d5842ba920646ddd2ec7dfed52d27125e27812a2a27462eea6581bc9203181b5",
-    "content_id": "9608f3c2805012acf567e9787ef329389dd4fcf50cf89b2f80f5decab82f98fd"
+    "source_id": "28de7132b3b5a19e431fe92b9f874ea84dd8a6aab488fad597ab7e2376f229b9",
+    "content_id": "b9a8b998bd86b48705a609630f8b5a30bad8809337028fbe82110442eec2cba3"
   },
   "validation": "not performed by packaging",
   "files": [
@@ -151,13 +151,13 @@
     },
     {
       "path": "content/assets/battle/enemy_sprites.json",
-      "bytes": 28988,
-      "sha256": "1e6448f918ae6551ff96d9f6f33f3182ee9104c3130bbf55b63d1575e6595c49"
+      "bytes": 29054,
+      "sha256": "985bac18ab1370087a25c2120a155d6a1bfb269262fbef440c7b677aa49a000c"
     },
     {
       "path": "content/assets/battle/enemy_sprites.rgba",
-      "bytes": 189067,
-      "sha256": "c2430d52425627379aa0649d725f56df27ea2ccb927f9a79d6bbdf097808a7dc"
+      "bytes": 184531,
+      "sha256": "b31a9a4f871380d73ef9e147790cbd9ce84069f3d15442f1b2e0ee2b6de033a5"
     },
     {
       "path": "content/assets/battle/enemy_sprites.roles",
@@ -5426,8 +5426,8 @@
     },
     {
       "path": "content/build-manifest.json",
-      "bytes": 513168,
-      "sha256": "be7e5357f40b8705fef4a6f5fd9b1bb86e998a0addea9d1a8401c1609f07d43c"
+      "bytes": 513388,
+      "sha256": "90d821ea2ece6d89822f5ed6d7a664ff19b2afc70b5035521465635940b3b5d4"
     },
     {
       "path": "content/buildings.json",
@@ -6691,8 +6691,8 @@
     },
     {
       "path": "tunshi_game.exe",
-      "bytes": 13232402,
-      "sha256": "90685ffc097ae97f2503564824d4068c4a2c32364a2bb77d740450dedda92796"
+      "bytes": 13233408,
+      "sha256": "88a6ba2f24f9387e3d9010ecedb41cccc66983b340a6c8f66f077d89c6ce2f8a"
     },
     {
       "path": "游戏设置.exe",

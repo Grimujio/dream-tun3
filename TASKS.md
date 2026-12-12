@@ -38,10 +38,10 @@
 
 ## 讨董篇战斗图
 
-### - [ ] `RES-TD-04` 正式应用选定战斗图及显示尺寸
+### - [x] [DONE] `RES-TD-04` 正式应用选定战斗图及显示尺寸
 
-- **白名单**　`editable_assets/graphics/enemies/{manifest.json,huaxiong_19.png,gongsunzan_17.png}`、`tools/battle_art.py`、`include/tt/render/{sprite_bank,battle_view,viewport}.hpp`、`include/tt/world/session.hpp`、`src/content/sprite_bank.cpp`、`src/render/{battle_renderer,interface_battle_view}.cpp`、`src/world/world_composition.cpp`、`src/app/windows_application.hpp`、`tests/{battle_interaction_tests.cpp,fixtures/render/baseline.json}`、任务和状态文档、候选游戏、敌将图集和清单。
-- **验收**　原 PNG 不变，新增 19 色华雄和 17 色公孙瓒，底部中心固定，四倍窗口与选定版本逐像素比对。
+- **白名单**　`editable_assets/graphics/enemies/{manifest.json,huaxiong_19.png,gongsunzan_17.png}`、`tools/battle_art.py`、`include/tt/render/{sprite_bank,battle_view,viewport}.hpp`、`include/tt/world/session.hpp`、`src/content/sprite_bank.cpp`、`src/render/{battle_renderer,interface_battle_view}.cpp`、`src/world/world_composition.cpp`、`src/app/windows_application.hpp`、`tests/{battle_interaction_tests.cpp,complete_resource_tool_tests.py,fixtures/render/baseline.json}`、任务和状态文档、候选游戏、敌将图集和清单。
+- **结果**　保留原 PNG，华雄 19 色、高 124 像素，公孙瓒 17 色、高 104 像素。四倍窗口与选定预览逐像素一致。战斗与资源专项测试通过，候选包已同步并验证启动。
 
 ### - [x] [DONE] `RES-TD-03` 按人物高度对比原配色与减色预览
 

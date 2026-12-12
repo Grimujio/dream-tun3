@@ -170,12 +170,18 @@ class CompleteResourceTests(unittest.TestCase):
    self.assertEqual(set(descriptor['frames']),set(frames),bank)
    for name,(entry,image_name) in frames.items():
     self.assertNotIn('pieces',entry,name)
-    self.assertTrue(set(entry)<={'file','x','y','priority'},name)
+    allowed={'file','x','y','priority'}
+    if key=='enemies':allowed.add('display_height')
+    self.assertTrue(set(entry)<=allowed,name)
     with Image.open(self.source/image_name) as image:size=image.size
     parts=descriptor['frames'][name]['parts']
     self.assertEqual(len(parts),1,name)
     self.assertEqual((parts[0]['width'],parts[0]['height']),size,name)
     self.assertEqual(parts[0]['priority'],bool(entry.get('priority',False)),name)
+    self.assertEqual(parts[0].get('display_height'),entry.get('display_height'),name)
+    if 'display_height' in entry:
+     self.assertIs(type(entry['display_height']),int,name)
+     self.assertTrue(1<=entry['display_height']<=size[1],name)
     if 'x' in entry:self.assertEqual((parts[0]['x'],parts[0]['y']),(entry['x'],entry['y']),name)
 
  def test_audio_requires_current_schema(self):

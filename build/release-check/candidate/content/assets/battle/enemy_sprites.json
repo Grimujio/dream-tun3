@@ -1668,7 +1668,8 @@
           "offset": 555136,
           "x": 0,
           "y": 0,
-          "priority": false
+          "priority": false,
+          "display_height": 104
         }
       ]
     },
@@ -1680,7 +1681,8 @@
           "offset": 575616,
           "x": 0,
           "y": 0,
-          "priority": false
+          "priority": false,
+          "display_height": 124
         }
       ]
     },
