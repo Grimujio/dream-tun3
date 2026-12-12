@@ -7,7 +7,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from editable_assets import WORLD_PASSAGE_CELLS
-from map_progress import compile_map_progress, compile_progress_flags
+from map_progress import compile_map_progress
+from story_chapters import load_bindings
 
 
 def write(root, name, value):
@@ -26,9 +27,9 @@ class MapProgressTests(unittest.TestCase):
                 "maps": {"大地图": {"id": map_id, "region": 0}},
                 "scenes": {"大地图/夹具": {"map": "大地图", "visual": visual}},
             })
-            write(root, "story/flags.json", {"schema": 1, "flags": ["夹具·门"]})
+            write(root, "story/bindings.json", {"schema": 2, "flags": {"夹具·门": "persistent.gate"}})
             write(root, "story/map_progress.json", {"schema": 3, "maps": {"大地图": rules}})
-            flags = compile_progress_flags(root, "story/flags.json")
+            flags = load_bindings(root, "story/bindings.json")["flags"]
             return compile_map_progress(root, "story/map_progress.json", flags)
 
     def test_rules_compile_the_declared_passage(self):
@@ -38,16 +39,17 @@ class MapProgressTests(unittest.TestCase):
         ])
         self.assertEqual([rule["passage"] for rule in compiled["maps"]["0"]], ["open", "conditional"])
         self.assertTrue(all("trigger" not in rule for rule in compiled["maps"]["0"]))
+        self.assertEqual(compiled["maps"]["0"][0]["when"], {"flag": "persistent.gate"})
 
     def test_triggered_rules_keep_their_explicit_passage(self):
         triggered = self.compile([
             {"when": {"flag": "夹具·门"}, "x": 1, "y": 1, "passage": "open",
-             "trigger": {"on": "step", "target": "夹具/开门/步骤000"}},
+             "trigger": {"on": "step", "target": "夹具/开门"}},
             {"when": {"flag": "夹具·门"}, "x": 2, "y": 1, "passage": "blocked",
-             "trigger": {"on": "bump", "target": "夹具/关门/步骤000"}},
+             "trigger": {"on": "bump", "target": "夹具/关门"}},
         ])
         self.assertEqual([rule["passage"] for rule in triggered["maps"]["0"]], ["open", "blocked"])
-        self.assertEqual(triggered["maps"]["0"][1]["trigger"]["target"], "夹具/关门/步骤000")
+        self.assertEqual(triggered["maps"]["0"][1]["trigger"]["target"], "夹具/关门")
 
     def test_cells_and_rect_expand_and_stay_in_bounds(self):
         compiled = self.compile([

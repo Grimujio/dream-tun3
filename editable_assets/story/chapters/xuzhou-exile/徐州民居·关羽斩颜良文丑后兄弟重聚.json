@@ -1,0 +1,217 @@
+{
+  "events": {
+    "徐州民居·关羽斩颜良文丑后兄弟重聚": {
+      "steps": [
+        {
+          "op": "branch_facing",
+          "targets": {
+            "north": [
+              {
+                "op": "dialogue",
+                "dialogue": [
+                  {"speaker": "刘备", "text": "刘备：袁绍的追兵就要到了，不能在此多作停留。\n必须赶往[[ink]]荆州[[ink]]，投靠景升兄才是。"}
+                ]
+              },
+              {"op": "step_actor", "direction": "south", "actor": "领队"},
+              {"op": "end"}
+            ],
+            "south": [
+              {"op": "fade_out"},
+              {"op": "prepare_scene", "map": "徐州/民居二/主街、大地图来路"},
+              {"op": "commit_scene"},
+              {"op": "remember_formation"},
+              {
+                "op": "cast",
+                "lifetime": "scene",
+                "actors": [
+                  {
+                    "actor": "领队",
+                    "reference": {"npc": "黑甲力士乙立绘"},
+                    "at": [176, 256],
+                    "facing": "north",
+                    "conversation": ""
+                  },
+                  {
+                    "actor": "同伴2",
+                    "reference": {"npc": "黑甲力士乙立绘"},
+                    "at": [144, 256],
+                    "facing": "north",
+                    "conversation": ""
+                  },
+                  {
+                    "actor": "同伴3",
+                    "reference": {"character": "关羽"},
+                    "at": [160, 192],
+                    "facing": "south",
+                    "conversation": ""
+                  }
+                ]
+              },
+              {"op": "music", "track": "剧情会面"},
+              {"op": "fade_in"},
+              {"op": "dialogue", "dialogue": [{"speaker": "关羽", "text": "关羽：何等鼠辈，前来应战！"}]},
+              {"op": "reaction", "actors": ["领队"], "effect": "cycle"},
+              {
+                "op": "dialogue",
+                "dialogue": [
+                  {"speaker": "文丑", "text": "文丑：鼠··鼠辈！！\n可恶～我乃袁绍阵前大将文丑！\n无礼小辈，纳命来！！"}
+                ]
+              },
+              {"op": "set_walk_speed", "speed": 4},
+              {
+                "op": "move",
+                "space": "pixel",
+                "follow_formation": true,
+                "paths": [
+                  {"actor": "领队", "at": [176, 208], "facing": "north"}
+                ]
+              },
+              {"op": "position_actor", "actor": "同伴3", "x": 156, "y": 192},
+              {"op": "wait", "ticks": 16},
+              {"op": "pixel_walk_animation", "disabled_roles": ["领队"]},
+              {"op": "position_actor", "actor": "同伴3", "x": 160, "y": 192},
+              {"op": "flash"},
+              {
+                "op": "move",
+                "space": "pixel",
+                "follow_formation": true,
+                "paths": [
+                  {"actor": "领队", "at": [176, 240], "facing": "north"}
+                ]
+              },
+              {"op": "set_hidden_party", "hidden_roles": ["领队"]},
+              {"op": "wait", "ticks": 64},
+              {"op": "remove_actor", "actor": "领队"},
+              {"op": "reaction", "actors": ["同伴2"], "effect": "pulse"},
+              {"op": "dialogue", "dialogue": [{"speaker": "颜良", "text": "颜良：文··文丑！！\n可恶！！"}]},
+              {
+                "op": "move",
+                "space": "pixel",
+                "follow_formation": true,
+                "paths": [
+                  {"actor": "同伴2", "at": [144, 208], "facing": "north"}
+                ]
+              },
+              {"op": "position_actor", "actor": "同伴3", "x": 164, "y": 192},
+              {"op": "wait", "ticks": 16},
+              {"op": "pixel_walk_animation", "disabled_roles": ["同伴2"]},
+              {"op": "position_actor", "actor": "同伴3", "x": 160, "y": 192},
+              {"op": "flash"},
+              {
+                "op": "move",
+                "space": "pixel",
+                "follow_formation": true,
+                "paths": [
+                  {"actor": "同伴2", "at": [144, 240], "facing": "north"}
+                ]
+              },
+              {"op": "set_hidden_party", "hidden_roles": ["同伴2"]},
+              {"op": "wait", "ticks": 64},
+              {"op": "remove_actor", "actor": "同伴2"},
+              {"op": "set_hidden_party", "hidden_roles": []},
+              {"op": "pixel_walk_animation", "disabled_roles": []},
+              {"op": "set_walk_speed", "speed": 2},
+              {"op": "dialogue", "dialogue": [{"speaker": "关羽", "text": "关羽：哼！"}]},
+              {"op": "set_pose", "actor": "同伴3", "facing": "north"},
+              {
+                "op": "cast",
+                "lifetime": "scene",
+                "actors": [
+                  {
+                    "actor": "领队",
+                    "reference": {"character": "刘备"},
+                    "at": [176, 352],
+                    "facing": "north",
+                    "conversation": ""
+                  },
+                  {
+                    "actor": "同伴2",
+                    "reference": {"character": "张飞"},
+                    "at": [144, 352],
+                    "facing": "north",
+                    "conversation": ""
+                  }
+                ]
+              },
+              {
+                "op": "move",
+                "space": "pixel",
+                "follow_formation": true,
+                "paths": [
+                  {"actor": "领队", "at": [176, 256], "facing": "north"},
+                  {"actor": "同伴2", "at": [144, 256], "facing": "north"},
+                  {"actor": "同伴3", "at": [160, 176], "facing": "north"}
+                ]
+              },
+              {"op": "dialogue", "dialogue": [{"speaker": "关羽", "text": "关羽：又来几个送死的家伙吗？"}]},
+              {"op": "set_pose", "actor": "同伴3", "facing": "south"},
+              {"op": "wait", "ticks": 32},
+              {"op": "music", "track": "战役过场"},
+              {"op": "reaction", "actors": ["领队", "同伴2", "同伴3"], "effect": "pulse"},
+              {
+                "op": "move",
+                "space": "pixel",
+                "follow_formation": true,
+                "paths": [
+                  {"actor": "同伴3", "at": [160, 192], "facing": "south"}
+                ]
+              },
+              {
+                "op": "dialogue",
+                "dialogue": [
+                  {"speaker": "关羽", "text": "关羽：····！！"},
+                  {"speaker": "刘备", "text": "刘备：···云长？"},
+                  {"speaker": "张飞", "text": "张飞：可恶！二哥··不！关羽，你竟然变节投靠曹操那个狗贼。\n难道你忘了咱们的誓言？"},
+                  {"speaker": "关羽", "text": "关羽：不！我没忘，我一直在找寻大哥的下落。\n曹操承诺过我，只要一有大哥的消息，便可离开。"},
+                  {"speaker": "刘备", "text": "刘备：原来如此！\n情形发展成这个样子，若是再回袁绍处，肯定性命不保···"},
+                  {"speaker": "关羽", "text": "关羽：嗯！袁绍手下两大将～颜良、文丑，尽被我所斩···"},
+                  {"speaker": "张飞", "text": "张飞：那该如何是好？"},
+                  {
+                    "speaker": "刘备",
+                    "text": "刘备：我在[[ink]]荆州[[ink]]有个兄长，名为刘表，字景升，如今之计，只好投靠景升兄了！\n袁绍知道这件事之后，必会派重兵前来白马关！\n在那之前，必先离开袁绍境地。"
+                  }
+                ]
+              },
+              {
+                "op": "move",
+                "space": "pixel",
+                "follow_formation": true,
+                "paths": [
+                  {"actor": "领队", "at": [160, 224], "facing": "north"},
+                  {"actor": "同伴2", "at": [160, 224], "facing": "north"},
+                  {"actor": "同伴3", "at": [160, 224], "facing": "north"}
+                ]
+              },
+              {"op": "remove_actor", "actor": "同伴2"},
+              {"op": "remove_actor", "actor": "同伴3"},
+              {
+                "op": "walk_leader",
+                "position": [5, 3],
+                "speed": "current",
+                "followers": "party",
+                "await_arrival": false
+              },
+              {"op": "fade_out"},
+              {"op": "restore_party"},
+              {
+                "op": "assemble_formation",
+                "members": ["刘备", "关羽", "张飞", null, null, null, null, null],
+                "retain": []
+              },
+              {"op": "prepare_scene", "map": "大地图/曹袁交界·三"},
+              {"op": "commit_scene"},
+              {"op": "fade_in"},
+              {"op": "end"}
+            ],
+            "west": [
+              {"op": "end"}
+            ],
+            "east": [
+              {"op": "end"}
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -62,7 +62,36 @@ def compile_dialogue(definition, source, bank, location, progress_flags=None):
         mode = row['mode']
         if mode not in ('insert', 'replace') or (mode == 'replace' and (offset or len(variants) != 1)):
             raise ValueError(f'{location}/variants/{index}: conflicting conditional dialogue replacement')
+        if mode == 'insert' and offset == len(segments):
+            raise ValueError(f'{location}/variants/{index}: insert before an existing turn')
+        terminal = 'close' if mode == 'replace' else 'next'
         compiled.append({'when': compile_condition(source, source['package'], row['when'], progress_flags=progress_flags),
-                         'mode': mode, 'before': offset, 'segments': turns(row['turns'], 'next')})
+                         'mode': mode, 'before': offset, 'segments': turns(row['turns'], terminal)})
     profile['variants'] = compiled
     return profile
+
+
+def compile_profiles(source, symbols, selection, graph, bank, progress_flags):
+    """Publish inline text at its owning action and shared text once per namespace."""
+    from story_script import symbol
+
+    selected = symbols.programs
+    if selection is not None:
+        names, aliases = selection
+        selected = {key: rows for key, rows in selected.items() if key in names}
+        aliases = aliases | {row['dialogue'] for rows in selected.values() for row in rows
+                             if isinstance(row.get('dialogue'), str)}
+    profiles = {}
+    for alias in source['dialogues']:
+        symbol(alias)
+    for alias, declaration in (source['dialogues'] | symbols.inline).items():
+        if selection is not None and alias not in aliases:
+            continue
+        identity = f"{source['package']}/dialogues/{alias}"
+        try:
+            profile = compile_dialogue(declaration, source, bank, identity, progress_flags=progress_flags)
+        except (KeyError, TypeError, ValueError) as error:
+            raise ValueError(f"{identity}: {error}") from error
+        profiles[alias] = profile
+        graph['dialogues'][identity] = profile
+    return selected, profiles

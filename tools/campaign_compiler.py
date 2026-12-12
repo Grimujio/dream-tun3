@@ -3,7 +3,7 @@ from story_schema import name, number
 from event_symbols import EventSymbols
 from event_operations import EventOperations, compile_condition, compile_triggers, declared_party_capacity
 from event_resources import validate_resources
-from mainline_text import compile_dialogue
+from mainline_text import compile_profiles
 
 
 def validate_trigger_priorities(triggers):
@@ -23,7 +23,7 @@ def compile_campaign(source, project, documents, linker, known, catalog):
     known_items = {row['id'] for row in documents['items.json']['items']}
     glyphs = documents['font_glyphs.json']['glyphs']
     progress = {'state': {}, 'triggers': []}
-    progress_flags = set(documents['progress_flags.json']['flags'])
+    progress_flags = project.flags
     for namespace in project.namespaces.values():
         package = namespace['package']
         try:
@@ -59,32 +59,17 @@ def compile_namespace(source, project, namespace, graph, glyphs, target, selecti
     package = namespace['package']
     for identity in namespace.get('npcs', {}).values():
         number(identity, 255, 1)
-    events = namespace['events']
-    if selection is not None:
-        names, aliases = selection
-        events = {event: events[event] for event in events if event in names}
-        aliases = aliases | {row.get('dialogue') for definition in events.values() for row in definition['steps']}
-    profiles = {}
-    for alias, declaration in namespace['dialogues'].items():
-        if selection is not None and alias not in aliases:
-            continue
-        identity = package+'/dialogues/'+name(alias)
-        try:
-            profiles[alias] = compile_dialogue(declaration, namespace, glyphs, identity, progress_flags=progress_flags)
-        except (KeyError, TypeError, ValueError) as error:
-            raise ValueError(f"{project.location(package, 'dialogues', alias)}/{alias}: {error}") from error
-        graph['dialogues'][identity] = profiles[alias]
+    if not namespace['events']:
+        return
+    symbols = EventSymbols(package, namespace['events'], namespace.get('blocks'))
+    events, profiles = compile_profiles(namespace, symbols, selection, graph, glyphs, progress_flags)
     operations = EventOperations(namespace, profiles, party_capacity, progress_flags=progress_flags,
                                  catalog=catalog, source_root=source)
-    if not events:
-        return
-    symbols = EventSymbols(package, events)
-    for event, definition in events.items():
-        rows = definition['steps']
+    for event, rows in events.items():
         graph['nodes'][symbols.key(event, '$end')] = {'op': 'end'}
         for index, row in enumerate(rows):
             key = symbols.key(event, row['name'])
-            next_value = row.get('next', rows[index+1]['name'] if index+1 < len(rows) else '$end')
+            next_value = symbols.successor(rows, index)
             try:
                 graph['nodes'][key] = operations.compile(event, row, key, target(event, next_value), target, graph['nodes'])
             except (KeyError, TypeError, ValueError) as error:

@@ -11,7 +11,7 @@
       ],
       "part_overrides": {
         "door": {
-          "target": "主线/讨董·进入公孙府/步骤000",
+          "target": "主线/讨董·进入公孙府",
           "target_scene": "讨董·公孙府"
         }
       },
@@ -52,7 +52,7 @@
       ],
       "part_overrides": {
         "door": {
-          "target": "主线/讨董·进入驿馆/步骤000",
+          "target": "主线/讨董·进入驿馆",
           "target_scene": "讨董·驿馆"
         }
       }
@@ -75,7 +75,7 @@
       ],
       "part_overrides": {
         "door": {
-          "target": "主线/讨董·进入军械库/步骤000",
+          "target": "主线/讨董·进入军械库",
           "target_scene": "讨董·军械库"
         }
       }
@@ -98,7 +98,7 @@
       ],
       "part_overrides": {
         "door": {
-          "target": "主线/讨董·进入杂货铺/步骤000",
+          "target": "主线/讨董·进入杂货铺",
           "target_scene": "讨董·杂货铺"
         }
       }
@@ -121,7 +121,7 @@
       ],
       "part_overrides": {
         "door": {
-          "target": "主线/讨董·进入铁匠铺/步骤000",
+          "target": "主线/讨董·进入铁匠铺",
           "target_scene": "讨董·铁匠铺"
         }
       }
@@ -144,7 +144,7 @@
       ],
       "part_overrides": {
         "door": {
-          "target": "主线/讨董·进入兵营/步骤000",
+          "target": "主线/讨董·进入兵营",
           "target_scene": "讨董·兵营"
         }
       }
@@ -159,7 +159,7 @@
       ],
       "part_overrides": {
         "exit": {
-          "target": "主线/讨董·北平出城/步骤000"
+          "target": "主线/讨董·北平出城"
         }
       },
       "npcs": [
@@ -286,7 +286,7 @@
       ],
       "part_overrides": {
         "exit": {
-          "target": "主线/讨董·离开公孙府/步骤000"
+          "target": "主线/讨董·离开公孙府"
         }
       },
       "npcs": [
@@ -342,7 +342,7 @@
       ],
       "part_overrides": {
         "exit": {
-          "target": "主线/讨董·离开驿馆/步骤000"
+          "target": "主线/讨董·离开驿馆"
         }
       },
       "npcs": [
@@ -382,7 +382,7 @@
       ],
       "part_overrides": {
         "exit": {
-          "target": "主线/讨董·离开军械库/步骤000"
+          "target": "主线/讨董·离开军械库"
         }
       },
       "npcs": [
@@ -414,7 +414,7 @@
       ],
       "part_overrides": {
         "exit": {
-          "target": "主线/讨董·离开杂货铺/步骤000"
+          "target": "主线/讨董·离开杂货铺"
         }
       },
       "npcs": [
@@ -446,7 +446,7 @@
       ],
       "part_overrides": {
         "exit": {
-          "target": "主线/讨董·离开铁匠铺/步骤000"
+          "target": "主线/讨董·离开铁匠铺"
         }
       },
       "npcs": [
@@ -478,7 +478,7 @@
       ],
       "part_overrides": {
         "exit": {
-          "target": "主线/讨董·离开兵营/步骤000"
+          "target": "主线/讨董·离开兵营"
         }
       },
       "npcs": [
@@ -526,7 +526,7 @@
       ],
       "part_overrides": {
         "exit": {
-          "target": "主线/讨董·离开盟军大帐/步骤000"
+          "target": "主线/讨董·离开盟军大帐"
         }
       },
       "npcs": [
@@ -590,7 +590,7 @@
       ],
       "part_overrides": {
         "exit": {
-          "target": "主线/讨董·离开幽州校场/步骤000"
+          "target": "主线/讨董·离开幽州校场"
         }
       },
       "npcs": [
@@ -631,10 +631,10 @@
       "part_overrides": {
         "main_gate": {
           "default_state": "closed",
-          "target": "主线/讨董·穿关汜水北/步骤000"
+          "target": "主线/讨董·穿关汜水北"
         },
         "exit": {
-          "target": "主线/讨董·离开汜水关/步骤000"
+          "target": "主线/讨董·离开汜水关"
         }
       },
       "npcs": [
@@ -700,10 +700,10 @@
       "part_overrides": {
         "main_gate": {
           "default_state": "closed",
-          "target": "主线/讨董·穿关虎牢南/步骤000"
+          "target": "主线/讨董·穿关虎牢南"
         },
         "exit": {
-          "target": "主线/讨董·离开虎牢关/步骤000"
+          "target": "主线/讨董·离开虎牢关"
         }
       },
       "npcs": [
@@ -730,7 +730,7 @@
           "default_state": "closed"
         },
         "exit": {
-          "target": "主线/讨董·离开郿坞/步骤000"
+          "target": "主线/讨董·离开郿坞"
         }
       }
     },
@@ -745,10 +745,10 @@
       "part_overrides": {
         "main_gate": {
           "default_state": "closed",
-          "target": "主线/讨董·穿关燕山北/步骤000"
+          "target": "主线/讨董·穿关燕山北"
         },
         "exit": {
-          "target": "主线/讨董·离开燕山关/步骤000"
+          "target": "主线/讨董·离开燕山关"
         }
       },
       "npcs": [
@@ -773,10 +773,10 @@
       "part_overrides": {
         "main_gate": {
           "default_state": "closed",
-          "target": "主线/讨董·穿关界桥南/步骤000"
+          "target": "主线/讨董·穿关界桥南"
         },
         "exit": {
-          "target": "主线/讨董·离开界桥关/步骤000"
+          "target": "主线/讨董·离开界桥关"
         }
       },
       "npcs": [
@@ -1189,7 +1189,7 @@
     {
       "id": "表现物件·荆州大殿-大殿·6_25",
       "prototype": "表现物件·荆州大殿-大殿·6_25",
-      "map": "荆州大殿/大殿",
+      "map": "江夏城/大殿",
       "origin": [
         6,
         25
@@ -1198,7 +1198,7 @@
     {
       "id": "表现物件·荆州大殿-大殿·12_11",
       "prototype": "表现物件·荆州大殿-大殿·12_11",
-      "map": "荆州大殿/大殿",
+      "map": "江夏城/大殿",
       "origin": [
         12,
         11
@@ -1207,7 +1207,7 @@
     {
       "id": "表现物件·荆州大殿-大殿·26_22",
       "prototype": "表现物件·荆州大殿-大殿·26_22",
-      "map": "荆州大殿/大殿",
+      "map": "江夏城/大殿",
       "origin": [
         26,
         22
@@ -1216,7 +1216,7 @@
     {
       "id": "表现物件·荆州大殿-大殿·42_11",
       "prototype": "表现物件·荆州大殿-大殿·42_11",
-      "map": "荆州大殿/大殿",
+      "map": "江夏城/大殿",
       "origin": [
         42,
         11
@@ -1225,7 +1225,7 @@
     {
       "id": "表现物件·荆州大殿-大殿·49_25",
       "prototype": "表现物件·荆州大殿-大殿·49_25",
-      "map": "荆州大殿/大殿",
+      "map": "江夏城/大殿",
       "origin": [
         49,
         25

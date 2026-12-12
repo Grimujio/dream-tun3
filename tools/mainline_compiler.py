@@ -13,15 +13,29 @@ def compile_mainline(source, project, documents, glyph_bank, linker, selection=N
     if files is not None:
         from building_compiler import compile_buildings_static
         buildings = compile_buildings_static(source, files, npc_scenes)
-    from map_progress import compile_map_progress, compile_progress_flags
-    progress_flags = compile_progress_flags(source, manifest['flags'])
-    documents['progress_flags.json'] = progress_flags
-    map_progress = compile_map_progress(source, manifest['map_progress'], progress_flags)
+        if buildings:
+            for instance in buildings['instances']:
+                for part in instance['parts']:
+                    if part['target']:
+                        try:
+                            part['target'] = linker.reference(part['target'])
+                        except ValueError as error:
+                            raise ValueError(f"buildings/{instance['id']}/{part['name']}: {error}") from error
+    from map_progress import compile_map_progress
+    map_progress = compile_map_progress(source, manifest['map_progress'], project.flags)
+    for map_id, rules in map_progress['maps'].items():
+        for rule in rules:
+            if 'trigger' in rule:
+                trigger = rule['trigger']
+                try:
+                    rule['trigger'] = {**trigger, 'target': linker.reference(trigger['target'])}
+                except ValueError as error:
+                    raise ValueError(f"{manifest['map_progress']}/{map_id}/{rule['cell']}: {error}") from error
     documents['map_progress.json'] = map_progress
     try:
         graph = compile_graph(authored, glyph_bank, linker, npc_scenes, npc_dialogues, selection,
                               buildings=buildings, catalog=catalog,
-                              progress_flags=set(progress_flags['flags']), source_root=source)
+                              progress_flags=project.flags, source_root=source)
     except (KeyError, TypeError, ValueError) as error:
         prefix, _, location = str(error).partition('/')
         event = location.partition('/')[0]

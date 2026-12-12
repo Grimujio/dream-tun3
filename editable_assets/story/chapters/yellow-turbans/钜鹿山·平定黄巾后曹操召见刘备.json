@@ -1,0 +1,412 @@
+{
+  "events": {
+    "钜鹿山·平定黄巾后曹操召见刘备": {
+      "steps": [
+        {"op": "fade_out"},
+        {"op": "prepare_scene", "map": "钜鹿山/山寨/前山来路"},
+        {"op": "commit_scene"},
+        {"op": "remember_formation"},
+        {"op": "fade_in"},
+        {
+          "op": "walk_leader",
+          "position": [10, 7],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {"op": "remember_formation"},
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {"character": "刘备"},
+              "at": [320, 224],
+              "facing": "west",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {"character": "关羽"},
+              "at": [320, 224],
+              "facing": "west",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {"character": "张飞"},
+              "at": [320, 224],
+              "facing": "west",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [10, 6], "facing": "south"},
+            {"actor": "同伴2", "at": [9, 7], "facing": "east"},
+            {"actor": "同伴3", "at": [11, 7], "facing": "west"}
+          ]
+        },
+        {"op": "wait", "ticks": 32},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "刘备", "text": "刘备：再过去，就是黄巾贼的山寨了！在这里分头行事吧！"},
+            {"speaker": "张飞", "text": "张飞：大哥··怎么说我也放心不下你···"},
+            {"speaker": "关羽", "text": "关羽：三弟···"},
+            {"speaker": "刘备", "text": "刘备：大丈夫，面临危机也要设法突破！你们放心，我一定会成功地诱出黄巾贼的！快走吧！别误了时机。"},
+            {"speaker": "关羽", "text": "关羽：大哥，一切小心！"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [8, 2], "facing": "north"},
+            {"actor": "同伴2", "at": [9, 7], "facing": "north"},
+            {"actor": "同伴3", "at": [11, 7], "facing": "north"}
+          ]
+        },
+        {"op": "fade_settings", "interval": 8, "scope": "all"},
+        {"op": "fade_out"},
+        {"op": "prepare_scene", "map": "钜鹿山/祭坛/密道来路"},
+        {"op": "commit_scene"},
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "同伴6",
+              "reference": {"npc": "文官立绘"},
+              "at": [288, 288],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴7",
+              "reference": {"npc": "枪兵立绘"},
+              "at": [320, 288],
+              "facing": "west",
+              "conversation": ""
+            },
+            {
+              "actor": "客人",
+              "reference": {"npc": "枪兵立绘"},
+              "at": [192, 352],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "场景人物1",
+              "reference": {"npc": "甲士立绘"},
+              "at": [160, 288],
+              "facing": "south",
+              "conversation": ""
+            },
+            {
+              "actor": "场景人物2",
+              "reference": {"npc": "甲士立绘"},
+              "at": [416, 352],
+              "facing": "south",
+              "conversation": ""
+            }
+          ]
+        },
+        {"op": "remove_actor", "actor": "同伴2"},
+        {"op": "remove_actor", "actor": "同伴3"},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [9, 16], "facing": "north"}
+          ]
+        },
+        {"op": "fade_in"},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [9, 13], "facing": "north"}
+          ]
+        },
+        {"op": "set_pose", "actor": "同伴6", "facing": "south"},
+        {"op": "set_pose", "actor": "同伴7", "facing": "south"},
+        {"op": "wait", "ticks": 32},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴6", "at": [9, 10], "facing": "south"}
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "张角", "text": "张角：呦～飞走的鸟儿又回来了！\n另外二人呢？哈哈～准是吓跑了，哈哈哈～这次，一定要割下你的首级，以警世人勿再侮辱我黄巾好汉。"}
+          ]
+        },
+        {"op": "fade_settings", "interval": 2, "scope": "all"},
+        {"op": "fade_out"},
+        {"op": "wait", "ticks": 1},
+        {
+          "op": "assemble_formation",
+          "members": ["刘备", null, null, null, null, null, null, null],
+          "retain": []
+        },
+        {"op": "battle", "party_source": "party", "battle": "战斗·钜鹿祭坛张角张宝程远志", "victory": [], "defeat": []},
+        {"op": "fade_in"},
+        {"op": "fade_settings", "interval": 8, "scope": "all"},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "刘备", "text": "刘备：可恶！又失败了！\n但是，你永远也捉不到我的！\n你所谓固若金汤的山寨，充其量，也不过是寻常人可以来去自如的地方。我一定会再来的！"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [9, 16], "facing": "north"}
+          ]
+        },
+        {"op": "reaction", "actors": ["同伴6"], "effect": "cycle"},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "张角", "text": "张角：可恶！可恶呀！一定要捉到他，亲手将他撕碎！否则，我的面子要往哪里摆～\n追！给我全力追！"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴6", "at": [9, 16], "facing": "north"},
+            {"actor": "同伴7", "at": [10, 16], "facing": "north"},
+            {"actor": "客人", "at": [8, 16], "facing": "north"}
+          ]
+        },
+        {"op": "fade_out"},
+        {"op": "prepare_scene", "map": "钜鹿山/山寨/密道来路"},
+        {"op": "commit_scene"},
+        {"op": "pan_camera", "speed": 2, "position": [3, 2], "asynchronous": false, "policy": "retarget"},
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "同伴2",
+              "reference": {"character": "关羽"},
+              "at": [352, 32],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {"character": "张飞"},
+              "at": [224, 32],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {"npc": "文官立绘"},
+              "at": [240, 32],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴7",
+              "reference": {"npc": "枪兵立绘"},
+              "at": [208, 0],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "客人",
+              "reference": {"npc": "枪兵立绘"},
+              "at": [272, 0],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {"op": "fade_in"},
+        {
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [256, 224], "facing": "north"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴6", "at": [256, 160], "facing": "south"},
+            {"actor": "同伴7", "at": [224, 128], "facing": "south"},
+            {"actor": "客人", "at": [288, 128], "facing": "south"}
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "张角", "text": "张角：往哪里逃？\n我说过，今天！今天就是你的死期！"},
+            {"speaker": "刘备", "text": "刘备：你果然上当了！\n不这样，又怎能让你离开山寨呢？"},
+            {"speaker": "张角", "text": "张角：···可恶！\n不过，就算如此，凭你一个人，是不可能击败我的呦！哈哈哈～你处心积虑所设的计谋，到头来，还是落得一样的下场，哈哈～"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴2", "at": [352, 80], "facing": "south"}
+          ]
+        },
+        {"op": "music", "track": "战役过场"},
+        {"op": "dialogue", "dialogue": [{"speaker": "关羽", "text": "关羽：谁说的？"}]},
+        {"op": "reaction", "actors": ["同伴6", "同伴7", "客人"], "effect": "pulse"},
+        {"op": "set_pose", "actor": "同伴6", "facing": "north"},
+        {"op": "set_pose", "actor": "同伴7", "facing": "north"},
+        {"op": "set_pose", "actor": "客人", "facing": "north"},
+        {
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴3", "at": [224, 80], "facing": "south"}
+          ]
+        },
+        {"op": "dialogue", "dialogue": [{"speaker": "张飞", "text": "张飞：二哥和俺张飞大爷来了，你们这群乱贼，该是见阎王的时候了！"}]},
+        {"op": "fade_settings", "interval": 2, "scope": "all"},
+        {"op": "fade_out"},
+        {"op": "restore_formation"},
+        {"op": "restore_health"},
+        {"op": "wait", "ticks": 1},
+        {"op": "battle", "party_source": "backup", "battle": "战斗·钜鹿山寨张角张宝程远志"},
+        {"op": "remove_actor", "actor": "同伴7"},
+        {"op": "remove_actor", "actor": "客人"},
+        {"op": "set_hidden_party", "hidden_roles": ["同伴6"]},
+        {"op": "music", "track": "战役过场"},
+        {"op": "fade_in"},
+        {"op": "dialogue", "dialogue": [{"speaker": "张角", "text": "张角：我···我···败了·不·我应该是···无敌的··呀··"}]},
+        {"op": "remove_actor", "actor": "同伴6"},
+        {"op": "set_hidden_party", "hidden_roles": []},
+        {"op": "jump", "target": {"event": "讨董·张角战后回村"}},
+        {"op": "fade_settings", "interval": 8, "scope": "all"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"op": "fade_out"},
+        {"name": "切入徐州朝堂", "op": "prepare_scene", "map": "徐州/朝堂/主街来路"},
+        {"op": "commit_scene"},
+        {"op": "pan_camera", "speed": 1, "position": [0, 2], "asynchronous": false, "policy": "retarget"},
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {"character": "刘备"},
+              "at": [128, 160],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {"character": "关羽"},
+              "at": [160, 128],
+              "facing": "south",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {"character": "张飞"},
+              "at": [192, 128],
+              "facing": "south",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {"npc": "姜维立绘"},
+              "at": [128, 320],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {"op": "request_map_music"},
+        {"op": "fade_in"},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "刘备", "text": "刘备：···时间如箭，讨伐黄巾贼，铲除董卓、吕布··，\n都还像昨天的事～"},
+            {"speaker": "关羽", "text": "关羽：大哥～"},
+            {"speaker": "张飞", "text": "张飞：哈～俺最喜欢看到战场上，敌人害怕到脸缩成一团的表情。\n哈哈～"},
+            {"speaker": "刘备", "text": "刘备：曹操此次召我们来，你们可知所为何事？"},
+            {"speaker": "关羽", "text": "关羽：··我费尽心思，还是想不到。"},
+            {"speaker": "刘备", "text": "刘备：董卓亡后，袁术在寿春自立为帝，扬言欲举兵北伐。\n这举动，挟持天子的曹操会有何感想？"},
+            {"speaker": "张飞", "text": "张飞：对呀！俺怎么就没有想过这件事～"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴4", "at": [4, 7], "facing": "north"}
+          ]
+        },
+        {"op": "set_pose", "actor": "领队", "facing": "south"},
+        {"op": "wait", "ticks": 32},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "士兵", "text": "士兵：刘将军，曹大人请您至[[ink]]大殿[[ink]]相谈。"},
+            {"speaker": "刘备", "text": "刘备：嗯，好的。"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴4", "at": [4, 10], "facing": "north"}
+          ]
+        },
+        {"op": "remove_actor", "actor": "同伴4"},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [4, 5], "facing": "south"},
+            {"actor": "同伴2", "at": [4, 5], "facing": "south"},
+            {"actor": "同伴3", "at": [4, 5], "facing": "south"}
+          ]
+        },
+        {"op": "remove_actor", "actor": "同伴2"},
+        {"op": "remove_actor", "actor": "同伴3"},
+        {"op": "restore_party"},
+        {"op": "fade_settings", "interval": 2, "scope": "all"},
+        {"op": "end"}
+      ]
+    }
+  }
+}

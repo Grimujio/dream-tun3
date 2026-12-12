@@ -60,8 +60,8 @@ class BuildingVisualStateTests(unittest.TestCase):
         # Cancel allows conditional passage and would let the player stand on
         # the visible spikes.
         toggles = {
-            "进度·左慈洞府-内府·音效·其二": (12, 9, 15, 12),
-            "进度·左慈洞府-内府·音效·其三": (24, 9, 27, 12),
+            "左慈内府中间机关已切换": (12, 9, 15, 12),
+            "左慈内府东侧机关已切换": (24, 9, 27, 12),
         }
         for flag, (closed_x, closed_y, open_x, open_y) in toggles.items():
             rows = [row for row in self.progress if row.get("when") == {"flag": flag}]

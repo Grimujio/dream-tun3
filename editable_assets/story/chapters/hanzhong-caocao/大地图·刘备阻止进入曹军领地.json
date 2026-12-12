@@ -1,0 +1,14 @@
+{
+  "events": {
+    "大地图·刘备阻止进入曹军领地": {
+      "tiles": [
+        {"map": "大地图", "on": "step", "at": [37, 29]}
+      ],
+      "steps": [
+        {"op": "dialogue", "dialogue": [{"speaker": "刘备", "text": "刘备：这里是与曹操的隔界，如今和曹操为敌对状态，没有理由再到曹操领地。"}]},
+        {"op": "step_actor", "direction": "south", "actor": "领队"},
+        {"op": "end"}
+      ]
+    }
+  }
+}

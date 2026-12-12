@@ -1,0 +1,37 @@
+{
+  "events": {
+    "楼桑村主街·告示板募兵檄文": {
+      "steps": [
+        {"op": "condition", "when": "讨董·楼桑待读檄文", "yes": "改读讨董檄文", "no": "查看村中告示"},
+        {
+          "name": "查看村中告示",
+          "op": "branch_facing",
+          "targets": {
+            "north": [
+              {
+                "op": "dialogue",
+                "dialogue": [
+                  {
+                    "speaker": "告示板",
+                    "text": "告示板：查　　因黄巾乱贼聚众滋事，残害百姓无数。为早日平定这干乱贼，本府决定扩大募兵。凡身强体壮，有意从军者，均可应募。\n幽州太守　　刘焉"
+                  }
+                ]
+              },
+              {"op": "label", "next": "结束读榜"}
+            ],
+            "south": [
+              {"name": "结束读榜", "op": "end"}
+            ],
+            "west": [
+              {"op": "end"}
+            ],
+            "east": [
+              {"op": "end"}
+            ]
+          }
+        },
+        {"name": "改读讨董檄文", "op": "jump", "target": {"event": "讨董·读檄文受令"}}
+      ]
+    }
+  }
+}

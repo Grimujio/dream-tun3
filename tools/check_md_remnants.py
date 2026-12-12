@@ -30,7 +30,6 @@ BUILDINGS = ROOT/'editable_assets/buildings'
 MAP_ASSETS = (
     ROOT/'editable_assets/scenes/overworld_locations.json',
     ROOT/'editable_assets/story/map_progress.json',
-    ROOT/'editable_assets/story/map_triggers.json',
     ROOT/'editable_assets/story/npc_scenes.json',
     ROOT/'editable_assets/buildings/instances.json',
     ROOT/'editable_assets/encounters/encounters.json',
@@ -44,7 +43,7 @@ SOURCE_SUFFIXES = {'.c', '.cc', '.cpp', '.cxx', '.h', '.hh', '.hpp', '.hxx', '.i
 # Every metric is "number of remaining remnants".  The value is the current
 # ceiling; a task that removes remnants lowers the ceiling by the same amount.
 BASELINES = {
-    # editable_assets/story/chapters/*.json
+    # editable_assets/story/chapters documents and their event files
     'cast_3tuple_int_pose': 0,
     'move_3tuple_int_pose': 0,
     'cast_facing_255': 0,
@@ -366,42 +365,46 @@ class Findings:
         return sorted(self._items)
 
 
+def _collect_chapter(findings, relative, document):
+    for path, step in _walk(document):
+        where = f'{relative}:{_format(path)}'
+        for field, metric in (('end_event', 'chapter_raw_end_event'), ('speaker_id', 'chapter_numeric_speaker'),
+                              ('symbols', 'chapter_legacy_symbols'), ('role_layouts', 'chapter_legacy_role_layouts')):
+            if field in step:
+                findings.record(metric, f'{where} {field}')
+        if path and path[0] == 'events' and 'tiles' in path and 'progress' in step:
+            findings.record('map_trigger_progress_section', f'{where} progress')
+        if not path or path[0] not in ('events', 'blocks'):
+            continue
+        operation = step.get('op')
+        if operation == 'cast':
+            for actor in step.get('actors', []):
+                label = f'{where} cast {actor.get("actor")}'
+                if _is_triple(actor.get('position')):
+                    findings.record('cast_3tuple_int_pose', f'{label} position')
+                if actor.get('facing') == 255:
+                    findings.record('cast_facing_255', f'{label} facing')
+        elif operation == 'move':
+            for entry in step.get('paths', []):
+                if _is_triple(entry.get('position')):
+                    findings.record('move_3tuple_int_pose', f'{where} move {entry.get("actor")} position')
+        elif operation == 'set_pose' and _is_int(step.get('pose')):
+            findings.record('set_pose_int', f'{where} set_pose {step.get("actor")}')
+        elif operation == 'fade_settings' and 'banks' in step:
+            findings.record('op_fade_settings_banks', f'{where} fade_settings banks')
+        elif operation in ('select', 'read_facing', 'count_progress', 'scene_overlay', 'toggle_scene_object'):
+            findings.record(f'op_{operation}', f'{where} {operation}')
+        elif operation == 'invalid':
+            findings.record('chapter_invalid_operation', f'{where} invalid')
+        elif operation in ('music', 'sound'):
+            reference = step.get('track', step.get('sound'))
+            if _is_int(reference):
+                findings.record('op_audio_magic_int', f'{where} {operation} {reference}')
+
+
 def _collect_story(findings):
-    for path in sorted(CHAPTERS.glob('*.json')):
-        relative = _relative(path)
-        document = json.loads(path.read_text(encoding='utf-8'))
-        for event_name, event in document.get('events', {}).items():
-            for index, step in enumerate(event.get('steps', [])):
-                where = f'{relative}:{event_name}[{index}]'
-                operation = step.get('op')
-                if operation == 'cast':
-                    for actor in step.get('actors', []):
-                        label = f'{where} cast {actor.get("actor")}'
-                        if _is_triple(actor.get('position')):
-                            findings.record('cast_3tuple_int_pose', f'{label} position')
-                        if actor.get('facing') == 255:
-                            findings.record('cast_facing_255', f'{label} facing')
-                elif operation == 'move':
-                    for entry in step.get('paths', []):
-                        if _is_triple(entry.get('position')):
-                            findings.record('move_3tuple_int_pose',
-                                            f'{where} move {entry.get("actor")} position')
-                elif operation == 'set_pose':
-                    if _is_int(step.get('pose')):
-                        findings.record('set_pose_int', f'{where} set_pose {step.get("actor")}')
-                elif operation == 'fade_settings':
-                    if 'banks' in step:
-                        findings.record('op_fade_settings_banks', f'{where} fade_settings banks')
-                elif operation in ('select', 'read_facing', 'count_progress'):
-                    findings.record(f'op_{operation}', f'{where} {operation}')
-                elif operation in ('scene_overlay', 'toggle_scene_object'):
-                    findings.record(f'op_{operation}', f'{where} {operation}')
-                elif operation == 'invalid':
-                    findings.record('chapter_invalid_operation', f'{where} invalid')
-                if operation in ('music', 'sound'):
-                    reference = step.get('track', step.get('sound'))
-                    if _is_int(reference):
-                        findings.record('op_audio_magic_int', f'{where} {operation} {reference}')
+    for path in sorted(CHAPTERS.rglob('*.json')):
+        _collect_chapter(findings, _relative(path), json.loads(path.read_text(encoding='utf-8')))
 
     scenes = json.loads((STORY/'npc_scenes.json').read_text(encoding='utf-8'))
     for path, node in _walk(scenes):
@@ -416,19 +419,6 @@ def _collect_story(findings):
             findings.record('building_npc_raw_graphic', f'buildings/instances.json:{_format(path)} graphic')
         if node.get('facing') == 255:
             findings.record('building_npc_facing_255', f'buildings/instances.json:{_format(path)} facing')
-
-    for chapter in sorted(CHAPTERS.glob('*.json')):
-        document = json.loads(chapter.read_text(encoding='utf-8'))
-        for path, node in _walk(document):
-            if 'end_event' in node:
-                findings.record('chapter_raw_end_event', f'{_relative(chapter)}:{_format(path)} end_event')
-            if 'speaker_id' in node:
-                findings.record('chapter_numeric_speaker', f'{_relative(chapter)}:{_format(path)} speaker_id')
-            if 'symbols' in node:
-                findings.record('chapter_legacy_symbols', f'{_relative(chapter)}:{_format(path)} symbols')
-            if 'role_layouts' in node:
-                findings.record('chapter_legacy_role_layouts',
-                                f'{_relative(chapter)}:{_format(path)} role_layouts')
 
     npc_dialogues = json.loads((STORY/'npc_dialogues.json').read_text(encoding='utf-8'))
     for path, node in _walk(npc_dialogues):
@@ -455,9 +445,9 @@ def _collect_story(findings):
                             f'{_relative(scene)}:{_format(path + (row_index,))} integer passage',
                         )
 
-    triggers = json.loads((STORY/'map_triggers.json').read_text(encoding='utf-8'))
-    if 'progress' in triggers:
-        findings.record('map_trigger_progress_section', 'map_triggers.json.progress')
+    legacy_triggers = STORY/'map_triggers.json'
+    if legacy_triggers.is_file():
+        findings.record('map_trigger_progress_section', f'{_relative(legacy_triggers)} legacy trigger table')
 
     locations = json.loads((ROOT/'editable_assets/scenes/overworld_locations.json').read_text(encoding='utf-8'))
     for path, node in _walk(locations):
@@ -585,7 +575,7 @@ def _collect_map_remnant_document(findings, relative, document):
 
 
 def _collect_map_remnants(findings):
-    paths = [*sorted(CHAPTERS.glob('*.json')), *MAP_ASSETS]
+    paths = [*sorted(CHAPTERS.rglob('*.json')), *MAP_ASSETS]
     for path in paths:
         document = json.loads(path.read_text(encoding='utf-8'))
         _collect_map_remnant_document(findings, _relative(path), document)

@@ -1,0 +1,209 @@
+{
+  "events": {
+    "江夏城密道·李傕害刘琦并透露刘表下落": {
+      "steps": [
+        {"op": "fade_out"},
+        {"op": "prepare_scene", "map": "江夏城/密道/大殿来路"},
+        {"op": "commit_scene"},
+        {"op": "remember_formation"},
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "同伴5",
+              "reference": {"npc": "黑甲力士立绘"},
+              "at": [224, 96],
+              "facing": "south",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {"npc": "姜维立绘"},
+              "at": [288, 152],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴7",
+              "reference": {"npc": "铠甲武将立绘"},
+              "at": [288, 128],
+              "facing": "west",
+              "conversation": ""
+            },
+            {
+              "actor": "客人",
+              "reference": {"npc": "姜维立绘"},
+              "at": [288, 104],
+              "facing": "south",
+              "conversation": ""
+            }
+          ]
+        },
+        {"op": "music", "track": "剧情会面"},
+        {"op": "fade_in"},
+        {
+          "op": "walk_leader",
+          "position": [7, 7],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {"character": "刘备"},
+              "at": [224, 224],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {"character": "关羽"},
+              "at": [224, 224],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {"character": "张飞"},
+              "at": [224, 224],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {"character": "赵云"},
+              "at": [224, 224],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {"character": "魏延"},
+              "at": [224, 224],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {"op": "pan_camera", "speed": 2, "position": [3, 2], "asynchronous": true, "policy": "retarget"},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [7, 6], "facing": "north"},
+            {"actor": "同伴2", "at": [6, 7], "facing": "north"},
+            {"actor": "同伴3", "at": [7, 7], "facing": "north"},
+            {"actor": "同伴4", "at": [8, 7], "facing": "north"},
+            {"actor": "同伴9", "at": [9, 7], "facing": "north"}
+          ]
+        },
+        {"op": "wait", "ticks": 32},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "李傕", "text": "李傕：哈哈哈～你们来晚了，刘表已不在这里了！"},
+            {"speaker": "刘琦", "text": "刘琦：叔父！救··我呀！"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴5", "at": [7, 4], "facing": "east"}
+          ]
+        },
+        {"op": "dialogue", "dialogue": [{"speaker": "李傕", "text": "李傕：要你多嘴吗？受的苦，难道还不够多吗？"}]},
+        {"op": "set_walk_speed", "speed": 4},
+        {"op": "pixel_walk_animation", "disabled_roles": ["同伴7"]},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴5", "at": [8, 4], "facing": "east"}
+          ]
+        },
+        {"op": "flash"},
+        {
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴7", "at": [320, 128], "facing": "west"}
+          ]
+        },
+        {"op": "pixel_walk_animation", "disabled_roles": []},
+        {"op": "set_walk_speed", "speed": 2},
+        {"op": "set_hidden_party", "hidden_roles": ["同伴7"]},
+        {"op": "dialogue", "dialogue": [{"speaker": "刘琦", "text": "刘琦：··呀··叔父··父亲在··"}]},
+        {"op": "remove_actor", "actor": "同伴7"},
+        {"op": "set_hidden_party", "hidden_roles": []},
+        {"op": "wait", "ticks": 32},
+        {"op": "dialogue", "dialogue": [{"speaker": "李傕", "text": "李傕：哎呦～还来不及说就死了啊！干脆我替你说了吧！"}]},
+        {"op": "set_pose", "actor": "同伴5", "facing": "south"},
+        {"op": "wait", "ticks": 32},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "李傕", "text": "李傕：刘表现在[[ink]]雅雀林[[ink]]中，要是你到晚了，呵呵～\n那刘表，可能就会跟刘琦一样下场呦～"}
+          ]
+        },
+        {"op": "reaction", "actors": ["领队"], "effect": "cycle"},
+        {"op": "dialogue", "dialogue": [{"speaker": "刘备", "text": "刘备：可恶的畜牲！"}]},
+        {"op": "fade_out"},
+        {"op": "remove_actor", "actor": "同伴5"},
+        {"op": "remove_actor", "actor": "同伴6"},
+        {"op": "remove_actor", "actor": "客人"},
+        {"op": "wait", "ticks": 1},
+        {"op": "battle", "party_source": "backup", "battle": "战斗·江夏城密道李傕"},
+        {"op": "music", "track": "战役过场"},
+        {"op": "fade_in"},
+        {"op": "wait", "ticks": 32},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [7, 5], "facing": "north"}
+          ]
+        },
+        {"op": "wait", "ticks": 32},
+        {"op": "set_pose", "actor": "领队", "facing": "south"},
+        {"op": "wait", "ticks": 32},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "刘备", "text": "刘备：····一切都是我的错！\n··必须尽快赶往[[ink]]雅雀林[[ink]]，救出刘表！"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [7, 10], "facing": "north"},
+            {"actor": "同伴2", "at": [6, 10], "facing": "north"},
+            {"actor": "同伴3", "at": [7, 10], "facing": "north"},
+            {"actor": "同伴4", "at": [8, 10], "facing": "north"},
+            {"actor": "同伴9", "at": [9, 10], "facing": "north"}
+          ]
+        },
+        {"op": "clear_progress", "flag": "新野会合后江夏城入口开放"},
+        {"op": "fade_out"},
+        {"op": "prepare_scene", "map": "大地图/曹袁交界·九"},
+        {"op": "commit_scene"},
+        {"op": "restore_party"},
+        {"op": "fade_in"},
+        {"op": "set_progress", "flag": "李傕战后待进入吕布营地决战"},
+        {"op": "end"}
+      ]
+    }
+  }
+}

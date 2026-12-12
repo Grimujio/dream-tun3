@@ -1,0 +1,160 @@
+{
+  "events": {
+    "柴桑码头·孙权部署赤壁火攻": {
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "柴桑/码头/主街来路"}},
+        {
+          "op": "walk_leader",
+          "position": [7, 5],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {"op": "remember_formation"},
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {"character": "刘备"},
+              "at": [224, 160],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {"character": "关羽"},
+              "at": [224, 160],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {"character": "张飞"},
+              "at": [224, 160],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {"character": "孔明"},
+              "at": [224, 160],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {"character": "赵云"},
+              "at": [224, 160],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {"character": "黄忠"},
+              "at": [224, 160],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {"character": "魏延"},
+              "at": [256, 160],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [7, 5], "facing": "north"},
+            {"actor": "同伴2", "at": [6, 6], "facing": "north"},
+            {"actor": "同伴3", "at": [7, 6], "facing": "north"},
+            {"actor": "同伴4", "at": [8, 5], "facing": "north"},
+            {"actor": "同伴5", "at": [7, 7], "facing": "north"},
+            {"actor": "同伴6", "at": [6, 5], "facing": "north"},
+            {"actor": "同伴9", "at": [7, 5], "facing": "north"}
+          ]
+        },
+        {"op": "wait", "ticks": 32},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "孙权", "text": "孙权：真是不可思议，原本强猛的北风，竟在刹那间改成了东南风！\n孔明呀，你究竟是怎么办到的？"},
+            {"speaker": "孔明", "text": "孔明：这不过是上天相助，让我们这一仗打得漂亮罢了。"},
+            {
+              "speaker": "孙权",
+              "text": "孙权：曹操快要到赤壁了，如今兵力部署大致如此，\n由周瑜率领海上的船舰，与曹军正面交战，并以火攻。\n而玄德公则拦劫逃亡中的曹操，斩除后患！"
+            },
+            {"speaker": "刘备", "text": "刘备：好的。"},
+            {"speaker": "孙权", "text": "孙权：军机为上，各位这就行动吧！"},
+            {"speaker": "周瑜", "text": "周瑜：刘豫州千万小心，切莫让曹操跑了。"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "场景人物2", "at": [288, 192], "facing": "south"},
+            {"actor": "同伴9", "at": [320, 192], "facing": "south"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "场景人物2", "at": [256, 192], "facing": "south"},
+            {"actor": "同伴9", "at": [288, 192], "facing": "south"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "场景人物2", "at": [256, 320], "facing": "north"},
+            {"actor": "同伴9", "at": [288, 320], "facing": "north"}
+          ]
+        },
+        {"op": "remove_actor", "actor": "场景人物2"},
+        {"op": "set_pose", "actor": "同伴4", "facing": "west"},
+        {"op": "wait", "ticks": 32},
+        {"op": "set_pose", "actor": "领队", "facing": "east"},
+        {"op": "wait", "ticks": 32},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "孔明", "text": "孔明：主公，我们这就到北方的[[ink]]赤壁战场[[ink]]，拦劫战败的曹军吧！"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [7, 5], "facing": "north"},
+            {"actor": "同伴2", "at": [7, 5], "facing": "north"},
+            {"actor": "同伴3", "at": [7, 5], "facing": "north"},
+            {"actor": "同伴4", "at": [7, 5], "facing": "north"},
+            {"actor": "同伴5", "at": [7, 5], "facing": "north"},
+            {"actor": "同伴6", "at": [7, 5], "facing": "north"},
+            {"actor": "同伴9", "at": [8, 5], "facing": "north"}
+          ]
+        },
+        {"op": "restore_party"},
+        {"op": "clear_progress", "flag": "左慈战后可赴柴桑码头部署火攻"},
+        {"op": "increment_conversation", "group": "交谈_孙权刘备呀造船之_4746d6959f"},
+        {"op": "set_progress", "flag": "孙权部署火攻后汉中关入口开放"},
+        {"op": "building_command", "part": "大地图·汉中关入口路障", "action": "toggle", "await": false},
+        {"op": "set_npc_visibility", "map": "柴桑/码头", "visible": ["npc_1201_224_96"]},
+        {"op": "end"}
+      ]
+    }
+  }
+}

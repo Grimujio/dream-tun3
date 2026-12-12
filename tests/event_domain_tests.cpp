@@ -257,7 +257,7 @@ struct EventFixture {
         w.startEvent(w.eventEntrance(0, 31));
         for(unsigned i = 0; i < 3000; ++i) {
             w.step(i % 17 ? tt::InputActions{} : tt::InputAction::Confirm);
-            if(w.talking() && w.eventNode() == u8"主线/大地图·夏侯渊剧情/步骤010") break;
+            if(w.talking() && w.eventNode() == u8"主线/曹袁交界关隘一·夏侯渊为曹操寻仇/迎战夏侯渊") break;
         }
         if(!w.talking()) throw std::runtime_error("Anding dialogue fixture failed");
         const auto guest = w.sceneActors().forRole(SceneActorSource::Story, u8"客人");
@@ -355,8 +355,8 @@ struct EventFixture {
                     if(const auto target = w.battle().preferredTarget(actor, {}))
                         w.battleCommand({ actor, BattleAttack{ *target } });
             w.step(frame % 17 ? InputActions{} : InputAction::Confirm);
-            if(w.talking() && (w.eventNode() == u8"主线/大地图·刘备剧情·其四/步骤018" ||
-                               w.eventNode() == u8"主线/大地图·刘备剧情·其四/步骤020")) {
+            if(w.talking() && (w.eventNode() == u8"主线/曹袁交界关隘三·张辽拦阻关羽出关/关羽上前应答" ||
+                               w.eventNode() == u8"主线/曹袁交界关隘三·张辽拦阻关羽出关/迎战张辽")) {
                 const auto scene = presentedActors(w);
                 const auto visibleRole = [&](const std::string& role) {
                     for(const auto source : { SceneActorSource::Story, SceneActorSource::Map, SceneActorSource::Party })
@@ -372,7 +372,7 @@ struct EventFixture {
                    guard.position.y != 192 || general.reference.kind != SceneActorKind::Npc ||
                    general.reference.id != 27 || general.position.x != 160)
                     throw std::runtime_error("Zhang Liao entrance lost the general or moving soldier");
-                if(w.eventNode() == u8"主线/大地图·刘备剧情·其四/步骤018") {
+                if(w.eventNode() == u8"主线/曹袁交界关隘三·张辽拦阻关羽出关/关羽上前应答") {
                     if(general.position.y != 160)
                         throw std::runtime_error("Zhang Liao first entrance position differs");
                     first = true;
@@ -713,6 +713,145 @@ struct EventFixture {
         check(world->bagEntry(253).item == 9 && world->observe().at("inventory") == itemSave.at("inventory"),
               "Last bag slot or claimed chest did not survive reload");
     }
+    static void taodongInnAcceptsAndDeclines(const Content& content) {
+        constexpr auto innkeeper = u8"驿馆掌柜";
+        constexpr unsigned innMap = 28674, innVisual = 780, fee = 10;
+        constexpr GoldBalance initialGold = 100;
+        auto initial = test::stableNewGameSession(content);
+        scene(*initial, innMap, innVisual);
+        auto party = initial->party();
+        auto injured = party.character(1);
+        injured.hp = 1;
+        injured.mp = 0;
+        party.replaceRecord(1, injured);
+        initial->commitParty(party.snapshot());
+        const auto& host = initial->sceneActors().actor(innkeeper);
+        auto checkpoint = test::faceLeader(initial->checkpoint(), host.position.x, host.position.y + 32, 0);
+        checkpoint.at("field")["gold"] = initialGold;
+
+        for(bool accept : { true, false }) {
+            auto world = WorldSession::fromCheckpoint(content, checkpoint);
+            world->step(InputAction::Confirm);
+            check(world->talking() && world->message().npcActor == innkeeper,
+                  "Confirm did not open the authored innkeeper conversation");
+            for(unsigned tick = 0; tick < 500 && !world->message().choice; ++tick)
+                world->step(tick % 17 == 0 ? InputAction::Confirm : InputActions{});
+            check(world->message().choice, "The innkeeper did not ask whether to pay for lodging");
+            world->step(accept ? InputAction::North : InputAction::South);
+            check(world->observe().at("choice") == (accept ? "yes" : "no"), "The innkeeper choice was not selected");
+            world->step(InputAction::Confirm);
+            for(unsigned tick = 0; tick < 2000 && !world->canSave(); ++tick) world->step();
+            const auto state = world->observe();
+            const auto& settled = world->party().character(1);
+            check(world->freeToMove() && world->canSave() && state.at("map") == innMap &&
+                      state.at("visual") == innVisual,
+                  "The innkeeper response did not end in the inn");
+            check(state.at("gold") == (accept ? initialGold - fee : initialGold) &&
+                      settled.hp == (accept ? injured.maxHp : injured.hp) &&
+                      settled.mp == (accept ? injured.maxMp : injured.mp),
+                  "The innkeeper's yes/no continuation changed the fee or recovery");
+        }
+    }
+    static void jiangxiaRescueAndXiangyangFort(const Content& content, const fs::path& output) {
+        constexpr auto rescuePrerequisite = u8"进度·剧情·其二";
+        constexpr auto rescueComplete = u8"进度·荆州大殿-大殿·李傕剧情";
+        constexpr auto duelComplete = u8"进度·江夏水寨-水寨三·黄忠剧情";
+        constexpr auto chestId = u8"江夏水寨/水寨三·139";
+        constexpr unsigned huangZhong = 6, chestItem = 191;
+        auto initial = test::stableNewGameSession(content);
+        test::prepareStoryVanguard(*initial);
+        const auto base = initial->checkpoint();
+        const auto place = [&](Json checkpoint, unsigned map, unsigned visual, int x, int y) {
+            checkpoint.at("field")["map"] = map;
+            checkpoint.at("field")["visual"] = visual;
+            return WorldSession::fromCheckpoint(content, test::faceLeader(std::move(checkpoint), x * 32, y * 32, 0));
+        };
+        const auto at = [](const WorldSession& world, unsigned map, unsigned visual) {
+            const auto state = world.observe();
+            return state.at("map") == map && state.at("visual") == visual;
+        };
+        const auto settle = [](WorldSession& world) {
+            for(unsigned frame = 0; frame < 2000 && !world.canSave(); ++frame) world.step(InputActions{});
+            check(world.canSave(), "Geography route did not return to a stable field");
+        };
+        const auto win = [&](WorldSession& world, unsigned encounter, unsigned map, unsigned visual) {
+            bool fought = false;
+            for(unsigned frame = 0; frame < 16000; ++frame) {
+                if(world.battling()) {
+                    const auto& battle = world.battle();
+                    if(!fought) {
+                        check(battle.state.kind == encounter && at(world, map, visual),
+                              "Authored battle loaded a different encounter or scene");
+                        fought = true;
+                    }
+                    if(battle.phase == BattlePhase::Running)
+                        for(const auto slot : battle.readyAllies())
+                            if(const auto target = battle.preferredTarget(slot, {}))
+                                world.battleCommand({ slot, BattleAttack{ *target } });
+                } else if(world.canSave()) {
+                    break;
+                }
+                world.step(frame % 17 == 0 ? InputAction::Confirm : InputActions{});
+            }
+            check(fought && world.canSave(), "Geography battle did not resolve and return to a stable field");
+        };
+
+        auto rescue = base;
+        rescue.at("field").at("progress_flags").push_back(rescuePrerequisite);
+        auto world = place(std::move(rescue), 3584, 3584, 27, 23);
+        check(world->mapTrigger(27, 22, MapTriggerKind::Bump) != nullptr, "Jiangxia rescue bump trigger is missing");
+        world->step(InputAction::North);
+        win(*world, 24, 3585, 775);
+        check(at(*world, 0, 22) && world->storyProgress().mapFlag(rescueComplete),
+              "Jiangxia rescue did not return from the secret passage with its progress");
+
+        world = place(base, 5120, 5120, 3, 1);
+        world->step(InputAction::North);
+        settle(*world);
+        check(at(*world, 5376, 5376), "Xiangyang's north gate did not enter the first water fort");
+
+        world = place(base, 5378, 5380, 27, 1);
+        check(!world->party().inParty(huangZhong), "Huang Zhong must start outside the party");
+        world->step(InputAction::North);
+        win(*world, 37, 5379, 5381);
+        check(at(*world, 0, 30) && world->storyProgress().mapFlag(duelComplete) && world->party().inParty(huangZhong),
+              "Water fort duel did not recruit Huang Zhong and record his progress");
+        const auto afterDuel = world->checkpoint();
+
+        world = place(afterDuel, 5120, 5120, 3, 1);
+        world->step(InputAction::North);
+        settle(*world);
+        check(at(*world, 5379, 5381), "Xiangyang's north gate did not take the post-duel shortcut");
+        world = place(world->checkpoint(), 5379, 5381, 3, 8);
+        world->step(InputAction::South);
+        settle(*world);
+        check(at(*world, 5120, 5121), "The water fort exit did not return to its Xiangyang entrance");
+
+        world = place(afterDuel, 5378, 5380, 43, 3);
+        const auto before = test::inventoryQuantity(*world, chestItem);
+        world->step(InputAction::Confirm);
+        for(unsigned frame = 0; frame < 12 && world->interaction().kind != WorldInteractionKind::Treasure; ++frame)
+            world->step();
+        check(world->interaction().kind == WorldInteractionKind::Treasure, "Water fort chest did not open");
+        world->step();
+        world->step(InputAction::Confirm);
+        settle(*world);
+        const auto inventory = world->checkpoint().at("inventory");
+        check(test::inventoryQuantity(*world, chestItem) == before + 1 &&
+                  std::any_of(inventory.at("collected_ids").begin(), inventory.at("collected_ids").end(),
+                              [&](const auto& id) { return id == chestId; }),
+              "Water fort chest lost its item or stable collection identity");
+        const auto save = output / "xiangyang-water-fort-chest.json";
+        world->saveFile(save);
+        world = WorldSession::fromSave(content, save);
+        check(at(*world, 5378, 5380) && world->party().inParty(huangZhong) &&
+                  world->storyProgress().mapFlag(duelComplete) && world->checkpoint().at("inventory") == inventory &&
+                  !world->mapTrigger(43, 2, MapTriggerKind::Interact),
+              "Reload lost Huang Zhong, the post-duel route, or the claimed chest");
+        world->step(InputAction::Confirm);
+        settle(*world);
+        check(test::inventoryQuantity(*world, chestItem) == before + 1, "Reload reopened a claimed water fort chest");
+    }
     static void nextPlaythroughResetsTreasures(const Content& content) {
         struct PublishedTreasure {
             unsigned map, cell, slot;
@@ -801,8 +940,8 @@ struct EventFixture {
             check(world->freeToMove() && sawCourt && sawBattle == expectBattle,
                   "Xuzhou court scene replay did not cover the requested sequence");
         };
-        replay("主线/徐州-主街·曹操剧情·其三/步骤000", true);
-        replay("主线/钜鹿山-前山·刘备剧情/步骤074", false);
+        replay("主线/徐州朝堂·陈登送信与车胄拦截", true);
+        replay("主线/钜鹿山·平定黄巾后曹操召见刘备/切入徐州朝堂", false);
 
         auto world = WorldSession::fromCheckpoint(content, checkpoint);
         scene(*world, 771, 777);
@@ -857,7 +996,7 @@ struct EventFixture {
         scene(*world, 256, 256);
         world = WorldSession::fromCheckpoint(content, test::faceLeader(world->checkpoint(), 320, 96, 0));
         const auto* notice = world->mapTrigger(10, 2, MapTriggerKind::Interact);
-        check(notice && notice->node == u8"主线/楼桑村-主街·告示板剧情·其二/步骤000",
+        check(notice && notice->node == u8"主线/楼桑村主街·告示板募兵檄文",
               "Post-Zhang Jiao noticeboard lost its interaction entry");
         world->step(InputAction::Confirm);
         bool sawNotice = false, sawOrder = false;
@@ -880,9 +1019,9 @@ struct EventFixture {
         constexpr auto completed = u8"进度·讨董·切磋完成";
         constexpr auto deployed = u8"进度·讨董·已出征";
         constexpr auto giver = u8"校场公孙瓒";
-        constexpr auto enter = u8"主线/讨董·进入幽州校场/步骤000";
-        constexpr auto leave = u8"主线/讨董·离开幽州校场/步骤000";
-        constexpr auto retry = u8"主线/讨董·补领校场赠药/检查待领";
+        constexpr auto enter = u8"主线/讨董·进入幽州校场";
+        constexpr auto leave = u8"主线/讨董·离开幽州校场";
+        constexpr auto retry = u8"主线/讨董·补领校场赠药";
         constexpr auto received = u8"主线/dialogues/讨董对白·获得血神果";
         constexpr auto bagFull = u8"主线/dialogues/讨董对白·校场赠药背包已满";
         constexpr auto defeat = u8"主线/dialogues/讨董对白·校场失败";
@@ -1457,6 +1596,8 @@ int main(int argc, char** argv) {
               "Ending action did not enter its terminal state");
         Access::nextPlaythrough(content);
         Access::nextPlaythroughResetsTreasures(content);
+        Access::taodongInnAcceptsAndDeclines(content);
+        Access::jiangxiaRescueAndXiangyangFort(content, output);
         Access::treasureCapacityAndTacticDuplicates(content);
         Access::xuzhouCourtHasNoMessenger(content);
         Access::taodongOrderStillComesFromLousang(content);

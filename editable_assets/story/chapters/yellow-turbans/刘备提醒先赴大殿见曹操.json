@@ -1,0 +1,15 @@
+{
+  "events": {
+    "刘备提醒先赴大殿见曹操": {
+      "tiles": [
+        {"map": "徐州/主街", "on": "step", "at": [7, 24]},
+        {"map": "徐州/主街", "on": "step", "at": [8, 24]}
+      ],
+      "steps": [
+        {"op": "dialogue", "dialogue": [{"speaker": "刘备", "text": "刘备：曹操召到大殿，定有要事相谈，先至[[ink]]大殿[[ink]]吧！"}]},
+        {"op": "step_actor", "direction": "north", "actor": "领队"},
+        {"op": "end"}
+      ]
+    }
+  }
+}

@@ -1,0 +1,126 @@
+{
+  "events": {
+    "汉中华佗医馆·借梦幻花进入刘备意识": {
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "汉中/华佗医馆/主街来路"}},
+        {
+          "op": "walk_leader",
+          "position": [6, 5],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {"op": "remember_formation"},
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {"character": "孔明"},
+              "at": [192, 160],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {"character": "关羽"},
+              "at": [192, 160],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {"character": "张飞"},
+              "at": [192, 160],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {"character": "赵云"},
+              "at": [192, 160],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {"character": "黄忠"},
+              "at": [192, 160],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {"character": "马超"},
+              "at": [192, 160],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {"character": "魏延"},
+              "at": [224, 160],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [6, 4], "facing": "north"},
+            {"actor": "同伴2", "at": [4, 5], "facing": "north"},
+            {"actor": "同伴3", "at": [5, 5], "facing": "north"},
+            {"actor": "同伴4", "at": [6, 5], "facing": "north"},
+            {"actor": "同伴5", "at": [7, 5], "facing": "north"},
+            {"actor": "同伴6", "at": [8, 5], "facing": "north"},
+            {"actor": "同伴9", "at": [9, 5], "facing": "north"}
+          ]
+        },
+        {"op": "set_pose", "actor": "场景人物1", "facing": "south"},
+        {"op": "wait", "ticks": 32},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "华佗", "text": "华佗：这不就是··梦幻花吗！\n想不到这二十年开一次的奇花，竟让你们所遇上···\n这真是天意呀！"},
+            {"speaker": "孔明", "text": "孔明：这梦幻花要如何救醒主公呢？"},
+            {"speaker": "华佗", "text": "华佗：这梦幻花可使人进入他人的意识中！"},
+            {"speaker": "孔明", "text": "孔明：事不宜迟，现在就唤醒主公吧！"},
+            {"speaker": "华佗", "text": "华佗：我知道了！"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [6, 4], "facing": "east"},
+            {"actor": "同伴2", "at": [6, 5], "facing": "north"},
+            {"actor": "同伴3", "at": [7, 5], "facing": "north"},
+            {"actor": "同伴4", "at": [8, 5], "facing": "north"},
+            {"actor": "同伴5", "at": [8, 4], "facing": "west"},
+            {"actor": "同伴6", "at": [8, 3], "facing": "west"},
+            {"actor": "同伴9", "at": [9, 3], "facing": "west"}
+          ]
+        },
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"op": "fade_out"},
+        {"op": "restore_party"},
+        {"op": "prepare_scene", "map": "意识世界/境界1/汉中华佗医馆来路"},
+        {"op": "commit_scene"},
+        {"op": "request_map_music"},
+        {"op": "fade_in"},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "clear_progress", "flag": "梦幻花谷后待触发汉中华佗"},
+        {"op": "end"}
+      ]
+    }
+  }
+}

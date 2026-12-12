@@ -1,0 +1,176 @@
+{
+  "events": {
+    "讨董·校场切磋": {
+      "steps": [
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {"character": "刘备"},
+              "at": [288, 192],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {"character": "关羽"},
+              "at": [288, 192],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {"character": "张飞"},
+              "at": [288, 192],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {"character": "赵云"},
+              "at": [160, 96],
+              "facing": "east",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴2", "at": [8, 6], "facing": "north"},
+            {"actor": "同伴3", "at": [10, 6], "facing": "north"},
+            {"actor": "同伴6", "at": [8, 5], "facing": "south"}
+          ]
+        },
+        {"op": "dialogue", "dialogue": "讨董对白·引荐赵云"},
+        {"op": "remember_formation"},
+        {"op": "assemble_formation", "members": ["刘备", "关羽", "张飞"], "retain": []},
+        {"op": "fade_out"},
+        {
+          "op": "battle",
+          "battle": "战斗·公孙瓒",
+          "party_source": "party",
+          "victory": [
+            {"op": "fade_in"},
+            {"op": "set_progress", "flag": "讨董进程·切磋完成"},
+            {"op": "set_progress", "flag": "讨董进程·已出征"},
+            {"op": "grant_item", "item": "血神果", "success": "领取赠药", "failure": "登记赠药待领"},
+            {"name": "领取赠药", "op": "dialogue", "dialogue": "讨董对白·校场胜利"},
+            {"op": "dialogue", "dialogue": "讨董对白·获得血神果"},
+            {"name": "收队离场", "op": "set_npc_visibility", "map": "讨董/幽州校场", "visible": ["校场守将左", "校场守将右"]},
+            {
+              "op": "cast",
+              "lifetime": "scene",
+              "actors": [
+                {
+                  "actor": "同伴5",
+                  "reference": {"npc": "讨董公孙瓒"},
+                  "at": [288, 160],
+                  "facing": "south",
+                  "conversation": ""
+                }
+              ]
+            },
+            {
+              "op": "move",
+              "space": "grid",
+              "follow_formation": true,
+              "paths": [
+                {"actor": "同伴5", "at": [11, 5], "facing": "east"},
+                {"actor": "同伴6", "at": [7, 5], "facing": "west"}
+              ]
+            },
+            {
+              "op": "move",
+              "space": "grid",
+              "follow_formation": true,
+              "paths": [
+                {"actor": "同伴5", "at": [11, 8], "facing": "south"},
+                {"actor": "同伴6", "at": [7, 8], "facing": "south"}
+              ]
+            },
+            {
+              "op": "move",
+              "space": "grid",
+              "follow_formation": true,
+              "paths": [
+                {"actor": "同伴5", "at": [10, 14], "facing": "south"},
+                {"actor": "同伴6", "at": [8, 14], "facing": "south"}
+              ]
+            },
+            {"op": "remove_actor", "actor": "同伴5"},
+            {"op": "remove_actor", "actor": "同伴6"},
+            {
+              "op": "move",
+              "space": "grid",
+              "follow_formation": true,
+              "paths": [
+                {"actor": "同伴2", "at": [9, 6], "facing": "south"},
+                {"actor": "同伴3", "at": [9, 6], "facing": "south"}
+              ]
+            },
+            {"op": "remove_actor", "actor": "同伴2"},
+            {"op": "remove_actor", "actor": "同伴3"},
+            {"op": "restore_formation"},
+            {"op": "restore_party"},
+            {"op": "condition", "when": "讨董·校场赠药待领", "yes": "保留赠药人", "no": "结束切磋"},
+            {
+              "name": "保留赠药人",
+              "op": "set_npc_visibility",
+              "map": "讨董/幽州校场",
+              "visible": ["校场公孙瓒", "校场守将左", "校场守将右"]
+            },
+            {"name": "结束切磋", "op": "end"}
+          ],
+          "defeat": [
+            {"op": "fade_in"},
+            {"op": "restore_health"},
+            {"op": "dialogue", "dialogue": "讨董对白·校场失败"},
+            {
+              "op": "move",
+              "space": "grid",
+              "follow_formation": true,
+              "paths": [
+                {"actor": "同伴6", "at": [5, 3], "facing": "west"}
+              ]
+            },
+            {"op": "remove_actor", "actor": "同伴6"},
+            {
+              "op": "move",
+              "space": "grid",
+              "follow_formation": true,
+              "paths": [
+                {"actor": "同伴2", "at": [9, 6], "facing": "south"},
+                {"actor": "同伴3", "at": [9, 6], "facing": "south"}
+              ]
+            },
+            {"op": "remove_actor", "actor": "同伴2"},
+            {"op": "remove_actor", "actor": "同伴3"},
+            {"op": "restore_formation"},
+            {"op": "restore_party"},
+            {"op": "end"}
+          ]
+        },
+        {"name": "登记赠药待领", "op": "set_progress", "flag": "讨董进程·校场赠药待领"},
+        {"op": "set_conversation", "group": "交谈_讨董校场公孙瓒", "stage": "pending_herb"},
+        {"op": "dialogue", "dialogue": "讨董对白·校场胜利"},
+        {"op": "dialogue", "dialogue": "讨董对白·校场赠药背包已满", "next": "收队离场"}
+      ]
+    }
+  },
+  "dialogues": {
+    "讨董对白·引荐赵云": [
+      {"text": "公孙瓒：这位乃常山赵云，字子龙，枪马纯熟、胆略过人，近来投在我帐下听用。"},
+      {"text": "赵云：在下常山赵子龙，久闻玄德公仁厚重义，今日得见，实乃三生有幸！"},
+      {"text": "刘备：子龙将军一表人才，日后沙场之上定当大放异彩！"},
+      {"text": "公孙瓒：哈哈，话不多说，玄德，今日就在这校场让伯圭领教你们三兄弟的本事！"}
+    ],
+    "讨董对白·校场失败": [
+      {"text": "公孙瓒：今日点到为止。城中驿馆与各铺皆可歇脚整备，诸位养足精神再来校场切磋！"}
+    ]
+  }
+}

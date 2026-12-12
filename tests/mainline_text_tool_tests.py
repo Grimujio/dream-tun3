@@ -52,6 +52,15 @@ class MainlineTextTests(unittest.TestCase):
             with self.subTest(message=message), self.assertRaisesRegex(ValueError, message):
                 compile_dialogue({**profile, 'variants': [invalid]}, origin, {}, 'fixture/dialogue')
 
+    def test_replacement_closes_and_insert_cannot_follow_the_terminal_turn(self):
+        profile = {'segments': [{'text': '甲', 'end_action': 'close'}]}
+        variant = {'when': True, 'mode': 'replace', 'before': 0, 'turns': [{'text': '乙'}, {'text': '丙'}]}
+        origin = {'characters': {}, 'package': 'fixture'}
+        result = compile_dialogue({**profile, 'variants': [variant]}, origin, {}, 'gate')
+        self.assertEqual([s['end_action'] for s in result['variants'][0]['segments']], ['next', 'close'])
+        with self.assertRaisesRegex(ValueError, 'insert before'):
+            compile_dialogue({**profile, 'variants': [dict(variant, mode='insert', before=1)]}, origin, {}, 'gate')
+
     def test_plaintext_preserves_callback_and_metadata(self):
         original = {'end_action': 'choice', 'speaker': '维', 'tokens': [{'type': 'newline'}]}
         bank = {}

@@ -18,8 +18,11 @@ from mainline_graph import compile_graph
 from event_operations import compile_condition,event_edges
 from story_schema import FADE_SCOPES
 from event_rewards import validate_rewards
-from map_progress import compile_map_progress, compile_progress_flags
+from map_progress import compile_map_progress
+from story_chapters import load_bindings
 from story_chapters import load_chapters
+from event_symbols import EventSymbols
+from story_script import actions
 
 
 class MainlineCompilerTests(unittest.TestCase):
@@ -56,7 +59,7 @@ class MainlineCompilerTests(unittest.TestCase):
         negatives=0
         for event,definition in self.source['events'].items():
             for row in definition['steps']:
-                if row['op'] not in ('cast','move'):continue
+                if row.get('op') not in ('cast','move'):continue
                 for actor in row.get('actors',row.get('paths',[])):
                     if any(value<0 for value in actor['at']):
                         negatives+=1;node=self.baseline['nodes'][self.key(event,row)]
@@ -92,7 +95,7 @@ class MainlineCompilerTests(unittest.TestCase):
         cls.npcs=compile_npc_scenes(cls.root,read_source(cls.root,'story/npc_scenes.json'))
         cls.buildings=compile_buildings_static(cls.root,dict(cls.files),cls.npcs)
         cls.dialogues=read_source(cls.root,'story/npc_dialogues.json')
-        cls.progress_flags=compile_progress_flags(cls.root,'story/flags.json')
+        cls.progress_flags=load_bindings(cls.root,'story/bindings.json')['flags']
         compile_map_progress(cls.root,'story/map_progress.json',cls.progress_flags)
         cls.baseline=cls.compile_source(cls.source)
 
@@ -101,14 +104,32 @@ class MainlineCompilerTests(unittest.TestCase):
         return compile_graph(source,
                              npc_scenes=cls.npcs,npc_dialogues=cls.dialogues,
                              buildings=cls.buildings,catalog=cls.catalog,
-                             progress_flags=set(cls.progress_flags['flags']),source_root=cls.root)
+                             progress_flags=cls.progress_flags,source_root=cls.root)
 
     def setUp(self):self.source=copy.deepcopy(type(self).source)
     def compile(self):return self.compile_source(self.source)
     def rows(self,op):
         return [(event,row) for event,definition in self.source['events'].items()
-                for row in definition['steps'] if row['op']==op]
-    def key(self,event,row):return self.source['package']+'/'+event+'/'+row['name']
+                for row in definition['steps'] if row.get('op')==op]
+
+    def key(self, event, row):
+        definition = self.source['events'][event]
+        symbols = EventSymbols(self.source['package'], {event: definition}, self.source['blocks'])
+
+        def walk(sequence):
+            for action in actions(sequence, self.source['blocks']):
+                yield action
+                for field in ('yes', 'no', 'success', 'failure', 'victory', 'defeat'):
+                    if isinstance(action.get(field), list):
+                        yield from walk(action[field])
+                for body in action.get('targets', {}).values():
+                    if isinstance(body, list):
+                        yield from walk(body)
+
+        for authored, instruction in zip(walk(definition['steps']), symbols.programs[event], strict=True):
+            if row is authored:
+                return symbols.key(event, instruction['name'])
+        self.fail(f'Missing action in {event}')
 
     def test_selected_chapter_validates_published_scenes(self):
         files = dict(self.files)
@@ -131,18 +152,21 @@ class MainlineCompilerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, r'taodong\.json/.+missing scene 0/66'):
             builder.compile_story_project(self.root, files, copy.deepcopy(self.documents), 'taodong')
 
-    def test_plot_chapters_keep_public_event_and_dialogue_ids(self):
+    def test_plot_scripts_own_their_event_entries_and_inline_text(self):
         project = load_chapters(self.root)
-        for chapter, event, dialogue in (
-            ('xuzhou-chezou', '徐州-主街·曹操剧情·其三', '对白047'),
-            ('jiangwei', '大地图·姜维剧情', '对白255'),
+        for chapter, event in (
+            ('xuzhou-chezou', '徐州朝堂·陈登送信与车胄拦截'),
+            ('jiangwei', '曹袁交界酒馆·姜维拦战与典韦要挟'),
         ):
             with self.subTest(chapter=chapter):
-                path = f'story/chapters/{chapter}.json'
-                self.assertEqual(project.location('主线', 'events', event), path)
-                self.assertEqual(project.location('主线', 'dialogues', dialogue), path)
-                self.assertIn(f'主线/{event}/步骤000', self.baseline['nodes'])
-                self.assertIn(f'主线/dialogues/{dialogue}', self.baseline['dialogues'])
+                path = project.location('主线', 'events', event)
+                self.assertEqual(project.owners[path], chapter)
+                self.assertIn(event, project.selection(chapter)[0])
+                self.assertIn(f'主线/{event}', self.baseline['nodes'])
+                text = next(row for row in self.source['events'][event]['steps']
+                            if isinstance(row.get('dialogue'), list))
+                node = self.baseline['nodes'][self.key(event, text)]
+                self.assertIn(node['dialogue'], self.baseline['dialogues'])
 
     def test_named_graph_and_roles_have_no_binding_table(self):
         graph=self.baseline
@@ -153,28 +177,29 @@ class MainlineCompilerTests(unittest.TestCase):
         self.assertNotIn('source_opcode',json.dumps(self.source))
 
     def test_declared_progress_flags_compile_in_conditions_and_variants(self):
-        flag=self.progress_flags['flags'][0]
+        flag=next(iter(self.progress_flags))
+        persistent=self.progress_flags[flag]
         compound={'all':[{'flag':flag},{'any':[{'not':{'flag':flag}},True]}]}
         self.source['events']['flag fixture']={'steps':[
-            {'name':'步骤000','op':'condition','when':compound,'yes':'$end','no':'$end'}]}
+            {'op':'condition','when':compound,'yes':[],'no':[]}]}
         profile=next(profile for profile in self.source['dialogues'].values()
                      if isinstance(profile,dict) and profile.get('variants'))
         variant=copy.deepcopy(profile['variants'][0]);variant['when']={'flag':flag}
         profile['variants'].append(variant)
         graph=self.compile()
-        row=graph['nodes'][self.source['package']+'/flag fixture/步骤000']
-        self.assertEqual(row['when'],{'all':[{'flag':flag},{'any':[{'not':{'flag':flag}},True]}]})
+        row=graph['nodes'][self.source['package']+'/flag fixture']
+        self.assertEqual(row['when'],{'all':[{'flag':persistent},{'any':[{'not':{'flag':persistent}},True]}]})
         compiled=graph['dialogues'][self.source['package']+'/dialogues/'+next(
             alias for alias,value in self.source['dialogues'].items() if value is profile)]
-        self.assertEqual(compiled['variants'][-1]['when'],{'flag':flag})
+        self.assertEqual(compiled['variants'][-1]['when'],{'flag':persistent})
 
     def test_undeclared_progress_flags_are_rejected(self):
         for query in ({'flag':'未声明·讨董'},{'any':[True,{'not':{'flag':'未声明·讨董'}}]}):
             with self.subTest(query=query),self.assertRaisesRegex(ValueError,'Unknown progress flag'):
                 compile_condition(self.source,self.source['package'],query,
-                                  progress_flags=set(self.progress_flags['flags']))
+                                  progress_flags=self.progress_flags)
         self.source['events']['flag fixture']={'steps':[
-            {'name':'步骤000','op':'condition','when':{'flag':'未声明·讨董'},'yes':'$end','no':'$end'}]}
+            {'op':'condition','when':{'flag':'未声明·讨董'},'yes':[],'no':[]}]}
         with self.assertRaisesRegex(ValueError,'Unknown progress flag'):
             self.compile()
 
@@ -182,10 +207,10 @@ class MainlineCompilerTests(unittest.TestCase):
         self.source['npcs']['NPC255']=255
         self.source['scene_actors']['高编号']={'npc':'NPC255'}
         self.source['events']['npc255 fixture']={'steps':[
-            {'name':'步骤000','op':'cast','actors':[{'actor':'高编号','at':[0,0],'facing':'north'}]},
-            {'name':'步骤001','op':'end'}]}
+            {'op':'cast','actors':[{'actor':'高编号','at':[0,0],'facing':'north'}]},
+            {'op':'end'}]}
         graph=self.compile()
-        operation=graph['nodes'][self.source['package']+'/npc255 fixture/步骤000']['operations'][0]
+        operation=graph['nodes'][self.source['package']+'/npc255 fixture']['operations'][0]
         self.assertEqual(operation['reference'],{'kind':'npc','id':255})
         self.source['npcs']['NPC255']=256
         with self.assertRaises(ValueError):
@@ -254,8 +279,9 @@ class MainlineCompilerTests(unittest.TestCase):
         for event,row in rows:
             node=self.baseline['nodes'][self.key(event,row)]
             self.assertEqual(node['op'],'building_command')
-            self.assertEqual((node['building'],node['part'],node['action']),
-                             (row['building'],row['part'],row['action']))
+            part = self.source['building_parts'][row['part']]
+            self.assertEqual((node['building'], node['part'], node['action']),
+                             (part['building'], part['part'], row['action']))
         self.assertTrue(set(self.baseline['start']['visible_objects'])<=known)
         self.assertNotIn('scenery_mask',self.baseline['start'])
         for event,row in self.rows('step_actor'):
@@ -271,6 +297,15 @@ class MainlineCompilerTests(unittest.TestCase):
             self.assertEqual(node['value'],1)
         self.assertTrue(any(node['op']=='condition' and 'at_least' in node.get('when',{}).get('state',{})
                             for node in self.baseline['nodes'].values()))
+
+    def test_unresolved_building_parts_and_inlined_id_override_are_rejected(self):
+        self.source['building_parts']['缺失的机关'] = {'building': '缺失', 'part': 'missing'}
+        with self.assertRaisesRegex(ValueError, '缺失的机关'):
+            self.compile()
+        del self.source['building_parts']['缺失的机关']
+        self.rows('building_command')[0][1]['building'] = '旧格式'
+        with self.assertRaisesRegex(ValueError, 'named building part'):
+            self.compile()
 
     def test_bad_named_scene_declarations_rejected(self):
         from event_resources import validate_resources
@@ -346,8 +381,8 @@ class MainlineCompilerTests(unittest.TestCase):
                                ('walk_leader','position',[WORLD_MAX_SIDE_CELLS,0]),
                                ('walk_leader','position',[0,WORLD_MAX_SIDE_CELLS]),
                                ('walk_leader','followers','unknown'),('walk_leader','await_arrival',1),
-                               ('branch_facing','targets',{}),('branch_facing','targets',{'256':'$end'}),
-                               ('branch_facing','targets',{'01':'$end'})):
+                               ('branch_facing','targets',{}),('branch_facing','targets',{'256':[]}),
+                               ('branch_facing','targets',{'01':[]})):
             self.source=copy.deepcopy(type(self).source)
             _,row=self.rows(op)[0];row[field]=value
             with self.subTest(op=op,field=field,value=value),self.assertRaises(ValueError):self.compile()
@@ -370,18 +405,19 @@ class MainlineCompilerTests(unittest.TestCase):
         expected['nodes'][key]['value']+=1
         self.assertEqual(graph,expected)
 
-    def test_inserted_step_uses_names_and_preserves_successor(self):
-        event,definition=next((e,d) for e,d in self.source['events'].items()
-                              if len(d['steps'])>1 and 'next' not in d['steps'][0]
-                              and d['steps'][0]['op'] not in ('end','invalid','select'))
-        rows=definition['steps'];first,second=rows[:2]
-        inserted={'name':'inserted_wait','op':'wait','ticks':2};rows.insert(1,inserted)
-        graph=self.compile();key=self.key(event,inserted)
-        self.assertEqual(graph['nodes'][self.key(event,first)]['next'],key)
-        self.assertEqual(graph['nodes'][key]['next'],self.key(event,second))
+    def test_inserted_action_does_not_rename_branch_or_entry(self):
+        steps = [{'op':'wait', 'ticks':1}, {'op':'end', 'name':'返回客栈'}]
+        self.source['events']['休整'] = {'steps':steps}
+        before = self.compile()['nodes']
+        self.assertEqual(before['主线/休整']['next'], '主线/休整/返回客栈')
+        steps.insert(1, {'op':'wait', 'ticks':2})
+        after = self.compile()['nodes']
+        inserted = after['主线/休整']['next']
+        self.assertEqual(after[inserted]['value'], 2)
+        self.assertEqual(after[inserted]['next'], '主线/休整/返回客栈')
 
     def test_unknown_step_role_and_resource_alias_rejected(self):
-        row=next(iter(self.source['events'].values()))['steps'][0];row['next']='missing'
+        _,row=self.rows('wait')[0];row['next']='missing'
         with self.assertRaisesRegex(ValueError,'Unknown event step'):self.compile()
         self.source=copy.deepcopy(type(self).source)
         _,row=self.rows('set_pose')[0];row['actor']='missing'

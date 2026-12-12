@@ -1,0 +1,261 @@
+{
+  "events": {
+    "困龙谷-谷道一·从（3,14、4,14）前往大地图-困龙谷": {
+      "tiles": [
+        {"map": "困龙谷/谷道一", "on": "step", "at": [3, 14]},
+        {"map": "困龙谷/谷道一", "on": "step", "at": [4, 14]}
+      ],
+      "steps": [
+        {"use": "切换场景并播放地图音乐", "with": {"入口": "大地图/困龙谷"}},
+        {"op": "end"}
+      ]
+    },
+    "困龙谷-谷道四·前往困龙谷-谷底": {
+      "tiles": [
+        {"map": "困龙谷/谷道四", "on": "step", "at": [3, 14]},
+        {"map": "困龙谷/谷道四", "on": "step", "at": [4, 14]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "困龙谷/谷底/谷道四来路"}},
+        {"op": "end"}
+      ]
+    },
+    "困龙谷-谷道一·前往困龙谷-谷道二": {
+      "tiles": [
+        {"map": "困龙谷/谷道一", "on": "step", "at": [10, 3]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "困龙谷/谷道二/谷道一来路·西侧落点"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "困龙谷-谷道一·前往困龙谷-谷道三": {
+      "tiles": [
+        {"map": "困龙谷/谷道一", "on": "step", "at": [20, 3]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "困龙谷/谷道三/谷道一来路"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "困龙谷-谷道一·从（21,11）前往困龙谷-谷道二": {
+      "tiles": [
+        {"map": "困龙谷/谷道一", "on": "step", "at": [21, 11]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "困龙谷/谷道二/谷道一来路·场内落点"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "困龙谷-谷道二·前往困龙谷-谷道四": {
+      "tiles": [
+        {"map": "困龙谷/谷道二", "on": "step", "at": [9, 3]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "困龙谷/谷道四/谷道二来路"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "困龙谷-谷道三·前往困龙谷-谷道四": {
+      "tiles": [
+        {"map": "困龙谷/谷道三", "on": "step", "at": [21, 11]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "困龙谷/谷道四/谷道三来路·场内落点（672，352）"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "困龙谷-谷道三·从（10,3）前往困龙谷-谷道四": {
+      "tiles": [
+        {"map": "困龙谷/谷道三", "on": "step", "at": [10, 3]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "困龙谷/谷道四/谷道三来路·场内落点（320，96）"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "困龙谷-谷道二·前往困龙谷-谷道一": {
+      "tiles": [
+        {"map": "困龙谷/谷道二", "on": "step", "at": [2, 4]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "困龙谷/谷道一/谷道二来路·场内落点（320，96）"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "困龙谷-谷道三·前往困龙谷-谷道一": {
+      "tiles": [
+        {"map": "困龙谷/谷道三", "on": "step", "at": [20, 3]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "困龙谷/谷道一/谷道三来路"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "困龙谷-谷道二·从（36,3）前往困龙谷-谷道一": {
+      "tiles": [
+        {"map": "困龙谷/谷道二", "on": "step", "at": [36, 3]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "困龙谷/谷道一/谷道二来路·场内落点（672，352）"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "困龙谷-谷道四·前往困龙谷-谷道二": {
+      "tiles": [
+        {"map": "困龙谷/谷道四", "on": "step", "at": [20, 3]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "困龙谷/谷道二/谷道四来路"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "困龙谷-谷道四·前往困龙谷-谷道三": {
+      "tiles": [
+        {"map": "困龙谷/谷道四", "on": "step", "at": [21, 11]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "困龙谷/谷道三/谷道四来路·场内落点（672，352）"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "困龙谷-谷道四·从（10,3）前往困龙谷-谷道三": {
+      "tiles": [
+        {"map": "困龙谷/谷道四", "on": "step", "at": [10, 3]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "困龙谷/谷道三/谷道四来路·场内落点（320，96）"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "困龙谷-谷道一·入口39至80无操作": {
+      "steps": [
+        {"op": "end"}
+      ]
+    },
+    "困龙谷-谷底·前往困龙谷-谷道四": {
+      "tiles": [
+        {"map": "困龙谷/谷底", "on": "bump", "at": [2, 1]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "困龙谷/谷道四/谷底来路"}},
+        {"op": "end"}
+      ]
+    },
+    "困龙谷-谷道一·入口83至96无操作": {
+      "steps": [
+        {"op": "end"}
+      ]
+    },
+    "困龙谷-谷道一·入口97至112无操作": {
+      "steps": [
+        {"op": "end"}
+      ]
+    },
+    "困龙谷-谷道二·宝箱·九天雷动": {
+      "tiles": [
+        {"map": "困龙谷/谷道二", "on": "interact", "at": [10, 9]}
+      ],
+      "steps": [
+        {"op": "treasure", "reward": "战利品·九天雷动"},
+        {"op": "end"}
+      ]
+    },
+    "困龙谷-谷道二·宝箱·赤炎手套": {
+      "tiles": [
+        {"map": "困龙谷/谷道二", "on": "interact", "at": [30, 11]}
+      ],
+      "steps": [
+        {"op": "treasure", "reward": "战利品·赤炎手套"},
+        {"op": "end"}
+      ]
+    },
+    "困龙谷-谷道二·宝箱·毒沼计": {
+      "tiles": [
+        {"map": "困龙谷/谷道二", "on": "interact", "at": [32, 11]}
+      ],
+      "steps": [
+        {"op": "treasure", "reward": "战利品·毒沼计"},
+        {"op": "end"}
+      ]
+    },
+    "困龙谷-谷道二·宝箱·三截枪": {
+      "tiles": [
+        {"map": "困龙谷/谷道二", "on": "interact", "at": [12, 17]}
+      ],
+      "steps": [
+        {"op": "treasure", "reward": "战利品·三截枪"},
+        {"op": "end"}
+      ]
+    },
+    "困龙谷-谷道二·宝箱·晶石计": {
+      "tiles": [
+        {"map": "困龙谷/谷道二", "on": "interact", "at": [13, 17]}
+      ],
+      "steps": [
+        {"op": "treasure", "reward": "战利品·晶石计"},
+        {"op": "end"}
+      ]
+    }
+  }
+}

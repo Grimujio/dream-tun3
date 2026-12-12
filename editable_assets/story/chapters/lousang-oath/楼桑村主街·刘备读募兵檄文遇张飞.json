@@ -1,0 +1,135 @@
+{
+  "events": {
+    "楼桑村主街·刘备读募兵檄文遇张飞": {
+      "tiles": [
+        {"map": "楼桑村/主街", "on": "interact", "at": [10, 2]}
+      ],
+      "steps": [
+        {
+          "op": "branch_facing",
+          "targets": {
+            "north": [
+              {
+                "op": "dialogue",
+                "dialogue": [
+                  {
+                    "speaker": "告示板",
+                    "text": "告示板：查　　因黄巾乱贼聚众滋事，残害百姓无数。为早日平定这干乱贼，本府决定扩大募兵。凡身强体壮，有意从军者，均可应募。\n幽州太守　　刘焉"
+                  },
+                  {"speaker": "刘备", "text": "刘备：····\n唉～"}
+                ]
+              },
+              {"op": "remember_formation"},
+              {
+                "op": "cast",
+                "lifetime": "scene",
+                "actors": [
+                  {
+                    "actor": "同伴2",
+                    "reference": {"character": "张飞"},
+                    "at": [288, 128],
+                    "facing": "north",
+                    "conversation": ""
+                  }
+                ]
+              },
+              {"op": "remove_actor", "actor": "场景人物5"},
+              {
+                "op": "move",
+                "space": "grid",
+                "follow_formation": true,
+                "paths": [
+                  {"actor": "同伴2", "at": [9, 3], "facing": "east"}
+                ]
+              },
+              {"op": "wait", "ticks": 32},
+              {"op": "dialogue", "dialogue": [{"speaker": "张飞", "text": "张飞：是汉子，在这种国难当头的时机，就该挺身而出。叹什么气！"}]},
+              {"op": "set_pose", "actor": "领队", "facing": "west"},
+              {"op": "wait", "ticks": 32},
+              {
+                "op": "dialogue",
+                "dialogue": [
+                  {"speaker": "刘备", "text": "刘备：··这位大哥，您是指我吗？"},
+                  {"speaker": "张飞", "text": "张飞：没错！\n看了榜文后，本以为效力天下的时机到了，没想到你却泼我一头冷水！"},
+                  {"speaker": "刘备", "text": "刘备：呵～\n你可想过，这机会是多大代价换来的！"},
+                  {"speaker": "张飞", "text": "张飞：这···\n对了！还没请问你的名字！"},
+                  {"speaker": "刘备", "text": "刘备：敝人刘备，乃汉室中山靖王之后，请教仁兄姓氏？"},
+                  {"speaker": "张飞", "text": "张飞：哈哈～俺叫张飞！\n在这楼桑村住了几代，杀猪卖酒过日子。····\n听你刚才那番话，好像有什么高见？"},
+                  {"speaker": "刘备", "text": "刘备：最明显的，州府下募兵令，正说明无力抵抗黄巾贼的强势··"},
+                  {"speaker": "张飞", "text": "张飞：嗯～听来倒也有理！"},
+                  {"speaker": "刘备", "text": "刘备：朝廷无力平叛，就交由州府。而如果州府平叛成功，试问～朝廷是否有能力压制这取而代之的势力？"},
+                  {"speaker": "张飞", "text": "张飞：··！！"},
+                  {"speaker": "刘备", "text": "刘备：天下就要乱了！"}
+                ]
+              },
+              {"op": "reaction", "actors": ["同伴2"], "effect": "pulse"},
+              {
+                "op": "dialogue",
+                "dialogue": [
+                  {"speaker": "张飞", "text": "张飞：那··那要怎么办？"},
+                  {"speaker": "刘备", "text": "刘备：一筹莫展！\n··算了，我得快卖完草鞋，回去照顾家母！"}
+                ]
+              },
+              {"op": "set_walk_speed", "speed": 1},
+              {
+                "op": "move",
+                "space": "grid",
+                "follow_formation": true,
+                "paths": [
+                  {"actor": "领队", "at": [10, 4], "facing": "south"}
+                ]
+              },
+              {"op": "set_pose", "actor": "同伴2", "facing": "south"},
+              {"op": "dialogue", "dialogue": [{"speaker": "张飞", "text": "张飞：你等一下！"}]},
+              {"op": "set_walk_speed", "speed": 2},
+              {
+                "op": "move",
+                "space": "grid",
+                "follow_formation": true,
+                "paths": [
+                  {"actor": "领队", "at": [10, 4], "facing": "west"},
+                  {"actor": "同伴2", "at": [9, 4], "facing": "east"}
+                ]
+              },
+              {"op": "wait", "ticks": 32},
+              {
+                "op": "dialogue",
+                "dialogue": [
+                  {"speaker": "张飞", "text": "张飞：可不可以请你喝几杯，刚刚一番话，可让俺明白不少哩！"},
+                  {"speaker": "刘备", "text": "刘备：多谢了，但是···"},
+                  {"speaker": "张飞", "text": "张飞：哎呦～我最讨厌别人啰嗦一堆。就这么决定，俺在[[ink]]酒店[[ink]]等你！"}
+                ]
+              },
+              {
+                "op": "move",
+                "space": "grid",
+                "follow_formation": true,
+                "paths": [
+                  {"actor": "同伴2", "at": [9, 8], "facing": "north"}
+                ]
+              },
+              {
+                "op": "set_npc_visibility",
+                "map": "楼桑村/主街",
+                "visible": ["npc_0100_448_512", "npc_0100_128_320", "npc_0100_608_64", "npc_0100_192_32"]
+              },
+              {"op": "set_progress", "flag": "楼桑告示板启用读檄文"},
+              {"op": "set_progress", "flag": "楼桑张飞等候读檄文后的会合"},
+              {"op": "restore_party"},
+              {"op": "label", "next": "结束读榜"}
+            ],
+            "south": [
+              {"name": "结束读榜", "op": "end"}
+            ],
+            "west": [
+              {"op": "end"}
+            ],
+            "east": [
+              {"op": "end"}
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

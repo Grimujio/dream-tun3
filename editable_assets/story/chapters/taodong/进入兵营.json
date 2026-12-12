@@ -1,0 +1,25 @@
+{
+  "events": {
+    "讨董·进入兵营": {
+      "steps": [
+        {"op": "fade_out"},
+        {"op": "prepare_scene", "map": "北平·兵营"},
+        {"op": "commit_scene"},
+        {
+          "op": "condition",
+          "when": "讨董·战后",
+          "yes": [
+            {"op": "set_npc_visibility", "map": "北平城/兵营", "visible": ["军需官·战后", "教头", "白马义从"]},
+            {"op": "jump", "target": "播放地图音乐"}
+          ],
+          "no": [
+            {"op": "set_npc_visibility", "map": "北平城/兵营", "visible": ["军需官·战前", "教头", "白马义从"]}
+          ]
+        },
+        {"name": "播放地图音乐", "op": "request_map_music"},
+        {"op": "fade_in"},
+        {"op": "end"}
+      ]
+    }
+  }
+}

@@ -1,0 +1,187 @@
+{
+  "events": {
+    "讨董·进入燕山关": {
+      "tiles": [
+        {"map": "大地图", "on": "step", "at": [55, 5]}
+      ],
+      "steps": [
+        {
+          "op": "branch_facing",
+          "targets": {"north": "记录北行", "south": "记录南行", "west": "记录北行", "east": "记录南行"}
+        },
+        {"name": "记录北行", "op": "clear_progress", "flag": "讨董进程·穿关向南"},
+        {"op": "jump", "target": "进入关口"},
+        {"name": "记录南行", "op": "set_progress", "flag": "讨董进程·穿关向南"},
+        {"name": "进入关口", "op": "fade_out"},
+        {"op": "prepare_scene", "map": "讨董·燕山关"},
+        {"op": "commit_scene"},
+        {"op": "condition", "when": "讨董·燕山放行", "yes": "打开关门", "no": "关闭关门"},
+        {
+          "name": "关闭关门",
+          "op": "building_command",
+          "part": "讨董燕山关·主关门",
+          "action": "set_closed",
+          "await": false
+        },
+        {"op": "jump", "target": "播放关口音乐"},
+        {"name": "打开关门", "op": "building_command", "part": "讨董燕山关·主关门", "action": "set_open", "await": false},
+        {"name": "播放关口音乐", "op": "request_map_music"},
+        {"op": "fade_in"},
+        {"op": "end"}
+      ]
+    },
+    "讨董·离开燕山关": {
+      "steps": [
+        {"op": "fade_out"},
+        {
+          "op": "condition",
+          "when": "讨董·穿关向南",
+          "yes": [
+            {"op": "prepare_scene", "map": "大地图/燕山关北"},
+            {"op": "jump", "target": "进入目的地"}
+          ],
+          "no": [
+            {"op": "prepare_scene", "map": "大地图/燕山关"}
+          ]
+        },
+        {"name": "进入目的地", "op": "commit_scene"},
+        {"op": "request_map_music"},
+        {"op": "fade_in"},
+        {"op": "end"}
+      ]
+    },
+    "讨董·穿关燕山北": {
+      "steps": [
+        {"op": "fade_out"},
+        {
+          "op": "condition",
+          "when": "讨董·穿关向南",
+          "yes": [
+            {"op": "prepare_scene", "map": "大地图/燕山关"},
+            {"op": "jump", "target": "进入目的地"}
+          ],
+          "no": [
+            {"op": "prepare_scene", "map": "大地图/燕山关北"}
+          ]
+        },
+        {"name": "进入目的地", "op": "commit_scene"},
+        {"op": "request_map_music"},
+        {"op": "fade_in"},
+        {"op": "end"}
+      ]
+    },
+    "讨董·燕山关守将": {
+      "steps": [
+        {"op": "condition", "when": "讨董·燕山放行", "yes": "关口已开", "no": "核验放行条件"},
+        {"name": "核验放行条件", "op": "condition", "when": "讨董·有公孙手令", "yes": "准予通关", "no": "拒绝通行"},
+        {"name": "拒绝通行", "op": "dialogue", "dialogue": "讨董对白·燕山拦路"},
+        {"op": "end"},
+        {"name": "准予通关", "op": "dialogue", "dialogue": "讨董对白·燕山放行"},
+        {"op": "building_command", "part": "讨董燕山关·主关门", "action": "open", "await": true},
+        {"op": "set_progress", "flag": "讨董进程·燕山放行"},
+        {"op": "end"},
+        {"name": "关口已开", "op": "dialogue", "dialogue": "讨董对白·关口已开"},
+        {"op": "end"}
+      ]
+    },
+    "讨董·进入界桥关": {
+      "tiles": [
+        {"map": "大地图", "on": "step", "at": [45, 10]},
+        {"map": "大地图", "on": "step", "at": [54, 10]}
+      ],
+      "steps": [
+        {
+          "op": "branch_facing",
+          "targets": {"north": "记录北行", "south": "记录南行", "west": "记录北行", "east": "记录南行"}
+        },
+        {"name": "记录北行", "op": "clear_progress", "flag": "讨董进程·穿关向南"},
+        {"op": "jump", "target": "进入关口"},
+        {"name": "记录南行", "op": "set_progress", "flag": "讨董进程·穿关向南"},
+        {"name": "进入关口", "op": "fade_out"},
+        {"op": "prepare_scene", "map": "讨董·界桥关"},
+        {"op": "commit_scene"},
+        {"op": "condition", "when": "讨董·界桥放行", "yes": "打开关门", "no": "关闭关门"},
+        {
+          "name": "关闭关门",
+          "op": "building_command",
+          "part": "讨董界桥关·主关门",
+          "action": "set_closed",
+          "await": false
+        },
+        {"op": "jump", "target": "播放关口音乐"},
+        {"name": "打开关门", "op": "building_command", "part": "讨董界桥关·主关门", "action": "set_open", "await": false},
+        {"name": "播放关口音乐", "op": "request_map_music"},
+        {"op": "fade_in"},
+        {"op": "end"}
+      ]
+    },
+    "讨董·离开界桥关": {
+      "steps": [
+        {"op": "fade_out"},
+        {
+          "op": "condition",
+          "when": "讨董·穿关向南",
+          "yes": [
+            {"op": "prepare_scene", "map": "大地图/界桥关北"},
+            {"op": "jump", "target": "进入目的地"}
+          ],
+          "no": [
+            {"op": "prepare_scene", "map": "大地图/界桥关南"}
+          ]
+        },
+        {"name": "进入目的地", "op": "commit_scene"},
+        {"op": "request_map_music"},
+        {"op": "fade_in"},
+        {"op": "end"}
+      ]
+    },
+    "讨董·穿关界桥南": {
+      "steps": [
+        {"op": "fade_out"},
+        {
+          "op": "condition",
+          "when": "讨董·穿关向南",
+          "yes": [
+            {"op": "prepare_scene", "map": "大地图/界桥关南"},
+            {"op": "jump", "target": "进入目的地"}
+          ],
+          "no": [
+            {"op": "prepare_scene", "map": "大地图/界桥关北"}
+          ]
+        },
+        {"name": "进入目的地", "op": "commit_scene"},
+        {"op": "request_map_music"},
+        {"op": "fade_in"},
+        {"op": "end"}
+      ]
+    },
+    "讨董·界桥关守将": {
+      "steps": [
+        {"op": "condition", "when": "讨董·界桥放行", "yes": "关口已开", "no": "核验放行条件"},
+        {"name": "核验放行条件", "op": "condition", "when": "讨董·有曹操手谕", "yes": "准予通关", "no": "拒绝通行"},
+        {"name": "拒绝通行", "op": "dialogue", "dialogue": "讨董对白·界桥拦路"},
+        {"op": "end"},
+        {"name": "准予通关", "op": "dialogue", "dialogue": "讨董对白·界桥放行"},
+        {"op": "building_command", "part": "讨董界桥关·主关门", "action": "open", "await": true},
+        {"op": "set_progress", "flag": "讨董进程·界桥放行"},
+        {"op": "end"},
+        {"name": "关口已开", "op": "dialogue", "dialogue": "讨董对白·关口已开"},
+        {"op": "end"}
+      ]
+    }
+  },
+  "dialogues": {
+    "讨董对白·燕山拦路": [
+      {"text": "守将：无公孙将军手令，一律不得北上[[ink]]幽州城[[ink]]！"}
+    ],
+    "讨董对白·燕山放行": [
+      {"text": "守将：原来是公孙将军特召的刘大人！手令无误，这就为您打开城门，请径直穿关北上[[ink]]幽州城[[ink]]！"}
+    ],
+    "讨董对白·界桥拦路": [
+      {"text": "守将：奉军令把守[[ink]]界桥关[[ink]]，无手谕一律不得南下[[ink]]徐州城[[ink]]！"}
+    ],
+    "讨董对白·界桥放行": [
+      {"text": "守将：手谕验明无误！这就打开城门，请穿关南下[[ink]]徐州城[[ink]]！"}
+    ]
+  }
+}

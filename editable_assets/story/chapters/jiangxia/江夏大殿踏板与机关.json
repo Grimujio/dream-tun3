@@ -1,0 +1,164 @@
+{
+  "events": {
+    "江夏城大殿·踏板计数开启殿门": {
+      "tiles": [
+        {"map": "江夏城/大殿", "on": "step", "at": [42, 11]},
+        {"map": "江夏城/密道", "on": "step", "at": [6, 14]},
+        {"map": "江夏城/密道", "on": "step", "at": [7, 14]},
+        {"map": "江夏城/密道", "on": "step", "at": [8, 14]}
+      ],
+      "steps": [
+        {"op": "set_progress", "flag": "江夏城大殿东侧踏板已踩"},
+        {"op": "building_command", "part": "江夏城大殿·东侧踏板", "action": "toggle", "await": false},
+        {
+          "op": "branch_flag_count",
+          "flags": ["江夏城大殿东侧踏板已踩", "江夏城大殿东南踏板已踩", "江夏城大殿西南踏板已踩", "江夏城大殿西北踏板已踩"],
+          "sound": "progress",
+          "targets": {
+            "0": [
+              {"op": "end"}
+            ],
+            "1": [
+              {"op": "dialogue", "dialogue": "江夏殿门·尚余三块踏板"},
+              {"op": "end"}
+            ],
+            "2": [
+              {"op": "dialogue", "dialogue": "江夏殿门·尚余两块踏板"},
+              {"op": "end"}
+            ],
+            "3": [
+              {"op": "dialogue", "dialogue": "江夏殿门·尚余一块踏板"},
+              {"op": "end"}
+            ],
+            "4": [
+              {"op": "dialogue", "dialogue": "江夏殿门·已开启"},
+              {"op": "set_progress", "flag": "江夏城四踏板全开并启用李傕入口"},
+              {"op": "building_command", "part": "江夏城大殿·四踏板联动殿门", "action": "toggle", "await": false},
+              {"op": "end"}
+            ]
+          }
+        }
+      ]
+    },
+    "江夏城-大殿·踏板开门（49,25）": {
+      "tiles": [
+        {"map": "江夏城/大殿", "on": "step", "at": [49, 25]}
+      ],
+      "steps": [
+        {"op": "set_progress", "flag": "江夏城大殿东南踏板已踩"},
+        {"op": "building_command", "part": "江夏城大殿·东南踏板", "action": "toggle", "await": false},
+        {
+          "op": "branch_flag_count",
+          "flags": ["江夏城大殿东侧踏板已踩", "江夏城大殿东南踏板已踩", "江夏城大殿西南踏板已踩", "江夏城大殿西北踏板已踩"],
+          "sound": "progress",
+          "targets": {
+            "0": [
+              {"op": "end"}
+            ],
+            "1": [
+              {"op": "dialogue", "dialogue": "江夏殿门·尚余三块踏板"},
+              {"op": "end"}
+            ],
+            "2": [
+              {"op": "dialogue", "dialogue": "江夏殿门·尚余两块踏板"},
+              {"op": "end"}
+            ],
+            "3": [
+              {"op": "dialogue", "dialogue": "江夏殿门·尚余一块踏板"},
+              {"op": "end"}
+            ],
+            "4": [
+              {"op": "dialogue", "dialogue": "江夏殿门·已开启"},
+              {"op": "set_progress", "flag": "江夏城四踏板全开并启用李傕入口"},
+              {"op": "building_command", "part": "江夏城大殿·四踏板联动殿门", "action": "toggle", "await": false},
+              {"op": "end"}
+            ]
+          }
+        }
+      ]
+    },
+    "江夏城-大殿·踏板开门（6,25）": {
+      "tiles": [
+        {"map": "江夏城/大殿", "on": "step", "at": [6, 25]}
+      ],
+      "steps": [
+        {"op": "set_progress", "flag": "江夏城大殿西南踏板已踩"},
+        {"op": "building_command", "part": "江夏城大殿·西南踏板", "action": "toggle", "await": false},
+        {
+          "op": "branch_flag_count",
+          "flags": ["江夏城大殿东侧踏板已踩", "江夏城大殿东南踏板已踩", "江夏城大殿西南踏板已踩", "江夏城大殿西北踏板已踩"],
+          "sound": "progress",
+          "targets": {
+            "0": [
+              {"op": "end"}
+            ],
+            "1": [
+              {"op": "dialogue", "dialogue": "江夏殿门·尚余三块踏板"},
+              {"op": "end"}
+            ],
+            "2": [
+              {"op": "dialogue", "dialogue": "江夏殿门·尚余两块踏板"},
+              {"op": "end"}
+            ],
+            "3": [
+              {"op": "dialogue", "dialogue": "江夏殿门·尚余一块踏板"},
+              {"op": "end"}
+            ],
+            "4": [
+              {"op": "dialogue", "dialogue": "江夏殿门·已开启"},
+              {"op": "set_progress", "flag": "江夏城四踏板全开并启用李傕入口"},
+              {"op": "building_command", "part": "江夏城大殿·四踏板联动殿门", "action": "toggle", "await": false},
+              {"op": "end"}
+            ]
+          }
+        }
+      ]
+    },
+    "江夏城-大殿·踏板开门（12,11）": {
+      "tiles": [
+        {"map": "江夏城/大殿", "on": "step", "at": [12, 11]}
+      ],
+      "steps": [
+        {"op": "set_progress", "flag": "江夏城大殿西北踏板已踩"},
+        {"op": "building_command", "part": "江夏城大殿·西北踏板", "action": "toggle", "await": false},
+        {
+          "op": "branch_flag_count",
+          "flags": ["江夏城大殿东侧踏板已踩", "江夏城大殿东南踏板已踩", "江夏城大殿西南踏板已踩", "江夏城大殿西北踏板已踩"],
+          "sound": "progress",
+          "targets": {
+            "0": [
+              {"op": "end"}
+            ],
+            "1": [
+              {"op": "dialogue", "dialogue": "江夏殿门·尚余三块踏板"},
+              {"op": "end"}
+            ],
+            "2": [
+              {"op": "dialogue", "dialogue": "江夏殿门·尚余两块踏板"},
+              {"op": "end"}
+            ],
+            "3": [
+              {"op": "dialogue", "dialogue": "江夏殿门·尚余一块踏板"},
+              {"op": "end"}
+            ],
+            "4": [
+              {"op": "dialogue", "dialogue": "江夏殿门·已开启"},
+              {"op": "set_progress", "flag": "江夏城四踏板全开并启用李傕入口"},
+              {"op": "building_command", "part": "江夏城大殿·四踏板联动殿门", "action": "toggle", "await": false},
+              {"op": "end"}
+            ]
+          }
+        }
+      ]
+    },
+    "江夏城-大殿·查看机关锁门": {
+      "tiles": [
+        {"map": "江夏城/大殿", "on": "bump", "at": [27, 22]}
+      ],
+      "steps": [
+        {"op": "dialogue", "dialogue": [{"text": "这道门被机关锁住了。"}]},
+        {"op": "end"}
+      ]
+    }
+  }
+}

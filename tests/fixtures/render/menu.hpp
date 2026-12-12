@@ -108,7 +108,7 @@ template <class Emit> void menu(const tt::Content& content, Emit& emit) {
     auto paging = tt::test::stableNewGameSession(content);
     tt::EventInstruction instruction;
     instruction.operation.op = tt::StoryOp::Message;
-    instruction.operation.dialogue = u8"主线/dialogues/对白283";
+    instruction.operation.dialogue = u8"主线/dialogues/孔明·散布阵亡消息";
     std::string next;
     paging->executeEventAction(instruction, next);
     unsigned tick = 0;

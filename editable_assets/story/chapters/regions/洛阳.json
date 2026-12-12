@@ -1,0 +1,392 @@
+{
+  "events": {
+    "洛阳-城门外·从（0,3、0,4、0,5）前往大地图-洛阳·三": {
+      "tiles": [
+        {"map": "洛阳/城门外", "on": "step", "at": [0, 3]},
+        {"map": "洛阳/城门外", "on": "step", "at": [0, 4]},
+        {"map": "洛阳/城门外", "on": "step", "at": [0, 5]}
+      ],
+      "steps": [
+        {"use": "切换场景并播放地图音乐", "with": {"入口": "大地图/洛阳·三"}},
+        {"op": "set_variable", "state": "循环通道相遇次数", "value": 0},
+        {"op": "end"}
+      ]
+    },
+    "洛阳-决战·前往大地图": {
+      "tiles": [
+        {"map": "洛阳/决战", "on": "step", "at": [0, 3]},
+        {"map": "洛阳/决战", "on": "step", "at": [0, 4]},
+        {"map": "洛阳/决战", "on": "step", "at": [0, 5]}
+      ],
+      "steps": [
+        {"use": "切换场景并播放地图音乐", "with": {"入口": "大地图/洛阳·三"}},
+        {"op": "end"}
+      ]
+    },
+    "洛阳-决战·从（63,32、63,33、63,34）前往大地图-洛阳·四": {
+      "tiles": [
+        {"map": "洛阳/决战", "on": "step", "at": [63, 32]},
+        {"map": "洛阳/决战", "on": "step", "at": [63, 33]},
+        {"map": "洛阳/决战", "on": "step", "at": [63, 34]}
+      ],
+      "steps": [
+        {"use": "切换场景并播放地图音乐", "with": {"入口": "大地图/洛阳·四"}},
+        {"op": "end"}
+      ]
+    },
+    "洛阳-决战·前往洛阳-决战": {
+      "tiles": [
+        {"map": "洛阳/决战", "on": "step", "at": [23, 3]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "洛阳/决战/本图折返·场内落点（512，768）"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "洛阳-决战·从（16,24）前往洛阳-决战": {
+      "tiles": [
+        {"map": "洛阳/决战", "on": "step", "at": [16, 24]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "洛阳/决战/本图折返·场内落点（736，96）"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "洛阳-决战·从（26,13）前往洛阳-决战": {
+      "tiles": [
+        {"map": "洛阳/决战", "on": "step", "at": [26, 13]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "洛阳/决战/本图折返·场内落点（960，224）"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "洛阳-决战·从（30,7）前往洛阳-决战": {
+      "tiles": [
+        {"map": "洛阳/决战", "on": "step", "at": [30, 7]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "洛阳/决战/本图折返·场内落点（832，416）"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "洛阳-决战·从（3,18）前往洛阳-决战": {
+      "tiles": [
+        {"map": "洛阳/决战", "on": "step", "at": [3, 18]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "洛阳/决战/本图折返·场内落点（896，832）"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "洛阳-决战·从（28,26）前往洛阳-决战": {
+      "tiles": [
+        {"map": "洛阳/决战", "on": "step", "at": [28, 26]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "洛阳/决战/本图折返·场内落点（96，576）"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "洛阳-决战·从（18,18）前往洛阳-决战": {
+      "tiles": [
+        {"map": "洛阳/决战", "on": "step", "at": [18, 18]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "洛阳/决战/本图折返·场内落点（1568，1152）"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "洛阳-决战·从（49,36）前往洛阳-决战": {
+      "tiles": [
+        {"map": "洛阳/决战", "on": "step", "at": [49, 36]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "洛阳/决战/本图折返·场内落点（576，576）"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "洛阳-决战·从（49,5）前往洛阳-决战": {
+      "tiles": [
+        {"map": "洛阳/决战", "on": "step", "at": [49, 5]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "洛阳/决战/本图折返·场内落点（672，928）"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "洛阳-决战·从（21,29）前往洛阳-决战": {
+      "tiles": [
+        {"map": "洛阳/决战", "on": "step", "at": [21, 29]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "洛阳/决战/本图折返·场内落点（1568，160）"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "洛阳-决战·从（28,36）前往洛阳-决战": {
+      "tiles": [
+        {"map": "洛阳/决战", "on": "step", "at": [28, 36]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "洛阳/决战/本图折返·场内落点（1920，96）"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "洛阳-决战·从（60,3）前往洛阳-决战": {
+      "tiles": [
+        {"map": "洛阳/决战", "on": "step", "at": [60, 3]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "洛阳/决战/本图折返·场内落点（896，1152）"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "洛阳-决战·从（58,21）前往洛阳-决战": {
+      "tiles": [
+        {"map": "洛阳/决战", "on": "step", "at": [58, 21]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "洛阳/决战/本图折返·场内落点（1600，736）"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "洛阳-决战·从（50,23）前往洛阳-决战": {
+      "tiles": [
+        {"map": "洛阳/决战", "on": "step", "at": [50, 23]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "洛阳/决战/本图折返·场内落点（1856，672）"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "洛阳-决战·从（40,10）前往洛阳-决战": {
+      "tiles": [
+        {"map": "洛阳/决战", "on": "step", "at": [40, 10]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "洛阳/决战/本图折返·场内落点（1280，608）"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "洛阳-决战·从（40,19）前往洛阳-决战": {
+      "tiles": [
+        {"map": "洛阳/决战", "on": "step", "at": [40, 19]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "洛阳/决战/本图折返·场内落点（1280，320）"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "洛阳-决战·从（4,30）前往洛阳-决战": {
+      "tiles": [
+        {"map": "洛阳/决战", "on": "step", "at": [4, 30]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "洛阳/决战/本图折返·场内落点（1344，832）"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "洛阳-决战·从（42,26）前往洛阳-决战": {
+      "tiles": [
+        {"map": "洛阳/决战", "on": "step", "at": [42, 26]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "洛阳/决战/本图折返·场内落点（128，960）"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "洛阳-决战·从（14,33等5格）前往洛阳-决战": {
+      "tiles": [
+        {"map": "洛阳/决战", "on": "step", "at": [52, 17]},
+        {"map": "洛阳/决战", "on": "step", "at": [31, 18]},
+        {"map": "洛阳/决战", "on": "step", "at": [54, 32]},
+        {"map": "洛阳/决战", "on": "step", "at": [14, 33]},
+        {"map": "洛阳/决战", "on": "step", "at": [32, 35]}
+      ],
+      "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
+        {"use": "切换场景", "with": {"入口": "洛阳/决战/本图折返·场内落点（320，224）"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
+        {"op": "end"}
+      ]
+    },
+    "洛阳-城门外·前往洛阳-城门外": {
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "洛阳/城门外/大地图来路、本图折返"}},
+        {"op": "end"}
+      ]
+    },
+    "洛阳-城门外·入口49至80无操作": {
+      "steps": [
+        {"op": "end"}
+      ]
+    },
+    "洛阳-城门外·入口81至96无操作": {
+      "steps": [
+        {"op": "end"}
+      ]
+    },
+    "洛阳-城门外·入口97至112无操作": {
+      "steps": [
+        {"op": "end"}
+      ]
+    },
+    "洛阳-决战·宝箱·凤凰羽": {
+      "tiles": [
+        {"map": "洛阳/决战", "on": "interact", "at": [36, 3]}
+      ],
+      "steps": [
+        {"op": "treasure", "reward": "战利品·凤凰羽"},
+        {"op": "end"}
+      ]
+    },
+    "洛阳-决战·宝箱·鸦藤": {
+      "tiles": [
+        {"map": "洛阳/决战", "on": "interact", "at": [58, 10]}
+      ],
+      "steps": [
+        {"op": "treasure", "reward": "战利品·鸦藤"},
+        {"op": "end"}
+      ]
+    },
+    "洛阳-决战·宝箱·战神护手": {
+      "tiles": [
+        {"map": "洛阳/决战", "on": "interact", "at": [38, 17]}
+      ],
+      "steps": [
+        {"op": "treasure", "reward": "战利品·战神护手"},
+        {"op": "end"}
+      ]
+    },
+    "洛阳-决战·宝箱·天火计": {
+      "tiles": [
+        {"map": "洛阳/决战", "on": "interact", "at": [12, 23]}
+      ],
+      "steps": [
+        {"op": "treasure", "reward": "战利品·天火计"},
+        {"op": "end"}
+      ]
+    },
+    "洛阳-决战·宝箱·瑶池仙桃": {
+      "tiles": [
+        {"map": "洛阳/决战", "on": "interact", "at": [10, 35]}
+      ],
+      "steps": [
+        {"op": "treasure", "reward": "战利品·瑶池仙桃"},
+        {"op": "end"}
+      ]
+    },
+    "洛阳-决战·宝箱·丈八蛇矛": {
+      "tiles": [
+        {"map": "洛阳/决战", "on": "interact", "at": [33, 37]}
+      ],
+      "steps": [
+        {"op": "treasure", "reward": "战利品·丈八蛇矛"},
+        {"op": "end"}
+      ]
+    },
+    "洛阳-决战·宝箱·龙鳞驹": {
+      "tiles": [
+        {"map": "洛阳/决战", "on": "interact", "at": [54, 28]}
+      ],
+      "steps": [
+        {"op": "treasure", "reward": "战利品·龙鳞驹"},
+        {"op": "end"}
+      ]
+    }
+  }
+}

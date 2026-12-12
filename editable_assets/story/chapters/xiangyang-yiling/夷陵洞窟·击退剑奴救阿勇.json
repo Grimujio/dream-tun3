@@ -1,0 +1,165 @@
+{
+  "events": {
+    "夷陵洞窟·击退剑奴救阿勇": {
+      "steps": [
+        {"op": "fade_out"},
+        {"op": "prepare_scene", "map": "夷陵洞窟/洞窟四/洞窟三来路"},
+        {"op": "commit_scene"},
+        {"op": "remember_formation"},
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {"character": "刘备"},
+              "at": [-32, 224],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {"character": "关羽"},
+              "at": [-64, 224],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {"character": "张飞"},
+              "at": [-96, 224],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {"character": "孔明"},
+              "at": [-128, 224],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {"character": "赵云"},
+              "at": [-160, 224],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {"character": "魏延"},
+              "at": [-192, 224],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {"npc": "老者立绘"},
+              "at": [160, 224],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {"op": "building_command", "part": "夷陵洞窟洞窟四·剑奴现身", "action": "toggle", "await": false},
+        {"op": "music", "track": "剧情会面"},
+        {"op": "fade_in"},
+        {"op": "dialogue", "dialogue": [{"speaker": "阿勇", "text": "阿勇：啊～你····你不要过来！"}]},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴6", "at": [5, 8], "facing": "north"}
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "阿勇", "text": "阿勇：你··你不要吃我··我家里还有位老母亲。\n我不能就这样死掉！"},
+            {"speaker": "妖兽", "text": "妖兽：喔～叽喔～"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [1, 7], "facing": "east"},
+            {"actor": "同伴2", "at": [0, 7], "facing": "east"},
+            {"actor": "同伴3", "at": [-1, 7], "facing": "east"},
+            {"actor": "同伴4", "at": [-2, 7], "facing": "east"},
+            {"actor": "同伴5", "at": [-3, 7], "facing": "east"},
+            {"actor": "同伴9", "at": [-4, 7], "facing": "east"}
+          ]
+        },
+        {"op": "dialogue", "dialogue": [{"speaker": "刘备", "text": "刘备：幸好还来得及！\n阿勇，你别怕，我们这就来救你！"}]},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [7, 7], "facing": "north"},
+            {"actor": "同伴2", "at": [6, 7], "facing": "north"},
+            {"actor": "同伴3", "at": [5, 7], "facing": "north"},
+            {"actor": "同伴4", "at": [4, 7], "facing": "north"},
+            {"actor": "同伴5", "at": [3, 7], "facing": "north"},
+            {"actor": "同伴9", "at": [2, 7], "facing": "north"}
+          ]
+        },
+        {"op": "fade_out"},
+        {"op": "building_command", "part": "夷陵洞窟洞窟四·剑奴现身", "action": "toggle", "await": false},
+        {"op": "wait", "ticks": 1},
+        {"op": "battle", "party_source": "backup", "battle": "战斗·剑奴"},
+        {"op": "fade_in"},
+        {"op": "select_party_tactic", "reward": "战利品·剑奴"},
+        {"op": "set_pose", "actor": "领队", "facing": "south"},
+        {"op": "set_pose", "actor": "同伴2", "facing": "south"},
+        {"op": "set_pose", "actor": "同伴3", "facing": "south"},
+        {"op": "set_pose", "actor": "同伴4", "facing": "south"},
+        {"op": "set_pose", "actor": "同伴5", "facing": "south"},
+        {"op": "wait", "ticks": 32},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "阿勇",
+              "text": "阿勇：谢谢各位的救命之恩！\n···娘一定很担心····\n很抱歉，没有什么能回报你们··\n如果日后有需要我的地方，我一定会帮忙到底的！\n再次谢谢你们！"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴6", "at": [-1, 8], "facing": "north"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [5, 7], "facing": "south"},
+            {"actor": "同伴2", "at": [5, 7], "facing": "south"},
+            {"actor": "同伴3", "at": [5, 7], "facing": "south"},
+            {"actor": "同伴4", "at": [5, 7], "facing": "south"},
+            {"actor": "同伴5", "at": [5, 7], "facing": "south"},
+            {"actor": "同伴9", "at": [5, 7], "facing": "south"}
+          ]
+        },
+        {"op": "restore_party"},
+        {"op": "increment_conversation", "group": "交谈_王婆呀年轻人你救_0bb43c56a5"},
+        {"op": "set_progress", "flag": "阿勇事件完成后大地图通路开放"},
+        {"op": "building_command", "part": "大地图·救回阿勇后开通的桥", "action": "toggle", "await": false},
+        {"op": "set_npc_visibility", "map": "长沙/王氏宅", "visible": ["npc_1303_192_128", "npc_1303_96_192"]},
+        {"op": "clear_progress", "flag": "王氏委托后可触发洞窟阿勇事件"},
+        {"op": "increment_conversation", "group": "交谈_王婆的儿子被妖兽_fa0a209e62"},
+        {"op": "increment_conversation", "group": "交谈_襄阳城就在北边的_f43895c4a8"},
+        {"op": "increment_conversation", "group": "交谈_北边的桥呀我看只_4a4a5b0e9d"},
+        {"op": "end"}
+      ]
+    }
+  }
+}

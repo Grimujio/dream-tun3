@@ -1,0 +1,108 @@
+{
+  "events": {
+    "白马关关道二·刘备奉命讨伐袁术": {
+      "tiles": [
+        {"map": "白马关/关道一", "on": "step", "at": [11, 1]}
+      ],
+      "steps": [
+        {"op": "fade_out"},
+        {"op": "prepare_scene", "map": "白马关/关道二/关道一来路"},
+        {"op": "commit_scene"},
+        {"op": "remember_formation"},
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {"character": "刘备"},
+              "at": [144, 256],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {"character": "关羽"},
+              "at": [128, 288],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {"character": "张飞"},
+              "at": [160, 288],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "客人",
+              "reference": {"npc": "铠甲武将立绘"},
+              "at": [144, 128],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {"op": "music", "track": "剧情会面"},
+        {"op": "fade_in"},
+        {"op": "pan_camera", "speed": 2, "position": [0, 1], "asynchronous": true, "policy": "retarget"},
+        {
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [144, 192], "facing": "north"},
+            {"actor": "同伴2", "at": [128, 224], "facing": "north"},
+            {"actor": "同伴3", "at": [160, 224], "facing": "north"}
+          ]
+        },
+        {"op": "set_pose", "actor": "客人", "facing": "south"},
+        {"op": "wait", "ticks": 32},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "袁术", "text": "袁术：你们！！\n刘备！！\n哼！被发现了吗？\n哈哈～是曹操指派你来的吧？\n好个曹操，竟想借朕之手，除掉眼中钉呀～"},
+            {"speaker": "刘备", "text": "刘备：住口！\n自你称帝以来，无辜百姓受害无数，是你挑起不必要的战火。\n今天，我就是奉旨来收拾你的！"},
+            {
+              "speaker": "袁术",
+              "text": "袁术：哼！原本朕还看你是个有骨气的英雄；\n到头来，也只是曹操手下的走狗。\n就凭你，也敢来与朕对战，真是愚蠢。\n你们呀～就带着怨恨，下地狱去大眼瞪小眼吧！"
+            }
+          ]
+        },
+        {"op": "fade_out"},
+        {"op": "wait", "ticks": 1},
+        {"op": "battle", "party_source": "backup", "battle": "战斗·袁术"},
+        {"op": "set_hidden_party", "hidden_roles": ["同伴8"]},
+        {"op": "fade_in"},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "袁术", "text": "袁术：可···可恶，我不是··我不是真命··天子吗？\n朕··朕··好··恨～"}
+          ]
+        },
+        {"op": "remove_actor", "actor": "客人"},
+        {"op": "set_hidden_party", "hidden_roles": []},
+        {"op": "wait", "ticks": 32},
+        {
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [128, 192], "facing": "south"},
+            {"actor": "同伴2", "at": [128, 192], "facing": "south"},
+            {"actor": "同伴3", "at": [128, 192], "facing": "south"}
+          ]
+        },
+        {"op": "remove_actor", "actor": "同伴2"},
+        {"op": "remove_actor", "actor": "同伴3"},
+        {"op": "restore_party"},
+        {"op": "set_progress", "flag": "袁术战后白马关二道开放"},
+        {"op": "set_progress", "flag": "袁术战后待触发徐州车胄拦截"},
+        {"op": "increment_conversation", "group": "交谈_现在袁术称帝而汉_692afa1a2d"},
+        {"op": "increment_conversation", "group": "交谈_北方的袁术在称帝_2594a2f576"},
+        {"op": "increment_conversation", "group": "交谈_你们是外地来的吧_dc3dabc744"},
+        {"op": "end"}
+      ]
+    }
+  }
+}

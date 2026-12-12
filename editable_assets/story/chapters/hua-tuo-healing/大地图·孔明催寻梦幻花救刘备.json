@@ -1,0 +1,14 @@
+{
+  "events": {
+    "大地图·孔明催寻梦幻花救刘备": {
+      "tiles": [
+        {"map": "大地图", "on": "step", "at": [8, 19]}
+      ],
+      "steps": [
+        {"op": "dialogue", "dialogue": [{"speaker": "孔明", "text": "孔明：当务之急是取回梦幻花，以解主公之毒，\n切勿在此耽搁！"}]},
+        {"op": "step_actor", "direction": "south", "actor": "领队"},
+        {"op": "end"}
+      ]
+    }
+  }
+}

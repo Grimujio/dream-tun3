@@ -1,0 +1,30 @@
+{
+  "events": {
+    "梦幻花谷·孔明采得梦幻花": {
+      "tiles": [
+        {"map": "梦幻花谷/谷道三", "on": "step", "at": [19, 0]},
+        {"map": "梦幻花谷/谷道三", "on": "step", "at": [20, 0]},
+        {"map": "梦幻花谷/谷道三", "on": "step", "at": [21, 0]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "梦幻花谷/谷道四/谷道三来路"}},
+        {
+          "op": "walk_leader",
+          "position": [5, 3],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {"op": "set_pose", "actor": "领队", "facing": "west"},
+        {"op": "wait", "ticks": 32},
+        {"op": "dialogue", "dialogue": [{"speaker": "孔明", "text": "孔明：这···这一定就是梦幻花吧！\n主公他有救了！"}]},
+        {"op": "building_command", "part": "梦幻花谷谷道四·梦幻花", "action": "toggle", "await": false},
+        {"op": "treasure", "reward": "战利品·梦幻花"},
+        {"op": "dialogue", "dialogue": [{"speaker": "孔明", "text": "孔明：得尽快赶回汉中，唤醒昏睡中的主公！"}]},
+        {"op": "set_progress", "flag": "孔明会话后梦幻花谷谷道四开放"},
+        {"op": "set_progress", "flag": "梦幻花谷后待触发汉中华佗"},
+        {"op": "end"}
+      ]
+    }
+  }
+}

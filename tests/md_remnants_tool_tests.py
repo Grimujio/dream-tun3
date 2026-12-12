@@ -1,6 +1,5 @@
 """The MD/ROM remnant gate must lock the baseline and reject new remnants."""
 import json
-import shutil
 import subprocess
 import sys
 import tempfile
@@ -25,17 +24,28 @@ def repository_findings():
     return _REPOSITORY_FINDINGS
 
 
-def story_findings():
+def story_fixture(root):
+    assets = root/'editable_assets'
+    for filename in ('story/npc_scenes.json', 'story/npc_dialogues.json', 'story/map_progress.json',
+                     'scenes/overworld_locations.json', 'buildings/instances.json'):
+        path = assets/filename
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text('{}', encoding='utf-8')
+    chapters = assets/'story'/'chapters'
+    (chapters/'山道').mkdir(parents=True)
+    return assets, chapters
+
+
+def write_document(filename, document):
+    filename.write_text(json.dumps(document, ensure_ascii=False), encoding='utf-8')
+
+
+def story_findings(root, assets, chapters):
     findings = check_md_remnants.Findings()
-    original = Path.glob
-
-    def chapters_only(path, pattern, *args, **kwargs):
-        if path.name == 'scenes' and pattern == '*/scene.json':
-            return iter(())
-        return original(path, pattern, *args, **kwargs)
-
-    with patch.object(Path, 'glob', chapters_only):
+    with patch.multiple(check_md_remnants, ROOT=root, CHAPTERS=chapters, STORY=assets/'story',
+                        BUILDINGS=assets/'buildings', MAP_ASSETS=()):
         check_md_remnants._collect_story(findings)
+        check_md_remnants._collect_map_remnants(findings)
     return findings
 
 
@@ -57,21 +67,12 @@ class MdRemnantsToolTests(unittest.TestCase):
 
     def test_a_new_remnant_breaks_the_ratchet(self):
         with tempfile.TemporaryDirectory() as folder:
-            chapters = Path(folder)/'chapters'
-            chapters.mkdir()
-            for path in (ROOT/'editable_assets/story/chapters').glob('*.json'):
-                shutil.copyfile(path, chapters/path.name)
-            target = chapters/'regions-00.json'
-            document = json.loads(target.read_text(encoding='utf-8'))
-            event = next(iter(document['events'].values()))
-            event['steps'].append(self._injected_cast())
-            target.write_text(json.dumps(document, ensure_ascii=False, indent=2), encoding='utf-8')
-            original = check_md_remnants.CHAPTERS
-            check_md_remnants.CHAPTERS = chapters
-            try:
-                findings = story_findings()
-            finally:
-                check_md_remnants.CHAPTERS = original
+            root = Path(folder)
+            assets, chapters = story_fixture(root)
+            write_document(chapters/'山道'/'伏击.json', {'events': {'伏击': {'steps': [
+                {'op': 'condition', 'yes': [self._injected_cast()], 'no': [{'op': 'end'}]},
+            ]}}})
+            findings = story_findings(root, assets, chapters)
         self.assertEqual(findings.count('cast_3tuple_int_pose'),
                          check_md_remnants.BASELINES['cast_3tuple_int_pose'] + 1)
         self.assertEqual(findings.count('cast_facing_255'),
@@ -79,30 +80,42 @@ class MdRemnantsToolTests(unittest.TestCase):
         _, failures, _ = check_md_remnants.evaluate(findings)
         self.assertEqual({failure['metric'] for failure in failures},
                          {'cast_3tuple_int_pose', 'cast_facing_255'})
+        self.assertIn('山道/伏击.json:events.伏击.steps[0].yes[0]', findings.locations('cast_facing_255')[0])
 
     def test_cln03_story_stubs_and_dead_fields_break_the_ratchet(self):
         with tempfile.TemporaryDirectory() as folder:
-            chapters = Path(folder)/'chapters'
-            chapters.mkdir()
-            for path in (ROOT/'editable_assets/story/chapters').glob('*.json'):
-                shutil.copyfile(path, chapters/path.name)
-            target = chapters/'regions-00.json'
-            document = json.loads(target.read_text(encoding='utf-8'))
-            event = next(iter(document['events'].values()))
-            event['steps'].append({'name': '残桩', 'op': 'invalid'})
-            document['symbols'] = {}
-            document['role_layouts'] = {}
-            target.write_text(json.dumps(document, ensure_ascii=False, indent=2), encoding='utf-8')
-            original = check_md_remnants.CHAPTERS
-            check_md_remnants.CHAPTERS = chapters
-            try:
-                findings = story_findings()
-            finally:
-                check_md_remnants.CHAPTERS = original
+            root = Path(folder)
+            assets, chapters = story_fixture(root)
+            write_document(chapters/'山道.json', {'symbols': {}, 'role_layouts': {},
+                                                'blocks': {'残桩动作': [{'op': 'invalid'}]}})
+            findings = story_findings(root, assets, chapters)
         for metric in ('chapter_invalid_operation', 'chapter_legacy_symbols',
                        'chapter_legacy_role_layouts'):
             self.assertEqual(findings.count(metric),
                              check_md_remnants.BASELINES[metric] + 1, metric)
+        self.assertIn('山道.json:blocks.残桩动作[0]', findings.locations('chapter_invalid_operation')[0])
+
+    def test_nested_tiles_reject_the_old_trigger_progress_and_decimal_maps(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            assets, chapters = story_fixture(root)
+            event = {'events': {'守门': {
+                'steps': [{'op': 'battle', 'victory': [{'op': 'prepare_scene', 'map': 256}],
+                           'defeat': [{'op': 'set_progress', 'flag': '已试剑'}]}],
+                'tiles': [{'map': '山道/岗楼', 'on': 'interact', 'at': [3, 4]}],
+            }}}
+            path = chapters/'山道'/'守门.json'
+            write_document(path, event)
+            findings = story_findings(root, assets, chapters)
+            self.assertEqual(findings.count('map_trigger_progress_section'), 0)
+            self.assertIn('steps[0].victory[0].map', findings.locations('decimal_map_field')[0])
+            event['events']['守门']['tiles'][0]['progress'] = '已试剑'
+            write_document(path, event)
+            write_document(assets/'story'/'map_triggers.json', {})
+            findings = story_findings(root, assets, chapters)
+        self.assertEqual(findings.count('map_trigger_progress_section'), 2)
+        self.assertIn('守门.json:events.守门.tiles[0] progress', findings.locations('map_trigger_progress_section')[0])
+        self.assertIn('map_triggers.json legacy trigger table', findings.locations('map_trigger_progress_section')[1])
 
     def test_cln03_tooling_migrations_are_zero_baseline(self):
         for line in ('region = map_id // 256', 'REGION = MAP_ID // 256', 'region = map_id >> 8'):

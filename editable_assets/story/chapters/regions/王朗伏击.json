@@ -1,0 +1,861 @@
+{
+  "events": {
+    "王朗伏击-谷道7·从（12,19、13,19、14,19）前往大地图-王朗伏击": {
+      "tiles": [
+        {"map": "王朗伏击/谷道7", "on": "step", "at": [12, 19]},
+        {"map": "王朗伏击/谷道7", "on": "step", "at": [13, 19]},
+        {"map": "王朗伏击/谷道7", "on": "step", "at": [14, 19]}
+      ],
+      "steps": [
+        {"use": "切换场景并播放地图音乐", "with": {"入口": "大地图/王朗伏击"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道7·前往王朗伏击-谷道4": {
+      "tiles": [
+        {"map": "王朗伏击/谷道7", "on": "step", "at": [2, 0]},
+        {"map": "王朗伏击/谷道7", "on": "step", "at": [3, 0]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道4/谷道7来路"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道4·前往王朗伏击-谷道7": {
+      "tiles": [
+        {"map": "王朗伏击/谷道4", "on": "step", "at": [3, 19]},
+        {"map": "王朗伏击/谷道4", "on": "step", "at": [4, 19]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道7/谷道4来路"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道4·前往王朗伏击-谷道1": {
+      "tiles": [
+        {"map": "王朗伏击/谷道4", "on": "step", "at": [2, 0]},
+        {"map": "王朗伏击/谷道4", "on": "step", "at": [3, 0]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道1/谷道4来路"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道1·前往王朗伏击-谷道4": {
+      "tiles": [
+        {"map": "王朗伏击/谷道1", "on": "step", "at": [2, 14]},
+        {"map": "王朗伏击/谷道1", "on": "step", "at": [3, 14]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道4/谷道1来路"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道1·前往王朗伏击-谷道5": {
+      "tiles": [
+        {"map": "王朗伏击/谷道1", "on": "step", "at": [10, 14]},
+        {"map": "王朗伏击/谷道1", "on": "step", "at": [11, 14]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道5/谷道1来路·北西角落点"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道5·前往王朗伏击-谷道1": {
+      "tiles": [
+        {"map": "王朗伏击/谷道5", "on": "step", "at": [1, 0]},
+        {"map": "王朗伏击/谷道5", "on": "step", "at": [2, 0]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道1/谷道5来路·南侧落点（352，416）"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道1·从（17,14、18,14）前往王朗伏击-谷道5": {
+      "tiles": [
+        {"map": "王朗伏击/谷道1", "on": "step", "at": [17, 14]},
+        {"map": "王朗伏击/谷道1", "on": "step", "at": [18, 14]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道5/谷道1来路·北侧落点（192，32）"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道5·从（5,0、6,0、7,0）前往王朗伏击-谷道1": {
+      "tiles": [
+        {"map": "王朗伏击/谷道5", "on": "step", "at": [5, 0]},
+        {"map": "王朗伏击/谷道5", "on": "step", "at": [6, 0]},
+        {"map": "王朗伏击/谷道5", "on": "step", "at": [7, 0]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道1/谷道5来路·南侧落点（544，416）"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道1·从（20,14、21,14）前往王朗伏击-谷道5": {
+      "tiles": [
+        {"map": "王朗伏击/谷道1", "on": "step", "at": [20, 14]},
+        {"map": "王朗伏击/谷道1", "on": "step", "at": [21, 14]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道5/谷道1来路·北东角落点"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道5·从（13,0、14,0、15,0）前往王朗伏击-谷道1": {
+      "tiles": [
+        {"map": "王朗伏击/谷道5", "on": "step", "at": [13, 0]},
+        {"map": "王朗伏击/谷道5", "on": "step", "at": [14, 0]},
+        {"map": "王朗伏击/谷道5", "on": "step", "at": [15, 0]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道1/谷道5来路·南侧落点（640，416）"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道1·从（28,14、29,14）前往王朗伏击-谷道5": {
+      "tiles": [
+        {"map": "王朗伏击/谷道1", "on": "step", "at": [28, 14]},
+        {"map": "王朗伏击/谷道1", "on": "step", "at": [29, 14]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道5/谷道1来路·北侧落点（288，32）"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道5·从（9,0、10,0）前往王朗伏击-谷道1": {
+      "tiles": [
+        {"map": "王朗伏击/谷道5", "on": "step", "at": [9, 0]},
+        {"map": "王朗伏击/谷道5", "on": "step", "at": [10, 0]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道1/谷道5来路·南侧落点（896，416）"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道5·前往王朗伏击-谷道6": {
+      "tiles": [
+        {"map": "王朗伏击/谷道5", "on": "step", "at": [15, 16]},
+        {"map": "王朗伏击/谷道5", "on": "step", "at": [15, 17]},
+        {"map": "王朗伏击/谷道5", "on": "step", "at": [15, 18]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道6/谷道5来路"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道6·前往王朗伏击-谷道5": {
+      "tiles": [
+        {"map": "王朗伏击/谷道6", "on": "step", "at": [0, 16]},
+        {"map": "王朗伏击/谷道6", "on": "step", "at": [0, 17]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道5/谷道6来路"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道5·前往王朗伏击-谷道3": {
+      "tiles": [
+        {"map": "王朗伏击/谷道5", "on": "step", "at": [4, 19]},
+        {"map": "王朗伏击/谷道5", "on": "step", "at": [5, 19]},
+        {"map": "王朗伏击/谷道5", "on": "step", "at": [6, 19]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道3/谷道5来路"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道3·前往王朗伏击-谷道5": {
+      "tiles": [
+        {"map": "王朗伏击/谷道3", "on": "step", "at": [6, 0]},
+        {"map": "王朗伏击/谷道3", "on": "step", "at": [7, 0]},
+        {"map": "王朗伏击/谷道3", "on": "step", "at": [8, 0]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道5/谷道3来路"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道7·前往王朗伏击-谷道3": {
+      "tiles": [
+        {"map": "王朗伏击/谷道7", "on": "step", "at": [15, 1]},
+        {"map": "王朗伏击/谷道7", "on": "step", "at": [15, 2]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道3/谷道7来路·北西角落点"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道3·前往王朗伏击-谷道7": {
+      "tiles": [
+        {"map": "王朗伏击/谷道3", "on": "step", "at": [0, 1]},
+        {"map": "王朗伏击/谷道3", "on": "step", "at": [0, 2]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道7/谷道3来路·北东角落点"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道7·从（15,8、15,9）前往王朗伏击-谷道3": {
+      "tiles": [
+        {"map": "王朗伏击/谷道7", "on": "step", "at": [15, 8]},
+        {"map": "王朗伏击/谷道7", "on": "step", "at": [15, 9]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道3/谷道7来路·西侧落点"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道3·从（0,9、0,10）前往王朗伏击-谷道7": {
+      "tiles": [
+        {"map": "王朗伏击/谷道3", "on": "step", "at": [0, 9]},
+        {"map": "王朗伏击/谷道3", "on": "step", "at": [0, 10]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道7/谷道3来路·东侧落点"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道7·前往王朗伏击-谷道9": {
+      "tiles": [
+        {"map": "王朗伏击/谷道7", "on": "step", "at": [15, 13]},
+        {"map": "王朗伏击/谷道7", "on": "step", "at": [15, 14]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道9/谷道7来路"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道9·前往王朗伏击-谷道7": {
+      "tiles": [
+        {"map": "王朗伏击/谷道9", "on": "step", "at": [0, 5]},
+        {"map": "王朗伏击/谷道9", "on": "step", "at": [0, 6]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道7/谷道9来路"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道8·前往王朗伏击-谷道3": {
+      "tiles": [
+        {"map": "王朗伏击/谷道8", "on": "step", "at": [1, 19]},
+        {"map": "王朗伏击/谷道8", "on": "step", "at": [2, 19]},
+        {"map": "王朗伏击/谷道8", "on": "step", "at": [3, 19]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道3/谷道8来路·北侧落点（576，32）"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道3·前往王朗伏击-谷道8": {
+      "tiles": [
+        {"map": "王朗伏击/谷道3", "on": "step", "at": [18, 0]},
+        {"map": "王朗伏击/谷道3", "on": "step", "at": [19, 0]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道8/谷道3来路·南西角落点"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道8·从（11,19、12,19）前往王朗伏击-谷道3": {
+      "tiles": [
+        {"map": "王朗伏击/谷道8", "on": "step", "at": [11, 19]},
+        {"map": "王朗伏击/谷道8", "on": "step", "at": [12, 19]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道3/谷道8来路·北侧落点（672，32）"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道3·从（21,0、22,0）前往王朗伏击-谷道8": {
+      "tiles": [
+        {"map": "王朗伏击/谷道3", "on": "step", "at": [21, 0]},
+        {"map": "王朗伏击/谷道3", "on": "step", "at": [22, 0]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道8/谷道3来路·南侧落点"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道2·前往王朗伏击-谷道6": {
+      "tiles": [
+        {"map": "王朗伏击/谷道2", "on": "step", "at": [20, 14]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道6/谷道2来路"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道6·前往王朗伏击-谷道2": {
+      "tiles": [
+        {"map": "王朗伏击/谷道6", "on": "step", "at": [10, 0]},
+        {"map": "王朗伏击/谷道6", "on": "step", "at": [11, 0]},
+        {"map": "王朗伏击/谷道6", "on": "step", "at": [12, 0]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道2/谷道6来路"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道2·前往王朗伏击-谷道8": {
+      "tiles": [
+        {"map": "王朗伏击/谷道2", "on": "step", "at": [1, 14]},
+        {"map": "王朗伏击/谷道2", "on": "step", "at": [2, 14]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道8/谷道2来路·北侧落点（416，32）"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道8·前往王朗伏击-谷道2": {
+      "tiles": [
+        {"map": "王朗伏击/谷道8", "on": "step", "at": [13, 0]},
+        {"map": "王朗伏击/谷道8", "on": "step", "at": [14, 0]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道2/谷道8来路·南西角落点"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道2·从（6,14、7,14）前往王朗伏击-谷道8": {
+      "tiles": [
+        {"map": "王朗伏击/谷道2", "on": "step", "at": [6, 14]},
+        {"map": "王朗伏击/谷道2", "on": "step", "at": [7, 14]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道8/谷道2来路·北侧落点（192，32）"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道8·从（5,0、6,0、7,0）前往王朗伏击-谷道2": {
+      "tiles": [
+        {"map": "王朗伏击/谷道8", "on": "step", "at": [5, 0]},
+        {"map": "王朗伏击/谷道8", "on": "step", "at": [6, 0]},
+        {"map": "王朗伏击/谷道8", "on": "step", "at": [7, 0]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道2/谷道8来路·南侧落点（192，416）"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道2·从（9,14、10,14）前往王朗伏击-谷道8": {
+      "tiles": [
+        {"map": "王朗伏击/谷道2", "on": "step", "at": [9, 14]},
+        {"map": "王朗伏击/谷道2", "on": "step", "at": [10, 14]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道8/谷道2来路·北侧落点（320，32）"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道8·从（9,0、10,0、11,0）前往王朗伏击-谷道2": {
+      "tiles": [
+        {"map": "王朗伏击/谷道8", "on": "step", "at": [9, 0]},
+        {"map": "王朗伏击/谷道8", "on": "step", "at": [10, 0]},
+        {"map": "王朗伏击/谷道8", "on": "step", "at": [11, 0]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道2/谷道8来路·南侧落点（288，416）"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道2·从（13,14、14,14）前往王朗伏击-谷道8": {
+      "tiles": [
+        {"map": "王朗伏击/谷道2", "on": "step", "at": [13, 14]},
+        {"map": "王朗伏击/谷道2", "on": "step", "at": [14, 14]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道8/谷道2来路·北西角落点"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道8·从（1,0、2,0、3,0）前往王朗伏击-谷道2": {
+      "tiles": [
+        {"map": "王朗伏击/谷道8", "on": "step", "at": [1, 0]},
+        {"map": "王朗伏击/谷道8", "on": "step", "at": [2, 0]},
+        {"map": "王朗伏击/谷道8", "on": "step", "at": [3, 0]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "王朗伏击/谷道2/谷道8来路·南侧落点（416，416）"}},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道7·移步至（9,18）": {
+      "tiles": [
+        {"map": "王朗伏击/谷道7", "on": "step", "at": [9, 15]}
+      ],
+      "steps": [
+        {"op": "set_walk_speed", "speed": 4},
+        {"op": "set_pose", "actor": "领队", "pose": "special"},
+        {"op": "grid_walk_animation", "frozen": true},
+        {
+          "op": "walk_leader",
+          "position": [9, 18],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {"op": "grid_walk_animation", "frozen": false},
+        {"op": "set_pose", "actor": "领队", "facing": "south"},
+        {"op": "set_walk_speed", "speed": 2},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道7·移步至（11,13）": {
+      "tiles": [
+        {"map": "王朗伏击/谷道7", "on": "step", "at": [11, 10]}
+      ],
+      "steps": [
+        {"op": "set_walk_speed", "speed": 4},
+        {"op": "set_pose", "actor": "领队", "pose": "special"},
+        {"op": "grid_walk_animation", "frozen": true},
+        {
+          "op": "walk_leader",
+          "position": [11, 13],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {"op": "grid_walk_animation", "frozen": false},
+        {"op": "set_pose", "actor": "领队", "facing": "south"},
+        {"op": "set_walk_speed", "speed": 2},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道7·移步至（13,5）": {
+      "tiles": [
+        {"map": "王朗伏击/谷道7", "on": "step", "at": [13, 3]}
+      ],
+      "steps": [
+        {"op": "set_walk_speed", "speed": 4},
+        {"op": "set_pose", "actor": "领队", "pose": "special"},
+        {"op": "grid_walk_animation", "frozen": true},
+        {
+          "op": "walk_leader",
+          "position": [13, 5],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {"op": "grid_walk_animation", "frozen": false},
+        {"op": "set_pose", "actor": "领队", "facing": "south"},
+        {"op": "set_walk_speed", "speed": 2},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道5·移步至（6,6）": {
+      "tiles": [
+        {"map": "王朗伏击/谷道5", "on": "step", "at": [6, 3]}
+      ],
+      "steps": [
+        {"op": "set_walk_speed", "speed": 4},
+        {"op": "set_pose", "actor": "领队", "pose": "special"},
+        {"op": "grid_walk_animation", "frozen": true},
+        {
+          "op": "walk_leader",
+          "position": [6, 6],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {"op": "grid_walk_animation", "frozen": false},
+        {"op": "set_pose", "actor": "领队", "facing": "south"},
+        {"op": "set_walk_speed", "speed": 2},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道5·移步至（10,9）": {
+      "tiles": [
+        {"map": "王朗伏击/谷道5", "on": "step", "at": [10, 6]}
+      ],
+      "steps": [
+        {"op": "set_walk_speed", "speed": 4},
+        {"op": "set_pose", "actor": "领队", "pose": "special"},
+        {"op": "grid_walk_animation", "frozen": true},
+        {
+          "op": "walk_leader",
+          "position": [10, 9],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {"op": "grid_walk_animation", "frozen": false},
+        {"op": "set_pose", "actor": "领队", "facing": "south"},
+        {"op": "set_walk_speed", "speed": 2},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道1·移步至（15,13）": {
+      "tiles": [
+        {"map": "王朗伏击/谷道1", "on": "step", "at": [15, 11]}
+      ],
+      "steps": [
+        {"op": "set_walk_speed", "speed": 4},
+        {"op": "set_pose", "actor": "领队", "pose": "special"},
+        {"op": "grid_walk_animation", "frozen": true},
+        {
+          "op": "walk_leader",
+          "position": [15, 13],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {"op": "grid_walk_animation", "frozen": false},
+        {"op": "set_pose", "actor": "领队", "facing": "south"},
+        {"op": "set_walk_speed", "speed": 2},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道1·移步至（18,8）": {
+      "tiles": [
+        {"map": "王朗伏击/谷道1", "on": "step", "at": [18, 5]}
+      ],
+      "steps": [
+        {"op": "set_walk_speed", "speed": 4},
+        {"op": "set_pose", "actor": "领队", "pose": "special"},
+        {"op": "grid_walk_animation", "frozen": true},
+        {
+          "op": "walk_leader",
+          "position": [18, 8],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {"op": "grid_walk_animation", "frozen": false},
+        {"op": "set_pose", "actor": "领队", "facing": "south"},
+        {"op": "set_walk_speed", "speed": 2},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道1·移步至（18,12）": {
+      "tiles": [
+        {"map": "王朗伏击/谷道1", "on": "step", "at": [18, 10]}
+      ],
+      "steps": [
+        {"op": "set_walk_speed", "speed": 4},
+        {"op": "set_pose", "actor": "领队", "pose": "special"},
+        {"op": "grid_walk_animation", "frozen": true},
+        {
+          "op": "walk_leader",
+          "position": [18, 12],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {"op": "grid_walk_animation", "frozen": false},
+        {"op": "set_pose", "actor": "领队", "facing": "south"},
+        {"op": "set_walk_speed", "speed": 2},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道1·移步至（22,12）": {
+      "tiles": [
+        {"map": "王朗伏击/谷道1", "on": "step", "at": [22, 10]}
+      ],
+      "steps": [
+        {"op": "set_walk_speed", "speed": 4},
+        {"op": "set_pose", "actor": "领队", "pose": "special"},
+        {"op": "grid_walk_animation", "frozen": true},
+        {
+          "op": "walk_leader",
+          "position": [22, 12],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {"op": "grid_walk_animation", "frozen": false},
+        {"op": "set_pose", "actor": "领队", "facing": "south"},
+        {"op": "set_walk_speed", "speed": 2},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道1·移步至（25,9）": {
+      "tiles": [
+        {"map": "王朗伏击/谷道1", "on": "step", "at": [25, 6]}
+      ],
+      "steps": [
+        {"op": "set_walk_speed", "speed": 4},
+        {"op": "set_pose", "actor": "领队", "pose": "special"},
+        {"op": "grid_walk_animation", "frozen": true},
+        {
+          "op": "walk_leader",
+          "position": [25, 9],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {"op": "grid_walk_animation", "frozen": false},
+        {"op": "set_pose", "actor": "领队", "facing": "south"},
+        {"op": "set_walk_speed", "speed": 2},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道1·移步至（25,13）": {
+      "tiles": [
+        {"map": "王朗伏击/谷道1", "on": "step", "at": [25, 11]}
+      ],
+      "steps": [
+        {"op": "set_walk_speed", "speed": 4},
+        {"op": "set_pose", "actor": "领队", "pose": "special"},
+        {"op": "grid_walk_animation", "frozen": true},
+        {
+          "op": "walk_leader",
+          "position": [25, 13],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {"op": "grid_walk_animation", "frozen": false},
+        {"op": "set_pose", "actor": "领队", "facing": "south"},
+        {"op": "set_walk_speed", "speed": 2},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道2·移步至（3,12）": {
+      "tiles": [
+        {"map": "王朗伏击/谷道2", "on": "step", "at": [3, 9]}
+      ],
+      "steps": [
+        {"op": "set_walk_speed", "speed": 4},
+        {"op": "set_pose", "actor": "领队", "pose": "special"},
+        {"op": "grid_walk_animation", "frozen": true},
+        {
+          "op": "walk_leader",
+          "position": [3, 12],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {"op": "grid_walk_animation", "frozen": false},
+        {"op": "set_pose", "actor": "领队", "facing": "south"},
+        {"op": "set_walk_speed", "speed": 2},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道2·移步至（6,12）": {
+      "tiles": [
+        {"map": "王朗伏击/谷道2", "on": "step", "at": [6, 9]}
+      ],
+      "steps": [
+        {"op": "set_walk_speed", "speed": 4},
+        {"op": "set_pose", "actor": "领队", "pose": "special"},
+        {"op": "grid_walk_animation", "frozen": true},
+        {
+          "op": "walk_leader",
+          "position": [6, 12],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {"op": "grid_walk_animation", "frozen": false},
+        {"op": "set_pose", "actor": "领队", "facing": "south"},
+        {"op": "set_walk_speed", "speed": 2},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道2·移步至（9,13）": {
+      "tiles": [
+        {"map": "王朗伏击/谷道2", "on": "step", "at": [9, 10]}
+      ],
+      "steps": [
+        {"op": "set_walk_speed", "speed": 4},
+        {"op": "set_pose", "actor": "领队", "pose": "special"},
+        {"op": "grid_walk_animation", "frozen": true},
+        {
+          "op": "walk_leader",
+          "position": [9, 13],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {"op": "grid_walk_animation", "frozen": false},
+        {"op": "set_pose", "actor": "领队", "facing": "south"},
+        {"op": "set_walk_speed", "speed": 2},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道2·移步至（12,13）": {
+      "tiles": [
+        {"map": "王朗伏击/谷道2", "on": "step", "at": [12, 10]}
+      ],
+      "steps": [
+        {"op": "set_walk_speed", "speed": 4},
+        {"op": "set_pose", "actor": "领队", "pose": "special"},
+        {"op": "grid_walk_animation", "frozen": true},
+        {
+          "op": "walk_leader",
+          "position": [12, 13],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {"op": "grid_walk_animation", "frozen": false},
+        {"op": "set_pose", "actor": "领队", "facing": "south"},
+        {"op": "set_walk_speed", "speed": 2},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道8·移步至（2,7）": {
+      "tiles": [
+        {"map": "王朗伏击/谷道8", "on": "step", "at": [2, 4]}
+      ],
+      "steps": [
+        {"op": "set_walk_speed", "speed": 4},
+        {"op": "set_pose", "actor": "领队", "pose": "special"},
+        {"op": "grid_walk_animation", "frozen": true},
+        {
+          "op": "walk_leader",
+          "position": [2, 7],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {"op": "grid_walk_animation", "frozen": false},
+        {"op": "set_pose", "actor": "领队", "facing": "south"},
+        {"op": "set_walk_speed", "speed": 2},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道8·移步至（6,6）": {
+      "tiles": [
+        {"map": "王朗伏击/谷道8", "on": "step", "at": [6, 3]}
+      ],
+      "steps": [
+        {"op": "set_walk_speed", "speed": 4},
+        {"op": "set_pose", "actor": "领队", "pose": "special"},
+        {"op": "grid_walk_animation", "frozen": true},
+        {
+          "op": "walk_leader",
+          "position": [6, 6],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {"op": "grid_walk_animation", "frozen": false},
+        {"op": "set_pose", "actor": "领队", "facing": "south"},
+        {"op": "set_walk_speed", "speed": 2},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道8·移步至（10,7）": {
+      "tiles": [
+        {"map": "王朗伏击/谷道8", "on": "step", "at": [10, 5]}
+      ],
+      "steps": [
+        {"op": "set_walk_speed", "speed": 4},
+        {"op": "set_pose", "actor": "领队", "pose": "special"},
+        {"op": "grid_walk_animation", "frozen": true},
+        {
+          "op": "walk_leader",
+          "position": [10, 7],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {"op": "grid_walk_animation", "frozen": false},
+        {"op": "set_pose", "actor": "领队", "facing": "south"},
+        {"op": "set_walk_speed", "speed": 2},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道8·移步至（6,16）": {
+      "tiles": [
+        {"map": "王朗伏击/谷道8", "on": "step", "at": [6, 13]}
+      ],
+      "steps": [
+        {"op": "set_walk_speed", "speed": 4},
+        {"op": "set_pose", "actor": "领队", "pose": "special"},
+        {"op": "grid_walk_animation", "frozen": true},
+        {
+          "op": "walk_leader",
+          "position": [6, 16],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {"op": "grid_walk_animation", "frozen": false},
+        {"op": "set_pose", "actor": "领队", "facing": "south"},
+        {"op": "set_walk_speed", "speed": 2},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道1·入口58至80无操作": {
+      "steps": [
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道1·入口81至96无操作": {
+      "steps": [
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道1·入口97至112无操作": {
+      "steps": [
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道7·宝箱·骷髅胄甲": {
+      "tiles": [
+        {"map": "王朗伏击/谷道7", "on": "interact", "at": [7, 13]}
+      ],
+      "steps": [
+        {"op": "treasure", "reward": "战利品·骷髅胄甲"},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道4·宝箱·激力计": {
+      "tiles": [
+        {"map": "王朗伏击/谷道4", "on": "interact", "at": [5, 7]}
+      ],
+      "steps": [
+        {"op": "treasure", "reward": "战利品·激力计"},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道5·宝箱·神农药引": {
+      "tiles": [
+        {"map": "王朗伏击/谷道5", "on": "interact", "at": [8, 7]}
+      ],
+      "steps": [
+        {"op": "treasure", "reward": "战利品·神农药引"},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道6·宝箱·闪雷计": {
+      "tiles": [
+        {"map": "王朗伏击/谷道6", "on": "interact", "at": [11, 6]}
+      ],
+      "steps": [
+        {"op": "treasure", "reward": "战利品·闪雷计"},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道1·宝箱·的卢快马": {
+      "tiles": [
+        {"map": "王朗伏击/谷道1", "on": "interact", "at": [1, 1]}
+      ],
+      "steps": [
+        {"op": "treasure", "reward": "战利品·的卢快马"},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道1·宝箱·镶钻护手": {
+      "tiles": [
+        {"map": "王朗伏击/谷道1", "on": "interact", "at": [16, 5]}
+      ],
+      "steps": [
+        {"op": "treasure", "reward": "战利品·镶钻护手"},
+        {"op": "end"}
+      ]
+    },
+    "王朗伏击-谷道2·宝箱·力士护手": {
+      "tiles": [
+        {"map": "王朗伏击/谷道2", "on": "interact", "at": [10, 8]}
+      ],
+      "steps": [
+        {"op": "treasure", "reward": "战利品·力士护手"},
+        {"op": "end"}
+      ]
+    }
+  }
+}

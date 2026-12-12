@@ -1,0 +1,278 @@
+{
+  "events": {
+    "循环通道相遇": {
+      "tiles": [
+        {"map": "洛阳/城门外", "on": "step", "at": [9, 4]},
+        {"map": "洛阳/城门外", "on": "step", "at": [9, 5]},
+        {"map": "洛阳/城门外", "on": "step", "at": [9, 6]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "洛阳/城门外/大地图来路、本图折返"}},
+        {"op": "increment_variable", "state": "循环通道相遇次数", "value": 1},
+        {
+          "op": "condition",
+          "when": {"state": {"name": "循环通道相遇次数", "at_least": 3}},
+          "yes": [],
+          "no": [
+            {"op": "end"}
+          ]
+        },
+        {
+          "op": "walk_leader",
+          "position": [5, 4],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {"op": "remember_formation"},
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {"character": "刘备"},
+              "at": [160, 128],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {"character": "孔明"},
+              "at": [160, 128],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {"character": "关羽"},
+              "at": [160, 128],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {"character": "张飞"},
+              "at": [160, 128],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {"character": "赵云"},
+              "at": [160, 128],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {"character": "黄忠"},
+              "at": [160, 128],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴7",
+              "reference": {"character": "马超"},
+              "at": [160, 128],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {"character": "魏延"},
+              "at": [192, 128],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "客人",
+              "reference": {"npc": "紫袍武将立绘"},
+              "at": [-32, 128],
+              "facing": "east",
+              "conversation": ""
+            }
+          ],
+          "participants": [
+            {"actor": "姜维", "at": [160, 128], "when": "姜维已入队", "facing": "east"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [4, 4], "facing": "north"},
+            {"actor": "同伴2", "at": [4, 3], "facing": "south"},
+            {"actor": "同伴3", "at": [5, 2], "facing": "west"},
+            {"actor": "同伴4", "at": [5, 3], "facing": "west"},
+            {"actor": "同伴5", "at": [5, 4], "facing": "west"},
+            {"actor": "同伴6", "at": [5, 5], "facing": "west"},
+            {"actor": "同伴7", "at": [5, 6], "facing": "west"},
+            {"actor": "同伴9", "at": [6, 6], "facing": "west"}
+          ],
+          "participants": [
+            {"actor": "姜维", "at": [4, 5], "when": "姜维已入队", "facing": "north"}
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "刘备", "text": "刘备：这···又回到原来的地方了。"},
+            {"speaker": "孔明", "text": "孔明：这一定又是司马懿设下的迷阵···"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "客人", "at": [2, 4], "facing": "east"},
+            {"actor": "同伴9", "at": [3, 4], "facing": "east"}
+          ]
+        },
+        {"op": "set_pose", "actor": "领队", "facing": "west"},
+        {"op": "set_pose", "actor": "同伴2", "facing": "west"},
+        {"op": "wait", "ticks": 32},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "马钧", "text": "马钧：哎呦～这儿怎么会出现这种迷魂阵呢～\n呵呵～你们也受困在其中吧！"},
+            {"speaker": "刘备", "text": "刘备：在下刘备，不知老先生是否能指点一、二，助我通过这迷魂阵？"},
+            {
+              "speaker": "马钧",
+              "text": "马钧：你就是刘备呀！\n呵呵呵～这个迷魂阵，其阵势循环变幻不息。\n就连我，可也是束手无策呀！\n我看呀～不如到我那儿泡泡茶，慢慢的聊聊破阵之法吧！"
+            }
+          ]
+        },
+        {"op": "fade_settings", "interval": 8, "scope": "all"},
+        {"op": "fade_out"},
+        {"op": "prepare_scene", "map": "街亭/马钧宅/村落来路"},
+        {"op": "commit_scene"},
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {"character": "刘备"},
+              "at": [192, 224],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {"character": "孔明"},
+              "at": [160, 192],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {"character": "关羽"},
+              "at": [128, 192],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {"character": "张飞"},
+              "at": [128, 224],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {"character": "赵云"},
+              "at": [96, 160],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {"character": "黄忠"},
+              "at": [96, 192],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴7",
+              "reference": {"character": "马超"},
+              "at": [96, 224],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {"character": "魏延"},
+              "at": [128, 224],
+              "facing": "east",
+              "conversation": ""
+            }
+          ],
+          "participants": [
+            {"actor": "姜维", "at": [128, 256], "when": "姜维已入队", "facing": "east"}
+          ]
+        },
+        {"op": "remove_actor", "actor": "客人"},
+        {"op": "request_map_music"},
+        {"op": "fade_in"},
+        {"op": "dialogue", "dialogue": "循环通道救援后议事·辨明方向"},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [4, 7], "facing": "south"},
+            {"actor": "同伴2", "at": [4, 7], "facing": "south"},
+            {"actor": "同伴3", "at": [4, 7], "facing": "south"},
+            {"actor": "同伴4", "at": [4, 7], "facing": "south"},
+            {"actor": "同伴5", "at": [4, 7], "facing": "south"},
+            {"actor": "同伴6", "at": [4, 7], "facing": "south"},
+            {"actor": "同伴7", "at": [4, 7], "facing": "south"},
+            {"actor": "同伴9", "at": [5, 7], "facing": "south"}
+          ],
+          "participants": [
+            {"actor": "姜维", "at": [4, 7], "when": "姜维已入队", "facing": "south"}
+          ]
+        },
+        {"op": "restore_party"},
+        {"op": "fade_settings", "interval": 2, "scope": "all"},
+        {"op": "increment_conversation", "group": "交谈_马钧呵呵这个阵势_b0816b3b1c"},
+        {"op": "set_progress", "flag": "洛阳循环通道会合后开启出口"},
+        {"op": "set_progress", "flag": "循环通道会合后可挑战炎神"},
+        {"op": "end"}
+      ]
+    }
+  },
+  "dialogues": {
+    "循环通道救援后议事·辨明方向": {
+      "segments": [
+        {
+          "speaker": "马钧",
+          "end_action": "next",
+          "text": "马钧：呵呵呵～原来是这么回事！\n刘豫州和司马懿，都想平定天下，这一点原是相同。\n只是那司马懿要的，是他一人的江山；\n而你刘豫州，为的却是天下百姓能过上安稳日子。\n冲着这一点，老夫又怎会不帮你？"
+        },
+        {"speaker": "刘备", "end_action": "next", "text": "刘备：多谢老先生！"},
+        {
+          "speaker": "马钧",
+          "end_action": "next",
+          "text": "马钧：但就这样赤手空拳的，是无法破解迷魂阵的。\n一进入迷魂阵后，便会丧失原有的方向感。\n但是，只要有[[ink]]结晶洞窟[[ink]]的[[ink]]磁石[[ink]]····\n只要有磁石，我便可作成指北车，就不难通过这迷魂阵了。"
+        },
+        {"speaker": "刘备", "end_action": "close", "text": "刘备：[[ink]]结晶洞窟[[ink]]···我等现在就前往！"}
+      ],
+      "variants": [
+        {
+          "when": "姜维已入队",
+          "mode": "insert",
+          "before": 3,
+          "turns": [
+            {"speaker": "姜维", "text": "姜维：孔明先生，迷魂阵能乱人方向，却未必能改地势。我们沿途留下记号，是否能少走些弯路？"},
+            {"speaker": "孔明", "text": "孔明：可以相互参照，却不可尽信眼前景物。先取得磁石，再借马老先生的指北车辨明方向，才可稳妥前行。"},
+            {"speaker": "姜维", "text": "姜维：维记下了。入阵之后，定当令前后相应，不使一人掉队。"}
+          ]
+        }
+      ]
+    }
+  }
+}

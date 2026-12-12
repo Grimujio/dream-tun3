@@ -1,0 +1,847 @@
+{
+  "events": {
+    "博望坡山道·曹仁败退后孔明提议借船": {
+      "steps": [
+        {"op": "fade_out"},
+        {"op": "prepare_scene", "map": "博望坡/山道四/山道三来路"},
+        {"op": "commit_scene"},
+        {"op": "remember_formation"},
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "博望坡曹仁",
+              "reference": {"npc": "铠甲士兵立绘"},
+              "at": [128, 192],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "博望坡曹军士卒一",
+              "reference": {"npc": "姜维立绘"},
+              "at": [96, 224],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "博望坡曹军士卒二",
+              "reference": {"npc": "姜维立绘"},
+              "at": [160, 224],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {"op": "music", "track": "剧情会面"},
+        {"op": "fade_in"},
+        {
+          "op": "walk_leader",
+          "position": [4, 4],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {"op": "pan_camera", "speed": 2, "position": [0, 2], "asynchronous": true, "policy": "retarget"},
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {"character": "刘备"},
+              "at": [128, 128],
+              "facing": "south",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {"character": "关羽"},
+              "at": [128, 128],
+              "facing": "south",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [4, 4], "facing": "south"},
+            {"actor": "同伴2", "at": [3, 4], "facing": "south"}
+          ]
+        },
+        {"op": "wait", "ticks": 32},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "曹仁", "text": "曹仁：哈哈～刘备，你以这些兵力就想与我们对抗。\n哈哈～我看荆州是铁定要落在丞相的手中了。"}
+          ]
+        },
+        {"op": "fade_out"},
+        {"op": "remove_actor", "actor": "博望坡曹军士卒一"},
+        {"op": "remove_actor", "actor": "博望坡曹军士卒二"},
+        {"op": "wait", "ticks": 1},
+        {"op": "battle", "party_source": "backup", "battle": "战斗·曹仁"},
+        {"op": "fade_in"},
+        {"op": "dialogue", "dialogue": [{"speaker": "曹仁", "text": "曹仁：可···可恶！\n看来只靠这前锋的兵力，是打不倒你们的。"}]},
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "博望坡夏侯惇",
+              "reference": {"npc": "面罩武将立绘"},
+              "at": [160, 320],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "博望坡曹军士卒一",
+              "reference": {"npc": "姜维立绘"},
+              "at": [160, 384],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "博望坡曹军士卒二",
+              "reference": {"npc": "姜维立绘"},
+              "at": [96, 352],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "博望坡曹军士卒三",
+              "reference": {"npc": "姜维立绘"},
+              "at": [96, 384],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "博望坡夏侯惇", "at": [5, 6], "facing": "north"},
+            {"actor": "博望坡曹军士卒一", "at": [5, 7], "facing": "north"},
+            {"actor": "博望坡曹军士卒二", "at": [3, 6], "facing": "north"},
+            {"actor": "博望坡曹军士卒三", "at": [3, 7], "facing": "north"}
+          ]
+        },
+        {"op": "music", "track": "剧情会面"},
+        {"op": "dialogue", "dialogue": [{"speaker": "夏侯惇", "text": "夏侯惇：包围起来！"}]},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "博望坡曹军士卒一", "at": [6, 4], "facing": "west"},
+            {"actor": "博望坡曹军士卒二", "at": [2, 3], "facing": "east"},
+            {"actor": "博望坡曹军士卒三", "at": [2, 5], "facing": "east"}
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "夏侯惇", "text": "夏侯惇：刘备！今日你就算长出了翅膀，也难从我手中脱走了！"},
+            {"speaker": "刘备", "text": "刘备：····"},
+            {"speaker": "关羽", "text": "关羽：大哥··可恶，只有背水一战了。"}
+          ]
+        },
+        {"op": "toggle_screen_overlay"},
+        {"op": "toggle_palette_pulse"},
+        {"op": "music", "track": "战役过场"},
+        {"op": "wait", "ticks": 32},
+        {"op": "reaction", "actors": ["博望坡曹仁", "博望坡夏侯惇"], "effect": "pulse"},
+        {"op": "set_pose", "actor": "博望坡曹仁", "facing": "west"},
+        {"op": "wait", "ticks": 32},
+        {"op": "set_pose", "actor": "博望坡夏侯惇", "facing": "east"},
+        {"op": "wait", "ticks": 32},
+        {"op": "set_pose", "actor": "博望坡曹仁", "facing": "north"},
+        {"op": "wait", "ticks": 32},
+        {"op": "set_pose", "actor": "博望坡夏侯惇", "facing": "north"},
+        {"op": "wait", "ticks": 32},
+        {"op": "dialogue", "dialogue": [{"speaker": "夏侯惇", "text": "夏侯惇：可··可恶！中计了，快撤！"}]},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "博望坡曹仁", "at": [4, 10], "facing": "north"},
+            {"actor": "博望坡夏侯惇", "at": [5, 10], "facing": "north"},
+            {"actor": "博望坡曹军士卒一", "at": [5, 0], "facing": "north"},
+            {"actor": "博望坡曹军士卒二", "at": [2, 0], "facing": "north"},
+            {"actor": "博望坡曹军士卒三", "at": [3, 10], "facing": "north"}
+          ]
+        },
+        {"op": "remove_actor", "actor": "博望坡曹仁"},
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "同伴3",
+              "reference": {"character": "赵云"},
+              "at": [128, 0],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {"character": "魏延"},
+              "at": [160, 0],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴3", "at": [4, 3], "facing": "south"},
+            {"actor": "同伴9", "at": [5, 3], "facing": "south"}
+          ]
+        },
+        {"op": "set_pose", "actor": "领队", "facing": "north"},
+        {"op": "set_pose", "actor": "同伴2", "facing": "north"},
+        {"op": "wait", "ticks": 32},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "赵云", "text": "赵云：主公，你快随后追赶，而后方的残余兵力，就交给我了！"},
+            {"speaker": "魏延", "text": "魏延：子龙放心，后方有我二人足矣！"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴3", "at": [4, 0], "facing": "north"},
+            {"actor": "同伴9", "at": [5, 0], "facing": "north"}
+          ]
+        },
+        {"op": "set_pose", "actor": "领队", "facing": "west"},
+        {"op": "set_pose", "actor": "同伴2", "facing": "east"},
+        {"op": "wait", "ticks": 32},
+        {"op": "dialogue", "dialogue": [{"speaker": "刘备", "text": "刘备：尽速追击夏侯惇！"}]},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [4, 10], "facing": "north"},
+            {"actor": "同伴2", "at": [3, 10], "facing": "north"}
+          ]
+        },
+        {"op": "toggle_palette_pulse"},
+        {"op": "fade_out"},
+        {"op": "toggle_screen_overlay"},
+        {"op": "remove_actor", "actor": "博望坡夏侯惇"},
+        {"op": "remove_actor", "actor": "博望坡曹军士卒一"},
+        {"op": "remove_actor", "actor": "博望坡曹军士卒二"},
+        {"op": "remove_actor", "actor": "同伴9"},
+        {"op": "prepare_scene", "map": "博望坡/山道五/山道四来路"},
+        {"op": "commit_scene"},
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {"character": "刘备"},
+              "at": [192, 0],
+              "facing": "south",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {"character": "关羽"},
+              "at": [160, 0],
+              "facing": "south",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {"character": "张飞"},
+              "at": [160, 192],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {"character": "孔明"},
+              "at": [192, 192],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "博望坡夏侯惇",
+              "reference": {"npc": "面罩武将立绘"},
+              "at": [192, 0],
+              "facing": "south",
+              "conversation": ""
+            },
+            {
+              "actor": "博望坡曹仁",
+              "reference": {"npc": "铠甲士兵立绘"},
+              "at": [160, 0],
+              "facing": "south",
+              "conversation": ""
+            }
+          ]
+        },
+        {"op": "remove_actor", "actor": "博望坡曹军士卒三"},
+        {"op": "pan_camera", "speed": 4, "position": [1, 1], "asynchronous": false, "policy": "retarget"},
+        {"op": "fade_settings", "interval": 8, "scope": "all"},
+        {"op": "fade_in"},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "博望坡夏侯惇", "at": [6, 4], "facing": "south"},
+            {"actor": "博望坡曹仁", "at": [5, 4], "facing": "south"}
+          ]
+        },
+        {"op": "reaction", "actors": ["博望坡曹仁"], "effect": "pulse"},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "曹仁", "text": "曹仁：··！！"},
+            {"speaker": "张飞", "text": "张飞：····！！不··会···吧！！"},
+            {"speaker": "孔明", "text": "孔明：子孝呀，我在此处等候多时了！"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [6, 2], "facing": "south"},
+            {"actor": "同伴2", "at": [5, 2], "facing": "south"}
+          ]
+        },
+        {"op": "set_pose", "actor": "博望坡曹仁", "facing": "north"},
+        {"op": "wait", "ticks": 32},
+        {"op": "reaction", "actors": ["博望坡曹仁"], "effect": "pulse"},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "曹仁", "text": "曹仁：莫非，今日我注定丧命此地～"},
+            {"speaker": "夏侯惇", "text": "夏侯惇：不会的，有我在，谁都不能伤你一根汗毛！"}
+          ]
+        },
+        {"op": "fade_settings", "interval": 2, "scope": "all"},
+        {"op": "fade_out"},
+        {
+          "op": "assemble_formation",
+          "members": ["刘备", "关羽", "张飞", "孔明", "赵云", "魏延", null, null],
+          "retain": []
+        },
+        {"op": "battle", "battle": "战斗·博望坡山道五夏侯惇曹仁"},
+        {"op": "music", "track": "战役过场"},
+        {"op": "fade_in"},
+        {"op": "dialogue", "dialogue": [{"speaker": "曹仁", "text": "曹仁：可恶！刘备，我一定会再回来的！"}]},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "博望坡夏侯惇", "at": [0, 4], "facing": "north"},
+            {"actor": "博望坡曹仁", "at": [0, 4], "facing": "north"}
+          ]
+        },
+        {"op": "dialogue", "dialogue": [{"speaker": "孔明", "text": "孔明：哈哈哈～"}]},
+        {"op": "fade_settings", "interval": 8, "scope": "all"},
+        {"op": "fade_out"},
+        {"op": "remove_actor", "actor": "博望坡曹仁"},
+        {"op": "remove_actor", "actor": "博望坡夏侯惇"},
+        {"op": "prepare_scene", "map": "新野/野外/交汇场内落点"},
+        {"op": "commit_scene"},
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {"character": "刘备"},
+              "at": [224, 96],
+              "facing": "south",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {"character": "关羽"},
+              "at": [192, 128],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {"character": "张飞"},
+              "at": [256, 128],
+              "facing": "west",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {"character": "孔明"},
+              "at": [192, 160],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {"npc": "魏延立绘"},
+              "at": [224, 320],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {"npc": "金盔武将立绘"},
+              "at": [224, 320],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {"op": "request_map_music"},
+        {"op": "fade_in"},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "刘备", "text": "刘备：素闻先生的智慧，果然不同凡响。"},
+            {"speaker": "张飞", "text": "张飞：大··哥··，没·没我的事，我就··先退下了。"},
+            {"speaker": "孔明", "text": "孔明：翼德呀！想走可以，但头～可是必须留下的呦～"},
+            {"speaker": "张飞", "text": "张飞：～咕噜～··这个··开开玩笑罢了，何必认真呢？"},
+            {"speaker": "孔明", "text": "孔明：军令如山，我不这么做，下次你会再有如此轻蔑的行为，这是兵家之大忌。\n来呀～将张飞拖下去斩了。"}
+          ]
+        },
+        {"op": "reaction", "actors": ["领队", "同伴2", "同伴3"], "effect": "pulse"},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [7, 4], "facing": "south"},
+            {"actor": "同伴2", "at": [6, 4], "facing": "south"}
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "刘备", "text": "刘备：先生，张飞乃是我的三弟，难道不能有所容情吗？\n我们三兄弟曾经发过同生共死的誓言，张飞要是死了，我不会苟且的活在世上。"},
+            {"speaker": "关羽", "text": "关羽：我也是！"},
+            {"speaker": "张飞", "text": "张飞：大哥、二哥···"},
+            {"speaker": "孔明", "text": "孔明：····\n就因为主公缘故，我就放了你一次。但你所欠我的人头，就必须立下军功来还我！"},
+            {"speaker": "张飞", "text": "张飞：好的！\n我以后一定不会再如此轻蔑军师的计策了！"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴5", "at": [7, 6], "facing": "north"}
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "士兵", "text": "士兵：报告刘将军，东吴派遣使者来访。"},
+            {"speaker": "刘备", "text": "刘备：东吴···，是孙权派来的吗？\n快传！"},
+            {"speaker": "士兵", "text": "士兵：是！"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴5", "at": [7, 10], "facing": "north"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [7, 3], "facing": "south"},
+            {"actor": "同伴2", "at": [6, 4], "facing": "east"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴6", "at": [7, 6], "facing": "north"}
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "鲁肃", "text": "鲁肃：吴使鲁肃，参见刘豫州。"},
+            {"speaker": "刘备", "text": "刘备：鲁大夫辛苦了。\n这次前来，有何事相谈呢？"},
+            {"speaker": "鲁肃", "text": "鲁肃：听闻荆州刘表逝世，我家主公深感悲恸，特遣小使前来吊祭！"},
+            {"speaker": "刘备", "text": "刘备：多谢仲谋有此心意。"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴5", "at": [8, 6], "facing": "north"}
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "士兵", "text": "士兵：报告刘将军，前线传来情报，曹操军队大举向南移动。\n其百万军队的声威，就要直逼而下。"}
+          ]
+        },
+        {"op": "reaction", "actors": ["领队", "同伴2", "同伴3", "同伴4", "同伴6"], "effect": "pulse"},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "孔明", "text": "孔明：····"},
+            {"speaker": "刘备", "text": "刘备：嗯···"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴5", "at": [8, 10], "facing": "north"}
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "刘备", "text": "刘备：先生，该如何是好？"},
+            {"speaker": "孔明", "text": "孔明：无法可施！\n曹操如果挥军南下，只怕除了荆州外，连南方的江东都难以幸免呀！\n若我与东吴仍是这般泛泛之交···"},
+            {"speaker": "鲁肃", "text": "鲁肃：···！！\n我有个建议，不如刘豫州南下一趟，与江东同时联手，或可共抗曹军。"},
+            {"speaker": "孔明", "text": "孔明：···嗯，如此一来，或有机会可抗曹了！"},
+            {"speaker": "鲁肃", "text": "鲁肃：··！\n事不宜迟，我这就带你们到江东，见我家主公。"}
+          ]
+        },
+        {"op": "fade_out"},
+        {"op": "prepare_scene", "map": "柴桑/码头/新野野外、汉中关关道二来路"},
+        {"op": "commit_scene"},
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {"character": "刘备"},
+              "at": [224, 320],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {"character": "孔明"},
+              "at": [256, 320],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {"character": "关羽"},
+              "at": [192, 352],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {"character": "张飞"},
+              "at": [224, 352],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {"character": "赵云"},
+              "at": [256, 352],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {"character": "魏延"},
+              "at": [288, 352],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {"npc": "金盔武将立绘"},
+              "at": [224, 320],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {"op": "fade_in"},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴6", "at": [7, 5], "facing": "north"}
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "鲁肃", "text": "鲁肃：禀主公，刘豫州已到江东，现正在大殿外等候。"},
+            {"speaker": "孙权", "text": "孙权：快快有请！"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴6", "at": [7, 10], "facing": "north"}
+          ]
+        },
+        {"op": "remove_actor", "actor": "同伴6"},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [7, 5], "facing": "north"},
+            {"actor": "同伴2", "at": [8, 5], "facing": "north"},
+            {"actor": "同伴3", "at": [6, 6], "facing": "north"},
+            {"actor": "同伴4", "at": [7, 6], "facing": "north"},
+            {"actor": "同伴5", "at": [8, 6], "facing": "north"},
+            {"actor": "同伴9", "at": [9, 6], "facing": "north"}
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "刘备", "text": "刘备：仲谋，许久不见面，近来可好！"},
+            {"speaker": "孙权", "text": "孙权：哈哈～托玄德公的福呀！\n难道玄德公千里迢迢而来，只是为了问候几句？"},
+            {
+              "speaker": "刘备",
+              "text": "刘备：哈哈～仲谋还是一点都没变，一点都不拖泥带水。\n自曹操屡次犯我荆州失利之后，在他急心于统治天下的野心下··\n已汇集了强盛的兵力，准备南下举兵！\n而这就是我此次来江东的目的。"
+            },
+            {"speaker": "周瑜", "text": "周瑜：其实，曹操最主要的目的，是为了征服荆州这块肥地吧！\n刘豫州，我东吴与您合作，不是会伤了我对曹操的友好关系吗～？"},
+            {"speaker": "孔明", "text": "孔明：···哈哈哈，哇哈哈哈～"}
+          ]
+        },
+        {"op": "reaction", "actors": ["场景人物1", "场景人物2"], "effect": "pulse"},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "孙权", "text": "孙权：想必这位就是大败曹军于博望坡的孔明先生吧！\n请问先生为何大笑呢？"},
+            {"speaker": "孔明", "text": "孔明：我笑这天下驰名的周公瑾，原来不过是头脑迂腐的庸才！"},
+            {"speaker": "周瑜", "text": "周瑜：这话怎么说呢？"},
+            {
+              "speaker": "孔明",
+              "text": "孔明：曹操的野心，怎会因为得到一小块荆州而停止呢？\n再说，并吞荆州后的曹操，如果乘势南征呢，那可就不妙了···\n仲谋有把握胜过这样子的曹操吗？"
+            },
+            {"speaker": "周瑜", "text": "周瑜：难道，你认为我们无法抵抗强势的曹操吗？"},
+            {
+              "speaker": "孔明",
+              "text": "孔明：··是如此吗？\n主公啊！看来，我们这趟来是来错了。\n曹军这次南征，大约有百万的兵力，若是加上我荆州的军力···\n大约有一百五十万的兵力吧！\n主公哪，我们将可以与曹操瓜分这丰腴的江南之地了。"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [7, 6], "facing": "south"},
+            {"actor": "同伴2", "at": [8, 6], "facing": "south"},
+            {"actor": "同伴3", "at": [6, 7], "facing": "south"},
+            {"actor": "同伴4", "at": [7, 7], "facing": "south"},
+            {"actor": "同伴5", "at": [8, 7], "facing": "south"},
+            {"actor": "同伴9", "at": [9, 7], "facing": "south"}
+          ]
+        },
+        {"op": "dialogue", "dialogue": [{"speaker": "孙权", "text": "孙权：玄德公，请留步！"}]},
+        {
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "场景人物1", "at": [224, 128], "facing": "east"}
+          ]
+        },
+        {"op": "wait", "ticks": 32},
+        {"op": "dialogue", "dialogue": [{"speaker": "孙权", "text": "孙权：···公瑾？"}]},
+        {"op": "wait", "ticks": 32},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [7, 6], "facing": "north"},
+            {"actor": "同伴2", "at": [8, 6], "facing": "north"},
+            {"actor": "同伴3", "at": [6, 7], "facing": "north"},
+            {"actor": "同伴4", "at": [7, 7], "facing": "north"},
+            {"actor": "同伴5", "at": [8, 7], "facing": "north"},
+            {"actor": "同伴9", "at": [9, 7], "facing": "north"}
+          ]
+        },
+        {"op": "wait", "ticks": 32},
+        {
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "场景人物2", "at": [256, 128], "facing": "south"}
+          ]
+        },
+        {"op": "set_pose", "actor": "场景人物1", "facing": "south"},
+        {"op": "wait", "ticks": 32},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "周瑜", "text": "周瑜：哈哈哈～真是精彩！\n素闻孔明的神通广大，能谋善辩，我终于见识到了！"},
+            {"speaker": "孔明", "text": "孔明：仲谋与公瑾的待客之道，还真是特殊呀！"},
+            {
+              "speaker": "周瑜",
+              "text": "周瑜：若你二人当真是无能之辈，我东吴又怎会放心与你们结盟？\n不过啊，孔明，你也着实厉害！\n明知我只是在试探，却乘势将我一军，骂得我哑口无言。\n脸都不晓得往哪里放呢～"
+            },
+            {"speaker": "孔明", "text": "孔明：过奖了。\n公瑾呀，其实你也是怕我家主公就这么头也不回的走了吧！\n想同盟之心，不只是我们有而已吧？"},
+            {"speaker": "孙权", "text": "孙权：与你们同盟，对抗曹操，这不是问题。\n而真正的问题，现在才开始···"},
+            {"speaker": "周瑜", "text": "周瑜：虽然与你们同盟了，但若与曹军正面冲突，只怕双方都没有好处···\n素闻孔明先生才智过人，可有妙计可行？"},
+            {"speaker": "孔明", "text": "孔明：哈哈～这又是另一项试探吗？曹军地处于北方的陆地中，在陆上的骁勇善战，众所皆知。\n但若在水上交战，情势就不同了···"},
+            {"speaker": "周瑜", "text": "周瑜：····"},
+            {"speaker": "孙权", "text": "孙权：真是好计策！\n这样一来，或许就可以对抗曹操了！"},
+            {"speaker": "周瑜", "text": "周瑜：还不行！\n选在水上交战，固然是个好计策，但是，江东并无如此众多的船只···接下来，就得看刘豫州的诚意了！"}
+          ]
+        },
+        {"op": "reaction", "actors": ["领队"], "effect": "pulse"},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "刘备", "text": "刘备：！！\n江东地处南方，可谓河湖之国···"},
+            {"speaker": "孔明", "text": "孔明：我们知道了，七天之内，定将足以交战的船只，交至仲谋手上。"},
+            {"speaker": "周瑜", "text": "周瑜：那就麻烦刘豫州了。"}
+          ]
+        },
+        {"op": "fade_out"},
+        {"op": "prepare_scene", "map": "柴桑/议事厅/主街来路"},
+        {"op": "commit_scene"},
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {"character": "刘备"},
+              "at": [96, 128],
+              "facing": "south",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {"character": "关羽"},
+              "at": [64, 160],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {"character": "张飞"},
+              "at": [128, 160],
+              "facing": "west",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {"character": "孔明"},
+              "at": [96, 192],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {"character": "赵云"},
+              "at": [128, 96],
+              "facing": "south",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {"character": "魏延"},
+              "at": [160, 96],
+              "facing": "south",
+              "conversation": ""
+            }
+          ]
+        },
+        {"op": "remove_actor", "actor": "同伴6"},
+        {"op": "pan_camera", "speed": 4, "position": [0, 1], "asynchronous": false, "policy": "retarget"},
+        {"op": "fade_in"},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "刘备", "text": "刘备：···\n先生，现在该如何是好？"},
+            {"speaker": "关羽", "text": "关羽：哼！\n周瑜处处刁难，分明是有意阻挠··\n不过，军师··七日之内，真能弄得到这许多船只？"},
+            {"speaker": "孔明", "text": "孔明：这个嘛··我自有计较。"},
+            {"speaker": "张飞", "text": "张飞：哇！那··那··\n你这黄毛书生，分明没本事，偏答应得这般干脆！"},
+            {"speaker": "孔明", "text": "孔明：张飞，且收敛些脾气，莫忘了你立的军令状还在我手里！\n我几时说过要造？这些船，原是要借的！"},
+            {"speaker": "刘备", "text": "刘备：借船？\n先生要如何借到这么多的船只？"},
+            {
+              "speaker": "孔明",
+              "text": "孔明：主公还记得[[ink]]襄阳[[ink]]训练水兵的[[ink]]蔡瑁[[ink]]吗？\n只要他肯帮忙，一切就没有问题。\n而若是他执意不从，必要时···"
+            },
+            {"speaker": "刘备", "text": "刘备：···我知道了。\n只好如此了，事不宜迟，[[ink]]襄阳[[ink]]就在西北方的湖中。\n即刻行动。"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [4, 4], "facing": "south"},
+            {"actor": "同伴2", "at": [2, 4], "facing": "east"},
+            {"actor": "同伴3", "at": [4, 4], "facing": "south"},
+            {"actor": "同伴4", "at": [4, 6], "facing": "north"},
+            {"actor": "同伴5", "at": [4, 4], "facing": "south"},
+            {"actor": "同伴9", "at": [5, 4], "facing": "south"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [4, 4], "facing": "south"},
+            {"actor": "同伴2", "at": [4, 4], "facing": "south"},
+            {"actor": "同伴3", "at": [4, 4], "facing": "south"},
+            {"actor": "同伴4", "at": [4, 4], "facing": "south"},
+            {"actor": "同伴5", "at": [4, 4], "facing": "south"},
+            {"actor": "同伴9", "at": [5, 4], "facing": "south"}
+          ]
+        },
+        {"op": "restore_party"},
+        {
+          "op": "assemble_formation",
+          "members": ["刘备", "关羽", "张飞", "孔明", "赵云", "魏延", null, null],
+          "retain": []
+        },
+        {"op": "fade_settings", "interval": 2, "scope": "all"},
+        {"op": "end"}
+      ]
+    }
+  }
+}

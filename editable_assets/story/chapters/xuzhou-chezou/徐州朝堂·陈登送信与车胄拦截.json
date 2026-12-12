@@ -1,0 +1,235 @@
+{
+  "events": {
+    "徐州朝堂·陈登送信与车胄拦截": {
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "徐州/大殿/主街来路"}},
+        {
+          "op": "walk_leader",
+          "position": [7, 5],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {"op": "remember_formation"},
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {"character": "刘备"},
+              "at": [224, 160],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {"character": "关羽"},
+              "at": [224, 160],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {"character": "张飞"},
+              "at": [224, 160],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴2", "at": [6, 5], "facing": "north"},
+            {"actor": "同伴3", "at": [8, 5], "facing": "north"}
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "曹操", "text": "曹操：哎呀！刘将军归来了。\n素闻刘将军及关羽、张飞的勇猛，我终于见识到了。"},
+            {"speaker": "刘备", "text": "刘备：哪里，丞相过奖了。"},
+            {"speaker": "曹操", "text": "曹操：刘将军此次铲除伪帝袁术，可真立下了大功呀！\n等我禀明天子后，一定重重有赏！"},
+            {"speaker": "刘备", "text": "刘备：谢丞相。"},
+            {"speaker": "张飞", "text": "张飞：哈～俺又可以大吃一顿酒肉啦。"},
+            {"speaker": "关羽", "text": "关羽：是啊！哈哈哈···"},
+            {"speaker": "曹操", "text": "曹操：各位征战归来，想必一定疲惫不少；\n不如将军休息一晚后，明日再大大地庆祝！"},
+            {"speaker": "刘备", "text": "刘备：也好。"}
+          ]
+        },
+        {"op": "fade_settings", "interval": 8, "scope": "all"},
+        {"op": "fade_out"},
+        {"op": "prepare_scene", "map": "徐州/朝堂/主街来路"},
+        {"op": "commit_scene"},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [4, 5], "facing": "east"},
+            {"actor": "同伴2", "at": [5, 4], "facing": "south"},
+            {"actor": "同伴3", "at": [5, 6], "facing": "north"}
+          ]
+        },
+        {"op": "fade_in"},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "张飞", "text": "张飞：哈哈哈～曹操这个人，其实还不错嘛。\n还体恤咱们，要咱们养足精神后，好参加明天的庆功宴。"},
+            {"speaker": "关羽", "text": "关羽：···我一直很在意曹操夸大哥是个英雄的话···\n总觉得话中另有他意！\n大哥，您以为呢？"},
+            {"speaker": "刘备", "text": "刘备：二弟说得有理！\n曹操疑心重，握有大权的他，决不会允许别人想爬到他头上。\n而说那些话，自是有警告之意···此地真是不可多留啊。"},
+            {"speaker": "张飞", "text": "张飞：真的吗？曹操那家伙看来是个好人啊！"},
+            {"speaker": "刘备", "text": "刘备：希望这只是我的多虑···"}
+          ]
+        },
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "同伴4",
+              "reference": {"npc": "金盔武将立绘"},
+              "at": [128, 320],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴4", "at": [4, 7], "facing": "north"}
+          ]
+        },
+        {"op": "set_pose", "actor": "领队", "facing": "south"},
+        {"op": "dialogue", "dialogue": [{"speaker": "陈登", "text": "陈登：刘大人！"}]},
+        {"op": "set_pose", "actor": "同伴3", "facing": "south"},
+        {"op": "wait", "ticks": 32},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "张飞", "text": "张飞：你是谁？为何乱闯俺大哥的住所！"},
+            {"speaker": "陈登", "text": "陈登：我名陈登，有急事相报。\n刘大人，您快逃吧！我无意中听见了曹操的对话。\n他想派刺客刺杀您啊！"}
+          ]
+        },
+        {"op": "reaction", "actors": ["领队"], "effect": "pulse"},
+        {"op": "dialogue", "dialogue": [{"speaker": "刘备", "text": "刘备：···什么？"}]},
+        {"op": "wait", "ticks": 32},
+        {"op": "set_pose", "actor": "领队", "facing": "east"},
+        {"op": "set_pose", "actor": "同伴3", "facing": "north"},
+        {"op": "wait", "ticks": 32},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "刘备", "text": "刘备：曹操果然容不得能威胁到他的人存在。\n如此，得尽快离开徐州了。"},
+            {"speaker": "关羽", "text": "关羽：大哥欲往何处？"},
+            {"speaker": "刘备", "text": "刘备：如今，只有投靠[[ink]]袁绍[[ink]]一途，才能逃离曹操的追杀了。"},
+            {"speaker": "张飞", "text": "张飞：袁绍？不就是袁术的兄长吗？"},
+            {"speaker": "刘备", "text": "刘备：嗯！这是唯一的办法了···"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴4", "at": [4, 6], "facing": "north"}
+          ]
+        },
+        {"op": "set_pose", "actor": "领队", "facing": "south"},
+        {"op": "set_pose", "actor": "同伴3", "facing": "west"},
+        {"op": "wait", "ticks": 32},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "陈登", "text": "陈登：将军此去袁绍之处，必被[[ink]]陵云关[[ink]]所阻！\n这封书信，刘将军可拿给守关的士兵，便可通行。"},
+            {"speaker": "刘备", "text": "刘备：多谢。"}
+          ]
+        },
+        {"op": "treasure", "reward": "战利品·陈登的信"},
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "同伴5",
+              "reference": {"npc": "黑甲力士立绘"},
+              "at": [128, 320],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴5", "at": [4, 8], "facing": "north"}
+          ]
+        },
+        {"op": "music", "track": "剧情会面"},
+        {"op": "set_pose", "actor": "同伴3", "facing": "south"},
+        {"op": "set_pose", "actor": "同伴4", "facing": "south"},
+        {"op": "wait", "ticks": 32},
+        {"op": "reaction", "actors": ["同伴4"], "effect": "pulse"},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴4", "at": [2, 6], "facing": "east"}
+          ]
+        },
+        {"op": "dialogue", "dialogue": [{"speaker": "车胄", "text": "车胄：现在想走，太慢了！\n要走可以，命必须留下！"}]},
+        {"op": "fade_settings", "interval": 2, "scope": "all"},
+        {"op": "fade_out"},
+        {"op": "remove_actor", "actor": "同伴5"},
+        {"op": "wait", "ticks": 1},
+        {"op": "battle", "party_source": "backup", "battle": "战斗·徐州朝堂车胄"},
+        {"op": "fade_in"},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [3, 6], "facing": "west"},
+            {"actor": "同伴2", "at": [4, 4], "facing": "south"},
+            {"actor": "同伴3", "at": [5, 6], "facing": "west"}
+          ]
+        },
+        {"op": "wait", "ticks": 32},
+        {"op": "dialogue", "dialogue": [{"speaker": "刘备", "text": "刘备：看样子，必须尽快离开徐州了。\n陈兄，大恩来日再报，后会有期。"}]},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [4, 10], "facing": "north"},
+            {"actor": "同伴2", "at": [4, 10], "facing": "north"},
+            {"actor": "同伴3", "at": [5, 10], "facing": "north"}
+          ]
+        },
+        {"op": "fade_out"},
+        {
+          "op": "set_npc_visibility",
+          "map": "徐州/主街",
+          "visible": ["npc_0300_64_128", "npc_0300_352_480", "npc_0300_384_128", "npc_0300_224_448", "npc_0300_128_672"]
+        },
+        {"op": "prepare_scene", "map": "徐州/主街/朝堂回街"},
+        {"op": "commit_scene"},
+        {"op": "restore_party"},
+        {"op": "fade_in"},
+        {"op": "clear_progress", "flag": "袁术战后待触发徐州车胄拦截"},
+        {"op": "set_npc_visibility", "map": "徐州/大殿", "visible": []},
+        {"op": "set_progress", "flag": "车胄战后徐州城门触发曹操事件"},
+        {"op": "end"}
+      ]
+    }
+  }
+}

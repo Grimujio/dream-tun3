@@ -1,0 +1,11 @@
+{
+  "events": {
+    "大地图·刘备令讨伐司马懿": {
+      "steps": [
+        {"op": "dialogue", "dialogue": [{"speaker": "刘备", "text": "刘备：司马懿的阵营就在北方。\n趁现在司马懿羽翼未丰时，必须加以讨伐。"}]},
+        {"op": "step_actor", "direction": "north", "actor": "领队"},
+        {"op": "end"}
+      ]
+    }
+  }
+}

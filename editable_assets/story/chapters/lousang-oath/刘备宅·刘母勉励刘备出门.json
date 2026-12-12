@@ -1,0 +1,52 @@
+{
+  "events": {
+    "刘备宅·刘母勉励刘备出门": {
+      "steps": [
+        {"op": "wait", "ticks": 64},
+        {"op": "dialogue", "dialogue": [{"speaker": "刘母", "text": "刘母：咳···咳咳～呢～"}]},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [6, 3], "facing": "west"}
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "刘备", "text": "刘备：娘，您没事吧？\n您病得这么重，我今天就在这陪您，不上街卖草鞋了！"},
+            {"speaker": "刘母", "text": "刘母：咳咳···咳咳～\n你··你不用顾虑我了··\n你有你自己的天地，不用再管我这··将死之人··咳～"},
+            {"speaker": "刘备", "text": "刘备：娘！您不要这么说！"},
+            {"speaker": "刘母", "text": "刘母：咳！我是怎么跟你说的··\n男子汉大丈夫，就应该实现自己的抱负··如果是为了我的话·那··咳咳～咳～呢～"},
+            {"speaker": "刘备", "text": "刘备：娘！\n您不要再多说话了，留着一点元气··我去就是了！"}
+          ]
+        },
+        {"op": "set_walk_speed", "speed": 1},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [6, 6], "facing": "south"}
+          ]
+        },
+        {"op": "wait", "ticks": 32},
+        {"op": "set_pose", "actor": "领队", "facing": "north"},
+        {"op": "wait", "ticks": 32},
+        {"op": "dialogue", "dialogue": [{"speaker": "刘备", "text": "刘备：····"}]},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [6, 9], "facing": "north"}
+          ]
+        },
+        {"op": "set_walk_speed", "speed": 2},
+        {"use": "切换场景", "with": {"入口": "楼桑村/主街/刘备宅回街"}},
+        {"op": "end"}
+      ]
+    }
+  }
+}

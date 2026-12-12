@@ -1,0 +1,265 @@
+{
+  "events": {
+    "新野野外·败李肃后赶赴江夏救刘表父子": {
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "新野/野外/主街来路"}},
+        {
+          "op": "walk_leader",
+          "position": [7, 5],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {"op": "remember_formation"},
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {"character": "刘备"},
+              "at": [224, 160],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {"character": "关羽"},
+              "at": [224, 160],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {"character": "张飞"},
+              "at": [224, 160],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {"character": "赵云"},
+              "at": [224, 160],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {"character": "魏延"},
+              "at": [224, 160],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [7, 4], "facing": "north"},
+            {"actor": "同伴2", "at": [6, 5], "facing": "north"},
+            {"actor": "同伴3", "at": [8, 5], "facing": "north"},
+            {"actor": "同伴4", "at": [7, 6], "facing": "north"},
+            {"actor": "同伴9", "at": [8, 6], "facing": "north"}
+          ]
+        },
+        {"op": "wait", "ticks": 32},
+        {"op": "set_pose", "actor": "领队", "facing": "south"},
+        {"op": "set_pose", "actor": "同伴2", "facing": "east"},
+        {"op": "set_pose", "actor": "同伴3", "facing": "west"},
+        {"op": "wait", "ticks": 32},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "刘备", "text": "刘备：···！！\n吕布呢！"},
+            {"speaker": "关羽", "text": "关羽：大哥，难不成···"},
+            {"speaker": "刘备", "text": "刘备：糟糕！涌起了一种不祥的预感！\n必须赶回荆州，一探究竟！"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [7, 10], "facing": "north"},
+            {"actor": "同伴2", "at": [6, 10], "facing": "north"},
+            {"actor": "同伴3", "at": [8, 10], "facing": "north"},
+            {"actor": "同伴4", "at": [7, 10], "facing": "north"},
+            {"actor": "同伴9", "at": [9, 10], "facing": "north"}
+          ]
+        },
+        {"op": "fade_out"},
+        {"op": "prepare_scene", "map": "曹袁交界/关隘四/大地图来路"},
+        {"op": "commit_scene"},
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "同伴9",
+              "reference": {"character": "魏延"},
+              "at": [256, 352],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [5, 11], "facing": "north"},
+            {"actor": "同伴2", "at": [4, 11], "facing": "north"},
+            {"actor": "同伴3", "at": [7, 11], "facing": "north"},
+            {"actor": "同伴4", "at": [6, 11], "facing": "north"},
+            {"actor": "同伴9", "at": [8, 11], "facing": "north"}
+          ]
+        },
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "同伴5",
+              "reference": {"npc": "长枪兵立绘"},
+              "at": [160, 192],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {"npc": "黑甲力士立绘"},
+              "at": [224, 192],
+              "facing": "west",
+              "conversation": ""
+            }
+          ]
+        },
+        {"op": "remove_actor", "actor": "场景人物1"},
+        {"op": "music", "track": "剧情会面"},
+        {"op": "fade_in"},
+        {"op": "dialogue", "dialogue": [{"speaker": "李肃", "text": "李肃：你认为，就凭你的本事，也挡得住我吗？"}]},
+        {"op": "set_walk_speed", "speed": 4},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴6", "at": [6, 6], "facing": "west"}
+          ]
+        },
+        {"op": "flash"},
+        {"op": "pixel_walk_animation", "disabled_roles": ["同伴5"]},
+        {
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴5", "at": [128, 192], "facing": "east"}
+          ]
+        },
+        {"op": "pixel_walk_animation", "disabled_roles": []},
+        {"op": "dialogue", "dialogue": [{"speaker": "蔡瑁", "text": "蔡瑁：···呢··～"}]},
+        {"op": "set_walk_speed", "speed": 2},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [5, 8], "facing": "north"},
+            {"actor": "同伴2", "at": [4, 8], "facing": "north"},
+            {"actor": "同伴3", "at": [7, 8], "facing": "north"},
+            {"actor": "同伴4", "at": [6, 8], "facing": "north"},
+            {"actor": "同伴9", "at": [8, 8], "facing": "north"}
+          ]
+        },
+        {"op": "set_pose", "actor": "同伴6", "facing": "south"},
+        {"op": "set_pose", "actor": "同伴5", "facing": "south"},
+        {"op": "wait", "ticks": 32},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "刘备", "text": "刘备：呀！"},
+            {"speaker": "蔡瑁", "text": "蔡瑁：都··都是你···\n都是你放走了吕布，现在他···把刘表捉走了···"},
+            {"speaker": "刘备", "text": "刘备：可恶！"},
+            {"speaker": "李肃", "text": "李肃：想要救回刘表吗？\n就拿你的人头，到[[ink]]江夏[[ink]]换回刘表及刘琦吧！\n哈哈哈～"},
+            {"speaker": "关羽", "text": "关羽：你这猖狂的小卒，你要为效忠吕布而付出代价！"}
+          ]
+        },
+        {"op": "fade_out"},
+        {"op": "remove_actor", "actor": "同伴6"},
+        {"op": "wait", "ticks": 1},
+        {"op": "battle", "party_source": "backup", "battle": "战斗·李肃"},
+        {"op": "fade_in"},
+        {"op": "wait", "ticks": 32},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [5, 7], "facing": "north"}
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "刘备", "text": "刘备：蔡瑁，你受伤了！"},
+            {"speaker": "蔡瑁", "text": "蔡瑁：哼！不用你假惺惺，你一定与吕布合谋来夺取荆州。\n要是刘表有什么闪失，我一定不会原谅你的！"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴5", "at": [5, 4], "facing": "north"}
+          ]
+        },
+        {"op": "remove_actor", "actor": "同伴5"},
+        {"op": "wait", "ticks": 32},
+        {"op": "set_pose", "actor": "领队", "facing": "south"},
+        {"op": "wait", "ticks": 32},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "刘备", "text": "刘备：吕布！我说过，只要你野心再起，我会是第一个征讨你的人。\n现在就前往[[ink]]江夏[[ink]]，救出刘表及刘琦！"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [5, 10], "facing": "north"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [5, 11], "facing": "north"},
+            {"actor": "同伴2", "at": [4, 11], "facing": "north"},
+            {"actor": "同伴3", "at": [7, 11], "facing": "north"},
+            {"actor": "同伴4", "at": [6, 11], "facing": "north"},
+            {"actor": "同伴9", "at": [8, 11], "facing": "north"}
+          ]
+        },
+        {"op": "fade_out"},
+        {"op": "prepare_scene", "map": "大地图/荆州·二"},
+        {"op": "commit_scene"},
+        {"op": "restore_party"},
+        {"op": "fade_in"},
+        {"op": "clear_progress", "flag": "曹昂战后待触发新野会合"},
+        {"op": "increment_conversation", "group": "交谈_你们知道吗这荆州_41c8f9e5f8"},
+        {"op": "increment_conversation", "group": "交谈_唉若是刘表的身子_a811e14079"},
+        {"op": "increment_conversation", "group": "交谈_在江夏城的刘琦因_84767cf6b5"},
+        {"op": "set_progress", "flag": "新野会合后江夏城入口开放"},
+        {"op": "set_npc_visibility", "map": "荆州/州府", "visible": []},
+        {"op": "end"}
+      ]
+    }
+  }
+}

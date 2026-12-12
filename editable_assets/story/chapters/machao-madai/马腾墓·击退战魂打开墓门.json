@@ -1,0 +1,122 @@
+{
+  "events": {
+    "马腾墓·击退战魂打开墓门": {
+      "tiles": [
+        {"map": "马腾墓/墓道一", "on": "step", "at": [7, 0]},
+        {"map": "马腾墓/墓道一", "on": "step", "at": [8, 0]}
+      ],
+      "steps": [
+        {"op": "fade_out"},
+        {"op": "prepare_scene", "map": "马腾墓/墓道二/墓道一来路"},
+        {"op": "commit_scene"},
+        {"op": "music", "track": "剧情会面"},
+        {"op": "fade_in"},
+        {
+          "op": "walk_leader",
+          "position": [4, 6],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {"op": "remember_formation"},
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {"character": "刘备"},
+              "at": [128, 192],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {"character": "关羽"},
+              "at": [128, 192],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {"character": "张飞"},
+              "at": [128, 192],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {"character": "孔明"},
+              "at": [128, 192],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {"character": "赵云"},
+              "at": [128, 192],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {"character": "黄忠"},
+              "at": [128, 192],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {"character": "魏延"},
+              "at": [160, 192],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [4, 6], "facing": "north"},
+            {"actor": "同伴2", "at": [5, 6], "facing": "north"},
+            {"actor": "同伴3", "at": [3, 6], "facing": "north"},
+            {"actor": "同伴4", "at": [6, 6], "facing": "north"},
+            {"actor": "同伴5", "at": [2, 6], "facing": "north"},
+            {"actor": "同伴6", "at": [7, 6], "facing": "north"},
+            {"actor": "同伴9", "at": [8, 6], "facing": "north"}
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "战魂", "text": "战魂：冤呀～还我的命来～\n好苦呀～谁能救～救我～\n你们～呵～呵～也一起来～陪我们吧～"}
+          ]
+        },
+        {"op": "fade_out"},
+        {"op": "wait", "ticks": 1},
+        {"op": "battle", "party_source": "backup", "battle": "战斗·战魂"},
+        {"op": "building_command", "part": "马腾墓墓道二·守门战魂", "action": "toggle", "await": false},
+        {"op": "fade_in"},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [4, 6], "facing": "north"},
+            {"actor": "同伴2", "at": [4, 6], "facing": "north"},
+            {"actor": "同伴3", "at": [4, 6], "facing": "north"},
+            {"actor": "同伴4", "at": [4, 6], "facing": "north"},
+            {"actor": "同伴5", "at": [4, 6], "facing": "north"},
+            {"actor": "同伴6", "at": [4, 6], "facing": "north"},
+            {"actor": "同伴9", "at": [5, 6], "facing": "north"}
+          ]
+        },
+        {"op": "restore_party"},
+        {"op": "set_progress", "flag": "马腾墓战魂已败且墓道二开放"},
+        {"op": "end"}
+      ]
+    }
+  }
+}

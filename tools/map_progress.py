@@ -46,28 +46,11 @@ def _load_scene_dimensions(source_root):
     return dims, overworld_map, overworld_locations
 
 
-def compile_progress_flags(source_root, path):
-    source = read_source(source_root, path)
-    fields(source, ("schema", "flags"))
-    if source["schema"] != 1:
-        raise ValueError("Unsupported progress flags schema")
-    flags = source["flags"]
-    if not isinstance(flags, list) or not flags or any(not isinstance(flag, str) for flag in flags):
-        raise ValueError("Invalid progress flag declarations")
-    for flag in flags:
-        name(flag)
-    if len(set(flags)) != len(flags):
-        raise ValueError("Duplicate progress flag declaration")
-    return {"schema": 1, "flags": flags}
-
-
-def compile_map_progress(source_root, path, flags_document):
+def compile_map_progress(source_root, path, flags):
     source = read_source(source_root, path)
     fields(source, ("schema", "maps"))
     if source["schema"] != 3:
         raise ValueError("Unsupported map progress schema")
-    flags = flags_document["flags"]
-    known = set(flags)
     catalog = load_map_catalog(source_root)
     if not isinstance(source["maps"], dict):
         raise ValueError("Map progress declarations must be an object")
@@ -132,8 +115,9 @@ def compile_map_progress(source_root, path, flags_document):
             condition = rule["when"]
             if type(condition) is not bool:
                 fields(condition, ("flag",))
-                if name(condition["flag"]) not in known:
+                if name(condition["flag"]) not in flags:
                     raise ValueError(f"{location}: unknown map progress flag")
+                condition = {"flag": flags[condition["flag"]]}
             passage = rule["passage"]
             if passage not in PASSAGES:
                 raise ValueError(f"{location}/passage: unknown terrain passage {passage!r}")

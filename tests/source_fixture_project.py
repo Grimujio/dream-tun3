@@ -19,23 +19,21 @@ def compile_project(root,files,documents,mainline,modules=(),npc_scenes=None,npc
         source=Path(directory)
         inputs={manifest['npc_scenes']:native_scenes,
                 manifest['npc_dialogues']:native_dialogues,
-                manifest['flags']:read_source(root,manifest['flags']),
+                manifest['bindings']:read_source(root,manifest['bindings']),
                 manifest['map_progress']:read_source(root,manifest['map_progress']),
                 'scenes/maps.json':read_source(root,'scenes/maps.json'),
                 'world_layouts.json':read_source(root,'world_layouts.json'),
                 'characters/packages.json':copy.deepcopy(character_manifest if character_manifest is not None else read_source(root,'characters/packages.json'))}
-        if 'map_triggers' in manifest:
-            inputs[manifest['map_triggers']]=read_source(root,manifest['map_triggers'])
         for bfile in ('buildings/prototypes.json', 'buildings/visuals.json', 'buildings/instances.json'):
             if (root / bfile).is_file():
                 inputs[bfile] = read_source(root, bfile)
         manifest['chapters']=['story/chapters/fixture-mainline.json']
-        inputs[manifest['chapters'][0]]={'schema':2,'chapter':'fixture-mainline',**copy.deepcopy(mainline)}
+        inputs[manifest['chapters'][0]]={'schema':3,'chapter':'fixture-mainline',**{k:copy.deepcopy(v) for k,v in mainline.items() if k!='building_parts'}}
         for index, module in enumerate(modules):
             chapter=f'fixture-module-{index}'
             path=f'story/chapters/{chapter}.json'
             manifest['chapters'].append(path)
-            inputs[path]={'schema':2,'chapter':chapter,**copy.deepcopy(module)}
+            inputs[path]={'schema':3,'chapter':chapter,**copy.deepcopy(module)}
         inputs['story/campaign.json']=manifest
         for name,value in inputs.items():
             path=source/name;path.parent.mkdir(parents=True,exist_ok=True);path.write_bytes(encode(value))

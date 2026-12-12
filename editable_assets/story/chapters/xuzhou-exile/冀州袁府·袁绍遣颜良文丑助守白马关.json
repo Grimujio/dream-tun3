@@ -1,0 +1,172 @@
+{
+  "events": {
+    "冀州袁府·袁绍遣颜良文丑助守白马关": {
+      "tiles": [
+        {"map": "冀州/主街", "on": "bump", "at": [15, 1]}
+      ],
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "冀州/袁府/主街来路"}},
+        {"op": "remember_formation"},
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "同伴4",
+              "reference": {"npc": "黑甲力士乙立绘"},
+              "at": [160, 128],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {"npc": "黑甲力士乙立绘"},
+              "at": [288, 128],
+              "facing": "west",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "walk_leader",
+          "position": [7, 5],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {"character": "刘备"},
+              "at": [224, 160],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {"character": "张飞"},
+              "at": [224, 160],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴2", "at": [6, 5], "facing": "north"}
+          ]
+        },
+        {"op": "dialogue", "dialogue": [{"speaker": "袁绍", "text": "袁绍：玄德！！你们还敢来见我！\n来人，拖下去斩了。"}]},
+        {"op": "reaction", "actors": ["领队", "同伴2"], "effect": "pulse"},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "张飞", "text": "张飞：！！"},
+            {
+              "speaker": "刘备",
+              "text": "刘备：且慢，且容我说几句，明公再杀不迟。\n放眼天下，曹操挟天子以令诸侯，打着朝廷旗号征讨平叛。\n若是贸然攻来，想必明公也无法与之抗衡吧。"
+            },
+            {"speaker": "袁绍", "text": "袁绍：哼！"},
+            {"speaker": "刘备", "text": "刘备：而袁公路自立为帝，四处残害无辜，这已违背了人和。\n这是百姓所唾弃的。\n难道说，明公和无道的袁公路所持的立场相同吗？"},
+            {"speaker": "袁绍", "text": "袁绍：胡说！"},
+            {"speaker": "刘备", "text": "刘备：当今之计，应暂时抛开私怨，联手抗敌才行。\n况且，我们有个共同的敌人～曹操！"},
+            {"speaker": "袁绍", "text": "袁绍：···\n哼！那丧弟之仇就这么算了吗？"}
+          ]
+        },
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "同伴6",
+              "reference": {"npc": "魏延立绘"},
+              "at": [224, 320],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴6", "at": [7, 7], "facing": "north"}
+          ]
+        },
+        {"op": "dialogue", "dialogue": [{"speaker": "士兵", "text": "士兵：报告主公，前线传来急讯，白马关被曹军所占！"}]},
+        {"op": "reaction", "actors": ["场景人物1"], "effect": "pulse"},
+        {"op": "dialogue", "dialogue": [{"speaker": "袁绍", "text": "袁绍：什么！！\n知道了，你下去。"}]},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴6", "at": [7, 10], "facing": "north"}
+          ]
+        },
+        {"op": "remove_actor", "actor": "同伴6"},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "袁绍", "text": "袁绍：曹操终于开始行动了···"},
+            {"speaker": "刘备", "text": "刘备：为表示我等诚意，我愿与张飞领兵征讨。\n这天下，不能就这样沦入曹操之手。"},
+            {"speaker": "袁绍", "text": "袁绍：好！袁术之仇我就暂时撇在一旁。\n你们速至[[ink]]白马关[[ink]]击溃曹军。"},
+            {"speaker": "刘备", "text": "刘备：是！"},
+            {"speaker": "袁绍", "text": "袁绍：颜良、文丑，你们两个前往支援刘备，务必收复白马关。"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴4", "at": [6, 4], "facing": "north"},
+            {"actor": "同伴5", "at": [8, 4], "facing": "north"}
+          ]
+        },
+        {"op": "dialogue", "dialogue": [{"speaker": "颜良", "text": "颜良：是！"}]},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴4", "at": [8, 4], "facing": "south"},
+            {"actor": "同伴5", "at": [8, 6], "facing": "south"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴4", "at": [8, 10], "facing": "north"},
+            {"actor": "同伴5", "at": [8, 10], "facing": "north"}
+          ]
+        },
+        {"op": "remove_actor", "actor": "同伴4"},
+        {"op": "remove_actor", "actor": "同伴5"},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [7, 5], "facing": "north"},
+            {"actor": "同伴2", "at": [7, 5], "facing": "north"}
+          ]
+        },
+        {"op": "restore_party"},
+        {"op": "set_progress", "flag": "袁绍会见后袁府开放"},
+        {"op": "set_progress", "flag": "袁绍会见后待触发关羽重聚"},
+        {"op": "set_progress", "flag": "袁绍会见后待触发白马关吕虔"},
+        {"op": "end"}
+      ]
+    }
+  }
+}

@@ -1,7 +1,6 @@
 """Author a new map and its three triggers in an isolated source tree."""
 import argparse
 import json
-import os
 from pathlib import Path
 import shutil
 import sys
@@ -22,24 +21,26 @@ def read(path):
 
 
 def write(path, value):
-    # Clone input files by hardlink, then replace a changed file without writing its original inode.
     temporary = path.with_suffix(path.suffix + '.fixture')
     temporary.write_text(json.dumps(value, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     temporary.replace(path)
 
 
-def prepare(source, route):
-    shutil.copytree(ROOT / 'editable_assets', source, copy_function=os.link)
+def prepare(source, route, editable_root=ROOT / 'editable_assets'):
+    shutil.copytree(editable_root, source)
     manifest_path = source / 'story/campaign.json'
     manifest = read(manifest_path)
     main_path = source / 'story/chapters/world.json'
     main = read(main_path)
-    map_key = str(NEW_MAP)
+    original_catalog = load(source)
+    start_scene = main['start']['map']
+    start_map_name = original_catalog.scene(start_scene).map_name
+    start_map, start_visual = original_catalog.scene_id(start_scene)
 
     scene_root = source / 'scenes'
     template = scene_root / '2804_2811'
     destination = scene_root / NEW_SCENE
-    shutil.copytree(template, destination, copy_function=os.link)
+    shutil.copytree(template, destination)
     scene_path = destination / 'scene.json'
     scene = read(scene_path)
     scene['passage'] = [['open'] * scene['width'] for _ in range(scene['height'])]
@@ -49,13 +50,37 @@ def prepare(source, route):
     write(scene_path, scene)
 
     # A normal interaction on the existing starting map enters the new scene.
-    entrance_scene = scene_root / '0106_010D' / 'scene.json'
+    entrance_scene = scene_root / f'{start_map:04X}_{start_visual:04X}' / 'scene.json'
     entrance = read(entrance_scene)
-    entrance['passage'][5][7] = 'conditional'
+    start_tile = [7, 5]
+    entrance['passage'][start_tile[1]][start_tile[0]] = 'conditional'
     write(entrance_scene, entrance)
+    documents = {}
+    for chapter in manifest['chapters']:
+        path = source / chapter
+        header = main if path == main_path else read(path)
+        documents[path] = header
+        for script in header.get('scripts', []):
+            script_path = path.with_suffix('') / script
+            documents[script_path] = read(script_path)
+    for path, document in documents.items():
+        changed = False
+        for event in document.get('events', {}).values():
+            tiles = event.get('tiles', [])
+            kept = [tile for tile in tiles if tile['at'] != start_tile or
+                    (tile.get('map') != start_map_name and
+                     ('scene' not in tile or original_catalog.scene_id(tile['scene']) != (start_map, start_visual)))]
+            if len(kept) < len(tiles):
+                changed = True
+                if kept:
+                    event['tiles'] = kept
+                else:
+                    del event['tiles']
+        if changed and path != main_path:
+            write(path, document)
+
     main['world']['map_music'][NEW_MAP_NAME] = 7
-    original_catalog = load(source)
-    start_region = original_catalog.map(original_catalog.scene(main['start']['map']).map_name).region
+    start_region = original_catalog.map(start_map_name).region
     region_name = next(name for name, identity in main['regions'].items() if identity == start_region)
     trigger = main['start']['trigger']
     entrances = main['entries'][region_name]
@@ -66,30 +91,26 @@ def prepare(source, route):
                 del entrances[event]
             break
     entrances.setdefault('夹具开场', []).append(trigger)
-    main['events']['夹具开场'] = {'steps': [{'name': '亮屏', 'op': 'fade_in'}, {'name': '结束', 'op': 'end'}]}
-    main['events']['夹具入口'] = {'steps': [
-        {'name': '淡出', 'op': 'fade_out'},
-        {'name': '准备', 'op': 'prepare_scene', 'map': NEW_SCENE_NAME},
-        {'name': '切换', 'op': 'commit_scene'},
-        {'name': '音乐', 'op': 'request_map_music'},
-        {'name': '亮屏', 'op': 'fade_in'},
-        {'name': '结束', 'op': 'end'},
-    ]}
-    for flag in NEW_FLAGS:
-        main['events'][flag] = {'steps': [{'name': '登记', 'op': 'set_progress', 'flag': flag},
-                                           {'name': '结束', 'op': 'end'}]}
+    main['events']['夹具开场'] = {'steps': [{'op': 'fade_in'}, {'op': 'end'}]}
+    main['events']['夹具入口'] = {
+        'tiles': [{'scene': start_scene, 'on': 'interact', 'at': start_tile}],
+        'steps': [{'op': 'fade_out'}, {'op': 'prepare_scene', 'map': NEW_SCENE_NAME},
+                  {'op': 'commit_scene'}, {'op': 'request_map_music'}, {'op': 'fade_in'}, {'op': 'end'}],
+    }
+    for kind, position, flag in zip(('step', 'bump', 'interact'), ([4, 2], [5, 2], [4, 3]), NEW_FLAGS):
+        main['events'][flag] = {
+            'tiles': [{'scene': NEW_SCENE_NAME, 'on': kind, 'at': position}],
+            'steps': [{'op': 'set_progress', 'flag': flag}, {'op': 'end'}],
+        }
     write(main_path, main)
 
     path = source / manifest['npc_scenes']
     data = read(path)
     data['maps'][NEW_MAP_NAME] = {'actors': []}
     write(path, data)
-    path = source / manifest['map_progress']
-    data = read(path)
-    write(path, data)
-    flags_path = source / 'story/flags.json'
+    flags_path = source / manifest['bindings']
     flags = read(flags_path)
-    flags['flags'].extend(NEW_FLAGS)
+    flags['flags'].update({flag: flag for flag in NEW_FLAGS})
     write(flags_path, flags)
     path = source / 'documents/json/field.json'
     data = read(path)
@@ -102,18 +123,10 @@ def prepare(source, route):
     catalog['scenes'][NEW_SCENE_NAME] = {'map': NEW_MAP_NAME, 'visual': NEW_MAP}
     write(catalog_path, catalog)
 
-    manifest['map_triggers'] = 'story/map_triggers.json'
-    write(manifest_path, manifest)
-    write(source / manifest['map_triggers'], {'schema': 2, 'scenes': {
-        '楼桑村/刘备宅/场景二': [{'on': 'interact', 'at': [7, 5], 'target': '主线/夹具入口/淡出'}],
-        NEW_SCENE_NAME: [{'on': kind, 'at': position, 'target': f'主线/{flag}/登记'}
-                    for kind, position, flag in zip(('step', 'bump', 'interact'),
-                                                    ([4, 2], [5, 2], [4, 3]), NEW_FLAGS)]
-    }})
     write(route, {'max_frames': 5000, 'steps': [
         {'op': 'settle'},
-        {'op': 'expect_map', 'map': 262},
-        {'op': 'interact', 'x': 7, 'y': 5},
+        {'op': 'expect_map', 'map': start_map},
+        {'op': 'interact', 'x': start_tile[0], 'y': start_tile[1]},
         {'op': 'expect_map', 'map': NEW_MAP},
         {'op': 'walk', 'x': 4, 'y': 2},
         {'op': 'expect_progress', 'flag': NEW_FLAGS[0]},

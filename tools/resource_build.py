@@ -119,17 +119,15 @@ def compile_story_project(source, files, documents, chapter=None):
     from mainline_compiler import compile_mainline
     from campaign_compiler import compile_campaign, compile_namespace
     from event_operations import declared_party_capacity
-    from map_triggers import compile_map_triggers
-    from map_progress import compile_progress_flags
+    from map_triggers import compile_map_triggers, event_tiles, place_tiles
 
     project = load_chapters(source)
     catalog = load_map_catalog(source)
-    progress_flags = compile_progress_flags(source, project.manifest['flags'])
-    documents['progress_flags.json'] = progress_flags
+    documents['progress_flags.json'] = {'schema': 1, 'flags': list(project.flags.values())}
     if chapter is not None and chapter not in project.chapters:
         raise ValueError(f'Unknown chapter {chapter!r}')
     active_namespaces = [space for space in project.namespaces.values() if space['events']]
-    linker = EventLinker(active_namespaces)
+    linker = EventLinker(active_namespaces, project=project)
     characters = read_character_manifest(source)
     known = {package['id'] for package in characters['packages']}
     glyphs = documents['font_glyphs.json']['glyphs']
@@ -137,8 +135,7 @@ def compile_story_project(source, files, documents, chapter=None):
         path = project.chapters[chapter]
         package = project.chapter_packages[chapter]
         namespace = project.namespaces[package]
-        selected = tuple({key for key in namespace[table] if project.location(package, table, key) == path}
-                         for table in ('events', 'dialogues'))
+        selected = project.selection(chapter)
         validate_rewards(namespace, documents['inventory.json'], documents['items.json'], documents['skills.json'])
         if namespace is project.entry:
             compile_mainline(source, project, documents, glyphs, linker, selected, files=files, catalog=catalog)
@@ -148,8 +145,9 @@ def compile_story_project(source, files, documents, chapter=None):
             compile_namespace(source, project, namespace, graph, glyphs,
                               lambda event, value: linker.target(package, event, value), selected,
                               party_capacity=declared_party_capacity(project.entry),
-                              progress_flags=set(progress_flags['flags']),
+                              progress_flags=project.flags,
                               catalog=catalog)
+        place_tiles(files, event_tiles(project, linker), catalog)
         # Chapter compilation consumes structured scene records. Match the full
         # build by checking event targets against the finalized TTSC files.
         finalize_scene_assets(files)
@@ -162,11 +160,9 @@ def compile_story_project(source, files, documents, chapter=None):
         validate_rewards(namespace, documents['inventory.json'], documents['items.json'], documents['skills.json'])
     buildings = compile_mainline(source, project, documents, glyphs, linker, files=files, catalog=catalog)
     compile_campaign(source, project, documents, linker, known, catalog)
-    declaration = project.manifest.get('map_triggers')
     documents['map_triggers.json'] = compile_map_triggers(
         files, documents['events.json'], documents['map_progress.json'],
-        read_source(source, declaration) if declaration else None,
-        declaration or 'story/map_triggers.json', catalog=catalog)
+        event_tiles(project, linker), catalog=catalog)
     from building_compiler import finalize_buildings
     finalize_buildings(source, files, documents, buildings)
     return len(documents['map_triggers.json']['scenes']), None
@@ -609,6 +605,7 @@ def validate_content_contracts(documents, files, scene_sizes):
 
 
 def validate_story_graphs(documents, files):
+    from story_actor_flow import validate_actor_flow
     from event_contract import COMPILED_STORY_SCHEMA, validate_event_node
     from event_operations import event_edges
     events=documents['events.json']
@@ -643,6 +640,7 @@ def validate_story_graphs(documents, files):
     for region,entries in events['entries'].items():
         for trigger,target in entries.items():
             if target not in targets:raise ValueError(f'entries/{region}/{trigger}: missing event {target}')
+    validate_actor_flow(documents)
 
 
 def validate_event_scene(node, files, location):

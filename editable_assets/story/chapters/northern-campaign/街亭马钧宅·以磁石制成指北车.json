@@ -1,0 +1,94 @@
+{
+  "events": {
+    "街亭马钧宅·以磁石制成指北车": {
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "街亭/马钧宅/村落来路"}},
+        {
+          "op": "walk_leader",
+          "position": [5, 5],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {"op": "set_pose", "actor": "场景人物1", "facing": "west"},
+        {"op": "wait", "ticks": 32},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "马钧", "text": "马钧：嗯～这就是磁石没错，呵呵～我这老头子，已经好久没这么动了。你们就稍候一下吧！"}
+          ]
+        },
+        {"op": "set_walk_speed", "speed": 1},
+        {
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [160, 160], "facing": "east"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "场景人物1", "at": [192, 128], "facing": "north"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "场景人物1", "at": [160, 128], "facing": "north"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "场景人物1", "at": [160, 96], "facing": "north"}
+          ]
+        },
+        {"op": "set_pose", "actor": "领队", "facing": "north"},
+        {"op": "fade_settings", "interval": 8, "scope": "all"},
+        {"op": "fade_out"},
+        {"op": "wait", "ticks": 32},
+        {"op": "fade_in"},
+        {"op": "fade_settings", "interval": 2, "scope": "all"},
+        {
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "场景人物1", "at": [160, 128], "facing": "south"}
+          ]
+        },
+        {"op": "dialogue", "dialogue": [{"speaker": "马钧", "text": "马钧：呵呵～这就是指北车了。\n有了这个，你们一定可以顺利通过迷魂阵的！"}]},
+        {"op": "treasure", "reward": "战利品·指北车"},
+        {
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "场景人物1", "at": [192, 128], "facing": "south"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "场景人物1", "at": [192, 160], "facing": "south"}
+          ]
+        },
+        {"op": "set_walk_speed", "speed": 2},
+        {"op": "set_conversation", "group": "交谈_马钧呵呵这个阵势_b0816b3b1c", "stage": "initial"},
+        {"op": "clear_progress", "flag": "炎神战后可触发街亭马钧"},
+        {"op": "set_progress", "flag": "马钧会见后洛阳决战入口开放"},
+        {"op": "end"}
+      ]
+    }
+  }
+}

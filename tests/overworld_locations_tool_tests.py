@@ -109,8 +109,13 @@ class OverworldLocationsToolTests(unittest.TestCase):
             table = scenes/'overworld_locations.json'
             self.write(scenes/'maps.json', {
                 'schema': 2,
-                'maps': {'测试/大地图': {'id': 256, 'region': 1}},
-                'scenes': {'测试/大地图/徐州': {'map': '测试/大地图', 'visual': 0}},
+                'maps': {'测试/大地图': {'id': 256, 'region': 1}, '其他地图': {'id': 257, 'region': 2}},
+                'scenes': {
+                    '测试/大地图/徐州': {'map': '测试/大地图', 'visual': 0},
+                    '测试/另一入口': {'map': '测试/大地图', 'visual': 1},
+                    '测试/旧称': {'alias_of': '测试/另一入口', 'reason': '旧称与当前落点相同'},
+                    '其他地图/村口': {'map': '其他地图', 'visual': 0},
+                },
             })
             self.write(table, {
                 'schema': 2,
@@ -131,12 +136,38 @@ class OverworldLocationsToolTests(unittest.TestCase):
                 'schema': 3,
                 'maps': {'测试/大地图': [{'when': True, 'x': 3, 'y': 4, 'passage': 'open'}]},
             })
-            map_triggers = assets/'story/map_triggers.json'
-            self.write(map_triggers, {
-                'schema': 2,
-                'scenes': {'0100_0000': {'5': {'on': 'step', 'at': [3, 4], 'target': '事件'}}},
-                'maps': {'测试/大地图': [{'on': 'step', 'at': [3, 4], 'target': '事件'}]},
+            story = assets/'story'
+            self.write(story/'campaign.json', {
+                'schema': 5, 'entry_namespace': '主线', 'chapters': ['story/chapters/世界.json'],
+                'npc_scenes': 'story/npc_scenes.json', 'npc_dialogues': 'story/npc_dialogues.json',
+                'bindings': 'story/bindings.json', 'map_progress': 'story/map_progress.json',
             })
+            self.write(story/'bindings.json', {'schema': 2, 'flags': {'完成': '夹具完成'}})
+            chapter = story/'chapters'/'世界.json'
+            self.write(chapter, {
+                'schema': 3, 'chapter': '世界', 'package': '主线', 'scripts': ['走访.json'],
+                'events': {'示意': {'tiles': [{'map': '测试/大地图', 'on': 'step', 'at': [3, 4]}],
+                                   'steps': [{'op': 'end'}]}},
+            })
+            nested = chapter.with_suffix('')/'走访.json'
+            nested.parent.mkdir()
+            script = '''{
+  "events": {
+    "走访": {
+      "tiles": [
+        {"scene": "测试/大地图/徐州", "on": "step", "at": [3, 4]},
+        {"scene": "测试/旧称", "on": "interact", "at":[3,4]},
+        {"scene": "其他地图/村口", "on": "step", "at": [3, 4]},
+        {"map": "其他地图", "on": "step", "at": [3, 4]}
+      ],
+      "steps": [{"op": "pan_camera", "position": [3, 4]}, {"op": "end"}]
+    }
+  }
+}
+'''
+            nested.write_bytes(script.encode('utf-8'))
+            detached = chapter.with_suffix('')/'未登记.json'
+            detached.write_bytes(script.encode('utf-8'))
             self.write(field, {
                 'schema': 4,
                 'maps': {'测试/大地图': {'objects': [{'x': 96, 'y': 128}]}},
@@ -148,13 +179,7 @@ class OverworldLocationsToolTests(unittest.TestCase):
                 ],
             })
 
-            original_root = overworld_locations.ROOT
-            overworld_locations.ROOT = assets.parent
-            try:
-                overworld_locations.cmd_shift(SimpleNamespace(
-                    table=table, dx=1, dy=2, table_only=False))
-            finally:
-                overworld_locations.ROOT = original_root
+            overworld_locations.cmd_shift(SimpleNamespace(table=table, dx=1, dy=2, table_only=False))
 
             locations = self.read(table)
             self.assertEqual(locations['locations'][0]['entry']['x'], 64)
@@ -164,8 +189,10 @@ class OverworldLocationsToolTests(unittest.TestCase):
             self.assertEqual(locations['triggers'][0], {'x': 2, 'y': 4})
             self.assertEqual(self.read(map_progress)['maps']['测试/大地图'],
                              [{'when': True, 'x': 4, 'y': 6, 'passage': 'open'}])
-            self.assertEqual(self.read(map_triggers)['maps']['测试/大地图'][0]['at'], [4, 6])
-            self.assertEqual(self.read(map_triggers)['scenes']['0100_0000']['5']['at'], [4, 6])
+            self.assertEqual(self.read(chapter)['events']['示意']['tiles'][0]['at'], [4, 6])
+            expected = script.replace('"at": [3, 4]', '"at": [4, 6]', 1).replace('"at":[3,4]', '"at":[4,6]', 1)
+            self.assertEqual(nested.read_bytes(), expected.encode('utf-8'))
+            self.assertEqual(detached.read_bytes(), script.encode('utf-8'))
             self.assertEqual(self.read(field)['maps']['测试/大地图']['objects'], [{'x': 128, 'y': 192}])
             self.assertEqual(self.read(decorations)['objects'][0], {
                 'name': '测试装饰', 'map': '测试/大地图', 'x': 128, 'y': 192})

@@ -2,8 +2,10 @@
 import argparse
 import json
 from pathlib import Path
+import re
 
 from map_catalog import load as load_map_catalog
+from story_chapters import load_chapters
 from story_schema import PASSAGES
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -125,9 +127,82 @@ def cmd_move(args):
     print(f"Moved visual={catalog.scene(loc['name']).visual} {loc['name']} to grid=({args.gx},{args.gy})")
 
 
+def json_members(text, start, opening):
+    """Find JSON member spans without reformatting the surrounding script."""
+    decoder = json.JSONDecoder()
+    whitespace = re.compile(r'\s*')
+
+    def skip(at):
+        return whitespace.match(text, at).end()
+
+    start = skip(start)
+    if text[start] != opening:
+        raise ValueError('Expected a JSON object or list at the tile declaration')
+    closing = '}' if opening == '{' else ']'
+    cursor, index = skip(start + 1), 0
+    while text[cursor] != closing:
+        if opening == '{':
+            key, end = decoder.raw_decode(text, cursor)
+            cursor = skip(skip(end) + 1)
+        else:
+            key = index
+        _, end = decoder.raw_decode(text, cursor)
+        yield key, (cursor, end)
+        cursor = skip(end)
+        if text[cursor] == ',':
+            cursor = skip(cursor + 1)
+        index += 1
+
+
+def shifted_event_files(source, project, map_name, dx, dy):
+    """Plan edits only for loaded events that own a tile on the shifted map."""
+    catalog = load_map_catalog(source)
+    edits = {}
+    for package, namespace in project.namespaces.items():
+        for event, definition in namespace['events'].items():
+            for index, tile in enumerate(definition.get('tiles', [])):
+                origin = catalog.playable_scene(tile['scene']).map_name if 'scene' in tile else tile['map']
+                if origin != map_name:
+                    continue
+                filename = project.location(package, 'events', event)
+                coordinates = tile['at']
+                if (not isinstance(coordinates, list) or len(coordinates) != 2 or
+                        any(type(point) is not int for point in coordinates)):
+                    raise ValueError(f'{filename}/{event}/tiles/{index}: expected two integer coordinates')
+                edits.setdefault(source / filename, {}).setdefault(event, {})[index] = coordinates
+
+    files = {}
+    count = 0
+    for path, events in edits.items():
+        text = path.read_bytes().decode('utf-8')
+        event_start, _ = dict(json_members(text, 0, '{'))['events']
+        event_spans = dict(json_members(text, event_start, '{'))
+        replacements = []
+        for event, changed_tiles in events.items():
+            tiles_start, _ = dict(json_members(text, event_spans[event][0], '{'))['tiles']
+            for index, (tile_start, _) in json_members(text, tiles_start, '['):
+                if index not in changed_tiles:
+                    continue
+                start, end = dict(json_members(text, tile_start, '{'))['at']
+                numbers = list(re.finditer(r'-?[0-9]+', text[start:end]))
+                if [int(number[0]) for number in numbers] != changed_tiles[index]:
+                    raise ValueError(f'{path}/{event}/tiles/{index}: tile coordinates changed during edit')
+                for number, offset in zip(numbers, (dx, dy)):
+                    replacements.append((start + number.start(), start + number.end(), str(int(number[0]) + offset)))
+                count += 1
+        for start, end, number in sorted(replacements, reverse=True):
+            text = text[:start] + number + text[end:]
+        files[path] = text.encode('utf-8')
+    return files, count
+
+
 def cmd_shift(args):
     doc = load_table(args.table)
     map_name = doc['map']
+    source = args.table.parent.parent
+    project = None if args.table_only else load_chapters(source)
+    event_files, trigger_shifted = ({}, 0) if project is None else shifted_event_files(
+        source, project, map_name, args.dx, args.dy)
     for loc in doc['locations']:
         loc['entry']['x'] += args.dx * 32
         loc['entry']['y'] += args.dy * 32
@@ -142,8 +217,8 @@ def cmd_shift(args):
     save_table(doc, args.table)
 
     mp_shifted = 0
-    mp_path = ROOT / 'editable_assets' / 'story' / 'map_progress.json'
-    if not args.table_only and mp_path.is_file():
+    if project is not None:
+        mp_path = source / project.manifest['map_progress']
         mp = load_json(mp_path)
         if mp.get('schema') != 3:
             raise SystemExit(f'{mp_path}: unsupported map_progress schema {mp.get("schema")}')
@@ -163,30 +238,11 @@ def cmd_shift(args):
         if mp_shifted:
             save_table(mp, mp_path)
 
-    trigger_shifted = 0
-    trigger_path = ROOT / 'editable_assets' / 'story' / 'map_triggers.json'
-    if not args.table_only and trigger_path.is_file():
-        document = load_json(trigger_path)
-        if document.get('schema') != 2:
-            raise SystemExit(f'{trigger_path}: unsupported map_triggers schema {document.get("schema")}')
-        map_id = load_map_catalog(ROOT / 'editable_assets').map_id(map_name)
-        for trigger in document.get('maps', {}).get(map_name, []):
-            trigger['at'][0] += args.dx
-            trigger['at'][1] += args.dy
-            trigger_shifted += 1
-        prefix = f'{map_id:04X}_'
-        for scene_key, rows in document.get('scenes', {}).items():
-            if not scene_key.startswith(prefix):
-                continue
-            for trigger in (rows.values() if isinstance(rows, dict) else rows):
-                trigger['at'][0] += args.dx
-                trigger['at'][1] += args.dy
-                trigger_shifted += 1
-        if trigger_shifted:
-            save_table(document, trigger_path)
+    for path, data in event_files.items():
+        path.write_bytes(data)
 
     field_shifted = 0
-    field_path = ROOT / 'editable_assets' / 'documents' / 'json' / 'field.json'
+    field_path = source / 'documents' / 'json' / 'field.json'
     if not args.table_only and field_path.is_file():
         fld = load_json(field_path)
         if fld.get('schema') != 4:
@@ -199,7 +255,7 @@ def cmd_shift(args):
             save_table(fld, field_path)
 
     dec_shifted = 0
-    dec_path = ROOT / 'editable_assets' / 'documents' / 'json' / 'decorations.json'
+    dec_path = source / 'documents' / 'json' / 'decorations.json'
     if not args.table_only and dec_path.is_file():
         dec = load_json(dec_path)
         for obj in dec.get('objects', []):

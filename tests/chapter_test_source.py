@@ -13,8 +13,8 @@ def append_guest(source):
     chapter['conditions']['guest present'] = {'all': [{'in_party': 'guest'}, {'in_party': '姜维'}]}
     chapter['scene_actors']['guest'] = {'character': 'guest', 'instance': 'fixture.conditional_guest'}
     event = chapter['events']['天水城会见']
-    for role, step in (('cast','步骤004'), ('move','步骤007')):
-        row = next(row for row in event['steps'] if row['name'] == step and row['op'] == role)
+    for role in ('cast', 'move'):
+        row = next(row for row in event['steps'] if row.get('op') == role and row.get('participants'))
         row['participants'].append({**row['participants'][0], 'actor':'guest', 'when':'guest present'})
     profile = next(profile for profile in chapter['dialogues'].values()
                    if isinstance(profile, dict) and any(row['mode'] == 'insert' for row in profile.get('variants', [])))

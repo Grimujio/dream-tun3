@@ -1,0 +1,311 @@
+{
+  "events": {
+    "徐州民居·关羽断后掩护刘备张飞撤走": {
+      "steps": [
+        {"use": "切换场景", "with": {"入口": "徐州/民居二/主街、大地图来路"}},
+        {"op": "remember_formation"},
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {"character": "刘备"},
+              "at": [160, 96],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {"character": "张飞"},
+              "at": [160, 64],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {"character": "关羽"},
+              "at": [160, 128],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [5, 7], "facing": "south"},
+            {"actor": "同伴2", "at": [5, 6], "facing": "south"},
+            {"actor": "同伴3", "at": [5, 8], "facing": "south"}
+          ]
+        },
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "同伴4",
+              "reference": {"npc": "白袍文官立绘"},
+              "at": [416, 224],
+              "facing": "west",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {"npc": "姜维立绘"},
+              "at": [352, 192],
+              "facing": "west",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {"npc": "姜维立绘"},
+              "at": [352, 256],
+              "facing": "west",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴7",
+              "reference": {"npc": "姜维立绘"},
+              "at": [224, 352],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "客人",
+              "reference": {"npc": "姜维立绘"},
+              "at": [160, 352],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "场景人物1",
+              "reference": {"npc": "姜维立绘"},
+              "at": [128, 352],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "场景人物2",
+              "reference": {"npc": "姜维立绘"},
+              "at": [0, 192],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "场景人物3",
+              "reference": {"npc": "姜维立绘"},
+              "at": [0, 224],
+              "facing": "east",
+              "conversation": ""
+            }
+          ]
+        },
+        {"op": "music", "track": "剧情会面"},
+        {"op": "reaction", "actors": ["领队", "同伴2", "同伴3"], "effect": "pulse"},
+        {
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴4", "at": [288, 224], "facing": "west"},
+            {"actor": "同伴5", "at": [288, 192], "facing": "west"},
+            {"actor": "同伴6", "at": [288, 256], "facing": "west"},
+            {"actor": "同伴7", "at": [224, 288], "facing": "north"},
+            {"actor": "客人", "at": [160, 288], "facing": "north"},
+            {"actor": "场景人物1", "at": [128, 288], "facing": "north"},
+            {"actor": "场景人物2", "at": [64, 192], "facing": "east"},
+            {"actor": "场景人物3", "at": [64, 224], "facing": "east"}
+          ]
+        },
+        {"op": "dialogue", "dialogue": [{"speaker": "曹操", "text": "曹操：玄德，这么晚了，还有兴致散步啊！\n莫不是想离开徐州吧！"}]},
+        {"op": "set_pose", "actor": "领队", "facing": "east"},
+        {"op": "set_pose", "actor": "同伴2", "facing": "east"},
+        {"op": "set_pose", "actor": "同伴3", "facing": "east"},
+        {"op": "wait", "ticks": 32},
+        {"op": "reaction", "actors": ["同伴2"], "effect": "cycle"},
+        {"op": "dialogue", "dialogue": [{"speaker": "张飞", "text": "张飞：可恶！老子杀了你！！"}]},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴2", "at": [6, 6], "facing": "east"}
+          ]
+        },
+        {"op": "dialogue", "dialogue": [{"speaker": "刘备", "text": "刘备：三弟！！"}]},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [6, 7], "facing": "east"}
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "刘备", "text": "刘备：丞相，讨伐袁术一事已了，没有再待在徐州的理由了。\n冒犯丞相之处，还请见谅，就此告辞。"},
+            {"speaker": "曹操", "text": "曹操：玄德呀！我曾经说过，你是个英雄吧！\n但是，你可知道，世上只容许一个英雄的存在。"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴3", "at": [7, 7], "facing": "west"}
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "关羽", "text": "关羽：大哥，您和三弟快走，这里有我！"},
+            {"speaker": "曹操", "text": "曹操：拿下！"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "场景人物2", "at": [96, 192], "facing": "east"},
+            {"actor": "场景人物3", "at": [96, 224], "facing": "east"}
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "关羽", "text": "关羽：快呀，大哥，您快走～"},
+            {"speaker": "刘备", "text": "刘备：···二弟！"},
+            {"speaker": "张飞", "text": "张飞：不要，二哥，俺和你一起把曹操杀了！"},
+            {"speaker": "关羽", "text": "关羽：快走！！"}
+          ]
+        },
+        {"op": "set_pose", "actor": "同伴3", "facing": "east"},
+        {"op": "dialogue", "dialogue": [{"speaker": "刘备", "text": "刘备：···"}]},
+        {"op": "pixel_walk_animation", "disabled_roles": ["场景人物2", "场景人物3"]},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [4, 7], "facing": "west"},
+            {"actor": "同伴2", "at": [4, 6], "facing": "west"}
+          ]
+        },
+        {"op": "flash"},
+        {
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "场景人物2", "at": [64, 192], "facing": "east"}
+          ]
+        },
+        {"op": "flash"},
+        {
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "场景人物3", "at": [64, 224], "facing": "east"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [3, 7], "facing": "west"},
+            {"actor": "同伴2", "at": [3, 6], "facing": "west"}
+          ]
+        },
+        {"op": "flash"},
+        {
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "场景人物2", "at": [32, 192], "facing": "east"}
+          ]
+        },
+        {"op": "flash"},
+        {
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "场景人物3", "at": [32, 224], "facing": "east"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [2, 7], "facing": "west"},
+            {"actor": "同伴2", "at": [2, 6], "facing": "west"}
+          ]
+        },
+        {"op": "flash"},
+        {
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "场景人物2", "at": [-4, 192], "facing": "east"}
+          ]
+        },
+        {"op": "flash"},
+        {
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "场景人物3", "at": [-4, 224], "facing": "east"}
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [0, 7], "facing": "west"},
+            {"actor": "同伴2", "at": [0, 6], "facing": "west"}
+          ]
+        },
+        {"op": "pixel_walk_animation", "disabled_roles": []},
+        {
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴5", "at": [256, 192], "facing": "west"},
+            {"actor": "同伴6", "at": [256, 256], "facing": "west"},
+            {"actor": "同伴7", "at": [224, 272], "facing": "north"},
+            {"actor": "客人", "at": [160, 256], "facing": "east"},
+            {"actor": "场景人物1", "at": [128, 224], "facing": "east"}
+          ]
+        },
+        {"op": "fade_settings", "interval": 8, "scope": "all"},
+        {"op": "fade_out"},
+        {"op": "restore_party"},
+        {
+          "op": "assemble_formation",
+          "members": ["刘备", "张飞", null, null, null, null, null, null],
+          "retain": []
+        },
+        {"op": "prepare_scene", "map": "大地图/徐州"},
+        {"op": "commit_scene"},
+        {"op": "request_map_music"},
+        {"op": "fade_in"},
+        {"op": "fade_settings", "interval": 2, "scope": "all"},
+        {"op": "set_progress", "flag": "徐州曹操会见后开启离城拦阻"},
+        {"op": "end"}
+      ]
+    }
+  }
+}

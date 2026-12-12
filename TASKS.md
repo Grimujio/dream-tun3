@@ -36,6 +36,13 @@
 - 对平衡差异和设计限制先固定当前行为，记录证据、扩展代价和是否需要改变。`DES` 以回归样例和逐项设计结论验收。需要改平衡或迁移存档时，单独明确范围及验收条件。不要凭数值形似旧硬件上限批量改动玩法。
 - 通用检查执行 `python tools/check_format.py --base HEAD`、`python tools/check_md_remnants.py`、`python tools/check_rule_dependencies.py`。涉及资源时增加 `python tools/resource_build.py validate`。实现变更执行 `cmake --build --preset windows-mingw`、`ctest --preset windows-mingw --output-on-failure` 及对应专项测试，更新候选后运行 `tunshi_windows_checks.exe launch`。
 
+## 姜维战斗图
+
+### - [ ] `RES-JW-01` 姜维施法行走第二帧的腿甲随抬腿前移
+
+- **白名单**　`editable_assets/characters/art/jiangwei/battle/{frames/cast_walk_b.png,frames/retreat_b.png,manifest.json}`、`tests/fixtures/render/baseline.json`（仅资源标识及关联状态）、`build/release-check/candidate/{content/characters/jiangwei/battle.rgba,content/build-manifest.json,package-manifest.json}`、任务与状态文档。
+- **验收**　腿甲随右腿迈出，保留上身与蓝靴，退回逐像素镜像。核对节拍、资源包、渲染及隔离启动。
+
 ## 讨董篇战斗图
 
 ### - [x] [DONE] `RES-TD-03` 按人物高度对比原配色与减色预览
@@ -81,28 +88,19 @@
 
 ## 剧情编辑源审计发现
 
-### - [ ] `STORY-04` 校正江夏城与襄阳水寨的编辑名称
+- [x] [DONE] STORY-04 纠正江夏城李傕和襄阳水寨黄忠的地名与引用，保留坐标、战斗、宝箱和进度身份。
+- [x] [DONE] STORY-05 以命名事件、顺序动作、嵌套分支、共用动作和内联对白重整剧情，迁移前后 8,129 节点、374 组对白、NPC、地图与建筑入口的编译结果按名称一一对应。
+- [x] [DONE] STORY-06 620 个入口按来路命名，地图主体不变。1,665 帧像素相同，唯一变化的状态摘要为资源包标识。
 
-- **范围**　用户已确认坐标、进图和剧情流程正确。李傕所处江夏城在编辑源写成「荆州大殿」，黄忠所处襄阳水寨写成「江夏水寨」。只修名字和相应引用。逐条核对外围山道、建筑和章节范围，不全局替换「荆州」或「江夏」。
-- **证据**　`jingzhou-xinye.json` 中刘备明确说前往江夏营救刘表、刘琦。地图 3584 的 (27,22) 触发李傕事件，切到 3585、视觉 775、遭遇 24。襄阳主街北口通往 5376–5379 的四张水寨图，5378 北缘触发黄忠剧情，切到 5379、视觉 5381、遭遇 37。NPC 台词「襄阳水师」与黄忠线一致。
-- **处理**　从地图声明生成改名前后对照，按字段更新章节、入口、触发、人物、遭遇、布景和宝箱的地图引用。区分可读名称和持久键，保留宝箱 ID 和进度身份。检查章节文件名是否继续误导。真实江夏城的对白不能替换成襄阳水寨。
-- **验收**　按改名映射比较编译图，地图、视觉、坐标、碰撞、编队、胜负分支、音乐、等待和对白不漂移。实跑江夏救人、襄阳进出水寨、黄忠加入和宝箱存读。
-- **白名单**　`editable_assets/{scenes,story,buildings,encounters,documents}/` 内相应声明与引用，`tests/*story*`、`tests/event_domain_tests.cpp`、`tests/mainline*tests.py`、`tests/fixtures/render/baseline.json`。
+### - [ ] `STORY-07` 剧情可视化编辑与检查
 
-### - [ ] `STORY-05` 顺序步骤省略名称，给分支和对白使用有意义的名字
+- **范围**　仅开发工具。使用同一份章节源和编译器，按章节和事件浏览、检索、查看分支与编辑动作和对白。单文件更新前检查引用、冲突与版本，失败不修改正式文件。只监听本机，不引入第三方前端服务。
+- **白名单**　`tools/story_editor.py`、`tools/story_editor/{index.html,editor.js,editor.css}`、`tests/story_editor_tool_tests.py`、`README.md`。临时验收使用 `build/tmp/story-rework/` 的隔离资源，检查检索、分支、错误提示、保存冲突和真实脚本回读。
 
-- **证据**　27 个章节文件中，8,129 步有 8,014 步使用「步骤＋数字」，1,216 个事件有 1,189 个全部使用此类标签。讨董篇为 565/654，徐州车胄为 142/142。374 个对白键有 306 个是「对白＋数字」。298 个事件名含「·其」，40 个战斗别名中有 6 个带序号后缀。
-- **结构**　`tools/event_symbols.py` 强制每步声明 name，事件入口直接取首步键。让顺序操作以数组顺序表达，普通入口只引用事件。只有显式跳转、跨事件续接、分支汇合点需要可读标签。编译器内部生成的地址不得写回编辑源或作为外部稳定引用。保留运行时执行预算。
-- **迁移**　先建反向索引。地图触发 1,607 处、地图进度 89 处编号引用都指向首步。NPC 会话中 81 处编号引用有一处指向讨董驿馆的步骤010，必须保留拒绝住宿分支。逐一解析 yes、no、targets、victory、defeat、next 等跳转。把「徐州-主街·曹操剧情·其三」按实际车胄事件命名，按关隘、汉中和最终城关区分三场张辽战。对白优先在使用事件内就近编辑，共用对白用语义键。禁止机械替换为「淡出一」「移动二」。
-- **验收**　在顺序段插入一步无需全章重编号。重复或悬空标签精确报错。比较全部入口可达性和各分支操作序列，重放驿馆两个出口、车胄战、李傕战与黄忠单挑。给编译检查加入新增占位名称反例，区分实际地理序号和空泛流水号。
-- **白名单**　`tools/{event_symbols,event_operations,mainline_graph,story_chapters,mainline_text,map_triggers,map_progress,npc_conversations}.py`、`editable_assets/story/`、`tests/*story*`、`tests/*mainline*`、`tests/event_domain_tests.cpp`、`tests/fixtures/render/baseline.json`。
+### - [ ] `STORY-08` 彻底移除地区编号剧情入口
 
-### - [ ] `STORY-06` 按来路命名地图入口，区分地图主体与落点
-
-- **证据**　733 个场景名里有 620 个「场景＋数字」，涉及 260 张地图。其中 122 张有多个入口，同图共享主体但各入口落点不同。43 个「区域00–42」各有唯一父名，共用区 112 则同时包含北平城与讨董场景。
-- **处理**　按来源、目的地和用途命名，例如「襄阳主街／客栈回街」「襄阳主街／水寨回城」。同类来源再区分具体建筑。区域按已校正的地名标注，共用区单独核对。保留水寨段序、房号等有意义的编号。
-- **验收**　逐入口比较地图 ID、主体、落点、朝向和往返路径，不合并落点。核查襄阳主街六个入口与共用区路由。
-- **白名单**　`editable_assets/{scenes,story}/` 内地图目录、区域声明和关联引用，`tests/*scene*`、`tests/*mainline*`。
+- 开场直接引用事件，移除 6,369 条旧地区编号映射、无用反查及数字对白跳转。保留 NPC 地区分派和地图所属区域，联动更新编译契约、运行、观测和测试。按新游戏、地图、建筑、进度、战斗和 NPC 等真实入口报告未接入事件。
+- 文件范围为剧情源 world、事件编译和校验、StoryCatalog、剧情与地图触发、路线观察及对应测试，具体文件见状态文档。验收需核对开场、驿馆、三种地图触发、五周目路线、全量行为/像素和候选包。
 
 ## 资源核验步骤
 

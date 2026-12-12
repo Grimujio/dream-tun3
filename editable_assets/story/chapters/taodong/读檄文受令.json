@@ -1,0 +1,59 @@
+{
+  "events": {
+    "讨董·读檄文受令": {
+      "steps": [
+        {"op": "dialogue", "dialogue": "讨董对白·读讨董檄文"},
+        {
+          "op": "set_npc_visibility",
+          "map": "楼桑村/主街",
+          "visible": ["npc_0100_128_320", "npc_0100_192_32", "npc_0100_448_512", "npc_0100_608_64", "西口老者"]
+        },
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "同伴7",
+              "reference": {"npc": "姜维立绘"},
+              "at": [352, 64],
+              "facing": "south",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴7", "at": [11, 3], "facing": "west"}
+          ]
+        },
+        {"op": "set_pose", "actor": "领队", "facing": "east"},
+        {"op": "dialogue", "dialogue": "讨董对白·传令兵授令"},
+        {"op": "set_progress", "flag": "讨董进程·受邀"},
+        {"op": "set_progress", "flag": "讨董进程·公孙手令"},
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "同伴7", "at": [11, 10], "facing": "south"}
+          ]
+        },
+        {"op": "remove_actor", "actor": "同伴7"},
+        {"op": "end"}
+      ]
+    }
+  },
+  "dialogues": {
+    "讨董对白·读讨董檄文": [
+      {"text": "告示牌上张贴着讨董檄文：『董卓废帝乱政，祸乱朝纲！关东诸侯共聚[[ink]]酸枣[[ink]]，望天下义士同赴国难！』"}
+    ],
+    "讨董对白·传令兵授令": [
+      {"text": "传令兵：刘大人！小人奉[[ink]]幽州[[ink]]公孙瓒将军之命在此恭候多时！"},
+      {"text": "传令兵：公孙将军响应关东讨董，特命小人送来手令一封。请刘大人凭此手令北过[[ink]]燕山关[[ink]]，速赴[[ink]]幽州城[[ink]]公孙府议事！"},
+      {"text": "刘备：公孙兄既有手令相召，我兄弟义不容辞！多谢相告，我等这就北过[[ink]]燕山关[[ink]]前往[[ink]]幽州城[[ink]]！"}
+    ]
+  }
+}

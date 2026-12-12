@@ -4,9 +4,32 @@ from editable_assets import validate_scene_extent
 from story_schema import fields, number
 
 
-def compile_map_triggers(files, events, progress, declarations,
-                         declaration_path="story/map_triggers.json", catalog=None):
-    nodes = events["nodes"]
+def event_tiles(project, linker):
+    """Group event-owned tile declarations for the existing map collision checks."""
+    result = {'schema': 2, 'maps': {}, 'scenes': {}}
+    for namespace in project.namespaces.values():
+        package = namespace['package']
+        for event, definition in namespace['events'].items():
+            if 'tiles' not in definition:
+                continue
+            path = project.location(package, 'events', event)
+            try:
+                rows = definition['tiles']
+                if not isinstance(rows, list) or not rows:
+                    raise ValueError('expected non-empty tile list')
+                entry = linker.target(package, '', {'event': event})
+                for row in rows:
+                    kind = 'map' if 'map' in row else 'scene'
+                    fields(row, (kind, 'on', 'at'))
+                    target = result[kind + 's'].setdefault(row[kind], [])
+                    target.append({'on': row['on'], 'at': row['at'], 'target': entry})
+            except (KeyError, ValueError, TypeError) as error:
+                raise ValueError(f'{path}/{event}/tiles: {error}') from error
+    return result
+
+
+def place_tiles(files, declarations, catalog, declaration_path="event tiles"):
+    """Check geometry and collisions across every chapter, even in a single-chapter build."""
     dimensions = {}
     for name in files:
         prefix = "assets/scenes/"
@@ -17,11 +40,6 @@ def compile_map_triggers(files, events, progress, declarations,
         scene = files[name]
         dimensions[key] = validate_scene_extent(scene.width, scene.height, name)
 
-    def linked(target, location):
-        if not isinstance(target, str) or target not in nodes or nodes[target]["op"] in ("invalid", "unsupported"):
-            raise ValueError(f"{location}: unknown or unavailable event target {target!r}")
-        return target
-
     if declarations is None:
         raise ValueError(f"{declaration_path}: map trigger declarations are required")
     fields(declarations, ("schema", "scenes"), ("maps",))
@@ -31,13 +49,12 @@ def compile_map_triggers(files, events, progress, declarations,
         raise ValueError(f"{declaration_path}: a map catalog is required")
 
     scenes = {key: {} for key in sorted(dimensions)}
-    authored = {key: set() for key in dimensions}
 
     def apply(key, rows, location):
         if key not in dimensions or not isinstance(rows, list):
             raise ValueError(f"{location}: unknown scene or invalid trigger list")
         width, height = dimensions[key]
-        cells = authored[key]
+        cells = scenes[key]
         for index, row in enumerate(rows):
             item = f"{location}/{index}"
             try:
@@ -49,12 +66,12 @@ def compile_map_triggers(files, events, progress, declarations,
                 if row["on"] not in ("step", "bump", "interact"):
                     raise ValueError("unknown trigger operation")
                 cell = y * width + x
-                if cell in cells:
-                    raise ValueError(f"duplicate trigger at {x},{y}")
-                cells.add(cell)
+                if str(cell) in cells:
+                    previous = cells[str(cell)]['target']
+                    raise ValueError(f"duplicate trigger at {x},{y}: {previous} and {row['target']}")
             except ValueError as error:
                 raise ValueError(f"{item}: {error}") from error
-            scenes[key][str(cell)] = {"on": row["on"], "target": linked(row["target"], item)}
+            scenes[key][str(cell)] = {"on": row["on"], "target": row["target"]}
 
     for key, rows in declarations["scenes"].items():
         location = f"{declaration_path}/scenes/{key}"
@@ -76,11 +93,25 @@ def compile_map_triggers(files, events, progress, declarations,
         for key in keys:
             apply(key, rows, f"{location}/{key}")
 
+    return scenes
+
+
+def compile_map_triggers(files, events, progress, declarations, catalog):
+    nodes = events['nodes']
+    scenes = place_tiles(files, declarations, catalog)
+
+    def check(target, location):
+        if not isinstance(target, str) or target not in nodes or nodes[target]["op"] in ("invalid", "unsupported"):
+            raise ValueError(f"{location}: unknown or unavailable event target {target!r}")
+
+    for scene, cells in scenes.items():
+        for cell, tile in cells.items():
+            check(tile['target'], f'event tiles/{scene}/{cell}')
     for map_key, rules in progress["maps"].items():
         for index, row in enumerate(rules):
             trigger = row.get("trigger")
             if trigger is not None:
-                trigger["target"] = linked(
+                check(
                     trigger["target"],
                     f"map_progress.json/maps/{map_key}/{index}",
                 )

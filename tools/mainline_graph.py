@@ -2,9 +2,9 @@
 import copy
 from story_schema import FACINGS,fields,name,number,pixel_coordinate,grid_coordinate,placement,facing_pose
 from event_symbols import EventSymbols
-from mainline_text import compile_dialogue
+from mainline_text import compile_profiles
 from scene_actions import actor_placement, actor_pose
-from event_operations import EventOperations,shared_operation,event_edges,compile_condition,declared_party_capacity,REACTION_EFFECTS
+from event_operations import EventOperations,building_part,shared_operation,event_edges,compile_condition,declared_party_capacity,REACTION_EFFECTS
 
 from event_contract import COMPILED_STORY_SCHEMA,OPERATIONS,operand_fields,validate_event_node
 
@@ -33,9 +33,9 @@ def validate_operands(node,location):
             if not isinstance(targets,dict) or set(targets)!=set(FACINGS):raise ValueError('Invalid facing branch table')
         if op=='branch_flag_count':
             targets=node['targets']
-            if not isinstance(targets,dict) or not 1<=len(targets)<=256:raise ValueError('Invalid counted branch table')
-            for case in targets:
-                if not isinstance(case,str) or str(number(int(case),255))!=case:raise ValueError('Invalid counted branch case: '+str(case))
+            expected = {str(count) for count in range(len(node['flags']) + 1)}
+            if not isinstance(targets, dict) or set(targets) != expected:
+                raise ValueError('Counted branch must cover every flag count from 0 to ' + str(len(node['flags'])))
         if 'actor' in node:name(node['actor'])
         if node['op']=='set_pose':number(node['pose'],16)
         if node['op']=='stage_roles':
@@ -83,15 +83,22 @@ def validate_operands(node,location):
 
 def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogues=None,selection=None,
                   buildings=None,catalog=None,progress_flags=None,source_root=None):
-    fields(source,('package','characters','npcs','actors','dialogues','events','entries','start','world'),('conversations','state','items','conditions','scene_actors','triggers','battles','rewards','regions','npc_placements','resources','symbols'))
-    symbols=EventSymbols(source['package'],source['events']);roles=set(source['actors'])
+    fields(source,('package','characters','npcs','actors','dialogues','events','entries','start','world'),('blocks','building_parts','conversations','state','items','conditions','scene_actors','triggers','battles','rewards','regions','npc_placements','resources','symbols'))
+    symbols = (linker.packages[source['package']] if linker else
+               EventSymbols(source['package'], source['events'], source.get('blocks')))
+    roles=set(source['actors'])
     if len(roles)!=len(source['actors']):raise ValueError('Duplicate scene role')
     character_ids=source['characters']
     if npc_scenes is None or npc_dialogues is None or progress_flags is None:
         raise ValueError('Scene, dialogue and progress flag declarations are required')
     if catalog is None:raise ValueError('A map catalog is required')
+    if buildings is not None:
+        available_parts = {(instance['id'], part['name'])
+                           for instance in buildings['instances'] for part in instance['parts']}
+        for alias, binding in source.get('building_parts', {}).items():
+            if (binding['building'], binding['part']) not in available_parts:
+                raise ValueError(f"Unknown building part {alias}: {binding['building']}.{binding['part']}")
     npc_groups=npc_dialogues['groups']
-    progress_flags=set(progress_flags)
     map_regions={str(map_id): region for map_id, region in sorted(catalog.map_regions().items())}
     def actor_reference(reference):
         if not isinstance(reference,dict) or len(reference)!=1:raise ValueError('Invalid typed mainline actor reference')
@@ -121,31 +128,18 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
                  dialogues={},roles=list(source['actors']),map_regions=map_regions)
     resolve=lambda event,value:linker.target(source['package'],event,value) if linker else symbols.target(event,value)
     glyph_bank=glyph_bank if glyph_bank is not None else {}
-    selected = source['events']
-    if selection is not None:
-        names, aliases = selection
-        selected = {event: source['events'][event] for event in source['events'] if event in names}
-        aliases = aliases | {row.get('dialogue') for definition in selected.values() for row in definition['steps']}
-    profiles={}
-    for alias, definition in source['dialogues'].items():
-        if selection is not None and alias not in aliases:
-            continue
-        name(alias)
-        key = source['package']+'/dialogues/'+alias
-        profiles[alias] = compile_dialogue(definition, source, glyph_bank, key, progress_flags=progress_flags)
-        graph['dialogues'][key] = profiles[alias]
+    selected, profiles = compile_profiles(source, symbols, selection, graph, glyph_bank, progress_flags)
     operations=EventOperations(source,profiles,declared_party_capacity(source),progress_flags=progress_flags,
                                catalog=catalog,source_root=source_root)
     for query in source.get('conditions',{}):compile_condition(source,source['package'],query,progress_flags=progress_flags)
-    for event,definition in selected.items():
-        rows=definition['steps']
+    for event, rows in selected.items():
         for index,row in enumerate(rows):
             if row['op'] in ('initialize_actors','grid_paths','pixel_paths','set_party','message','recruit'):
                 raise ValueError('Declare named actors, paths and dialogues instead of runtime operands')
             key=symbols.key(event,row['name'])
             try:
                 if shared_operation(row):
-                    next_value=row.get('next',rows[index+1]['name'] if index+1<len(rows) else '$end')
+                    next_value=symbols.successor(rows, index)
                     node=operations.compile(event,row,key,resolve(event,next_value),resolve,graph['nodes'],True)
                     graph['nodes'][key]=node
                     continue
@@ -163,7 +157,7 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
                     if not isinstance(flags,list) or not flags or len(flags)>255 or any(not isinstance(flag,str) or flag not in progress_flags for flag in flags) or len(set(flags))!=len(flags):
                         raise ValueError('Unknown or duplicate counted progress flag')
                     from event_resources import resource_argument
-                    node.update(flags=flags,sound=resource_argument(source,'sounds',body.pop('sound')))
+                    node.update(flags=[progress_flags[flag] for flag in flags],sound=resource_argument(source,'sounds',body.pop('sound')))
                 elif op=='set_pose':
                     pose=facing_pose(body)
                     for field in ('facing','frame','pose'):body.pop(field,None)
@@ -194,7 +188,7 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
                 elif op in ('set_progress','clear_progress','toggle_progress'):
                     flag=body.pop('flag')
                     if flag not in progress_flags:raise ValueError('Unknown progress flag: '+str(flag))
-                    node['flag']=flag
+                    node['flag']=progress_flags[flag]
                 elif op=='grid_walk_animation':
                     frozen=body.pop('frozen')
                     if type(frozen) is not bool:raise ValueError('Invalid grid walk animation policy')
@@ -210,13 +204,13 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
                         raise ValueError('Unknown hidden party role')
                     node['hidden_roles']=hidden
                 elif op=='building_command':
-                    b_id=name(body.pop('building'));p_name=name(body.pop('part'));act=body.pop('action');aw=body.pop('await')
+                    if 'building' in body:
+                        raise ValueError('Use a named building part from story/bindings.json')
+                    binding = building_part(source, body.pop('part'))
+                    b_id, p_name = binding['building'], binding['part']
+                    act, aw = body.pop('action'), body.pop('await')
                     if act not in ('open','close','set_open','set_closed','toggle'):raise ValueError('Unknown building action: '+str(act))
                     if type(aw) is not bool:raise ValueError('Invalid building_command await')
-                    if buildings is not None:
-                        inst_map={inst['id']:{p['name'] for p in inst['parts']} for inst in buildings['instances']}
-                        if b_id not in inst_map or p_name not in inst_map[b_id]:
-                            raise ValueError(f'Unknown building part {b_id}.{p_name}')
                     node.update(building=b_id,part=p_name,action=act,await_flag=aw)
                     node['await']=node.pop('await_flag')
                 elif op=='move':
@@ -303,7 +297,7 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
                 if unexpected:raise ValueError('Unknown mainline operation fields: '+key+' / '+str(unexpected))
                 node.update(body)
                 if op not in ('end','invalid','unsupported','branch_facing','branch_flag_count','branch_choice'):
-                    next_value=row.get('next',rows[index+1]['name'] if index+1<len(rows) else '$end')
+                    next_value=symbols.successor(rows, index)
                     node['next']=resolve(event,next_value)
                 elif 'next' in row:node['next']=resolve(event,row['next'])
                 if 'targets' in row:node['targets']={case:resolve(event,target) for case,target in row['targets'].items()}

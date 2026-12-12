@@ -1,0 +1,37 @@
+{
+  "events": {
+    "讨董·进入公孙府": {
+      "steps": [
+        {"op": "condition", "when": "讨董·战后", "yes": "战后入府", "no": "检查公孙府邀请"},
+        {"name": "检查公孙府邀请", "op": "condition", "when": "讨董·黄巾已平且受邀", "yes": "应邀入府", "no": "检查黄巾战果"},
+        {"name": "检查黄巾战果", "op": "condition", "when": "讨董·黄巾已平", "yes": "等待传召", "no": "尚未受邀"},
+        {"name": "战后入府", "op": "fade_out"},
+        {"op": "prepare_scene", "map": "北平·公孙府"},
+        {"op": "commit_scene"},
+        {"op": "set_npc_visibility", "map": "北平城/公孙府", "visible": ["公孙府守卫", "公孙府从事", "传令兵", "留守校尉"]},
+        {"op": "request_map_music"},
+        {"op": "fade_in"},
+        {"op": "end"},
+        {"name": "应邀入府", "op": "fade_out"},
+        {"op": "prepare_scene", "map": "北平·公孙府"},
+        {"op": "commit_scene"},
+        {"op": "set_npc_visibility", "map": "北平城/公孙府", "visible": ["公孙瓒", "公孙府守卫", "公孙府从事", "传令兵"]},
+        {"op": "request_map_music"},
+        {"op": "fade_in"},
+        {"op": "end"},
+        {"name": "等待传召", "op": "dialogue", "dialogue": "讨董对白·府门待传召"},
+        {"op": "end"},
+        {"name": "尚未受邀", "op": "dialogue", "dialogue": "讨董对白·府门未传召"},
+        {"op": "end"}
+      ]
+    }
+  },
+  "dialogues": {
+    "讨董对白·府门待传召": [
+      {"text": "府门卫兵：公孙大人已遣信使南下相请，若尚未得信，请先往楼桑村寻幽州信使。"}
+    ],
+    "讨董对白·府门未传召": [
+      {"text": "府门卫兵：将军正在议事，无公孙大人传召，闲杂人等不得入府！"}
+    ]
+  }
+}
