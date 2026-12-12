@@ -1,7 +1,7 @@
 # 当前状态
 
-- **状态**：`[IN_PROGRESS]` `FIX-15` 修正多周目存档修复器的补齐队员人数。
-- **范围**：按实际编队统计补齐人数，覆盖已有永久记录的离队武将、缺档补员、重复修复和一周目。保留现有队伍修复逻辑和存档格式。
-- **白名单**：`src/app/save_repair_core.cpp`、`src/app/save_repair.cpp`、`tests/save_repair_tests.cpp`、`TASKS.md`、`PROJECT_STATUS.md`。产物限 `build/`，保留候选包存档。
-- **验收**：`python tools/check_format.py --base HEAD`、`python tools/check_md_remnants.py`、`cmake --build --preset windows-mingw --target tunshi_save_repair save_repair_tests party_roster_tests event_domain_tests`、`ctest --preset windows-mingw --output-on-failure -R "save_repair|party_roster|event_domain"`，更新并校验候选包修复器，隔离启动验证。
+- **状态**：`[DONE]` `FIX-15` 存档修复器归队人数显示修复，代码与回归测试提交 `0ab213a9`。
+- **结果**：二至五周目按修复前后实际编队统计补齐人数，已有档案的离队武将回到出战位或替补位均计入。弹窗标明补齐人数与 HP / MP 恢复人数。保留原修复规则、存档格式和一周目编队。
+- **验证**：新增用例在旧逻辑下复现误报。MinGW Release 构建、依赖与残留检查、clang-format 20 增量检查通过。CTest 的 `save_repair`、`party_roster`、`event_domain` 三组全通过。隔离样档经候选修复器处理并重新加载，弹窗文本与命令行输出核对结果一致，一周目 0 人、二周目 6 人、五周目 2 人、重复修复 0 人。
+- **候选包**：`build/release-check/candidate/` 已更新修复器、包清单及 MinGW 运行库许可。清单内 1,094 个文件校验通过，隐藏窗口启动和消息循环检查通过，附加文件 `slot1.json` 校验值不变。
 - **本机环境**：复用本机 w64devkit、`.tools/ngxp/` 下的 clang-format 20 和 `.tools/ngxp-ninja/bin/` 下的 Ninja。构建路径含中文，重新配置后需检查构建目录内的 RC 图标路径和 CTest 开局路线参数。

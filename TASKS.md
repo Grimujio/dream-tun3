@@ -70,7 +70,8 @@
   - `python tools/check_md_remnants.py`
   - `python tools/check_format.py --base HEAD`
 
-### - [ ] `FIX-15` 修复器按实际归队人数显示补齐结果
+### - [x] `FIX-15` 修复器按实际归队人数显示补齐结果
+- **完成摘要**：`[DONE]` `0ab213a9` 按修复前后的编队统计新增成员，包含已有档案的离队武将。三组 CTest 通过。样档的弹窗与命令行均报告一周目 0 人、二周目 6 人、五周目 2 人、重复修复 0 人。候选包已更新，原槽 1 校验值不变。
 - **目标**：二至五周目按编队成员统计补齐人数，已保留武将记录的离队成员也计入。重复修复完整编队时显示 0，一周目队伍不变。
 - **改动白名单**：`src/app/save_repair_core.cpp`、`src/app/save_repair.cpp`、`tests/save_repair_tests.cpp`、`TASKS.md`、`PROJECT_STATUS.md`。构建及验收产物限 `build/`，保留候选包存档。
 - **验收**：`python tools/check_format.py --base HEAD`、`python tools/check_md_remnants.py`、MinGW 编译修复器及相关测试，CTest 运行 `save_repair|party_roster|event_domain`，校验候选包与隔离启动。
