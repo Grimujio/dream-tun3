@@ -225,7 +225,7 @@ def compile_economy(source, files):
     inventory['schema'] = 6
 
     def amount(row, location):
-        if set(row) != {'item', 'quantity'}:
+        if not isinstance(row, dict) or set(row) != {'item', 'quantity'}:
             raise ValueError(location + ': expected item and quantity')
         item = integer(row['item'], 1, 65535, location)
         if item not in items_by_id:
@@ -237,9 +237,9 @@ def compile_economy(source, files):
     if not isinstance(data['recipes'], list) or len(data['recipes']) > 4096:
         raise ValueError('Invalid recipe list')
     ids = set()
-    pairs = set()
+    pairs = {}
     for recipe in data['recipes']:
-        if set(recipe) != {'id', 'product', 'materials', 'gold'}:
+        if not isinstance(recipe, dict) or set(recipe) != {'id', 'product', 'materials', 'gold'}:
             raise ValueError('Invalid recipe fields')
         identity = recipe['id']
         if not isinstance(identity, str) or not identity or len(identity) > 128 or identity in ids:
@@ -248,15 +248,16 @@ def compile_economy(source, files):
         amount(recipe['product'], identity + '/product')
         integer(recipe['gold'], 0, 0xFFFF_FFFF_FFFF_FFFF, identity + '/gold')
         if not isinstance(recipe['materials'], list) or len(recipe['materials']) != 2:
-            raise ValueError(identity + ': V4 requires exactly two materials')
-        for row in recipe['materials']:
-            amount(row, identity + '/materials')
+            raise ValueError(identity + '/materials: expected exactly two material entries')
+        for index, row in enumerate(recipe['materials']):
+            location = f'{identity}/materials/{index}'
+            amount(row, location)
             if row['quantity'] != 1:
-                raise ValueError(identity + ': V4 material quantity must be one')
+                raise ValueError(location + '/quantity: each material entry must consume one item')
         pair = tuple(sorted(row['item'] for row in recipe['materials']))
         if pair in pairs:
-            raise ValueError(identity + ': duplicate unordered material pair')
-        pairs.add(pair)
+            raise ValueError(f'{identity}/materials: duplicate unordered material pair {pair} from {pairs[pair]}')
+        pairs[pair] = identity
         mount = inherited_mounts.get(recipe['product']['item'])
         if mount:
             if mount not in pair:

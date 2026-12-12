@@ -55,6 +55,35 @@ class DocumentGroupsCache(ResourceCache):
 
 
 class ResourceCacheTests(unittest.TestCase):
+    def test_battle_documents_do_not_recompile_music(self):
+        # Exercise the real group cache without decoding all the official tracks.
+        calls = []
+        class ScoreCache(DocumentGroupsCache):
+            def convert(self, category, roots, read):
+                if category != 'scores':
+                    return []
+                def compile_scores():
+                    calls.append(category)
+                    return [('test-score', b'score')]
+                return ResourceCache.convert(self, category, roots, compile_scores)
+
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / 'source'
+            audio = source / 'documents/json/assets/audio/pcm-parameters.json'
+            art = source / 'documents/json/battle_art.json'
+            audio.parent.mkdir(parents=True)
+            def build():
+                builder.source_data(source, ScoreCache(source, Path(folder) / 'cache'))
+            audio.write_bytes(b'{}')
+            art.write_bytes(b'{}')
+            build()
+            art.write_bytes(b'{}\n')
+            build()
+            self.assertEqual(calls, ['scores'])
+            audio.write_bytes(b'{}\n')
+            build()
+            self.assertEqual(calls, ['scores', 'scores'])
+
     def test_documents_invalidate_on_map_and_region_changes(self):
         editable = builder.ROOT / 'editable_assets'
         work = builder.ROOT / 'build/tmp'

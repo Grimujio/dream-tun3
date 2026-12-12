@@ -270,6 +270,111 @@ void baseAccessoryDefinitions(const tt::CombatRules& rules){
     check(!rules.equipmentEffect(character,tt::EquipmentPassive::Physical)&&!rules.equipmentHalfResistance(character,1),
           "Effectless base accessory gained a passive");
 }
+
+void weaponClassesAndElementMatchups(const tt::Content& content, const tt::CombatRules& rules) {
+    const tt::Inventory stock(content);
+    std::set<std::string> weaponTypes;
+    for(const auto& entry : stock.items())
+        if(const auto* type = entry.second.weaponTypeName()) weaponTypes.insert(type);
+    check(weaponTypes == std::set<std::string>{ "blade", "bow", "spear", "sword" },
+          "Published weapons do not use exactly the four supported types");
+
+    constexpr std::array<unsigned, 5> skills{ 54, 42, 36, 48, 30 };
+    constexpr std::array<unsigned, 5> accessories{ 343, 345, 344, 350, 338 };
+    constexpr std::array<std::array<uint64_t, 5>, 5> damage{ {
+        { 70, 130, 100, 100, 130 },
+        { 130, 70, 100, 100, 100 },
+        { 100, 100, 70, 130, 130 },
+        { 100, 100, 130, 70, 130 },
+        { 130, 100, 130, 130, 70 },
+    } };
+    tt::CombatUnit player, enemy;
+    player.active = player.ally = enemy.active = true;
+    player.hp = 100;
+    enemy.enemyId = 1;
+    for(size_t attack = 0; attack < skills.size(); ++attack) {
+        const auto skill = skills[attack];
+        check(rules.skill(skill).element == attack + 1, "A published skill decoded to the wrong element");
+        for(size_t defend = 0; defend < skills.size(); ++defend) {
+            enemy.type = uint8_t(defend + 1);
+            check(rules.spellAmounts(skill, player, nullptr, { enemy }, {}, true, 100, 100).perTarget.at(0) ==
+                      damage[attack][defend],
+                  "An authored pair in the five-element damage matrix changed");
+            auto wearer = rules.createCharacter(1);
+            wearer.equipment = {};
+            wearer.equipment[tt::equipmentSlotIndex(tt::EquipmentSlot::Accessory1)] = accessories[defend];
+            check(rules.spellAmounts(skill, enemy, nullptr, { player }, { wearer }, true, 100, 100).perTarget.at(0) ==
+                      (attack == defend ? 50u : 100u),
+                  "An elemental accessory resisted the wrong spell or applied its half reduction twice");
+        }
+    }
+
+    auto varied = std::make_shared<tt::CombatCatalog>(rules.definitions());
+    varied->equipment.at(386).rate = 10;
+    const tt::CombatRules variedRules(varied);
+    const auto equipped = [&](bool reverse) {
+        auto character = variedRules.createCharacter(1);
+        character.equipment = {};
+        character.hp = character.maxHp = 1000;
+        tt::Inventory bag(content);
+        tt::test::installInventorySlots(bag, { { 0, { 369, 1 } }, { 1, { 386, 1 } }, { 2, { 397, 1 } } });
+        const auto equip = [&](tt::EquipmentSlot slot, unsigned entry) {
+            check(bag.changeEquipment(character, slot, bag.referenceAt(entry)),
+                  "Passive order fixture could not equip");
+        };
+        if(reverse) {
+            equip(tt::EquipmentSlot::Armor, 2);
+            equip(tt::EquipmentSlot::Helmet, 1);
+            equip(tt::EquipmentSlot::Shield, 0);
+        } else {
+            equip(tt::EquipmentSlot::Shield, 0);
+            equip(tt::EquipmentSlot::Helmet, 1);
+            equip(tt::EquipmentSlot::Armor, 2);
+        }
+        check(variedRules.equipmentEffect(character, tt::EquipmentPassive::Physical) == 10,
+              "The lower or combined same-category passive won");
+        return variedRules.equipmentDamage(character, character.hp, 1000, false);
+    };
+    check(equipped(false) == 873 && equipped(true) == 873,
+          "Equipment installation order changed independent passive composition");
+
+    const tt::ResourceBundle resources(content);
+    const auto fixture = [](const std::string& path, const tt::Json& value) {
+        return tt::Json{ { "schema", 2 }, { "resources", { { path, value } } } };
+    };
+    const auto reject = [](const auto& operation, const char* diagnostic) {
+        try {
+            operation();
+        } catch(const std::exception& error) {
+            check(std::string(error.what()).find(diagnostic) != std::string::npos, error.what());
+            return;
+        }
+        throw std::runtime_error("An out-of-contract equipment definition was accepted");
+    };
+    auto items = resources.json("items.json");
+    auto& itemRows = items.at("items");
+    const auto sword =
+        std::find_if(itemRows.begin(), itemRows.end(), [](const auto& row) { return row.at("id") == 49; });
+    check(sword != itemRows.end(), "Missing the authored sword fixture");
+    (*sword)["type"] = "axe";
+    const auto root =
+        tt::test::sourceFixtureBundle(content.root, "test-output/des07-equipment", fixture("items.json", items));
+    reject([&] { tt::Content(root).inventoryCatalog(); }, "Unknown item type");
+    (*sword)["type"] = "sword";
+    (*sword)["passive"] =
+        tt::Json::array({ { { "id", "all" }, { "percent", 3 } }, { { "id", "physical" }, { "percent", 5 } } });
+    tt::test::updateSourceFixtureResources(root, fixture("items.json", items));
+    reject([&] { tt::Content(root).combatCatalog(); }, "cannot use at() with array");
+    tt::test::updateSourceFixtureResources(root, fixture("items.json", resources.json("items.json")));
+    auto spells = resources.json("skills.json");
+    auto& spellRows = spells.at("skills");
+    const auto fire =
+        std::find_if(spellRows.begin(), spellRows.end(), [](const auto& row) { return row.at("id") == 30; });
+    check(fire != spellRows.end(), "Missing the authored elemental skill fixture");
+    (*fire)["element"] = "water";
+    tt::test::updateSourceFixtureResources(root, fixture("skills.json", spells));
+    reject([&] { tt::Content(root).combatCatalog(); }, "Unknown compiled combat definition: water");
+}
 }
 int main(int argc,char** argv){try{
     check(argc==2,"Expected current content");tt::Content content(tt::fs::u8path(argv[1]));tt::CombatRules rules(content.combatCatalog());
@@ -278,6 +383,7 @@ int main(int argc,char** argv){try{
     explicitEquipmentEligibility(content,rules);
     sharedEquipmentStats(content,rules);
     baseAccessoryDefinitions(rules);
+    weaponClassesAndElementMatchups(content, rules);
     auto character=rules.createCharacter(1);character.equipment={};character.maxHp=1000;character.hp=1000;
     character.equipment[1]=369;
     check(rules.equipmentDamage(character,character.hp,100,false)==95&&rules.equipmentDamage(character,character.hp,1,false)==1,"Physical reduction or minimum damage incorrect");

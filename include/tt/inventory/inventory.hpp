@@ -110,6 +110,8 @@ struct ItemDefinition {
 };
 struct LootLine {ItemAmount item;bool received=false;};
 enum class InventoryResult {Success,InvalidItem,InvalidQuantity,MissingItems,InsufficientGold,GoldLimit,Full,Reserved};
+enum class LearnTacticResult { Learned, Ineligible, AlreadyKnown, Full };
+inline constexpr unsigned maximumMerchantPurchase = 99;
 struct InventoryEntryView {
     unsigned slot=0,item=0,quantity=0;
     bool empty() const {return item==0;}
@@ -157,6 +159,7 @@ public:
     void spend(ItemReservation reservation);
     bool eligible(unsigned actor, EquipmentSlot slot, unsigned item) const;
     bool canLearn(unsigned actor,unsigned tactic) const;
+    LearnTacticResult learnTactic(Character& recipient, unsigned tactic) const;
     const ItemUseEffect* useEffect(unsigned item) const;
     const FieldTacticEffect* fieldTactic(unsigned skill) const;
     std::vector<WorldTreasure> worldTreasures(unsigned map) const;

@@ -34,6 +34,8 @@ int main(int argc,char** argv){
         party.recruit(42);
         auto injured=rules.createCharacter(42,5000);injured.hp=1;
         party.replaceRecord(42,injured);party.setRear(42,true);
+        const auto level256 = rules.createCharacter(1, 256);
+        party.replaceRecord(1, level256);
         formation=party.snapshot().formation;formation[1]=0;formation[7]=42;party.setFormation(formation);
         const auto expected=party.encode();
         tt::PartyRoster restored(rules);
@@ -66,6 +68,8 @@ int main(int argc,char** argv){
         party.saveFile(file);
         restored.loadFile(file);
         check(restored.encode()==expected,"File roundtrip changed party");
+        check(tt::Json(restored.character(1)) == tt::Json(level256) && restored.character(42).level == 5000,
+              "Level 256 or 5000 did not survive the save file");
         auto altered=restored.character(42);altered.hp=0;restored.replaceRecord(42,altered);
         restored.saveFile(file);party.loadFile(file);
         check(party.character(42).hp==0,"Atomic save replacement did not update file");

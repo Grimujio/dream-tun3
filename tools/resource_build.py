@@ -53,7 +53,7 @@ def source_data(source, cache=None):
         ('documents', ('documents', 'scenes/maps.json'),
          lambda: compiled_documents(source/'documents')),
         ('pcm', ('pcm',), audio_pcm),
-        ('scores', ('scores', 'documents'), lambda: compiled_scores(source/'scores')),
+        ('scores', ('scores', 'documents/json/assets/audio'), lambda: compiled_scores(source/'scores')),
     )
     files, documents = {}, {}
     for category, roots, read in groups:

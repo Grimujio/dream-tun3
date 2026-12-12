@@ -142,6 +142,8 @@ def validate_resources(source,documents):
         if encounters is None:
             from combat_compiler import encounter_rows_by_id
             encounters = encounter_rows_by_id(documents['encounters.json'])
+        if value in encounters and not encounters[value].get('enabled',True):
+            raise ValueError(f'Disabled battle encounter: {alias} ({value})')
         if value not in encounters or not encounters[value]['formations']:
             raise ValueError(f'Missing battle formation: {alias} ({value})')
 

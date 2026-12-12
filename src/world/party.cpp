@@ -18,12 +18,12 @@ RewardClaimResult WorldSession::claimReward(const Reward& reward,CharacterId cha
         if(!id) throw std::logic_error("Invalid reward tactic identity");
         const auto found=candidate.records.find(characterId);
         if(found==candidate.records.end())return RewardClaimResult::RecipientUnavailable;
-        if(!candidateInventory.canLearn(characterId,id))return RewardClaimResult::TacticIneligible;
-        auto& tactics=found->second.tactics;
-        if(std::find(tactics.begin(),tactics.end(),id)!=tactics.end())return RewardClaimResult::TacticKnown;
-        const auto empty=std::find(tactics.begin(),tactics.end(),0);
-        if(empty==tactics.end())return RewardClaimResult::TacticSlotsFull;
-        *empty = id;
+        switch(candidateInventory.learnTactic(found->second, id)) {
+        case LearnTacticResult::Ineligible: return RewardClaimResult::TacticIneligible;
+        case LearnTacticResult::AlreadyKnown: return RewardClaimResult::TacticKnown;
+        case LearnTacticResult::Full: return RewardClaimResult::TacticSlotsFull;
+        case LearnTacticResult::Learned: break;
+        }
         break;}
     case RewardKind::Cash:
         if(reward.amount > goldHeadroom(candidateGold)) return RewardClaimResult::GoldLimit;

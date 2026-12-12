@@ -9,6 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from combat_compiler import (OPERATIONS, compile_skills, validate_character_traits, validate_enemies, validate_encounters,
                              validate_rules, validate_traits, validate_combat)
+from event_resources import validate_resources
 from battle_trait_design import expected_document, read_json
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -458,7 +459,8 @@ class EncounterTests(unittest.TestCase):
         docs['encounters.json'] = {'schema': 2, 'map_encounters': {'256': 0}, 'encounters': [
             {'id': 0, 'music': 6, 'can_escape': True, 'allow_defeat': False, 'choice_count': 1, 'formations': [
                 {'choice': 0, 'members': [{'enemy': 1, 'x': 16, 'y': 32}]}]},
-            {'id': 1, 'music': 6, 'can_escape': True, 'allow_defeat': False, 'choice_count': 0, 'formations': []},
+            {'id': 1, 'music': 6, 'can_escape': True, 'allow_defeat': False, 'enabled': False,
+             'choice_count': 0, 'formations': []},
         ]}
         docs['battle_art.json'] = {'enemies': {'1': {'width': 32, 'height': 32}}}
         validate_encounters(docs, {1})
@@ -475,6 +477,49 @@ class EncounterTests(unittest.TestCase):
         docs['encounters.json']['map_encounters']['7'] = 2
         with self.assertRaises(ValueError):
             validate_encounters(docs, {1})
+
+    def test_disabled_encounter_is_distinct_from_missing_choices(self):
+        docs = documents(1)
+        disabled = {'id': 29, 'music': 6, 'can_escape': False, 'allow_defeat': False,
+                    'choice_count': 0, 'enabled': False, 'formations': []}
+        docs['encounters.json'] = {'schema': 2, 'map_encounters': {}, 'encounters': [disabled]}
+        docs['battle_art.json'] = {'enemies': {'1': {'width': 32, 'height': 32}}}
+        validate_encounters(docs, {1})
+        docs['encounters.json']['map_encounters']['256'] = 29
+        with self.assertRaisesRegex(ValueError, 'map_encounters'):
+            validate_encounters(docs, {1})
+        docs['encounters.json']['map_encounters'].clear()
+        with self.assertRaisesRegex(ValueError, 'Disabled battle encounter: blocked'):
+            validate_resources({'battles': {'blocked': {'kind': 29}}}, docs)
+        disabled['choice_count'] = 8
+        with self.assertRaisesRegex(ValueError, 'disabled encounter'):
+            validate_encounters(docs, {1})
+        disabled['enabled'] = True
+        with self.assertRaisesRegex(ValueError, 'choices do not match choice_count'):
+            validate_encounters(docs, {1})
+        disabled['choice_count'] = 2
+        member = {'enemy': 1, 'x': 16, 'y': 32}
+        disabled['formations'] = [{'choice': 0, 'members': [member]}, {'choice': 0, 'members': [member]}]
+        with self.assertRaisesRegex(ValueError, 'duplicate choice'):
+            validate_encounters(docs, {1})
+
+    def test_unexpressible_skills_fail_at_the_authored_field(self):
+        skills = json.loads((ROOT / 'editable_assets/skills/skills.json').read_bytes())['skills']
+        by_id = {entry['id']: entry for entry in skills}
+        cases = ((14, 'all_targets', True), (15, 'all_targets', True), (16, 'duration', 4),
+                 (33, 'status', 'poison'), (33, 'effects', ['elemental_damage', 'status_poison']),
+                 (33, 'operation', ['elemental_damage', 'status_poison']),
+                 (33, 'target_count', 2), (33, 'target_power', [1, 2]))
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            (root / 'skills').mkdir()
+            for identity, field, value in cases:
+                with self.subTest(identity=identity, field=field):
+                    edited = {**by_id[identity], field: value}
+                    (root / 'skills/skills.json').write_text(
+                        json.dumps({'schema': 1, 'skills': [edited]}), encoding='utf-8')
+                    with self.assertRaisesRegex(ValueError, rf'skills/skills.json/{identity}.*{field}'):
+                        compile_skills(root, {'font_glyphs.json': {'glyphs': {}}})
 
 
 class RuleTableTests(unittest.TestCase):

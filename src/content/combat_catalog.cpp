@@ -50,6 +50,9 @@ SkillDefinition readSkill(const Json& row){
         skill.operation==SkillOperation::Cure||skill.operation==SkillOperation::Escape||
         skill.modifier==SkillModifier::AttackBoost||skill.modifier==SkillModifier::DefenseBoost||skill.modifier==SkillModifier::Haste;
     const bool group=row.at("all_targets");
+    if(group && (skill.operation == SkillOperation::DrainHealth || skill.operation == SkillOperation::DrainMana))
+        throw std::runtime_error("skills.json/skills/" + std::to_string(skill.id) +
+                                 "/all_targets: drain requires a single target");
     skill.targets={ally?TargetSide::Ally:TargetSide::Opponent,group?TargetShape::Group:TargetShape::Single,
         skill.operation==SkillOperation::Revive?TargetLife::Down:TargetLife::Living,
         ally||group?DepartedTarget::Reject:DepartedTarget::KeepSelected};
@@ -88,7 +91,7 @@ EnemyDefinition readEnemy(const Json& row){
     definition.element=namedValue(row.at("element"),elements);
     definition.hitRate=row.at("hit_rate");definition.criticalRate=row.at("critical_rate");
     definition.goldReward = json_checks::bounded(row.at("gold_reward"), UINT64_MAX);
-    definition.xpReward = row.at("xp_reward");
+    definition.xpReward = unsigned(json_checks::bounded(row.at("xp_reward"), UINT32_MAX));
     definition.hardHpPercent = unsigned(json_checks::positive(row.value("hard_hp_percent", 100u), 10000));
     definition.ai = weights;
     const auto& enemySkills = row.at("skills");
@@ -102,8 +105,15 @@ EnemyDefinition readEnemy(const Json& row){
     if(category=="boss")definition.category=EnemyCategory::Boss;
     else if(category=="story_special")definition.category=EnemyCategory::StorySpecial;
     else if(category!="normal")throw std::runtime_error("Unknown enemy category");
-    for(const auto& id:row.value("traits",Json::array()))
-        definition.traits.push_back(uint16_t(json_checks::positive(id,UINT16_MAX)));
+    const auto traits = row.value("traits", Json::array());
+    if(!traits.is_array() || traits.size() > enemyTraitCapacity)
+        throw std::runtime_error("Enemy trait capacity exceeded");
+    for(const auto& entry : traits) {
+        const auto id = uint16_t(json_checks::positive(entry, UINT16_MAX));
+        if(std::find(definition.traits.begin(), definition.traits.end(), id) != definition.traits.end())
+            throw std::runtime_error("Duplicate enemy trait binding");
+        definition.traits.push_back(id);
+    }
     for(const auto& entry:row.value("drops",Json::array())){
         EnemyDrop drop;
         drop.item=unsigned(json_checks::positive(entry.at("item"),65535));
@@ -246,16 +256,24 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
     for(const auto& enc : encounterRows) {
         const auto kind = unsigned(json_checks::bounded(enc.at("id"), UINT16_MAX));
         const auto choiceCount = unsigned(json_checks::bounded(enc.at("choice_count"), UINT8_MAX));
+        const bool enabled = enc.value("enabled", true);
         if(!encounters
-                .emplace(kind,
-                         EncounterDefinition{ readMusicId(enc.at("music")), choiceCount,
-                                              enc.at("can_escape").get<bool>(), enc.at("allow_defeat").get<bool>() })
+                .emplace(kind, EncounterDefinition{ readMusicId(enc.at("music")), choiceCount,
+                                                    enc.at("can_escape").get<bool>(),
+                                                    enc.at("allow_defeat").get<bool>(), enabled })
                 .second)
             throw std::runtime_error("Duplicate encounter ID");
         const auto& formationRows = enc.at("formations");
         const auto choices = std::max(1u, choiceCount);
-        if(!formationRows.is_array() || (!formationRows.empty() && formationRows.size() != choices))
-            throw std::runtime_error("Invalid formation choices");
+        if(!formationRows.is_array()) throw std::runtime_error("Invalid formation choices");
+        if(!enabled) {
+            if(!formationRows.empty() || choiceCount)
+                throw std::runtime_error("Disabled encounter must not have formations or choices: " +
+                                         std::to_string(kind));
+            continue;
+        }
+        if(formationRows.size() != choices)
+            throw std::runtime_error("Missing formation choices for encounter " + std::to_string(kind));
         for(const auto& row : formationRows) {
             const auto choice = unsigned(json_checks::bounded(row.at("choice"), choices - 1));
             EnemyFormation formation{ kind, choice, {} };
@@ -284,6 +302,8 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
     }
     for(const auto& entry : encountersDoc.at("map_encounters").items()) {
         const auto kind = unsigned(json_checks::bounded(entry.value(), UINT16_MAX));
+        if(!encounter(kind).enabled)
+            throw std::runtime_error("Map references disabled encounter ID: " + std::to_string(kind));
         if(!formationIndex.count({ kind, 0 })) throw std::runtime_error("Unknown map encounter ID");
         mapKinds.emplace(unsigned(std::stoul(entry.key())), kind);
     }
@@ -721,9 +741,17 @@ EnemyDefinition& CombatCatalog::enemy(unsigned id) { return enemies.at(enemyInde
 const SkillDefinition& CombatCatalog::skill(unsigned id) const{return skills.at(id);}
 const EquipmentBattleDefinition& CombatCatalog::equipmentItem(unsigned id) const{return equipment.at(id);}
 const EnemyFormation& CombatCatalog::formation(unsigned kind,unsigned choice) const {
-    return formations.at(formationIndex.at({kind,choice}));
+    if(!encounter(kind).enabled) throw std::runtime_error("Disabled encounter ID: " + std::to_string(kind));
+    const auto found = formationIndex.find({ kind, choice });
+    if(found == formationIndex.end())
+        throw std::runtime_error("Unknown encounter formation: " + std::to_string(kind) + "/" + std::to_string(choice));
+    return formations.at(found->second);
 }
-const EncounterDefinition& CombatCatalog::encounter(unsigned id) const { return encounters.at(id); }
+const EncounterDefinition& CombatCatalog::encounter(unsigned id) const {
+    const auto found = encounters.find(id);
+    if(found == encounters.end()) throw std::runtime_error("Unknown encounter ID: " + std::to_string(id));
+    return found->second;
+}
 const TraitDefinition* CombatCatalog::trait(unsigned id) const {
     if(traitIndexSize != traits.size()) rebuildTraitIndex();
     const auto found = traitIndex.find(id);

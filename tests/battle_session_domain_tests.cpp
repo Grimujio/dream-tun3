@@ -148,6 +148,229 @@ void battleGrowth(const tt::Content& content, const tt::CombatRules& rules, unsi
     rejects([&] { battle.settle(party); });
     check(tt::Json(party.character(1)) == tt::Json(record), "Replaying the result advanced growth again");
 }
+void encounterAndSkillContracts(const tt::Content& content) {
+    const auto catalog = content.combatCatalog();
+    const tt::CombatRules rules(catalog);
+    const std::vector<tt::BattleParticipant> party{ { rules.createCharacter(1), 0, false } };
+    for(const auto& formation : catalog->formations) {
+        const auto& encounter = catalog->encounter(formation.kind);
+        check(encounter.enabled, "Disabled encounter had an available formation");
+        unsigned seed = 0;
+        if(encounter.choiceCount)
+            while(seed < 4096 && tt::CombatRandom(seed).formationChoice(encounter.choiceCount) != formation.choice)
+                ++seed;
+        check(seed < 4096, "An advertised encounter choice could not be sampled");
+        tt::CombatRandom random(seed);
+        const auto setup = rules.prepareBattle(512, tt::FormationBattle{ uint16_t(formation.kind) }, party, random);
+        check(setup.choice == formation.choice && setup.clock.enemyCount == formation.members.size(),
+              "Prepared encounter did not use its declared choice");
+        for(size_t i = 0; i < formation.members.size(); ++i)
+            check(setup.units[i + 4].enemyId == formation.members[i].enemy, "Encounter choice changed its enemies");
+    }
+    check(!catalog->encounter(29).enabled && catalog->encounter(29).choiceCount == 0,
+          "Disabled encounter 29 has choices");
+    tt::CombatRandom random, unchanged = random;
+    rejects([&] { rules.prepareBattle(512, tt::FormationBattle{ 29 }, party, random); });
+    check(random.snapshot() == unchanged.snapshot(), "Disabled encounter consumed a random sample");
+    tt::PartyRoster roster(rules);
+    roster.recruit(1);
+    tt::BattlePrepared disabled;
+    disabled.setup =
+        rules.prepareBattle(512, tt::FormationBattle{ 0 }, { { roster.character(1), 0, false } }, disabled.random);
+    disabled.setup.kind = 29;
+    tt::BattleSession session(content);
+    bool rejectedDisabled = false;
+    try {
+        session.beginPrepared(roster, disabled);
+    } catch(const std::runtime_error& error) {
+        rejectedDisabled = std::string(error.what()) == "Disabled encounter ID: 29";
+    }
+    check(rejectedDisabled && session.runtime().phase == tt::BattlePhase::Inactive,
+          "Prepared battle bypassed the disabled encounter check");
+
+    const auto rejectResource = [&](const char* resource, const tt::Json& document, const char* name,
+                                    const char* expected) {
+        const auto root =
+            tt::test::sourceFixtureBundle(content.root, tt::fs::path("test-output") / name,
+                                          { { "schema", 2 }, { "resources", { { resource, document } } } });
+        const tt::Content invalid(root);
+        bool rejected = false;
+        try {
+            static_cast<void>(tt::CombatCatalog(invalid));
+        } catch(const std::runtime_error& error) {
+            rejected = std::string(error.what()).find(expected) != std::string::npos;
+        }
+        check(rejected, "Invalid compiled combat resource failed to reach its matching validation");
+    };
+    const tt::ResourceBundle resources(content);
+    auto skills = resources.json("skills.json");
+    for(auto& skill : skills.at("skills"))
+        if(skill.at("id") == 14) skill["all_targets"] = true;
+    rejectResource("skills.json", skills, "rom10-group-drain", "skills.json/skills/14/all_targets");
+
+    auto encounters = resources.json("encounters.json");
+    auto normal = std::find_if(encounters.at("encounters").begin(), encounters.at("encounters").end(),
+                               [](const auto& row) { return row.at("id") == 0; });
+    check(normal != encounters.at("encounters").end(), "Missing normal encounter");
+    auto& choices = normal->at("formations");
+    choices.back()["choice"] = choices.front().at("choice");
+    rejectResource("encounters.json", encounters, "rom12-duplicate-encounter", "Duplicate formation choice");
+    choices.erase(choices.begin());
+    rejectResource("encounters.json", encounters, "rom12-missing-encounter", "Missing formation choices");
+
+    auto enemies = resources.json("enemies.json");
+    enemies.at("enemies").front()["xp_reward"] = uint64_t(UINT32_MAX) + 1;
+    rejectResource("enemies.json", enemies, "cap01-experience-overflow", "JSON number outside supported range");
+}
+
+void statusesAndModifiers(const tt::Content& content) {
+    auto catalog = std::make_shared<tt::CombatCatalog>(*content.combatCatalog());
+    catalog->effectChance.minPercent = catalog->effectChance.maxPercent = 100;
+    std::fill(catalog->accuracy.enemyLevelHitRates.begin(), catalog->accuracy.enemyLevelHitRates.end(), 100);
+    const tt::CombatRules rules(catalog);
+    tt::CombatRandom random;
+    auto setup = rules.prepareBattle(512, tt::FormationBattle{ 0 }, { { rules.createCharacter(1), 0, false } }, random);
+    auto& enemy = setup.units[4];
+    catalog->enemy(enemy.enemyId).hitRate = 100;
+    const std::array operations{ tt::SkillOperation::Sleep, tt::SkillOperation::Blind, tt::SkillOperation::Poison,
+                                 tt::SkillOperation::Confusion, tt::SkillOperation::Silence };
+    for(unsigned index = 0; index < operations.size(); ++index) {
+        enemy.ailment.clear();
+        enemy.guarding = true;
+        setup.clock.markReady(4);
+        auto rolls = random.statuses();
+        check(rules.tryAilment(setup, 0, 4, operations[index], rolls) == tt::AilmentAttempt::Applied,
+              "A clear unit could not receive an ailment");
+        const auto status = tt::CombatStatus(index);
+        const bool preventsChoice = status == tt::CombatStatus::Sleep || status == tt::CombatStatus::Confusion;
+        const auto turns = enemy.ailment.turns();
+        check(enemy.ailment.has(status) && enemy.ailment.icon() == catalog->statusFrames.at(index) &&
+                  enemy.canChoose() == !preventsChoice && enemy.guarding == !preventsChoice &&
+                  setup.clock.ready(4) == !preventsChoice,
+              "Ailment status icon, choice or guard behavior changed");
+        for(const auto operation : operations)
+            check(rules.tryAilment(setup, 0, 4, operation, rolls) == tt::AilmentAttempt::Blocked &&
+                      enemy.ailment.has(status) && enemy.ailment.turns() == turns,
+                  "An existing ailment was replaced or refreshed");
+    }
+    enemy.ailment.clear();
+    const std::array<unsigned, 6> skills{ 16, 17, 18, 19, 23, 24 };
+    const std::array counters{ &tt::CombatUnit::defenseBoost, &tt::CombatUnit::defenseWeaken,
+                               &tt::CombatUnit::attackBoost,  &tt::CombatUnit::attackWeaken,
+                               &tt::CombatUnit::haste,        &tt::CombatUnit::slow };
+    for(size_t i = 0; i < skills.size(); ++i) {
+        const unsigned caster = i % 2 ? 0 : 4;
+        rules.resolveSkill(setup, caster, skills[i], { 4 }, random);
+        check(enemy.*counters[i] == 3, "A temporary modifier did not begin with three uses");
+    }
+    tt::AttackScratch attack;
+    rules.enemyPower(enemy, 1, random.attack(), attack);
+    check(attack.hit && enemy.attackBoost == 2 && enemy.attackWeaken == 2 && enemy.defenseBoost == 3 &&
+              enemy.defenseWeaken == 3,
+          "Attack modifiers did not expire independently of defense");
+    rules.damage(enemy, nullptr, random.attack(), attack);
+    check(enemy.defenseBoost == 2 && enemy.defenseWeaken == 2 && enemy.haste == 3 && enemy.slow == 3,
+          "Defense modifiers did not expire independently of readiness");
+    setup.clock.complete(4);
+    setup.clock.adjustMeter(4, tt::CombatClock::fullMeter);
+    tt::BattleActions actions;
+    setup.clock.step(setup.units, actions);
+    check(enemy.haste == 2 && enemy.slow == 2 && setup.clock.ready(4), "Speed modifiers did not expire on readiness");
+    for(size_t i = 0; i < skills.size(); ++i) {
+        rules.resolveSkill(setup, i % 2 ? 0 : 4, skills[i], { 4 }, random);
+        check(enemy.*counters[i] == 2, "A repeated modifier refreshed its remaining uses");
+    }
+}
+
+void groupSkillPotency(const tt::Content& content) {
+    const tt::CombatRules rules(content.combatCatalog());
+    std::vector<tt::BattleParticipant> party;
+    for(unsigned i = 0; i < 4; ++i) party.push_back({ rules.createCharacter(i + 1, 60), i, false });
+    unsigned seed = 0;
+    const auto choiceCount = rules.definitions().encounter(4).choiceCount;
+    while(seed < 4096 && tt::CombatRandom(seed).formationChoice(choiceCount) != 5) ++seed;
+    check(seed < 4096, "Could not select a full enemy formation");
+    tt::CombatRandom random(seed);
+    auto setup = rules.prepareBattle(512, tt::FormationBattle{ 4 }, party, random);
+    check(setup.clock.enemyCount == 4, "Group tactic fixture needs four enemies");
+    for(unsigned slot = 0; slot < 4; ++slot) setup.units[slot].hp = 1;
+    for(unsigned slot = 4; slot < 8; ++slot) setup.units[slot].type = 0;
+
+    for(const unsigned skill : { 4u, 33u }) {
+        const auto& definition = rules.skill(skill);
+        const bool healing = skill == 4;
+        const unsigned first = healing ? 0 : 4;
+        const auto& caster = setup.party[0];
+        const auto gear = rules.equipmentStats(caster);
+        const auto base = tt::combat_arithmetic::adjusted(
+            caster.intelligence, gear.intelligence + (healing ? definition.healingPower : definition.offensivePower));
+        check(rules.skillTargetPolicy(skill).candidates(setup, 0) ==
+                  std::vector<unsigned>{ first, first + 1, first + 2, first + 3 },
+              "Group skill targeted the wrong side");
+        for(const unsigned count : { 1u, 2u, 4u }) {
+            auto state = setup;
+            for(unsigned i = count; i < 4; ++i) {
+                if(healing)
+                    state.units[first + i].active = false;
+                else
+                    state.units[first + i].depart();
+            }
+            const auto targets = rules.skillTargetPolicy(skill).candidates(state, 0);
+            check(targets.size() == count, "Group skill included an absent or departed unit");
+            const auto result = rules.resolveSkill(state, 0, skill, targets, random);
+            check(result.changes.size() == count && (healing || result.baseElementalDamage == base),
+                  "Group skill did not retain the unsplit elemental amount or recipient count");
+            for(const auto& change : result.changes)
+                check(change.amount == base / count &&
+                          change.kind == (healing ? tt::CombatChange::HealHp : tt::CombatChange::DamageHp),
+                      "Group skill did not discard the remainder after its equal split");
+            if(healing && count == 4) {
+                for(const auto& change : result.changes) {
+                    auto final = change.amount;
+                    tt::combat_traits::recoveryBoost(
+                        state, rules.definitions(), random,
+                        { 0, change.target, tt::RecoverySource::Spell, tt::RecoveryResource::Health }, 0, final);
+                    check(final == change.amount + (change.target ? change.amount / 2 : 0),
+                          "Group healing traits did not adjust the recipient after the split");
+                }
+            }
+        }
+        auto casualty = setup;
+        casualty.units[first + 3].knockOut();
+        const auto living = rules.skillTargetPolicy(skill).candidates(casualty, 0);
+        check(living.size() == 3, "Group skill still included a defeated combatant");
+        const auto result = rules.resolveSkill(casualty, 0, skill, living, random);
+        for(const auto& change : result.changes)
+            check(change.amount == base / 3, "Group skill divided through a defeated target");
+    }
+}
+
+void glancingDamageKeepsItsSamples(const tt::Content& content) {
+    auto catalog = std::make_shared<tt::CombatCatalog>(*content.combatCatalog());
+    const tt::CombatRules rules(catalog);
+    tt::CombatUnit target;
+    target.enemyId = 1;
+    std::set<unsigned> results;
+    for(unsigned seed = 0; seed < 128; ++seed) {
+        tt::CombatRandom expected(seed);
+        auto samples = expected.attack();
+        const auto damage = samples.glancingDamage();
+        const auto following = expected.enemyDecision(100);
+        results.insert(damage);
+        for(const auto gap : { 255u, 256u, 257u, UINT32_MAX - 10 }) {
+            catalog->enemy(1).defense = 10 + gap;
+            tt::AttackScratch attack;
+            attack.hit = true;
+            attack.power = 10;
+            tt::CombatRandom random(seed);
+            rules.damage(target, nullptr, random.attack(), attack);
+            check(attack.damage == damage && random.enemyDecision(100) == following,
+                  "Glancing damage or the following sample depends on the defense gap");
+        }
+    }
+    check(results == std::set<unsigned>{ 1, 2, 3, 4, 5 }, "Glancing damage no longer spans 1 to 5");
+}
+
 void enemyCommands(const tt::Content& content) {
     tt::CombatRules rules(content.combatCatalog());
     const auto hero = rules.createCharacter(1, 60);
@@ -180,6 +403,58 @@ void enemyCommands(const tt::Content& content) {
         }
     }
 }
+void enemyCastSelectionDoesNotRetry(const tt::Content& content) {
+    const auto official = content.combatCatalog();
+    const tt::CombatRules base(official);
+    const std::vector<tt::BattleParticipant> party{ { base.createCharacter(1, 5000), 0, false } };
+    tt::CombatRandom opening;
+    const auto prepared = base.prepareBattle(512, tt::FormationBattle{ 0 }, party, opening);
+    auto fixture = std::make_shared<tt::CombatCatalog>(*official);
+    const tt::CombatRules rules(fixture);
+    unsigned tested = 0;
+    for(const auto& enemy : official->enemies) {
+        if(!enemy.ai.cast || enemy.skills.size() < 2) continue;
+        ++tested;
+        std::map<unsigned, unsigned> seeds;
+        const unsigned castFrom = enemy.ai.attack + enemy.ai.wait + enemy.ai.escape;
+        for(unsigned seed = 0; seed <= UINT16_MAX && seeds.size() < enemy.skills.size(); ++seed) {
+            tt::CombatRandom expected(seed);
+            if(expected.enemyDecision(100) >= castFrom)
+                seeds.emplace(expected.enemyDecision(unsigned(enemy.skills.size())), seed);
+        }
+        check(seeds.size() == enemy.skills.size(), "A production enemy skill could not be selected by its weights");
+        for(unsigned scenario = 0; scenario < 3; ++scenario) {
+            for(unsigned index = 0; index < enemy.skills.size(); ++index)
+                fixture->skills.at(enemy.skills[index]).mpCost =
+                    scenario == 0 || (scenario == 1 && index == 0) ? 0 : 20;
+            for(const auto& [index, seed] : seeds) {
+                auto state = prepared;
+                state.units[4].enemyId = uint16_t(enemy.id);
+                state.units[4].mp = 1;
+                state.clock.markReady(4);
+                tt::BattleActions actions;
+                tt::CombatRandom random(seed), expected(seed);
+                expected.enemyDecision(100);
+                expected.enemyDecision(unsigned(enemy.skills.size()));
+                const auto skill = enemy.skills.at(index);
+                check(!rules.skillTargetPolicy(skill).candidates(state, 4).empty(),
+                      "Enemy skill affordability fixture lacked an eligible target");
+                check(rules.chooseEnemyAction(state, actions, random) == 4 &&
+                          random.snapshot() == expected.snapshot() &&
+                          random.enemyDecision(100) == expected.enemyDecision(100),
+                      "Enemy cast or fallback changed the next random sample");
+                if(scenario == 0 || (scenario == 1 && enemy.skills.front() == skill)) {
+                    const auto* cast = std::get_if<tt::BattleSkill>(&actions[4]);
+                    check(cast && cast->id == skill, "Enemy did not cast the originally selected skill");
+                } else
+                    check(std::holds_alternative<tt::BattleAttack>(actions[4]),
+                          "An unaffordable cast was retried instead of falling back to attack");
+            }
+        }
+    }
+    check(tested == 57, "Production multi-skill enemy count changed");
+}
+
 void escapeUsesLivingMeanWithoutTruncation(const tt::Content& content) {
     constexpr auto maxLevel = std::numeric_limits<uint64_t>::max();
     auto catalog = std::make_shared<tt::CombatCatalog>(*content.combatCatalog());
@@ -527,6 +802,18 @@ void independentEnemyEffectLimitsAndBands(const tt::Content& content) {
         const auto event = rules.resolveSkill(setup, actor, ability, { victim }, random, item);
         check(random.snapshot() == expected.snapshot(), "Enemy effect changed random sample consumption");
         check(event.changes.empty() == !landed, "Enemy effect changed its expected chance or resource limit");
+        if(landed && (ability == drainHealth || ability == drainMana)) {
+            auto applied = setup;
+            const bool health = ability == drainHealth;
+            const auto before = health ? applied.units[victim].hp : applied.units[victim].mp;
+            check(event.changes.size() == 2 && event.changes.front().target == actor &&
+                      event.changes.back().target == victim && event.changes.back().amount == before * 30 / 100,
+                  "The single-target drain did not route thirty percent to the intended victim");
+            const auto& damage = event.changes.back();
+            rules.settle(applied.units[victim], nullptr, damage.amount, damage.kind);
+            check((health ? applied.units[victim].hp : applied.units[victim].mp) == before - damage.amount,
+                  "The single-target drain did not settle its damage");
+        }
         const auto misses = landed || equipmentImmune ? std::vector<unsigned>{} : std::vector<unsigned>{ victim };
         check(event.misses == misses, "Enemy effect did not preserve miss semantics");
     };
@@ -893,7 +1180,6 @@ void playthroughCatalogs(const tt::Content& content) {
 void playthroughRewards(const tt::Content& content) {
     const auto base = content.combatCatalog(1);
     const auto second = content.combatCatalog(2);
-    tt::CombatRules rules(second);
     check(base->enemy(1).xpReward == 35 && base->enemy(1).goldReward == 100, "Playthrough 1 rewards changed");
     check(second->enemy(1).xpReward == 5800 && second->enemy(2).xpReward == 5000 && second->enemy(3).xpReward == 3500 &&
               second->enemy(1).goldReward == 100,
@@ -903,12 +1189,15 @@ void playthroughRewards(const tt::Content& content) {
           "Story special rewards or category changed with the playthrough table");
 
     const auto verify = [&](uint16_t kind, unsigned choice, uint64_t xp, uint64_t gold, bool casualty = false,
-                            bool escape = false) {
-        tt::PartyRoster party(rules);
+                            bool escape = false, const tt::Content* experienceFixture = nullptr) {
+        const auto& battleContent = experienceFixture ? *experienceFixture : content;
+        const unsigned cycle = experienceFixture ? 1 : 2;
+        const tt::CombatRules battleRules(battleContent.combatCatalog(cycle));
+        tt::PartyRoster party(battleRules);
         std::vector<tt::BattleParticipant> participants;
         for(unsigned id = 1; id <= 5; ++id) {
             party.recruit(id);
-            auto hero = rules.createCharacter(id, 5000);
+            auto hero = battleRules.createCharacter(id, 5000);
             if(casualty && id == 4) hero.hp = 0;
             party.replaceRecord(id, hero);
             if(id <= 4) participants.push_back({ hero, id - 1, false });
@@ -916,11 +1205,11 @@ void playthroughRewards(const tt::Content& content) {
         party.setFormation({ 1, 2, 3, 4, 5 });
         const auto before = party.snapshot();
         tt::BattlePrepared prepared;
-        prepared.playthrough = 2;
+        prepared.playthrough = cycle;
         auto& setup = prepared.setup;
         for(unsigned seed = 0; seed < 256; ++seed) {
             prepared.random = tt::CombatRandom{ uint16_t(seed) };
-            setup = rules.prepareBattle(0, tt::FormationBattle{ kind }, participants, prepared.random);
+            setup = battleRules.prepareBattle(0, tt::FormationBattle{ kind }, participants, prepared.random);
             if(setup.choice == choice) break;
         }
         check(setup.choice == choice, "Could not prepare reward fixture");
@@ -933,7 +1222,7 @@ void playthroughRewards(const tt::Content& content) {
             setup.units[4].depart();
             setup.clock.remove(4);
         }
-        tt::BattleSession battle(content);
+        tt::BattleSession battle(battleContent);
         battle.beginPrepared(party, prepared);
         const auto& runtime = battle.runtime();
         for(unsigned frame = 0; frame < 30000 && runtime.phase != tt::BattlePhase::Finished; ++frame) {
@@ -960,6 +1249,23 @@ void playthroughRewards(const tt::Content& content) {
     verify(0, 1, 5800 + 2 * 5000, 240);
     verify(4, 5, 2 * 7000 + 2 * 7200, 1000);
     verify(76, 0, 40000, 300);
+    auto enemies = tt::ResourceBundle(content).json("enemies.json");
+    for(auto& enemy : enemies.at("enemies")) {
+        const auto id = enemy.at("id").get<unsigned>();
+        enemy["xp_reward"] = id == 1 ? 65535u : id == 2 ? 65536u : UINT32_MAX;
+        enemy["gold_reward"] = 0;
+    }
+    const auto root =
+        tt::test::sourceFixtureBundle(content.root, "test-output/cap01-four-enemy-experience",
+                                      { { "schema", 2 }, { "resources", { { "enemies.json", enemies } } } });
+    const tt::Content experienceFixture(root);
+    const auto wide = experienceFixture.combatCatalog();
+    check(wide->enemy(1).xpReward == 65535 && wide->enemy(2).xpReward == 65536 && wide->enemy(3).xpReward == UINT32_MAX,
+          "An individual enemy experience award was narrowed");
+    uint64_t sum = 0;
+    for(const auto& member : wide->formation(4, 5).members) sum += wide->enemy(member.enemy).xpReward;
+    check(sum > UINT32_MAX && wide->formation(4, 5).members.size() == 4, "Experience fixture did not cross 32 bits");
+    verify(4, 5, sum, 0, true, false, &experienceFixture);
 }
 class ControlledPlayback : public tt::BattlePresentationDriver {
 public:
@@ -1251,7 +1557,12 @@ int main(int argc, char** argv) {
         check(party.encode() == committed, "Repeated settlement changed party records");
         characterBindings(content, rules);
         for(unsigned level : { 25u, 98u, 99u, 5000u }) battleGrowth(content, rules, level);
+        encounterAndSkillContracts(content);
+        statusesAndModifiers(content);
+        groupSkillPotency(content);
+        glancingDamageKeepsItsSamples(content);
         enemyCommands(content);
+        enemyCastSelectionDoesNotRetry(content);
         escapeUsesLivingMeanWithoutTruncation(content);
         emptyEnemySkillListUsesAttack(content);
         independentItemRecovery(content);

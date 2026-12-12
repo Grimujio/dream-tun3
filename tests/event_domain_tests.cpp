@@ -165,6 +165,36 @@ struct EventFixture {
         }
     }
     static void dialoguePacing(const Content& content) {
+        for(unsigned mask : { 1u, 2u }) {
+            auto world = test::stableNewGameSession(content);
+            action(*world, { { "op", "message" }, { "dialogue", "fixture.speed" + std::to_string(mask) } });
+            for(unsigned tick = 0; tick < 14 && world->message().glyphs.empty(); ++tick) world->step();
+            // The first eligible tick is even. The mask affects the second tick immediately.
+            for(size_t tick = 0; tick < 12; ++tick) {
+                const size_t expected = mask == 1 ? tick + 1 : (tick / 2 + 1) * 2;
+                check(world->message().glyphs.size() == expected, "Dialogue speed mask changed its frame cadence");
+                world->step(tick == 2 ? InputActions(InputAction::Confirm) : InputActions{});
+            }
+        }
+        for(auto answer : { InputAction::North, InputAction::South }) {
+            auto world = test::stableNewGameSession(content);
+            const auto key = variables(*world).begin().key();
+            program(*world, "component.prompt");
+            for(unsigned tick = 0; tick < 150 && !world->message().waiting; ++tick) world->step();
+            check(world->message().waiting && world->message().glyphs.size() == 48, "Choice skipped the first page");
+            world->step(InputAction::Cancel);
+            check(world->message().waiting, "Cancel unexpectedly advanced a dialogue page");
+            world->step(InputAction::Confirm);
+            for(unsigned tick = 0; tick < 100 && !world->message().choice; ++tick) world->step();
+            check(world->message().choice && world->message().glyphs.size() == 64, "Choice lost the last page");
+            world->step(answer);
+            world->step(InputAction::Cancel);
+            check(world->message().choice, "Cancel unexpectedly submitted a choice");
+            world->step(InputAction::Confirm);
+            for(unsigned tick = 0; tick < 20 && running(*world); ++tick) world->step();
+            check(!running(*world) && variables(*world).at(key) == (answer == InputAction::North ? 1 : 2),
+                  "Choice took the wrong exit");
+        }
         for(bool scripted : { false, true }) {
             auto session = test::stableNewGameSession(content);
             if(scripted)
@@ -603,6 +633,86 @@ struct EventFixture {
         auto normal = test::stableNewGameSession(content);
         rejects([&] { normal->startNextCycle(); });
     }
+    static void treasureCapacityAndTacticDuplicates(const Content& content) {
+        auto checkpoint = test::stableNewGameCheckpoint(content);
+        checkpoint.at("field")["map"] = 262;
+        checkpoint.at("field")["visual"] = 268;
+        const auto face = [&](int x, int y) { return test::faceLeader(checkpoint, x * 32, y * 32, 0); };
+        auto world = WorldSession::fromCheckpoint(content, face(17, 6));
+        const auto tap = [&](InputAction key) {
+            world->step();
+            world->step(key);
+        };
+        const auto open = [&] {
+            tap(InputAction::Confirm);
+            for(unsigned frame = 0; frame < 12 && world->interaction().kind != WorldInteractionKind::Treasure; ++frame)
+                world->step();
+            check(world->interaction().kind == WorldInteractionKind::Treasure,
+                  "Authored Lousang treasure did not open");
+        };
+        const auto collected = [&] { return world->observe().at("inventory").at("collected_ids"); };
+        auto roster = world->party();
+        auto member = roster.character(1);
+        member.tactics.fill(0);
+        member.tactics.back() = 1;
+        const auto commit = [&] {
+            roster.replaceRecord(1, member);
+            world->commitParty(roster.snapshot());
+        };
+        commit();
+        const auto initialChests = collected();
+        for(bool full : { false, true }) {
+            if(full) {
+                member.tactics.fill(2);
+                commit();
+            }
+            open();
+            check(world->fieldInteraction().treasureState().reward.id == 1,
+                  "Lousang tactic chest did not present the copper immortal tactic");
+            const auto record = world->party().encode();
+            tap(InputAction::Confirm);
+            check(world->interaction().kind == WorldInteractionKind::Treasure &&
+                      !world->fieldInteraction().treasureState().notice.empty() && world->party().encode() == record &&
+                      collected() == initialChests,
+                  "Duplicate or full tactic recipient consumed the treasure");
+            tap(InputAction::Cancel);
+            for(unsigned frame = 0; frame < 30 && !world->canSave(); ++frame) world->step();
+        }
+        member.tactics.back() = 0;
+        commit();
+        open();
+        tap(InputAction::Confirm);
+        for(unsigned frame = 0; frame < 30 && !world->canSave(); ++frame) world->step();
+        const auto claimed = world->checkpoint();
+        check(world->party().character(1).tactics.back() == 1 &&
+                  claimed.at("inventory").at("collected_ids").size() == initialChests.size() + 1,
+              "Tactic chest did not fill the final slot or mark itself collected");
+        world = WorldSession::fromCheckpoint(content, claimed);
+        check(world->party().character(1).tactics.back() == 1 &&
+                  collected() == claimed.at("inventory").at("collected_ids"),
+              "Tactic reward and collection flag did not survive reload");
+
+        world = WorldSession::fromCheckpoint(content, test::fullBagFixture(face(4, 7)));
+        const auto inventory = world->observe().at("inventory");
+        open();
+        check(world->fieldInteraction().treasureState().reward.id == 9 &&
+                  world->fieldInteraction().treasureState().notice.find(u8"已满") != std::string::npos &&
+                  world->observe().at("inventory") == inventory,
+              "A full bag silently consumed the Lousang item chest");
+        tap(InputAction::Confirm);
+        for(unsigned frame = 0; frame < 30 && !world->canSave(); ++frame) world->step();
+        world->discardBagEntry(253);
+        open();
+        tap(InputAction::Confirm);
+        for(unsigned frame = 0; frame < 30 && !world->canSave(); ++frame) world->step();
+        check(world->bagEntry(253).item == 9 && world->bagEntry(253).quantity == 1 &&
+                  collected().size() == inventory.at("collected_ids").size() + 1,
+              "Freeing the last bag slot did not permit collecting the chest again");
+        const auto itemSave = world->checkpoint();
+        world = WorldSession::fromCheckpoint(content, itemSave);
+        check(world->bagEntry(253).item == 9 && world->observe().at("inventory") == itemSave.at("inventory"),
+              "Last bag slot or claimed chest did not survive reload");
+    }
     static void nextPlaythroughResetsTreasures(const Content& content) {
         struct PublishedTreasure {
             unsigned map, cell, slot;
@@ -898,6 +1008,15 @@ tt::Json storyFixture(const tt::ResourceBundle& resources) {
     for(unsigned i = 0; i < 64; ++i) tokens.push_back({ { "type", "authored_glyph" }, { "value", 0x14e00 } });
     const Json profile = { { "segments", Json::array({ { { "tokens", tokens }, { "end_action", "close" } } }) } };
     events["dialogues"]["fixture.pacing"] = profile;
+    for(unsigned mask : { 1u, 2u }) {
+        auto paced = profile;
+        auto& sequence = paced["segments"][0]["tokens"];
+        sequence.insert(sequence.begin(), Json{ { "type", "speed" }, { "value", mask } });
+        events["dialogues"]["fixture.speed" + std::to_string(mask)] = std::move(paced);
+    }
+    events["nodes"]["component.prompt"] = {
+        { "op", "message" }, { "dialogue", "fixture.pacing" }, { "choice", true }, { "next", "component.choice" }
+    };
     npcDialogues["groups"]["fixture.pacing"] = { { "order", { "default" } },
                                                  { "profiles", { { "default", profile } } } };
     events["nodes"].update(tt::Json{
@@ -1338,6 +1457,7 @@ int main(int argc, char** argv) {
               "Ending action did not enter its terminal state");
         Access::nextPlaythrough(content);
         Access::nextPlaythroughResetsTreasures(content);
+        Access::treasureCapacityAndTacticDuplicates(content);
         Access::xuzhouCourtHasNoMessenger(content);
         Access::taodongOrderStillComesFromLousang(content);
         Access::taodongTrainingRewardCanBeClaimedOnce(content);

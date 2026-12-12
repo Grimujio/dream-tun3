@@ -44,6 +44,7 @@ CombatSetup CombatRules::prepareBattle(uint16_t map, BattleSelection selection,
         kind=found->second;
     }else kind=std::get<FormationBattle>(selection).kind;
     const auto& encounter = catalog->encounter(kind);
+    if(!encounter.enabled) throw std::runtime_error("Disabled encounter ID: " + std::to_string(kind));
     result.kind = uint16_t(kind);
     result.music = encounter.music;
     result.allowDefeat = encounter.allowDefeat;

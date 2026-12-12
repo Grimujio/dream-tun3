@@ -2567,7 +2567,8 @@
       "music": 13,
       "can_escape": false,
       "allow_defeat": false,
-      "choice_count": 8,
+      "enabled": false,
+      "choice_count": 0,
       "formations": []
     },
     {

@@ -30,8 +30,6 @@ class PackagingTests(unittest.TestCase):
         self.exe.write_bytes(self.executable_bytes)
         self.game_settings = self.root / 'settings.exe'
         self.game_settings.write_bytes(self.executable_bytes)
-        self.save_repair = self.root / 'repair.exe'
-        self.save_repair.write_bytes(self.executable_bytes)
         self.content = self.root / 'compiled'
         source = self.root / 'source'
         source.mkdir()
@@ -47,7 +45,7 @@ class PackagingTests(unittest.TestCase):
     def stage(self, **overrides):
         args = dict(executable=self.exe, content=self.content,
                     destination=self.output, runtime_files=[], revision='fixture',
-                    game_settings=self.game_settings, save_repair=self.save_repair)
+                    game_settings=self.game_settings)
         args.update(overrides)
         return package_game.package(**args)
 
@@ -69,7 +67,7 @@ class PackagingTests(unittest.TestCase):
                   for p in self.output.rglob('*') if p.is_file()}
         self.assertEqual(actual, expected | {'package-manifest.json'})
         self.assertIn('游戏设置.exe', expected)
-        self.assertIn('tunshi_save_repair.exe', expected)
+        self.assertNotIn('tunshi_save_repair.exe', expected)
         self.assertIn('explicit.dll', expected)
         self.assertIn('licenses/runtime-license.txt', expected)
         self.assertNotIn('unselected.dll', expected)
@@ -85,7 +83,6 @@ class PackagingTests(unittest.TestCase):
     def test_missing_inputs_and_missing_font_do_not_publish(self):
         for args in ({'executable': self.root / 'missing.exe'},
                      {'content': self.root / 'missing-content'},
-                     {'save_repair': self.root / 'missing-repair.exe'},
                      {'runtime_files': [self.root / 'missing.dll']}):
             with self.subTest(args=args), self.assertRaises((ValueError, OSError)):
                 self.stage(**args)

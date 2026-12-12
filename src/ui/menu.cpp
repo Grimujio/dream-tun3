@@ -483,13 +483,13 @@ void FieldInteraction::menuStep(InputActions pressed){
                 return;
             }
             if(menu.stage == MenuStage::Transfer) {
-                std::array<CharacterId, 3> recipients{};
-                size_t next = 0;
-                for(size_t seat = 0; seat < 4; ++seat) {
-                    const auto* member = menuWorld.formalCharacter(seat);
-                    if(!member) break;
-                    if(member->id != actor) recipients.at(next++) = member->id;
+                auto recipients = menuWorld.party().activeMembers();
+                recipients.erase(std::remove(recipients.begin(), recipients.end(), actor), recipients.end());
+                if(recipients.empty()) {
+                    if(pressed.has(InputAction::Confirm)) sound(SoundSignal::Rejected);
+                    return;
                 }
+                menu.recipient = std::min(menu.recipient, unsigned(recipients.size() - 1));
                 move(menu.recipient, unsigned(recipients.size()));
                 if(pressed.has(InputAction::Confirm)) {
                     sound();

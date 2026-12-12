@@ -7,6 +7,8 @@ namespace tt {
 BattleRuntime::BattleRuntime(const Content& c, BattlePresentationDriver* driver)
     : rules(c.combatCatalog()), view(c), presentationOverride(driver) {}
 void BattleRuntime::beginPrepared(CombatSetup candidate, CombatRandom clock) {
+    if(!rules.definitions().encounter(candidate.kind).enabled)
+        throw std::runtime_error("Disabled encounter ID: " + std::to_string(candidate.kind));
     view.begin(candidate);
     view.beginOpening();
     state = std::move(candidate);

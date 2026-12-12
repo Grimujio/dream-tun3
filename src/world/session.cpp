@@ -25,7 +25,7 @@ WorldSession::WorldSession(const Content& c)
 InventoryResult WorldSession::buyFromMerchant(const std::string& shelfId, unsigned item, unsigned quantity) {
     const auto& shelf = economy.shopShelf(shelfId);
     if(std::find(shelf.begin(), shelf.end(), item) == shelf.end()) return InventoryResult::InvalidItem;
-    if(!quantity) return InventoryResult::InvalidQuantity;
+    if(!quantity || quantity > maximumMerchantPurchase) return InventoryResult::InvalidQuantity;
     if(quantity > inventory.buyCapacity(item)) return InventoryResult::Full;
     auto balance = gold;
     const auto cost = tradeTotal(inventory.items().at(item).price, quantity);

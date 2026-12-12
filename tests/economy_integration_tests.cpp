@@ -257,6 +257,55 @@ struct EconomyFixture {
     }
 };
 
+void authoredDropBoundaries(const Content& content) {
+    const auto& economy = content.economy();
+    const auto catalog = content.combatCatalog();
+    // Select an initial LCG state for every integer basis-point interval so
+    // each authored row can be checked on both sides of its boundary.
+    std::array<std::optional<uint32_t>, 10000> seeds;
+    for(uint32_t seed = 0; seed < 20000; ++seed) {
+        const uint32_t next = seed * 1664525u + 1013904223u;
+        auto& entry = seeds[(uint64_t(next) * seeds.size()) >> 32];
+        if(!entry) entry = seed;
+    }
+    const auto resultFor = [&](unsigned enemy, unsigned bucket) {
+        const auto seed = seeds.at(bucket).value();
+        auto random = seed;
+        auto result = economy.roll({ enemy }, random);
+        check(random == seed * 1664525u + 1013904223u, "A defeated enemy advanced the drop RNG more than once");
+        return result;
+    };
+    unsigned threeCandidates = 0, firstWinEnemies = 0;
+    LootProgress progress;
+    for(const auto& enemy : catalog->enemies) {
+        if(enemy.drops.size() == 3) {
+            ++threeCandidates;
+            unsigned start = 0;
+            for(const auto& drop : enemy.drops) {
+                const auto end = start + drop.chance;
+                for(const auto bucket : { start, end - 1 }) {
+                    const auto result = resultFor(enemy.id, bucket);
+                    check(result.size() == 1 && result.front().item == drop.item &&
+                              result.front().quantity == drop.quantity,
+                          "An authored three-candidate enemy selected the wrong normal drop");
+                }
+                start = end;
+            }
+            check(resultFor(enemy.id, start).empty() && resultFor(enemy.id, 9999).empty(),
+                  "An authored three-candidate enemy did not preserve its miss interval");
+        }
+        if(enemy.firstWin) {
+            ++firstWinEnemies;
+            const auto result = economy.awardFirstWins({ enemy.id, enemy.id }, progress);
+            check(result.size() == 1 && result.front().item == enemy.firstWin->item &&
+                      result.front().quantity == enemy.firstWin->quantity &&
+                      economy.awardFirstWins({ enemy.id }, progress).empty(),
+                  "Two instances of the same enemy did not share their one first-win record");
+        }
+    }
+    check(threeCandidates == 68 && firstWinEnemies == 45, "The authored drop audit did not cover all expected enemies");
+}
+
 void explicitEncounterRewards(const Content& production, const tt::fs::path& output) {
     const ResourceBundle source(production);
     auto enemies = source.json("enemies.json");
@@ -283,7 +332,8 @@ void explicitEncounterRewards(const Content& production, const tt::fs::path& out
         auto enemy = baseEnemy;
         enemy["id"] = id;
         enemy["hp"] = 1;
-        enemy["drops"] = Json::array({ { { "item", id == 255 ? 177 : 179 }, { "quantity", 1 }, { "chance", 10000 } } });
+        enemy["drops"] = Json::array(
+            { { { "item", id == 255 ? 177 : 179 }, { "quantity", id == 255 ? 2 : 1 }, { "chance", 10000 } } });
         enemy["first_win"] = { { "item", id == 255 ? 2 : 1 }, { "quantity", 1 } };
         enemies["enemies"].push_back(enemy);
         const auto key = std::to_string(id);
@@ -360,7 +410,7 @@ void explicitEncounterRewards(const Content& production, const tt::fs::path& out
     const auto startTwo = EconomyFixture::quantity(*world, 2);
     win(mapNode, 255);
     win(storyNode, 256);
-    check(EconomyFixture::quantity(*world, 177) == 1 && EconomyFixture::quantity(*world, 179) == 1 &&
+    check(EconomyFixture::quantity(*world, 177) == 2 && EconomyFixture::quantity(*world, 179) == 1 &&
               EconomyFixture::quantity(*world, 1) == startOne + 1 &&
               EconomyFixture::quantity(*world, 2) == startTwo + 1,
           "Regular and first-win drops did not follow their explicit enemy IDs");
@@ -379,7 +429,7 @@ void explicitEncounterRewards(const Content& production, const tt::fs::path& out
     const auto cycleTwo = EconomyFixture::quantity(*world, 2);
     win(mapNode, 255);
     win(storyNode, 256);
-    check(EconomyFixture::quantity(*world, 177) == 2 && EconomyFixture::quantity(*world, 179) == 2 &&
+    check(EconomyFixture::quantity(*world, 177) == 4 && EconomyFixture::quantity(*world, 179) == 2 &&
               EconomyFixture::quantity(*world, 1) == cycleOne && EconomyFixture::quantity(*world, 2) == cycleTwo &&
               EconomyFixture::loot(content, *world).firstWins == std::set<unsigned>{ 255, 256 },
           "A second playthrough lost regular drops or repeated first-win rewards");
@@ -519,6 +569,7 @@ int main(int argc,char** argv){try{
     {
         tt::Content content(base);
         EconomyFixture::captureShop(content,output);
+        authoredDropBoundaries(content);
         lousangTradeAndSave(content, output);
         wideEnemyGold(content, output);
         explicitEncounterRewards(content, output);

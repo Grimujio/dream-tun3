@@ -1,10 +1,13 @@
 #include "tt/core/content.hpp"
 #include "tt/characters/party_roster.hpp"
 #include "tt/battle/battle.hpp"
+#include "tt/battle/session.hpp"
 #include "tt/inventory/inventory.hpp"
 #include "inventory_fixture.hpp"
+#include "source_fixture_bundle.hpp"
 #include "tt/rules/combat_traits.hpp"
 #include "tt/rules/combat_arithmetic.hpp"
+#include "tt/ui/battle_hud_model.hpp"
 #include <algorithm>
 #include <iostream>
 #include <memory>
@@ -1652,6 +1655,135 @@ void conditionalDamage(const tt::Content& content){
 }
 }
 
+void authoredAndPreparedTraitLimits(const tt::Content& content) {
+    const auto catalog = content.combatCatalog();
+    check(catalog->characterTraits.size() == 9, "Expected the nine published character trait definitions");
+    for(const auto& entry : catalog->characterTraits)
+        check(entry.second.size() == tt::characterTraitCapacity,
+              "A published character does not fill both trait slots");
+    const tt::CombatRules rules(catalog);
+    tt::PartyRoster party(rules);
+    party.recruit(7);
+    party.replaceRecord(7, party.characterAtLevel(7, 40));
+    tt::BattlePrepared prepared;
+    prepared.setup =
+        rules.prepareBattle(512, tt::FormationBattle{ 74 }, { { party.character(7), 0, false } }, prepared.random);
+    tt::BattleSession session(content);
+    const auto reject = [](const auto& operation, const char* diagnostic) {
+        try {
+            operation();
+        } catch(const std::runtime_error& error) {
+            check(std::string(error.what()).find(diagnostic) != std::string::npos, error.what());
+            return;
+        }
+        throw std::runtime_error(std::string("Expected trait rejection: ") + diagnostic);
+    };
+    for(const unsigned slot : { 0u, 4u }) {
+        auto invalid = prepared;
+        invalid.setup.traitsFor(slot).bind(prepared.setup.traitsFor(slot).bindings().front());
+        reject([&] { session.beginPrepared(party, invalid); }, "exceeds its trait capacity");
+    }
+    auto excessEnemies = prepared;
+    excessEnemies.setup.clock.enemyCount = 5;
+    reject([&] { session.beginPrepared(party, excessEnemies); }, "Invalid prepared battle slot count");
+    session.beginPrepared(party, prepared);
+    check(session.runtime().state.traitsFor(0).bindings().size() == tt::characterTraitCapacity &&
+              session.runtime().state.traitsFor(4).bindings().size() == tt::enemyTraitCapacity,
+          "Legal trait capacities did not reach battle presentation");
+
+    const tt::ResourceBundle resources(content);
+    const auto& registry = resources.json("character_packages.json");
+    const auto characterFile = registry.at("characters").front().at("definition_file").get<std::string>();
+    const auto original = resources.json(characterFile);
+    auto tooMany = original;
+    tooMany["traits"].push_back(tooMany.at("traits").front());
+    const auto document = [](const std::string& path, const tt::Json& value) {
+        return tt::Json{ { "schema", 2 }, { "resources", { { path, value } } } };
+    };
+    const auto root =
+        tt::test::sourceFixtureBundle(content.root, "test-output/des04-trait-limits", document(characterFile, tooMany));
+    reject([&] { tt::Content(root).combatCatalog(); }, "Character trait capacity exceeded");
+    auto duplicate = original;
+    duplicate["traits"][1] = duplicate.at("traits").front();
+    tt::test::updateSourceFixtureResources(root, document(characterFile, duplicate));
+    reject([&] { tt::Content(root).combatCatalog(); }, "Duplicate character trait binding");
+    tt::test::updateSourceFixtureResources(root, document(characterFile, original));
+    auto enemies = resources.json("enemies.json");
+    auto& rows = enemies.at("enemies");
+    const auto boss = std::find_if(rows.begin(), rows.end(), [](const auto& row) { return row.at("id") == 138; });
+    check(boss != rows.end(), "Missing production three-trait enemy");
+    auto& traits = boss->at("traits");
+    traits.push_back(traits.front());
+    tt::test::updateSourceFixtureResources(root, document("enemies.json", enemies));
+    reject([&] { tt::Content(root).combatCatalog(); }, "Enemy trait capacity exceeded");
+    traits.erase(traits.size() - 1);
+    traits[1] = traits.front();
+    tt::test::updateSourceFixtureResources(root, document("enemies.json", enemies));
+    reject([&] { tt::Content(root).combatCatalog(); }, "Duplicate enemy trait binding");
+}
+
+void seatsAndGaugeThresholds(const tt::Content& content) {
+    auto catalog = std::make_shared<tt::CombatCatalog>(*content.combatCatalog());
+    catalog->characterTraits.clear();
+    catalog->enemyTraits.clear();
+    const tt::CombatRules rules(catalog);
+    std::vector<tt::BattleParticipant> participants;
+    for(unsigned id : { 1u, 2u, 3u, 4u }) participants.push_back({ rules.createCharacter(id, 80), id - 1, false });
+    participants.front().character.recoveryMeter = 30;
+    participants.front().character.recoveryQueue = 4;
+    tt::CombatRandom random;
+    auto full = rules.prepareBattle(512, tt::FormationBattle{ 15 }, participants, random);
+    check(full.clock.allyCount == 4 && full.clock.enemyCount == 4, "A full 4-on-4 formation lost a combatant");
+    const auto openSeats =
+        rules.prepareBattle(512, tt::FormationBattle{ 15 }, { participants.front(), participants.back() }, random);
+    check(openSeats.clock.allyCount == 2 && !openSeats.units[2].active && !openSeats.units[3].active &&
+              openSeats.x[1] == full.x[3] && openSeats.party[1].id == participants.back().character.id,
+          "A sparse formation filled an empty seat or moved its surviving combatant");
+    auto tooMany = participants;
+    tooMany.push_back({ rules.createCharacter(5, 80), 4, false });
+    bool rejected = false;
+    try {
+        rules.prepareBattle(512, tt::FormationBattle{ 15 }, tooMany, random);
+    } catch(const std::runtime_error&) { rejected = true; }
+    check(rejected, "A fifth active ally entered combat");
+
+    full.clock.meters[0] = 31;
+    full.clock.rates[0] = tt::CombatClock::pointScale;
+    for(unsigned slot = 1; slot < 8; ++slot) full.clock.pause(slot);
+    InstantPlayback playback;
+    tt::BattleRuntime battle(content, &playback);
+    battle.rules = rules;
+    battle.beginPrepared(std::move(full), random);
+    for(unsigned frame = 0; frame < 1000 && battle.phase == tt::BattlePhase::Opening; ++frame) battle.step();
+    check(battle.phase == tt::BattlePhase::Running, "Gauge fixture did not open");
+    const auto verifyGauge = [&](unsigned action, unsigned charge, bool ready) {
+        const auto hud = tt::buildBattleHud(battle, {});
+        check(hud.allies.size() == 4 && hud.enemies.size() == 4 && hud.allies.front().meter == action &&
+                  hud.allies.front().recoveryMeter == charge && hud.allies.front().ready == ready &&
+                  battle.availableCommands(0).allows(tt::BattleCommandKind::Attack) == ready,
+              "Battle HUD or command eligibility used the wrong action or charge boundary");
+    };
+    battle.step();
+    verifyGauge(32, 31, false);
+    battle.step();
+    verifyGauge(33, 32, true);
+    check(battle.availableCommands(0).special.empty(), "An action-ready ally could use a special at partial charge");
+    battle.step();
+    verifyGauge(33, 33, true);
+    battle.step();
+    verifyGauge(33, 33, true);
+    const auto options = battle.availableCommands(0);
+    check(!options.special.empty(), "A legal special move was unavailable at full charge");
+    const auto skill = options.special.front().id;
+    const auto targets = rules.skillTargetPolicy(skill).candidates(battle.state, 0);
+    check(!targets.empty() &&
+              battle.command({ 0, tt::BattleSkill{ tt::BattleSkillKind::Special, skill, targets.front() } }),
+          "The fully charged special move could not be commanded");
+    for(unsigned frame = 0; frame < 1000 && battle.state.party[0].recoveryMeter; ++frame) battle.step();
+    check(!battle.state.party[0].recoveryMeter && !battle.state.party[0].recoveryQueue,
+          "Confirming a special move did not spend its charge and clear queued progress");
+}
+
 void productionTraits(const tt::Content& content){
     const auto catalog=content.combatCatalog();
     const tt::CombatRules rules(catalog);
@@ -2546,6 +2678,8 @@ int main(int argc,char** argv){try{
         worldFrameSeedsPreserveHighBits();
         check(argc == 2, "Expected compiled content directory");
         tt::Content content(tt::fs::u8path(argv[1]));
+        authoredAndPreparedTraitLimits(content);
+        seatsAndGaugeThresholds(content);
         productionTraits(content);
         weiYanKuangguAndQimou(content);
         lockstepWithoutTraits(content, 99);

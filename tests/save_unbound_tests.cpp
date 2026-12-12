@@ -90,6 +90,18 @@ int main(int argc, char** argv) {
         slots.save(2, *five);
         check(slots.previews()[2].playthrough == 5, "Slot preview lost playthrough 5");
         check(slots.load(2)->checkpoint() == cycleFive, "Slot load lost playthrough 5");
+        for(const unsigned invalid : { 3u, UINT32_MAX }) {
+            rejects([&] { slots.path(invalid); }, "An invalid slot number was mapped to a path");
+            rejects([&] { slots.save(invalid, *five); }, "An invalid slot number accepted a save");
+            rejects([&] { slots.load(invalid, true); }, "An invalid slot number started or loaded a game");
+        }
+        const auto previews = slots.previews();
+        check(previews[0].valid && previews[1].valid && previews[2].valid && previews[0].playthrough == 1 &&
+                  previews[1].playthrough == 3 && previews[2].playthrough == 5,
+              "Writing a later slot changed another slot's preview");
+        check(slots.load(0)->checkpoint() == checkpoint && slots.load(1)->checkpoint() == cycleThree &&
+                  slots.load(2)->checkpoint() == cycleFive,
+              "The three save slots did not preserve independent records");
 
         auto legacy = envelope;
         legacy["version"] = 1;

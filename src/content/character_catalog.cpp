@@ -2,6 +2,7 @@
 #include "tt/content/character_resources.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/core/validated_json.hpp"
+#include "tt/rules/combat_traits.hpp"
 #include <algorithm>
 #include <climits>
 #include <stdexcept>
@@ -90,10 +91,15 @@ CharacterDefinition decode(const Json& raw,const Json& entry){
     }
     for(const auto& skill : raw.at("excluded_skills"))
         result.excludedSkills.push_back(unsigned(json_checks::bounded(skill, UINT32_MAX)));
-    for(const auto& row:raw.at("traits")){
-        const auto id=json_checks::positive(row.at("id"),UINT16_MAX);
-        const auto level=json_checks::positive(row.at("min_level"),UINT64_MAX);
-        result.traits.push_back({uint16_t(id),level});
+    const auto& traits = raw.at("traits");
+    if(!traits.is_array() || traits.size() > characterTraitCapacity)
+        throw std::runtime_error("Character trait capacity exceeded");
+    for(const auto& row : traits) {
+        const auto id = uint16_t(json_checks::positive(row.at("id"), UINT16_MAX));
+        const auto level = json_checks::positive(row.at("min_level"), UINT64_MAX);
+        if(std::any_of(result.traits.begin(), result.traits.end(), [id](const auto& trait) { return trait.id == id; }))
+            throw std::runtime_error("Duplicate character trait binding");
+        result.traits.push_back({ id, level });
     }
     return result;
 }

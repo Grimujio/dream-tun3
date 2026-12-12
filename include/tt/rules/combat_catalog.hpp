@@ -138,6 +138,7 @@ struct EncounterDefinition {
     unsigned choiceCount;
     bool canEscape;
     bool allowDefeat;
+    bool enabled;
 };
 // Screen-space anchors of the four party columns, authored in the combat rules table.
 struct PartyFormationPlacement {

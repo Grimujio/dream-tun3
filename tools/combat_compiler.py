@@ -187,7 +187,7 @@ def compile_skills(source, documents):
         name = entry.get("name")
         description = entry.get("description")
         category = entry.get("category")
-        if category not in SKILL_CATEGORIES:
+        if not isinstance(category, str) or category not in SKILL_CATEGORIES:
             raise ValueError(f"{location}/category: unknown category {category!r}")
         number(entry.get("mp_cost"), 0xFFFF_FFFF, f"{location}/mp_cost")
         if type(entry.get("all_targets")) is not bool:
@@ -195,8 +195,10 @@ def compile_skills(source, documents):
         if type(entry.get("learnable")) is not bool:
             raise ValueError(f"{location}/learnable: expected boolean")
         operation = entry.get("operation")
-        if operation not in OPERATIONS:
+        if not isinstance(operation, str) or operation not in OPERATIONS:
             raise ValueError(f"{location}/operation: unknown operation {operation!r}")
+        if entry["all_targets"] and operation in {"drain_hp", "drain_mp"}:
+            raise ValueError(f"{location}/all_targets: {operation} requires a single target")
         extra = set(entry) - SKILL_FIELDS - OPERATION_FIELDS[operation]
         if extra:
             raise ValueError(f"{location}: unexpected fields for {operation}: {sorted(extra)}")
@@ -205,8 +207,10 @@ def compile_skills(source, documents):
         if operation == "elemental_damage":
             number(entry.get("power"), 0xFFFF_FFFF, f"{location}/power")
             named(entry.get("element"), ELEMENT_NAMES, f"{location}/element")
-        if operation == "timed_modifier" and entry.get("modifier") not in MODIFIERS:
-            raise ValueError(f"{location}/modifier: unknown battle modifier")
+        if operation == "timed_modifier":
+            modifier = entry.get("modifier")
+            if not isinstance(modifier, str) or modifier not in MODIFIERS:
+                raise ValueError(f"{location}/modifier: unknown battle modifier")
         if "cured_status" in entry:
             named(entry["cured_status"], STATUS_NAMES, f"{location}/cured_status")
         if "full_revival" in entry and type(entry["full_revival"]) is not bool:
@@ -638,12 +642,18 @@ def validate_encounters(documents, enemy_ids):
     enemy_sizes = {int(identity): (row["width"], row["height"]) for identity, row in battle_art["enemies"].items()}
     encounters = encounter_rows_by_id(encounters_doc)
     if not isinstance(encounters_doc.get("map_encounters"), dict) \
-            or any(type(kind) is not int or kind not in encounters or not encounters[kind].get("formations")
+            or any(type(kind) is not int or kind not in encounters or not encounters[kind].get("enabled", True)
+                   or not encounters[kind].get("formations")
                    for kind in encounters_doc["map_encounters"].values()):
         raise ValueError("encounters.json/map_encounters: expected encounter references")
     for kind, enc in encounters.items():
         path = f"encounters.json/encounters/{kind}"
-        section(enc, ("id", "music", "can_escape", "allow_defeat", "choice_count", "formations"), path)
+        required = {"id", "music", "can_escape", "allow_defeat", "choice_count", "formations"}
+        if not required <= enc.keys() or not enc.keys() <= required | {"enabled"}:
+            raise ValueError(f"{path}: invalid encounter fields")
+        enabled = enc.get("enabled", True)
+        if type(enabled) is not bool:
+            raise ValueError(f"{path}/enabled: expected boolean")
         number(enc["music"], 255, f"{path}/music")
         if type(enc["can_escape"]) is not bool:
             raise ValueError(f"{path}/can_escape: expected boolean")
@@ -652,6 +662,10 @@ def validate_encounters(documents, enemy_ids):
         number(enc["choice_count"], 255, f"{path}/choice_count")
         if not isinstance(enc["formations"], list):
             raise ValueError(f"{path}/formations: expected a formation list")
+        if not enabled:
+            if enc["formations"] or enc["choice_count"]:
+                raise ValueError(f"{path}: disabled encounter must not have formations or choices")
+            continue
         choices = set()
         for form in enc["formations"]:
             if not isinstance(form, dict) or set(form) != {"choice", "members"}:
@@ -681,7 +695,7 @@ def validate_encounters(documents, enemy_ids):
                     raise ValueError(f"{fpath}/{idx}: enemy bottom leaves the battle viewport")
                 if m["x"] + width > 176:
                     raise ValueError(f"{fpath}/{idx}: enemy right edge leaves the battle viewport")
-        if choices and choices != set(range(max(1, enc["choice_count"]))):
+        if choices != set(range(max(1, enc["choice_count"]))):
             raise ValueError(f"{path}/formations: choices do not match choice_count")
 
 

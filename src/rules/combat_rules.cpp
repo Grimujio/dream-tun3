@@ -142,10 +142,8 @@ void CombatRules::damage(CombatUnit& unit,const CharacterCombatData* character,C
     const auto margin=result.power>defense?result.power-defense:0;
     uint64_t inflicted=0;
     if(margin>directDamageThreshold)inflicted=margin;
-    else{
-        const auto defenseGap=defense>result.power?defense-result.power:0;
-        inflicted=samples.glancingDamage(uint8_t(defenseGap%256));
-    }
+    else
+        inflicted = samples.glancingDamage();
     if(unit.ally)inflicted=equipmentDamage(*character,unit.hp,inflicted,false);
     result.baseDamage=inflicted;
     inflicted=scaled(inflicted,result.critical?modifiers.criticalDamagePercent:0);

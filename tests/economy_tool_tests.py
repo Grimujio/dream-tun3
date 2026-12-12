@@ -103,6 +103,41 @@ class EconomyCompilerTests(unittest.TestCase):
             self.assertTrue(all(str(glyph) in font for glyph in row['name_glyphs']))
             self.assertTrue(all(str(glyph) in font for glyph in row['description_glyphs']))
 
+    def test_recipe_material_pair_contract(self):
+        for items in ((177, 177), (177, 179), (179, 177)):
+            with self.subTest(items=items):
+                declaration = copy.deepcopy(self.valid)
+                row = declaration['recipes'][0]
+                row['materials'] = [{'item': item, 'quantity': 1} for item in items]
+                encoded = json.loads(self.compile(declaration)['economy.json'])
+                self.assertEqual(encoded['recipes'], declaration['recipes'])
+        for materials, message in (
+            ([{'item': item, 'quantity': 1} for item in (177, 179, 181)], 'materials: expected exactly two'),
+            ([{'item': 177, 'quantity': 2}, {'item': 179, 'quantity': 1}], 'materials/0/quantity'),
+        ):
+            with self.subTest(materials=materials), self.assertRaisesRegex(ValueError, message):
+                declaration = copy.deepcopy(self.valid)
+                declaration['recipes'][0]['materials'] = materials
+                self.compile(declaration)
+        declaration = copy.deepcopy(self.valid)
+        row = declaration['recipes'][0]
+        declaration['recipes'].append({
+            **row, 'id': 'same-pair-other-output', 'materials': row['materials'][::-1],
+            'product': {'item': 180, 'quantity': 1},
+        })
+        with self.assertRaisesRegex(ValueError, 'same-pair-other-output/materials: duplicate unordered.*isolated-test-shield'):
+            self.compile(declaration)
+
+    def test_key_reward_ids_match_the_label_table(self):
+        treasures = copy.deepcopy(self.documents['inventory.json']['treasures']['objects'])
+        treasures[0]['reward'] = {'kind': 'key', 'id': 9}
+        encoded = json.loads(self.compile(self.valid, treasures_override=treasures)['inventory.json'])
+        self.assertEqual(encoded['treasures']['objects'][0]['reward'], {'kind': 'key', 'id': 9})
+        for identity in (0, 10, 255):
+            treasures[0]['reward']['id'] = identity
+            with self.subTest(identity=identity), self.assertRaises(ValueError):
+                self.compile(self.valid, treasures_override=treasures)
+
     def test_weapon_and_nonweapon_rate_constraints(self):
         base_items = json.loads((ROOT / 'editable_assets/items/items.json').read_text(encoding='utf-8'))
         # Weapon with hit_rate == 0 must be rejected.

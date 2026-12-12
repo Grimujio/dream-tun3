@@ -62,12 +62,27 @@ Economy::Economy(const Content& content){
     const auto& shops = resources.json("shops.json");
     if(shops.at("schema")!=1)throw std::runtime_error("Invalid shops schema");
     shopShelves=shops.at("shops").get<decltype(shopShelves)>();
+    std::set<std::string> recipeIds;
+    std::set<std::pair<unsigned, unsigned>> materialPairs;
     for(const auto& row:data.at("recipes")){
         CraftRecipe recipe;
         recipe.id = row.at("id");
+        if(recipe.id.empty() || !recipeIds.insert(recipe.id).second)
+            throw std::runtime_error("Invalid or duplicate crafting recipe ID: " + recipe.id);
         recipe.product = amount(row.at("product"));
         recipe.gold = json_checks::bounded(row.at("gold"), UINT64_MAX);
-        for(const auto& material:row.at("materials"))recipe.materials.push_back(amount(material));
+        const auto& materials = row.at("materials");
+        if(!materials.is_array() || materials.size() != 2)
+            throw std::runtime_error(recipe.id + ": expected exactly two material entries");
+        for(const auto& material : materials) {
+            const auto entry = amount(material);
+            if(!entry.item || entry.quantity != 1)
+                throw std::runtime_error(recipe.id + ": each material entry requires one defined item");
+            recipe.materials.push_back(entry);
+        }
+        const auto [first, second] = std::minmax(recipe.materials[0].item, recipe.materials[1].item);
+        if(!materialPairs.emplace(first, second).second)
+            throw std::runtime_error(recipe.id + ": duplicate unordered material pair");
         recipe.equippedMaterial=row.value("equipped_material",0u);
         if(recipe.equippedMaterial)equippedMaterials.insert(recipe.equippedMaterial);
         crafting.push_back(std::move(recipe));
@@ -89,9 +104,10 @@ const std::vector<unsigned>& Economy::shopShelf(const std::string& id) const {
     return shelf->second;
 }
 const CraftRecipe* Economy::recipeForPair(unsigned first,unsigned second) const {
-    for(const auto& recipe:crafting)if(recipe.materials.size()==2&&
-        ((recipe.materials[0].item==first&&recipe.materials[1].item==second)||
-         (recipe.materials[0].item==second&&recipe.materials[1].item==first)))return &recipe;
+    for(const auto& recipe : crafting)
+        if(((recipe.materials[0].item == first && recipe.materials[1].item == second) ||
+            (recipe.materials[0].item == second && recipe.materials[1].item == first)))
+            return &recipe;
     return nullptr;
 }
 std::vector<unsigned> Economy::selectableMaterials(const Inventory& inventory,const PartyRoster* party,unsigned first) const {

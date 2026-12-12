@@ -198,9 +198,10 @@ bool Inventory::sort(){
 }
 unsigned Inventory::buyCapacity(unsigned item) const {
     if(!items().count(item))return 0;
-    for(const auto& stack:bag)if(stack.id==item)return uint8_t(99-stack.quantity);
-    for(const auto& stack:bag)if(!stack.id)return 99;
-    return 0;
+    unsigned capacity = 0;
+    for(const auto& stack : bag)
+        if(!stack.id || stack.id == item) capacity += 99 - stack.quantity;
+    return capacity;
 }
 unsigned Inventory::sellCapacity(InventoryEntryReference reference) const {
     const auto selected=entry(reference);
@@ -311,6 +312,15 @@ bool Inventory::canLearn(unsigned actor,unsigned tactic) const {
     if(!catalog->combat->characters.contains(actor)||!catalog->learnableTactics.count(tactic))return false;
     const auto& excluded=catalog->combat->characters.at(actor).excludedSkills;
     return std::find(excluded.begin(),excluded.end(),tactic)==excluded.end();
+}
+LearnTacticResult Inventory::learnTactic(Character& recipient, unsigned tactic) const {
+    if(!canLearn(recipient.id, tactic)) return LearnTacticResult::Ineligible;
+    auto& slots = recipient.tactics;
+    if(std::find(slots.begin(), slots.end(), tactic) != slots.end()) return LearnTacticResult::AlreadyKnown;
+    const auto empty = std::find(slots.begin(), slots.end(), 0);
+    if(empty == slots.end()) return LearnTacticResult::Full;
+    *empty = tactic;
+    return LearnTacticResult::Learned;
 }
 const ItemUseEffect* Inventory::useEffect(unsigned item) const {
     const auto found=items().find(item);

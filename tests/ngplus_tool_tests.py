@@ -234,6 +234,19 @@ class PlaythroughTableTests(unittest.TestCase):
         self.assertEqual(changed["enemies"][0]["xp_reward"], 12345)
         self.assertEqual(changed["enemies"][1:], self.document["enemies"][1:])
 
+    def test_enemy_experience_has_its_own_unsigned_32_bit_boundary(self):
+        authored = [row["xp_reward"] for row in self.enemies["enemies"]]
+        compiled = [row["xp_reward"] for row in self.document["enemies"]]
+        self.assertEqual(len(authored) + len(compiled), 710)
+        self.assertEqual(sum(value > 65535 for value in authored + compiled), 304)
+        rows = copy.deepcopy(self.rows)
+        for amount in (65535, 65536, (1 << 32) - 1):
+            rows[0]["经验"] = str(amount)
+            self.assertEqual(self.parse(rows)["enemies"][0]["xp_reward"], amount)
+        rows[0]["经验"] = str(1 << 32)
+        with self.assertRaisesRegex(ValueError, "经验: expected integer"):
+            self.parse(rows)
+
     def test_fixed_rewards_track_strength_and_progression(self):
         rewards = {(row["playthrough"], row["id"]): row["xp_reward"] for row in self.document["enemies"]}
         for enemy in self.enemies["enemies"]:

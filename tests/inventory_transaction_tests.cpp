@@ -156,6 +156,64 @@ struct InventoryFixture {
             unchanged(world,InputAction::Confirm);
         }
     }
+    static void purchaseAcrossStacks(const Content& content) {
+        auto priceProbe = session(content);
+        const auto price = priceProbe->merchantPrice(1, false).value();
+        const auto fullShop = [&](const std::vector<std::array<unsigned, 3>>& stacks, GoldBalance balance) {
+            auto checkpoint = priceProbe->checkpoint();
+            checkpoint.at("field")["gold"] = balance;
+            for(auto& entry : checkpoint.at("inventory").at("bag")) entry = { 2, 99 };
+            for(const auto& stack : stacks) checkpoint.at("inventory").at("bag").at(stack[0]) = { stack[1], stack[2] };
+            return WorldSession::fromCheckpoint(content, checkpoint);
+        };
+        for(bool reverse : { false, true }) {
+            auto world = fullShop({ { 0, 1, reverse ? 1u : 99u }, { 253, 1, reverse ? 99u : 1u } }, UINT64_MAX);
+            const auto capacity = [&] {
+                check(world->merchantPurchaseCapacity(1, false) == 98 && world->merchantPurchaseCapacity(1, true) == 98,
+                      "Purchase capacity ignored a compatible stack");
+            };
+            capacity();
+            check(world->exchangeBagEntries(0, 253), "Purchase fixture could not swap stacks");
+            capacity();
+            check(world->sortBag(), "Purchase fixture could not sort the bag");
+            capacity();
+            const auto before = stock(*world);
+            check(world->buyFromMerchant("shop_000", 1, 99) == InventoryResult::Full && stock(*world) == before &&
+                      cash(*world) == UINT64_MAX,
+                  "Over-capacity purchase changed stock or cash");
+            check(world->buyFromMerchant("shop_000", 1, 98) == InventoryResult::Success &&
+                      test::inventoryQuantity(*world, 1) == 198 && cash(*world) == UINT64_MAX - 98 * price &&
+                      world->merchantPurchaseCapacity(1, true) == 0,
+                  "Purchase across stacked inventory did not commit the exact cost and quantity");
+        }
+        auto open = session(content, { { 0, 1, 99 } }, UINT64_MAX);
+        Inventory inventory(content);
+        inventory.restore(stock(*open));
+        check(inventory.buyCapacity(1) == 253 * 99 && open->merchantPurchaseCapacity(1, true) == 99,
+              "Bag capacity was confused with the single-purchase limit");
+        const auto original = stock(*open);
+        check(open->buyFromMerchant("shop_000", 1, 100) == InventoryResult::InvalidQuantity &&
+                  stock(*open) == original && cash(*open) == UINT64_MAX,
+              "Over-limit single purchase changed state");
+        merchant(*open);
+        tap(*open, InputAction::Confirm);
+        tap(*open, InputAction::Confirm);
+        for(unsigned i = 0; i < 100; ++i) tap(*open, InputAction::East);
+        check(open->fieldInteraction().shopState().quantity == maximumMerchantPurchase,
+              "Quantity selector disagreed with the single-purchase limit");
+        tap(*open, InputAction::Confirm);
+        check(test::inventoryQuantity(*open, 1) == 198 && cash(*open) == UINT64_MAX - 99 * price,
+              "Quantity selector did not deliver all available stock into an empty slot");
+        auto limited = fullShop({ { 253, 1, 97 } }, price);
+        const auto limitedStock = stock(*limited);
+        check(limited->merchantPurchaseCapacity(1, false) == 2 && limited->merchantPurchaseCapacity(1, true) == 1 &&
+                  limited->buyFromMerchant("shop_000", 1, 2) == InventoryResult::InsufficientGold &&
+                  stock(*limited) == limitedStock && cash(*limited) == price,
+              "Funds limit did not constrain a partial stack atomically");
+        check(limited->buyFromMerchant("shop_000", 1, 1) == InventoryResult::Success &&
+                  limited->bagEntry(253).quantity == 98 && cash(*limited) == 0,
+              "Affordable purchase did not reach the last partial stack");
+    }
     static void battle(const Content& content){
         auto fixture=test::stableNewGameSession(content);
         auto party=fixture->party();
@@ -317,6 +375,92 @@ struct InventoryFixture {
               "Menu field tactic did not settle healing and MP");
         check(InventoryFixture::stock(world)==stock,"Field tactic altered the bag");
     }
+    static void tacticsAcrossEmptySeats(const Content& content) {
+        for(unsigned seat : { 2u, 3u }) {
+            auto world = session(content);
+            auto party = world->party();
+            party.recruit(2);
+            party.exchange(1, seat);
+            auto caster = party.characterAtLevel(1, 30);
+            caster.tactics.fill(0);
+            caster.tactics[0] = 4;
+            caster.tactics[1] = 1;
+            caster.hp = 1;
+            caster.mp = caster.maxMp;
+            party.replaceRecord(1, caster);
+            auto target = party.character(2);
+            target.hp = 1;
+            target.tactics.fill(0);
+            party.replaceRecord(2, target);
+            world->commitParty(party.snapshot());
+            const auto press = [&](InputAction button) { tap(*world, button); };
+            press(InputAction::Menu);
+            press(InputAction::South);
+            press(InputAction::Confirm);
+            press(InputAction::Confirm);
+            press(InputAction::Confirm);
+            press(InputAction::Confirm);
+            press(InputAction::Confirm);
+            check(world->fieldInteraction().menuState().stage == MenuStage::Recipient,
+                  "Group tactic did not reach targeting with an empty seat");
+            const Inventory inventory(content);
+            const auto* effect = inventory.fieldTactic(4);
+            check(effect && caster.mp >= effect->mpCost, "Group tactic fixture lacks sufficient MP");
+            const auto recovery = tacticHealingAmounts(caster.intelligence, 0, effect->hp, 100, 2).perTarget;
+            press(InputAction::Confirm);
+            const auto after = world->party().character(1);
+            check(after.hp == std::min(caster.maxHp, 1 + recovery) &&
+                      world->party().character(2).hp == std::min(target.maxHp, 1 + recovery) &&
+                      after.mp == caster.mp - effect->mpCost && world->party().character(2).mp == target.mp,
+                  "Group tactic skipped a member beyond an empty seat or charged MP twice");
+            press(InputAction::Cancel);
+            press(InputAction::Cancel);
+            press(InputAction::South);
+            press(InputAction::Confirm);
+            press(InputAction::East);
+            press(InputAction::Confirm);
+            check(world->fieldInteraction().menuState().stage == MenuStage::Transfer,
+                  "Tactic transfer menu did not open");
+            press(InputAction::South);
+            check(world->fieldInteraction().menuState().recipient == 0, "Transfer menu selected an empty seat");
+            press(InputAction::Confirm);
+            check(world->party().character(1).tactics[1] == 0 && world->party().character(2).tactics[0] == 1 &&
+                      world->party().snapshot().formation[seat] == 2 && world->party().character(1).mp == after.mp,
+                  "Shown transfer recipient did not receive the tactic in the original formation");
+        }
+    }
+    static void tacticCapacity(const Content& content) {
+        auto world = session(content);
+        auto roster = world->party();
+        roster.recruit(2);
+        auto sender = roster.character(1);
+        sender.tactics.fill(0);
+        sender.tactics[0] = 1;
+        roster.replaceRecord(1, sender);
+        auto target = roster.character(2);
+        target.tactics.fill(0);
+        target.tactics.back() = 1;
+        const auto setTarget = [&] {
+            roster.replaceRecord(2, target);
+            world->commitParty(roster.snapshot());
+        };
+        setTarget();
+        auto before = world->party().encode();
+        check(world->transferTactic(1, 0, 2) == TacticTransferResult::AlreadyKnown && world->party().encode() == before,
+              "Transfer duplicated a tactic present only in the last slot");
+        target.tactics.fill(2);
+        setTarget();
+        before = world->party().encode();
+        check(world->transferTactic(1, 0, 2) == TacticTransferResult::Full && world->party().encode() == before,
+              "Full tactic list changed either recipient or sender");
+        target.tactics.back() = 0;
+        setTarget();
+        check(world->transferTactic(1, 0, 2) == TacticTransferResult::Moved &&
+                  world->party().character(2).tactics.back() == 1 && world->party().character(1).tactics[0] == 0,
+              "Final available tactic slot did not receive the transfer");
+        auto restored = WorldSession::fromCheckpoint(content, world->checkpoint());
+        check(restored->party().character(2).tactics.back() == 1, "Final tactic slot did not survive checkpoint load");
+    }
     static constexpr unsigned highFieldTactic = 200, lowBattleTactic = 2;
     static fs::path fieldTacticBundle(const fs::path& source, const fs::path& output) {
         auto skills = ResourceBundle(source).json("skills.json");
@@ -349,7 +493,114 @@ struct InventoryFixture {
         Json row=*base;row["id"]=groupItem;row.at("use")["all_targets"]=true;row.at("use")["battle"]=false;
         rows.push_back(row);
         fixture["resources"]["items.json"]=items;
+        auto economy = ResourceBundle(source).json("economy.json");
+        for(const auto& recipe : economy.at("recipes"))
+            check(recipe.at("id") != "probe-same-material" && recipe.at("id") != "probe-material-order",
+                  "Production recipe reused a fixture identity");
+        const auto recipe = [](const char* id, unsigned second) {
+            return Json{ { "id", id },
+                         { "product", { { "item", 178 }, { "quantity", 1 } } },
+                         { "materials", Json::array({ { { "item", 177 }, { "quantity", 1 } },
+                                                      { { "item", second }, { "quantity", 1 } } }) },
+                         { "gold", 40 } };
+        };
+        economy["recipes"].push_back(recipe("probe-same-material", 177));
+        economy["recipes"].push_back(recipe("probe-material-order", 179));
+        fixture["resources"]["economy.json"] = std::move(economy);
         return test::sourceFixtureBundle(source,output,fixture);
+    }
+    static void forgeMaterialCounts(const Content& content) {
+        const auto selectForge = [](WorldSession& world) {
+            merchant(world);
+            tap(world, InputAction::East);
+            tap(world, InputAction::East);
+            tap(world, InputAction::Confirm);
+            tap(world, InputAction::Confirm);
+        };
+        auto one = session(content, { { 0, 177, 1 } });
+        const auto before = stock(*one);
+        selectForge(*one);
+        const auto& firstState = one->fieldInteraction().shopState();
+        check(firstState.stage == ShopStage::CraftSecond && firstState.firstMaterial == 177 &&
+                  one->craftingMaterials(177).empty() &&
+                  one->craftAtMerchant(177, 177) == InventoryResult::MissingItems && stock(*one) == before &&
+                  cash(*one) == 100,
+              "A single copy could serve as both forge materials");
+        auto two = session(content, { { 0, 177, 1 }, { 253, 177, 1 } });
+        selectForge(*two);
+        tap(*two, InputAction::Confirm);
+        const auto same = two->shopPresentation();
+        check(same.state.stage == ShopStage::CraftConfirm && same.recipe && same.recipe->id == "probe-same-material" &&
+                  same.recipeProduct && same.recipeProduct->id == 178 &&
+                  same.secondQuantities == std::vector<unsigned>{ 2 },
+              "Forge confirmation did not preview a repeated material across two stacks");
+        tap(*two, InputAction::Confirm);
+        check(test::inventoryQuantity(*two, 177) == 0 && test::inventoryQuantity(*two, 178) == 1 && cash(*two) == 60,
+              "Repeated material craft did not consume exactly two copies");
+        for(bool reverse : { false, true }) {
+            auto world = session(content, { { 0, reverse ? 179u : 177u, 2 }, { 1, reverse ? 177u : 179u, 2 } });
+            selectForge(*world);
+            tap(*world, InputAction::South);
+            tap(*world, InputAction::Confirm);
+            const auto preview = world->shopPresentation();
+            check(preview.state.stage == ShopStage::CraftConfirm && preview.recipe &&
+                      preview.recipe->id == "probe-material-order" && preview.recipeProduct &&
+                      preview.recipeProduct->id == 178 && preview.recipe->gold == 40,
+                  "Reversed materials selected a different forge preview");
+            tap(*world, InputAction::Confirm);
+            check(test::inventoryQuantity(*world, 177) == 1 && test::inventoryQuantity(*world, 179) == 1 &&
+                      test::inventoryQuantity(*world, 178) == 1 && cash(*world) == 60,
+                  "Forge order changed material or gold settlement");
+        }
+    }
+    static void keySlotCapacity(const Content& content) {
+        auto world = session(content);
+        auto checkpoint = world->checkpoint();
+        auto& keys = checkpoint.at("inventory").at("keys");
+        check(keys.size() == 36, "Key save shape changed");
+        for(auto& entry : keys) entry = 1;
+        keys.back() = 0;
+        world = WorldSession::fromCheckpoint(content, checkpoint);
+        const Reward key{ RewardKind::Key, 9, 0 };
+        check(world->claimReward(key, 0, false) == RewardClaimResult::Granted, "Last key slot rejected a valid reward");
+        const auto last = world->checkpoint();
+        check(last.at("inventory").at("keys").back() == 9 &&
+                  world->claimReward(key, 0, false) == RewardClaimResult::KeySlotsFull &&
+                  world->checkpoint().at("inventory") == last.at("inventory"),
+              "Full key slots swallowed another reward or changed stock");
+        auto withHole = last;
+        withHole.at("inventory").at("keys").at(8) = 0;
+        world = WorldSession::fromCheckpoint(content, withHole);
+        check(world->claimReward(key, 0, false) == RewardClaimResult::Granted &&
+                  world->checkpoint().at("inventory").at("keys").at(8) == 9,
+              "Restored key slots lost the first available hole");
+        Inventory inventory(content);
+        const auto empty = inventory.snapshot();
+        for(unsigned id : { 0u, 10u, 255u }) rejects([&] { inventory.addKey(id); });
+        check(inventory.snapshot() == empty, "A key without a reward-table identity was inserted");
+    }
+    static void equipmentSlotCapacity(const Content& content) {
+        auto world = session(content, { { 0, 351, 2 } });
+        check(world->equipFromBag(1, EquipmentSlot::Accessory2, world->bagEntry(0)),
+              "Sixth equipment slot rejected a valid accessory");
+        const auto saved = world->checkpoint();
+        check(world->party().character(1).equipment.back() == 351 && world->bagEntry(0).quantity == 1,
+              "Sixth equipment slot did not consume exactly one item");
+        check(!world->equipFromBag(1, static_cast<EquipmentSlot>(6), world->bagEntry(0)) &&
+                  world->checkpoint() == saved,
+              "A seventh equipment slot changed stock or the character");
+        world = WorldSession::fromCheckpoint(content, saved);
+        check(world->party().character(1).equipment.back() == 351 && world->bagEntry(0).quantity == 1,
+              "Sixth equipment slot did not survive checkpoint load");
+        for(const char* field : { "equipment", "tactics" }) {
+            auto invalid = saved;
+            invalid.at("party").at("records").at(0).at(field).push_back(0);
+            bool rejected = false;
+            try {
+                WorldSession::fromCheckpoint(content, invalid);
+            } catch(const std::exception&) { rejected = true; }
+            check(rejected, "Checkpoint accepted an extra equipment or tactic slot");
+        }
     }
     static void menuFieldUse(const Content& content){
         auto fixture=session(content,{{0,groupItem,1}});auto& world=*fixture;
@@ -536,8 +787,14 @@ int main(int argc,char** argv){try{
         check(growth.character.maxHp==rules.createCharacter(3,5001).maxHp+bonus,"V13 growth discarded the permanent HP bonus");
     }
     tt::WorldSession world(content);InventoryFixture::originalEarlyShops(world);InventoryFixture::shop(content);InventoryFixture::rejectedShopTrades(content);InventoryFixture::battle(content);InventoryFixture::menuReorder(content);InventoryFixture::menuEquipment(content);
+    InventoryFixture::purchaseAcrossStacks(content);
+    InventoryFixture::tacticsAcrossEmptySeats(content);
+    InventoryFixture::tacticCapacity(content);
+    InventoryFixture::keySlotCapacity(content);
+    InventoryFixture::equipmentSlotCapacity(content);
     tt::Content groupContent(InventoryFixture::groupBundle(source,output/"group-content"));
     InventoryFixture::menuFieldUse(groupContent);InventoryFixture::menuFieldTactic(content);
+    InventoryFixture::forgeMaterialCounts(groupContent);
     const tt::Content tacticContent(InventoryFixture::fieldTacticBundle(source, output / "field-tactic-content"));
     InventoryFixture::menuFieldTactic(tacticContent, InventoryFixture::highFieldTactic);
     InventoryFixture::menuFieldTactic(tacticContent, InventoryFixture::lowBattleTactic, false);

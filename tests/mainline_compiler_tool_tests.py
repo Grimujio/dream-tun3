@@ -23,6 +23,18 @@ from story_chapters import load_chapters
 
 
 class MainlineCompilerTests(unittest.TestCase):
+    def test_choice_has_exactly_two_named_exits(self):
+        choices = self.rows('branch_choice')
+        self.assertTrue(choices)
+        for event, row in choices:
+            branch = self.baseline['nodes'][self.key(event, row)]
+            self.assertEqual(branch['op'], 'branch_choice')
+            self.assertIn('yes', branch)
+            self.assertIn('no', branch)
+        choices[0][1]['third'] = choices[0][1]['yes']
+        with self.assertRaises(ValueError):
+            self.compile()
+
     def test_large_campaign_counts_and_trigger_priorities(self):
         from campaign_compiler import validate_trigger_priorities
         from event_operations import compile_condition

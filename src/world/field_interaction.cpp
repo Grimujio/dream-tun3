@@ -104,11 +104,7 @@ bool WorldSession::useFieldTactic(CharacterId actor,unsigned row,size_t seat){
     if(!effect)return false;
     std::vector<Character*> recipients;
     if(effect->allTargets){
-        for(size_t position=0;position<PartyRoster::activeCapacity;++position){
-            const auto* member=formalCharacter(position);
-            if(!member)break;
-            recipients.push_back(&party.records.at(member->id));
-        }
+        for(const auto id : roster.activeMembers()) recipients.push_back(&party.records.at(id));
     }else if(const auto* member=formalCharacter(seat)){
         recipients.push_back(&party.records.at(member->id));
     }
@@ -133,17 +129,16 @@ TacticTransferResult WorldSession::transferTactic(CharacterId actor,unsigned row
     if(actor==target||!roster.inParty(actor)||!roster.inParty(target))return TacticTransferResult::Unavailable;
     auto party=roster.snapshot();
     auto& source=party.records.at(actor).tactics.at(row);
-    if(!inventory.canLearn(target,source))return TacticTransferResult::Ineligible;
-    for(auto& slot:party.records.at(target).tactics){
-        if(!slot){
-            slot=source;
-            source=0;
-            roster.restore(std::move(party));
-            return TacticTransferResult::Moved;
-        }
-        if(slot==source)return TacticTransferResult::AlreadyKnown;
+    switch(inventory.learnTactic(party.records.at(target), source)) {
+    case LearnTacticResult::Ineligible: return TacticTransferResult::Ineligible;
+    case LearnTacticResult::AlreadyKnown: return TacticTransferResult::AlreadyKnown;
+    case LearnTacticResult::Full: return TacticTransferResult::Full;
+    case LearnTacticResult::Learned:
+        source = 0;
+        roster.restore(std::move(party));
+        return TacticTransferResult::Moved;
     }
-    return TacticTransferResult::Full;
+    throw std::logic_error("Unknown tactic learning result");
 }
 
 std::vector<std::optional<InventoryEntryView>> WorldSession::equipmentOptions(CharacterId actor,
@@ -169,7 +164,7 @@ std::optional<GoldBalance> WorldSession::merchantPrice(unsigned item, bool selli
 }
 
 unsigned WorldSession::merchantPurchaseCapacity(unsigned item,bool checkFunds) const {
-    const auto capacity=inventory.buyCapacity(item);
+    const auto capacity = std::min(maximumMerchantPurchase, inventory.buyCapacity(item));
     const auto price=merchantPrice(item,false).value_or(0);
     return checkFunds && price ? unsigned(std::min<uint64_t>(capacity, gold / price)) : capacity;
 }
