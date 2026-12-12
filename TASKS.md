@@ -18,7 +18,8 @@
 
 ## 金币余额修复
 
-### - [ ] `FIX-16` 解除金币余额七位上限
+### - [x] `FIX-16` 解除金币余额七位上限
+- **完成摘要** `[DONE]` 代码和回归测试见 `ebe73b9e`。金币余额改用无符号 64 位整数。楼桑村商店实测从 9,999,999 金卖装得到 10,000,034 金，再买药剩 10,000,019 金，两次存读档均一致。28 组 CTest 通过，候选包已同步并完成隔离启动和读档检查。
 - 修复满 9,999,999 后无法卖装备、领取金币及战斗结算降额。统一 64 位余额、存读和显示，验证交易失败不会丢失装备。
 - 白名单为 `include/tt/content/story_catalog.hpp`、`include/tt/inventory/inventory.hpp`、`include/tt/inventory/economy.hpp`、`include/tt/ui/menu_model.hpp`、`include/tt/ui/shop_model.hpp`、`include/tt/world/session.hpp`、`src/app/route.cpp`、`src/content/story_catalog.cpp`、`src/inventory/inventory.cpp`、`src/inventory/economy.cpp`、`src/render/interface_shop_view.cpp`、`src/world/field_interaction.cpp`、`src/world/party.cpp`、`src/world/save.cpp`、`src/world/session.cpp`、`tools/mainline_graph.py`、`tests/inventory_transaction_tests.cpp`、`tests/economy_integration_tests.cpp`、`tests/event_domain_tests.cpp`、`tests/win32_presentation_tests.cpp`、`PROJECT_STATUS.md`、`TASKS.md` 和构建验收目录 `build/windows-mingw/`、`build/tmp/fix16/`、`build/release-check/candidate/`。
 - 验收覆盖 `python tools/check_format.py --base HEAD`、`python tools/check_rule_dependencies.py`、`python tools/check_md_remnants.py`、`python tools/resource_build.py validate`、`cmake --build --preset windows-mingw`、`ctest --preset windows-mingw --output-on-failure`、候选包清单校验及 `tunshi_windows_checks.exe launch`。

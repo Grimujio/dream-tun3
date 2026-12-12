@@ -1,6 +1,10 @@
 # 当前状态
 
-- `[IN_PROGRESS]` `FIX-16` 修复余额达 9,999,999 后无法出售装备及战斗奖励降额。
-- 计划将金币余额从开局、交易、战斗和宝箱到存档、界面、路线核验统一为 64 位无符号整数。保留单价、配方和单笔奖励规则。可拒绝交易在溢出时保持原状，强制结算仅在达到类型极限时封顶。
-- 白名单为 `include/tt/content/story_catalog.hpp`、`include/tt/inventory/inventory.hpp`、`include/tt/inventory/economy.hpp`、`include/tt/ui/menu_model.hpp`、`include/tt/ui/shop_model.hpp`、`include/tt/world/session.hpp`、`src/app/route.cpp`、`src/content/story_catalog.cpp`、`src/inventory/inventory.cpp`、`src/inventory/economy.cpp`、`src/render/interface_shop_view.cpp`、`src/world/field_interaction.cpp`、`src/world/party.cpp`、`src/world/save.cpp`、`src/world/session.cpp`、`tools/mainline_graph.py`、`tests/inventory_transaction_tests.cpp`、`tests/economy_integration_tests.cpp`、`tests/event_domain_tests.cpp`、`tests/win32_presentation_tests.cpp`、`PROJECT_STATUS.md`、`TASKS.md`，构建验收限 `build/windows-mingw/`、`build/tmp/fix16/`、`build/release-check/candidate/`。保留已有存档与附加文件。
-- 验收覆盖旧上限卖装备、超 32 位存读、战斗与宝箱入账、高余额支出和极值边界。执行 `python tools/check_format.py --base HEAD`、`python tools/check_rule_dependencies.py`、`python tools/check_md_remnants.py`、`python tools/resource_build.py validate`、`cmake --build --preset windows-mingw`、`ctest --preset windows-mingw --output-on-failure`、候选包清单校验及 `tunshi_windows_checks.exe launch`。
+- `[DONE]` `FIX-16` 已解除金币余额 9,999,999 的限制，代码和回归测试见 `ebe73b9e`。下一项待办为 [OPT-02](TASKS.md)。
+- 开局、商店、锻造、战斗、宝箱、周目继承、存读档和界面均支持 64 位无符号余额。沿用原存档字段和长数字显示规则。单价、单次奖励及配方费用的配置范围未变。
+- 售卖或领取超出 64 位可表示范围时，拒绝整笔操作并保留物品和余额。强制结算的战斗奖励最多加到 64 位最大值。高余额可继续消费。
+- 隔离路线从楼桑村开局进入道具店，分别验证普通余额、旧上限和超过有符号 64 位上限的余额。旧上限卖装后为 10,000,034，再买药后为 10,000,019，两次写盘读回均一致。
+- MinGW Release 构建、1,084 项资源验证、依赖和残留检查、clang-format 20 增量检查均通过。CTest 28 组全部通过。资源工具组内 252 个用例通过 251 个，另 1 个因 Windows 未授予创建符号链接权限而跳过。
+- `build/release-check/candidate/` 已同步客户端、修复器、设置程序及包清单。1,094 个清单文件校验通过，隐藏窗口启动与消息循环正常，隔离测试存档经修复器和客户端重载后保留 64 位最大余额。附加文件 `slot1.json` 校验值未变。
+- 游戏退出后再次核对候选包清单和存档校验值，结果一致。旧程序临时副本与本次测试输出已清理。
+- 本机使用 w64devkit、`.tools/ngxp/` 下的 clang-format 20 和 `.tools/ngxp-ninja/bin/` 下的 Ninja。构建路径含中文，重新配置后需检查生成的 RC 图标路径和 CTest 开局路线参数。
