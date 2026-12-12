@@ -6,9 +6,8 @@
 
 namespace tt {
 std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std::vector<uint32_t>& out,bool withCursors)const{
-    Plane v(content, *this->assets, false, menuTiles, assets->battle.packedNumberTileBase);
+    Plane v(content, *this->assets, false, *hud.atlas);
     const auto& a = assets->battle;
-    std::copy_n(hud.atlas->begin(),v.tiles.size(),v.tiles.begin());
     for(unsigned i = 0; i < 64; ++i) v.palette[i] = (*hud.palette)[i];
     auto font=[&](unsigned id,unsigned tile,unsigned ink){v.glyph(id,tile,ink,11);};
     const auto& ui=hud.menu;
@@ -104,6 +103,11 @@ std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std
     v.map(right, 22, 9, 10, 18);
     const auto enemyPlane=v.front;v.map(command,9,9,0,18);const auto commandPlane=v.front;
     auto listPlain=commandPlane,listPlane=commandPlane;
+    static constexpr uint8_t miniFont3[13][5] = { { 7, 5, 5, 5, 7 }, { 2, 6, 2, 2, 7 }, { 7, 1, 7, 4, 7 },
+                                                  { 7, 1, 7, 1, 7 }, { 5, 5, 7, 1, 1 }, { 7, 4, 7, 1, 7 },
+                                                  { 7, 4, 7, 5, 7 }, { 7, 1, 2, 2, 2 }, { 7, 5, 7, 5, 7 },
+                                                  { 7, 5, 7, 1, 7 }, { 5, 5, 6, 5, 5 }, { 5, 7, 5, 5, 5 },
+                                                  { 0, 0, 0, 0, 0 } };
     if(listing){
         const auto& ids=hud.listIds;
         const auto& costs=hud.listValues;
@@ -116,19 +120,20 @@ std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std
             if(ui.ring)
                 for(auto& entry : textMap) {
                     unsigned tile = entry.tile;
-                    if(tile >= 0x184 && tile < 0x1e4) {
-                        unsigned relative = tile - 0x184;
-                        tile = 0x184 + ((relative / 16 + ui.ring * 2) % 6) * 16 + relative % 16;
-                    } else if(tile >= 0x1e4 && tile < 0x1fc) {
-                        unsigned relative = tile - 0x1e4;
-                        tile = 0x1e4 + ((relative / 4 + ui.ring * 2) % 6) * 4 + relative % 4;
+                    if(tile >= a.listTextTileBase && tile < a.listTextTileBase + 96u) {
+                        unsigned relative = tile - a.listTextTileBase;
+                        tile = a.listTextTileBase + ((relative / 16 + ui.ring * 2) % 6) * 16 + relative % 16;
+                    } else if(tile >= a.listDigitTileBase && tile < (a.listDigitTileBase + 24u)) {
+                        unsigned relative = tile - a.listDigitTileBase;
+                        tile = a.listDigitTileBase + ((relative / 4 + ui.ring * 2) % 6) * 4 + relative % 4;
                     }
                     entry.tile = uint16_t(tile);
                 }
             v.map(textMap,21,8,11,19);
         }
         listPlane=v.front;
-        std::fill(v.tiles.begin() + 0x184 * tilePixelCount, v.tiles.begin() + 0x1fc * tilePixelCount, 11);
+        std::fill_n(v.tiles.begin() + a.listTextTileBase * tilePixelCount, 96 * tilePixelCount, 11);
+        std::fill_n(v.tiles.begin() + a.listDigitTileBase * tilePixelCount, 24 * tilePixelCount, 11);
         const auto& digits = this->assets->battleListDigits;
         for(unsigned logical = 0; logical < 6; ++logical) {
             unsigned row = (logical + ui.ring * 2) % 6;
@@ -137,8 +142,27 @@ std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std
             unsigned id = ids[unsigned(entry)];
             const auto& glyphs =
                 (hud.command == BattleCommandKind::Item ? this->assets->itemNames : this->assets->skillNames).at(id);
-            for(unsigned j = 0; j < 4; ++j) font(glyphs.at(j), assets->battle.listTextTileBase + row * 16 + j * 4, 2);
-            unsigned value = costs[unsigned(entry)];
+            for(unsigned j = 0; j < 4 && j < glyphs.size(); ++j)
+                font(glyphs.at(j), assets->battle.listTextTileBase + row * 16 + j * 4, 2);
+            const auto value = costs.at(unsigned(entry));
+            if(value > 99) {
+                // Two 8x16 cells, stored column first. Keep the original sheet for one or two digits.
+                const auto text = std::to_string(value);
+                const auto advance = text.size() <= 4 ? 4u : 3u;
+                if(text.size() > 5) throw std::out_of_range("Battle list value exceeds the authored field");
+                unsigned left = 16 - (unsigned(text.size()) - 1) * advance - 3;
+                for(char digit : text) {
+                    for(unsigned y = 0; y < 10; ++y)
+                        for(unsigned x = 0; x < 3; ++x) {
+                            if(!(miniFont3[digit - '0'][y / 2] & (4u >> x))) continue;
+                            const auto column = left + x;
+                            const auto tile = a.listDigitTileBase + row * 4 + column / 8 * 2 + (y + 3) / 8;
+                            v.tiles.at(tile * tilePixelCount + (y + 3) % 8 * 8 + column % 8) = 3;
+                        }
+                    left += advance;
+                }
+                continue;
+            }
             if(value)
                 for(unsigned j = 0; j < 2; ++j) {
                     unsigned digit = j ? value % 10 : value / 10;
@@ -158,11 +182,6 @@ std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std
     else v.front=panel(ui.panel,false);
     for(unsigned y=144;y<216;++y)for(unsigned x=0;x<256;++x){unsigned p=v.pixel(v.front[(y/8)*32+x/8],x&7,y&7);out[y*320+x+32]=v.palette[p];}
     if(!ui.busy()&&ui.panel==BattlePanel::Enemy&&!enemyBarRows.empty()){
-        static constexpr uint8_t miniFont3[13][5]={
-            {7,5,5,5,7},{2,6,2,2,7},{7,1,7,4,7},{7,1,7,1,7},{5,5,7,1,1},
-            {7,4,7,1,7},{7,4,7,5,7},{7,1,2,2,2},{7,5,7,5,7},{7,5,7,1,7},
-            {5,5,6,5,5},{5,7,5,5,5},{0,0,0,0,0}
-        };
         static constexpr uint8_t miniFont4[13][5]={
             {15,9,9,9,15},{2,6,2,2,7},{15,1,15,8,15},{15,1,15,1,15},{9,9,15,1,1},
             {15,8,15,1,15},{15,8,15,9,15},{15,1,2,4,4},{15,9,15,9,15},{15,9,15,1,15},

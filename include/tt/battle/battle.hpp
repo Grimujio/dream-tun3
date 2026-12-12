@@ -57,10 +57,10 @@ struct BattleCommandOptions {
     std::vector<BattleItemChoice> items;
     bool allows(BattleCommandKind kind) const {return enabled.at(unsigned(kind));}
 };
-// The original clears these five bytes at battle start, then keeps a separate
-// choice for each participant throughout that battle. They are not save data.
+// The menu keeps one choice per participant for the duration of a battle.
 struct BattleMenuMemory {
-    uint8_t command=0,skill=0,item=0;
+    uint8_t command = 0, skill = 0;
+    unsigned item = 0;
     InventoryEntryReference itemEntry;
     std::optional<unsigned> targetSlot;
 };

@@ -3,6 +3,14 @@
 #include <stdexcept>
 
 namespace tt {
+TacticHealingAmounts tacticHealingAmounts(uint64_t baseIntelligence, int64_t equipmentIntelligence, unsigned potency,
+                                          unsigned powerPercent, size_t targetCount) {
+    if(!targetCount) throw std::invalid_argument("Healing requires a recipient");
+    const auto base = combat_arithmetic::adjusted(baseIntelligence, equipmentIntelligence + potency);
+    const auto total = combat_arithmetic::percent(base, powerPercent);
+    return { total, total / targetCount };
+}
+
 unsigned CombatRules::spellAffinity(unsigned element,const CombatUnit& caster,const CombatUnit& target,
                                            const CharacterCombatData*) const {
     // Only enemies carry an element; party members have none, whoever casts.
@@ -42,13 +50,23 @@ SpellAmounts CombatRules::spellAmounts(unsigned skill,const CombatUnit& caster,
         intelligence=character->intelligence;
         equipmentIntelligence=equipmentStats(*character).intelligence;
     }
-    const unsigned potency=heal?definition.healingPower:definition.offensivePower;
-    const auto base=itemPower&&fromItem&&!heal?*itemPower:
-        combat_arithmetic::adjusted(intelligence,equipmentIntelligence+potency);
-    const auto total=combat_arithmetic::percent(base,powerPercent);
     const bool all=skillTargetPolicy(skill).shape==TargetShape::Group;
     if(!all&&targets.size()!=1)throw std::runtime_error("Single-target spell has multiple targets");
-    const auto perTarget=all?total/targets.size():total;
+    uint64_t total, perTarget;
+    if(heal) {
+        // Battle healing includes signed equipment intelligence. Trait recovery is applied later.
+        const auto recovery = tacticHealingAmounts(intelligence, equipmentIntelligence, definition.healingPower,
+                                                   powerPercent, targets.size());
+        total = recovery.total;
+        perTarget = recovery.perTarget;
+    } else {
+        const auto base =
+            itemPower && fromItem
+                ? *itemPower
+                : combat_arithmetic::adjusted(intelligence, equipmentIntelligence + definition.offensivePower);
+        total = combat_arithmetic::percent(base, powerPercent);
+        perTarget = total / targets.size();
+    }
     if(!heal&&!caster.ally&&targetCharacters.size()!=targets.size())
         throw std::runtime_error("Missing spell target characters");
     SpellAmounts result;

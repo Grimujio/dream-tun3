@@ -25,9 +25,9 @@ std::optional<unsigned> CombatRules::chooseEnemyAction(CombatSetup& state, Battl
         unsigned levels=0;
         for(unsigned i=0;i<clock.allyCount;++i)if(!units[i].outOfFight())levels+=party[i].level;
         if(((levels/clock.allyCount)&255)>definition.level)action=BattleEscape{};
-    }else if(decision==EnemyDecision::Cast&&unit.mp&&!unit.ailment.has(CombatStatus::Silence)){
-        const auto& skills=definition.skills;
-        if(skills.empty())throw std::runtime_error("Enemy skill action has no skill list");
+    } else if(decision == EnemyDecision::Cast && unit.mp && !unit.ailment.has(CombatStatus::Silence) &&
+              !definition.skills.empty()) {
+        const auto& skills = definition.skills;
         const unsigned id=skills.at(skills.size()==1?0:random.enemyDecision(unsigned(skills.size())));
         if(combat_traits::tacticMpCost(state,*catalog,slot,skill(id).mpCost)<=unit.mp&&
            !skillTargetPolicy(id).candidates(state,slot).empty())

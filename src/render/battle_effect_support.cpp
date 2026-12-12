@@ -1,6 +1,7 @@
 #include "battle_effect_common.hpp"
 #include "battle_effect_instance.hpp"
 #include "battle_animation.hpp"
+#include "battle_render_common.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/render/pixel_ops.hpp"
 #include <algorithm>
@@ -254,14 +255,17 @@ void BattleView::EffectInstance::inspectPanel(const CombatSetup& setup, const Ba
     fg.inspectGlyphs.push_back({ 152, "skill_29/colon" });
     fg.inspectGlyphs.push_back({ 224, "skill_29/colon" });
     const auto& hidden = effect.hiddenEnemies;
-    bool secret = std::find(hidden.begin(), hidden.end(), int(unit.enemyId)) != hidden.end();
-    for(unsigned field = 0; field < 2; ++field) {
-        const auto value = field ? unit.mp : unit.hp;
-        unsigned col = field ? 20 : 11;
-        for(unsigned digit = 0, divisor = 100; digit < 3; ++digit, divisor /= 10) {
-            std::string key = (secret || value > 999) ? "skill_29/digit_unknown"
-                                                      : "skill_29/digit_" + std::to_string((value / divisor) % 10);
-            fg.inspectGlyphs.push_back({ (col + digit) * 8, std::move(key) });
+    const bool secret = std::find(hidden.begin(), hidden.end(), int(unit.enemyId)) != hidden.end();
+    for(size_t field = 0; field < inspectionNumberLeft.size(); ++field) {
+        const auto text = inspectionNumberText(field ? unit.mp : unit.hp, secret);
+        if(text.size() * 8 > inspectionNumberWidth) {
+            fg.inspectNumberRows[field] = compactInspectionNumber(text);
+            continue;
+        }
+        for(size_t digit = 0; digit < text.size(); ++digit) {
+            std::string key =
+                text[digit] == '?' ? "skill_29/digit_unknown" : std::string("skill_29/digit_") + text[digit];
+            fg.inspectGlyphs.push_back({ inspectionNumberLeft[field] + unsigned(digit) * 8, std::move(key) });
         }
     }
     const auto& traits = setup.traitsFor(targetSlot);

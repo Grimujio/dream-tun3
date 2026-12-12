@@ -9,6 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 import resource_pipeline as pipeline
 from asset_attributes import decode_cell, encode_cell
 from editable_assets import decode_tiles, unpack_tiles, write_json
+from glyph_text import compile_interface_text
+from resource_codecs import compile_interface_cells, compiled_documents, encode_tile_words, interface_cell
 
 
 class PipelineTests(unittest.TestCase):
@@ -22,6 +24,47 @@ class PipelineTests(unittest.TestCase):
             cell[key] = value
             with self.assertRaises(ValueError):
                 encode_cell(cell)
+
+    def test_interface_cells_publish_runtime_tuples(self):
+        source = pipeline.ROOT / 'editable_assets/documents'
+        interface = next(doc for name, doc in compiled_documents(source) if name == 'interface.json')
+        self.assertEqual(interface['schema'], 2)
+        self.assertEqual(interface['menu']['root_map'][0], [36, 0, False, False, False])
+        self.assertEqual(interface['menu']['status'][0], [355, 0, False, False, False])
+        self.assertEqual(interface['shop']['compare'][0], [427, 0, False, False, True])
+        self.assertEqual(interface['battle']['meter_full'][-1], [543, 0, True, False, False])
+        self.assertEqual(interface['treasure']['popup'][0], [1280, 2, False, False, True])
+        self.assertEqual(set(interface['tactics']), {'icons', 'actions'})
+        self.assertNotIn('packed_number_tile_base', interface['battle'])
+
+    def test_interface_cell_validation(self):
+        self.assertEqual(interface_cell({'tile': None}, 'cell'), [None, 0, False, False, False])
+        self.assertEqual(interface_cell({'tile': 0}, 'cell'), [0, 0, False, False, False])
+        for invalid in (0, [0, 0, False, False, False], {}, {'tile': True}, {'tile': -1}, {'tile': 2048},
+                        {'tile': 0, 'palette_bank': True}, {'tile': 0, 'palette_bank': 4},
+                        {'tile': 0, 'flip_x': 1}, {'tile': 0, 'fg': True}):
+            with self.subTest(cell=invalid), self.assertRaisesRegex(ValueError, 'cell'):
+                interface_cell(invalid, 'cell')
+
+    def test_interface_tables_reject_obsolete_source(self):
+        with self.assertRaisesRegex(ValueError, 'source interface schema 3'):
+            compile_interface_text({'schema': 1}, {})
+        path = pipeline.ROOT / 'editable_assets/documents/json/interface.json'
+        changes = (
+            ('menu', 'root_map', {'tile_words': []}, 'menu/root_map'),
+            ('menu', 'root_map', [{'tile': 0}], 'menu/root_map'),
+            ('tactics', 'scroll', [], 'tactics'),
+            ('tactics', 'name_slots', [], 'tactics'),
+            ('battle', 'packed_number_tile_base', 0, 'battle/packed_number_tile_base'),
+        )
+        for section, key, value, location in changes:
+            with self.subTest(section=section, key=key), self.assertRaisesRegex(ValueError, location):
+                document = pipeline.read_json(path)
+                document[section][key] = value
+                compile_interface_cells(document)
+
+    def test_battle_banner_map_keeps_its_existing_codec(self):
+        self.assertEqual(encode_tile_words({'map': [33024]}), {'map': [[256, 0, False, False, True]]})
 
     def test_path_escape(self):
         with tempfile.TemporaryDirectory() as folder:

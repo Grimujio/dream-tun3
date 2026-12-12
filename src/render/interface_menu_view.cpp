@@ -7,22 +7,20 @@
 namespace tt {
 InterfaceView::InterfaceView(const Content& content)
     : content(content), assets(content.interfaceAssets()), menuTiles(buildTiles(false)), shopTiles(buildTiles(true)) {}
-std::array<std::uint8_t, interfaceAtlasBytes> InterfaceView::buildTiles(bool shopMode) const {
-    std::array<std::uint8_t, interfaceAtlasBytes> tiles{};
+std::vector<uint8_t> InterfaceView::buildTiles(bool shopMode) const {
+    std::vector<uint8_t> tiles{};
     const auto& banks = this->assets->banks;
     auto load = [&](const std::string& file, unsigned tile) {
         const auto& bytes = banks.at(file);
-        if(tile * tilePixelCount + bytes.size() > tiles.size())
+        if(bytes.size() % tilePixelCount || tile + bytes.size() / tilePixelCount > emptyTile)
             throw std::runtime_error("Interface bank exceeds tile atlas");
+        tiles.resize(std::max(tiles.size(), size_t(tile) * tilePixelCount + bytes.size()));
         std::copy(bytes.begin(), bytes.end(), tiles.begin() + tile * tilePixelCount);
     };
     load(assets->shop.uiTilesFile, 0x140);
     load(assets->shop.backTilesFile, 0x500);
     const GlyphListView labels = shopMode ? GlyphListView(assets->shop.labels) : GlyphListView(assets->menu.labels);
     for(unsigned i = 0; i < labels.size && labels[i]; ++i) rasterGlyph(tiles, content, labels[i], 4 + i * 4);
-    for(const auto& presentation : assets->characterPresentations)
-        for(unsigned i = 0; i < 2; ++i)
-            rasterGlyph(tiles, content, presentation.nameGlyphs[i], presentation.nameTile + i * 4);
     return tiles;
 }
 const CharacterInterface& InterfaceView::uiForWorld(unsigned actor) const { return assets->worldActorInterface(actor); }
@@ -46,7 +44,7 @@ unsigned InterfaceView::imageSpacing(const std::vector<unsigned>& actors, bool r
 }
 std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) const {
     const auto& menu = presentation.state;
-    Plane v(content, *this->assets, false, menuTiles, packedNumberTileBase(*this->assets));
+    Plane v(content, *this->assets, false, menuTiles);
     const auto& a = assets->menu;
     const auto& s = assets->shop;
     struct Portrait {
@@ -80,7 +78,7 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
         const auto& character = presentation.actors[seat];
         if(!character.present) return;
         const auto& c = character;
-        v.map(uiForWorld(character.sprite).nameMap, 4, 2, x, y);
+        v.characterName(uiForWorld(character.sprite), x, y);
         v.map(a.status, 7, 3, x, y + 2);
         const unsigned dim = !c.hp;
         // Both sides of the separator use the same four-tile capacity. A packed
@@ -314,7 +312,7 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
             unsigned row = 0;
             for(unsigned i = 0; i < 4; ++i) {
                 if(presentation.actors[i].present && i != actorSeat) {
-                    v.map(uiForWorld(presentation.actors[i].sprite).nameMap, 4, 2, 8, 2 + row * 2);
+                    v.characterName(uiForWorld(presentation.actors[i].sprite), 8, 2 + row * 2);
                     ++row;
                 }
             }
@@ -347,7 +345,7 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
             const int x = int(layout.at(column).first), y = 2 + int(row * 6);
             const int contentX = x + (layout.at(column).second < 11 ? 3 : 4);
             portrait(member.sprite, x, y + 1, "record");
-            v.map(uiForWorld(member.sprite).nameMap, 4, 2, contentX, y + 1);
+            v.characterName(uiForWorld(member.sprite), contentX, y + 1);
             v.map(a.status, 7, 3, contentX, y + 3);
             v.small(member.level, 3, contentX + 4, y + 3);
             v.small(member.maxHp, 3, contentX + 4, y + 4);
@@ -491,7 +489,8 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
 void InterfaceView::treasure(const TreasurePresentation& presentation, std::vector<uint32_t>& out,
                              const TileAtlas& frame, const TileAtlas& cursor) const {
     const auto& treasure = presentation.state;
-    Plane v(content, *this->assets, false, menuTiles, packedNumberTileBase(*this->assets));
+    Plane v(content, *this->assets, false, menuTiles);
+    v.tiles.resize(std::max(v.tiles.size(), 0x500 * tilePixelCount + frame.pixels.size()));
     std::copy(frame.pixels.begin(), frame.pixels.end(), v.tiles.begin() + 0x500 * tilePixelCount);
     for(unsigned i = 0; i < 64; ++i) v.palette[i] = presentation.palette[i];
     const auto& a = assets->treasure;
@@ -505,12 +504,13 @@ void InterfaceView::treasure(const TreasurePresentation& presentation, std::vect
                 if(p) out[(top + y) * 320 + left + x] = v.palette[p];
             }
     };
+    const auto textTile = v.allocateTiles(4);
     auto text = [&](GlyphListView glyphs, unsigned left, unsigned top, unsigned limit) {
         for(unsigned i = 0; i < std::min(unsigned(glyphs.size), limit); ++i) {
-            v.glyph(glyphs[i], 0x100, 15);
+            v.glyph(glyphs[i], textTile, 15);
             for(unsigned y = 0; y < 16; ++y)
                 for(unsigned x = 0; x < 16; ++x) {
-                    unsigned p = v.pixel(TileCell{ uint16_t(0x100 + (y / 8) * 2 + x / 8) }, x & 7, y & 7);
+                    unsigned p = v.pixel(TileCell{ uint16_t(textTile + (y / 8) * 2 + x / 8) }, x & 7, y & 7);
                     out[(top + y) * 320 + left + i * 16 + x] = v.palette[32 + (p ? p : 9)];
                 }
         }

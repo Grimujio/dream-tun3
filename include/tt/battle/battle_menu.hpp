@@ -21,9 +21,10 @@ struct BattleReadyMarker {
 struct BattleScrollArrows {
     uint8_t remaining=1;
     bool up=false,down=false,upAlternate=false,downAlternate=false;
-    void step(bool enabled,uint8_t first,uint8_t count){
+    void step(bool enabled, unsigned first, unsigned count) {
         if(!enabled)return;
-        up=first!=0;down=uint8_t(first+6)<count;
+        up = first != 0;
+        down = first + 6 < count;
         if(--remaining)return;
         remaining=6;
         if(up){upAlternate=!upAlternate;if(down)downAlternate=upAlternate;}
@@ -51,32 +52,60 @@ struct BattleWindow {
         }
     }
 };
-// Six visible positions and a two-entry scrolling window. Blank positions
-// remain selectable, as in the original; confirmation validates the index.
+// Six visible positions in a two-column scrolling window. The cursor can
+// rest on an empty position, but only a populated row may be confirmed.
 struct BattleList {
-    uint8_t cursor=0,first=0,repeat=9;
+    unsigned cursor = 0, first = 0;
+    uint8_t repeat = 9;
     std::array<int,6> rows{{-1,-1,-1,-1,-1,-1}};
-    unsigned index()const{return uint8_t(first+cursor);}
+    unsigned index() const { return first + cursor; }
+    bool hasSelectedEntry() const { return rows[cursor] >= 0; }
     void begin(unsigned selected,unsigned count){
         if(selected>=count)selected=0;
-        cursor=uint8_t(selected%6);first=uint8_t(selected-cursor);repeat=9;
-        if(count>6){unsigned end=uint8_t(first+6);if(end>count){unsigned shift=(end-count)&254;cursor=uint8_t(cursor+shift);first=uint8_t(first-shift);}}
-        for(unsigned i=0;i<6;++i)rows[i]=first+i<count?int(first+i):-1;
+        cursor = selected % 6;
+        first = selected - cursor;
+        repeat = 9;
+        if(count > 6 && first + 6 > count) {
+            const unsigned shift = (first + 6 - count) / 2 * 2;
+            cursor += shift;
+            first -= shift;
+        }
+        refreshRows(count);
     }
     void scroll(bool up,unsigned count){
-        if(up){first=uint8_t(first-2);for(int i=5;i>=2;--i)rows[unsigned(i)]=rows[unsigned(i-2)];for(unsigned i=0;i<2;++i){unsigned at=uint8_t(first+i);rows[i]=at<count?int(at):-1;}}
-        else{first=uint8_t(first+2);for(unsigned i=0;i<4;++i)rows[i]=rows[i+2];for(unsigned i=4;i<6;++i){unsigned at=uint8_t(first+i);rows[i]=at<count?int(at):-1;}}
+        first = up ? first - 2 : first + 2;
+        refreshRows(count);
     }
     bool move(const InputFrame& input,unsigned count){
         for(unsigned direction=0;direction<inputDirections.size();++direction){
             const auto action=inputDirections[direction];
             if(!input.isPressed(action)){if(!input.isHeld(action))continue;if(--repeat)return false;repeat=2;}
             if(direction==0){if(cursor>=2)cursor-=2;else {if(!first)return false;scroll(true,count);}return true;}
-            if(direction==1){if(cursor<4)cursor+=2;else {if(unsigned(uint8_t(first+7))>count)return false;scroll(false,count);}return true;}
+            if(direction == 1) {
+                if(cursor < 4)
+                    cursor += 2;
+                else {
+                    if(first + 6 >= count) return false;
+                    scroll(false, count);
+                }
+                return true;
+            }
             if(direction==2){if(cursor)--cursor;else {if(!first)return false;scroll(true,count);cursor=1;}return true;}
-            if(cursor!=5)++cursor;else {if(unsigned(uint8_t(first+7))>count)return false;scroll(false,count);cursor=4;}return true;
+            if(cursor != 5)
+                ++cursor;
+            else {
+                if(first + 6 >= count) return false;
+                scroll(false, count);
+                cursor = 4;
+            }
+            return true;
         }
         repeat=9;return false;
+    }
+
+private:
+    void refreshRows(unsigned count) {
+        for(unsigned i = 0; i < rows.size(); ++i) rows[i] = first + i < count ? int(first + i) : -1;
     }
 };
 enum class BattlePanel {Enemy,Command,List};

@@ -1,6 +1,7 @@
 #include "tt/inventory/inventory.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/rules/combat_catalog.hpp"
+#include "tt/rules/combat.hpp"
 #include "tt/core/validated_json.hpp"
 #include <algorithm>
 #include <map>
@@ -434,9 +435,9 @@ bool Inventory::useTactic(Character& caster,unsigned skill,const std::vector<Cha
     if(!effect->allTargets&&targets.size()!=1)return false;
     if(std::none_of(targets.begin(),targets.end(),[](const auto* target){return target&&target->hp!=target->maxHp;}))return false;
     if(std::any_of(targets.begin(),targets.end(),[](const auto* target){return !target;}))throw std::runtime_error("Missing field tactic recipient");
-    auto amount=checkedAdd(caster.intelligence,effect->hp);
-    if(effect->allTargets)amount/=targets.size();
-    for(auto* target:targets)target->hp=combat_arithmetic::restored(target->hp,amount,target->maxHp);
+    // Field healing uses base intelligence and has no battle equipment or trait modifiers.
+    const auto recovery = tacticHealingAmounts(caster.intelligence, 0, effect->hp, 100, targets.size());
+    for(auto* target : targets) target->hp = combat_arithmetic::restored(target->hp, recovery.perTarget, target->maxHp);
     caster.mp-=cost;return true;
 }
 void Inventory::restore(const Json& j){

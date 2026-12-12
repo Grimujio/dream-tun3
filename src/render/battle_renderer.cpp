@@ -103,7 +103,7 @@ std::vector<uint32_t> BattleView::render(const CombatSetup& setup) const {
                             priority[y * 256 + x] = true;
                         }
                     }
-                    if(ay>=8&&ay<24){
+                    if(ay >= inspectionNumberTop && ay < inspectionNumberTop + inspectionNumberHeight) {
                         for(const auto& g:fg.inspectGlyphs){
                             if(ax>=g.x&&ax<g.x+8){
                                 if(layerPixel(*foregroundBank,foregroundBank->frame(g.key).parts,int(ax-g.x),int(ay-8),over)){
@@ -112,6 +112,16 @@ std::vector<uint32_t> BattleView::render(const CombatSetup& setup) const {
                                 }
                                 break;
                             }
+                        }
+                        for(size_t field = 0; field < inspectionNumberLeft.size(); ++field) {
+                            const auto left = inspectionNumberLeft[field];
+                            if(ax < left || ax >= left + inspectionNumberWidth) continue;
+                            const auto row = fg.inspectNumberRows[field][ay - inspectionNumberTop];
+                            if(row & (uint32_t(1) << (inspectionNumberWidth - 1 - (ax - left)))) {
+                                outRgb = palette[2];
+                                priority[y * 256 + x] = true;
+                            }
+                            break;
                         }
                     }
                 }

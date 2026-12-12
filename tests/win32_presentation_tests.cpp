@@ -216,7 +216,7 @@ int main(int argc, char** argv) {
         const auto interfaceAssets = content.interfaceAssets();
         require(interfaceAssets->battle.commandXy[0] == 8 && interfaceAssets->battle.enemyWindow[0].tile == 256,
                 "Battle interface layout was not decoded from the authored template");
-        require(!interfaceAssets->characterPresentations.empty() &&
+        require(!interfaceAssets->characterInterfaces.empty() &&
                     interfaceAssets->worldActorInterface(1).nameGlyphs[0] != 0,
                 "Character interface layouts were not decoded");
         tt::ShopPresentation nineActors;

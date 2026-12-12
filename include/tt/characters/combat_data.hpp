@@ -7,6 +7,8 @@
 #include <vector>
 
 namespace tt {
+inline constexpr unsigned maxRecoveryDivisor = UINT16_MAX;
+
 enum class EquipmentSlot : uint8_t { Weapon = 0, Shield = 1, Helmet = 2, Armor = 3, Accessory1 = 4, Accessory2 = 5 };
 inline constexpr std::array<EquipmentSlot, 6> equipmentSlots{ EquipmentSlot::Weapon,     EquipmentSlot::Shield,
                                                               EquipmentSlot::Helmet,     EquipmentSlot::Armor,
@@ -23,7 +25,8 @@ struct CharacterCombatData {
     uint64_t bonusHp = 0, bonusMp = 0, equipmentHp = 0;
     std::array<uint16_t,6> equipment{};
     std::array<uint8_t,30> tactics{};
-    uint8_t recoveryQueue=0,recoveryCarry=0,recoveryMeter=0;
+    uint8_t recoveryQueue = 0, recoveryMeter = 0;
+    uint16_t recoveryCarry = 0;
 };
 struct Character : CharacterCombatData {uint64_t hp=0,mp=0;};
 struct CharacterLevelGrowth {

@@ -33,8 +33,8 @@ private:
     // that draws them; the content layer only publishes their definitions.
     mutable std::map<std::string,SpriteBank> characterImages;
     // The static tile atlas of each panel, built once so a frame only copies it.
-    std::array<std::uint8_t, interfaceAtlasBytes> menuTiles{}, shopTiles{};
-    std::array<std::uint8_t, interfaceAtlasBytes> buildTiles(bool shop) const;
+    std::vector<uint8_t> menuTiles{}, shopTiles{};
+    std::vector<uint8_t> buildTiles(bool shop) const;
     const CharacterInterface& uiForWorld(unsigned actor) const;
     const CharacterInterface& uiForCharacter(unsigned id) const;
     const SpriteBank* imagesForWorld(unsigned actor) const;

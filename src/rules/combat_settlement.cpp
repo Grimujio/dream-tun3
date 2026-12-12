@@ -15,12 +15,12 @@ void chargeRecovery(CharacterCombatData& character,uint64_t damage,const CombatC
     });
     if(band==thresholds.end())throw std::runtime_error("Recovery level outside source table");
     const unsigned divisor=rules.recoveryDivisors.at(size_t(band-thresholds.begin()));
-    if(!divisor||divisor>255)throw std::runtime_error("Recovery divisor outside source byte range");
+    if(!divisor || divisor > maxRecoveryDivisor) throw std::runtime_error("Recovery divisor outside supported range");
     const auto room=recoveryLimit-character.recoveryMeter;
     const auto fractional=(damage%divisor)*10+character.recoveryCarry;
     const auto fullBlocks=std::min<uint64_t>(damage/divisor,room)*10;
     character.recoveryQueue=uint8_t(std::min<uint64_t>(fullBlocks+fractional/divisor+character.recoveryQueue,room));
-    character.recoveryCarry=uint8_t(fractional%divisor);
+    character.recoveryCarry = uint16_t(fractional % divisor);
 }
 }
 bool CombatRules::settle(CombatUnit& unit,CharacterCombatData* character,uint64_t amount,CombatChange kind) const {

@@ -29,7 +29,7 @@ void CombatClock::step(std::array<CombatUnit,8>& units,BattleActions& actions){
             if(unit.haste)--unit.haste;
             if(unit.slow)--unit.slow;
             auto& ailment=unit.ailment;
-            if((side||!ailment.has(CombatStatus::Poison))&&ailment.present()&&ailment.tick()){
+            if(ailment.advance(AilmentTiming::TurnReady, side == 0)) {
                 if(ailment.has(CombatStatus::Confusion)){select(slot,BattleAttack{},actions);continue;}
                 if(ailment.has(CombatStatus::Sleep)){
                     meters[slot]=0;

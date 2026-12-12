@@ -2109,7 +2109,7 @@ void vfx05ZhugeHuangJiang(const tt::Content& content){
             }
         }
         check(healItemId!=0,"Could not find a HealHealth battle item");
-        const uint64_t baseHeal=h.battle.rules.battleItem(healItemId)->amount;
+        const uint64_t baseHeal = h.battle.rules.battleItem(healItemId)->hp;
         setup.units[0].hp=setup.party[0].maxHp-(baseHeal+25);
         tt::Inventory bag(content);
         tt::test::installInventorySlots(bag,{{0,{27,5}},{1,{uint16_t(healItemId),5}}});

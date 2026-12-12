@@ -1,7 +1,7 @@
 """Compile the text written inside interface and narration tables into glyph cells."""
 from unicode_font import register
 
-INTERFACE_SCHEMA = 1
+INTERFACE_SOURCE_SCHEMA = 3
 NARRATION_SCHEMA = 1
 NARRATION_COLUMNS = 16
 NARRATION_CELLS = 144
@@ -25,8 +25,8 @@ def resolve(document, path):
 
 
 def compile_interface_text(document, glyphs):
-    if document.get('schema') != INTERFACE_SCHEMA:
-        raise ValueError(f'interface.json: expected interface schema {INTERFACE_SCHEMA}')
+    if document.get('schema') != INTERFACE_SOURCE_SCHEMA:
+        raise ValueError(f'interface.json: expected source interface schema {INTERFACE_SOURCE_SCHEMA}')
     for path in INTERFACE_TEXT:
         location = 'interface.json/' + '/'.join(path)
         node = resolve(document, path)

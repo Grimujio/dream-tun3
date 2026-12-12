@@ -1,20 +1,27 @@
 #include "tt/content/interface_assets.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/core/validated_json.hpp"
+#include <algorithm>
 #include <stdexcept>
 
 namespace tt {
 namespace {
+uint16_t tileReference(const Json& value, unsigned span, const char* location) {
+    try {
+        return uint16_t(json_checks::bounded(value, interfaceTileCapacity - span));
+    } catch(const json_checks::InvalidValue&) { throw std::runtime_error(std::string("Invalid ") + location); }
+}
+
 template <size_t N> std::array<uint16_t, N> tileArray(const Json& value, const char* location) {
     if(!value.is_array() || value.size() != N) throw std::runtime_error(std::string("Invalid ") + location);
     std::array<uint16_t, N> result{};
-    for(size_t i = 0; i < N; ++i) result[i] = uint16_t(json_checks::bounded(value.at(i), 65535));
+    for(size_t i = 0; i < N; ++i) result[i] = tileReference(value.at(i), 1, location);
     return result;
 }
 TileCell tileCell(const Json& value, const char* location) {
     if(!value.is_array() || value.size() != 5) throw std::runtime_error(std::string("Invalid ") + location);
     TileCell cell;
-    if(!value.at(0).is_null()) cell.tile = uint16_t(json_checks::bounded(value.at(0), 65534));
+    if(!value.at(0).is_null()) cell.tile = tileReference(value.at(0), 1, location);
     cell.paletteBank = uint8_t(json_checks::bounded(value.at(1), 3));
     for(size_t i = 0; i < 3; ++i)
         if(!value.at(2 + i).is_boolean()) throw std::runtime_error(std::string("Invalid ") + location);
@@ -39,13 +46,27 @@ template <size_t N> std::array<int, N> coordinateArray(const Json& value, const 
     if(!value.is_array() || value.size() != N) throw std::runtime_error(std::string("Invalid ") + location);
     std::array<int, N> result{};
     for(size_t i = 0; i < N; ++i) {
-        if(!value.at(i).is_number_integer()) throw std::runtime_error(std::string("Invalid ") + location);
+        if(!value.at(i).is_number_integer() ||
+           (value.at(i).is_number_unsigned() && value.at(i).get<uint64_t>() > 1048576))
+            throw std::runtime_error(std::string("Invalid ") + location);
         const auto number = value.at(i).get<int64_t>();
         if(number < -1048576 || number > 1048576) throw std::runtime_error(std::string("Invalid ") + location);
         result[i] = int(number);
     }
     return result;
 }
+void checkPixelIndices(const std::vector<uint8_t>& pixels, const std::string& location) {
+    if(std::any_of(pixels.begin(), pixels.end(), [](uint8_t value) { return value >= 16; }))
+        throw std::runtime_error("Invalid palette index in " + location);
+}
+void checkTileSpan(unsigned start, unsigned span, const char* location) {
+    if(start + span > interfaceTileCapacity) throw std::runtime_error(std::string("Invalid ") + location);
+}
+void checkPanelOffset(int offset, unsigned width, size_t cells, const char* location) {
+    if(offset < 0 || offset % 2 || size_t(offset / 2) + width > cells)
+        throw std::runtime_error(std::string("Invalid ") + location);
+}
+
 template <size_t N> std::array<uint32_t, N> colorArray(const Json& value, const char* location) {
     if(!value.is_array() || value.size() != N) throw std::runtime_error(std::string("Invalid ") + location);
     std::array<uint32_t, N> result{};
@@ -70,16 +91,13 @@ std::vector<std::vector<uint32_t>> glyphLists(const Json& value, const char* loc
     }
     return result;
 }
-CharacterInterface decodeCharacterInterface(const Json& ui, unsigned index) {
+CharacterInterface decodeCharacterInterface(const Json& ui) {
     json_checks::fields(
         ui, { "format", "file", "name_glyphs", "battle_name_background", "shop_spacing", "record_spacing" });
     if(ui.at("format") != "rgba8") throw std::runtime_error("Unsupported character interface format");
     CharacterInterface result;
     result.file = ui.at("file").get<std::string>();
     result.nameGlyphs = glyphArray<2>(ui.at("name_glyphs"), "character name glyphs");
-    result.nameTile = uint16_t(characterNameTileBase + index * characterNameTileStride);
-    static constexpr std::array<uint16_t, 8> nameMap{ 0, 1, 4, 5, 2, 3, 6, 7 };
-    for(unsigned i = 0; i < nameMap.size(); ++i) result.nameMap[i] = TileCell{ uint16_t(result.nameTile + nameMap[i]) };
     result.battleNameBackground = uint16_t(json_checks::bounded(ui.at("battle_name_background"), 63));
     result.shopSpacing = uint16_t(json_checks::bounded(ui.at("shop_spacing"), 255));
     result.recordSpacing = uint16_t(json_checks::bounded(ui.at("record_spacing"), 255));
@@ -127,9 +145,11 @@ InterfaceAssets::InterfaceAssets(const Content& content) : characterResources(co
     this->menu.displayMap = cellArray<32>(menu.at("display_map"), "menu display map");
     this->menu.recordActions = cellArray<20>(menu.at("record_actions"), "menu record actions");
     this->menu.recordTime = cellArray<24>(menu.at("record_time"), "menu record time");
-    this->menu.textTileBase = uint16_t(json_checks::bounded(menu.at("text_tile_base"), 65535));
-    this->menu.skillTileBase = uint16_t(json_checks::bounded(menu.at("skill_tile_base"), 65535));
-    this->menu.skillTileEnd = uint16_t(json_checks::bounded(menu.at("skill_tile_end"), 65535));
+    this->menu.textTileBase = tileReference(menu.at("text_tile_base"), 16 * 16, "menu text tile base");
+    this->menu.skillTileBase = tileReference(menu.at("skill_tile_base"), 16, "menu skill tile base");
+    this->menu.skillTileEnd = tileReference(menu.at("skill_tile_end"), 0, "menu skill tile end");
+    if(this->menu.skillTileEnd < this->menu.skillTileBase || (this->menu.skillTileEnd - this->menu.skillTileBase) % 16)
+        throw std::runtime_error("Invalid menu skill tile range");
 
     const auto& shop = definitions->at("shop");
     json_checks::fields(shop, { "palette", "ui_tiles", "back_tiles", "back_map", "labels", "maps", "list_map",
@@ -145,8 +165,9 @@ InterfaceAssets::InterfaceAssets(const Content& content) : characterResources(co
     this->shop.currency = cellArray<2>(shop.at("currency"), "shop currency");
     this->shop.icons = cellArray<48>(shop.at("icons"), "shop icons");
     this->shop.compare = cellArray<12>(shop.at("compare"), "shop compare");
-    this->shop.listNameTileBase = uint16_t(json_checks::bounded(shop.at("list_name_tile_base"), 65535));
-    this->shop.quantityNameTileBase = uint16_t(json_checks::bounded(shop.at("quantity_name_tile_base"), 65535));
+    this->shop.listNameTileBase = tileReference(shop.at("list_name_tile_base"), 6 * 16, "shop list name tile base");
+    this->shop.quantityNameTileBase =
+        tileReference(shop.at("quantity_name_tile_base"), 16, "shop quantity name tile base");
     const auto loadBank = [&](const Json& bank, std::string& file) {
         json_checks::fields(bank, { "file", "bytes" });
         file = bank.at("file").get<std::string>();
@@ -154,6 +175,7 @@ InterfaceAssets::InterfaceAssets(const Content& content) : characterResources(co
         const auto& raw = resources.bytes(file);
         if(raw.size() != expected) throw std::runtime_error("Invalid interface asset " + file);
         const auto atlas = TileAtlas::load(std::vector<uint8_t>(raw.begin(), raw.end()), file);
+        checkPixelIndices(atlas.pixels, file);
         banks.emplace(file, atlas.pixels);
     };
     loadBank(shop.at("ui_tiles"), this->shop.uiTilesFile);
@@ -165,31 +187,12 @@ InterfaceAssets::InterfaceAssets(const Content& content) : characterResources(co
     this->tactics.actions = cellArray<24>(tactics.at("actions"), "tactics actions");
 
     const auto& battle = definitions->at("battle");
-    json_checks::fields(battle, { "enemy_window",
-                                  "command_window",
-                                  "compact_window",
-                                  "party_window",
-                                  "list_window",
-                                  "divider",
-                                  "party_names",
-                                  "party_tiles",
-                                  "enemy_names",
-                                  "enemy_tiles",
-                                  "command_fonts",
-                                  "command_xy",
-                                  "number_offsets",
-                                  "level_offsets",
-                                  "meter_full",
-                                  "charge_full",
-                                  "meter_empty",
-                                  "meter_offsets",
-                                  "list_map",
-                                  "list_digits",
-                                  "window_tiles",
-                                  "number_tiles",
-                                  "meter_tiles",
-                                  "packed_number_tile_base",
-                                  "list_text_tile_base",
+    json_checks::fields(battle, { "enemy_window",        "command_window", "compact_window", "party_window",
+                                  "list_window",         "divider",        "party_names",    "party_tiles",
+                                  "enemy_names",         "enemy_tiles",    "command_fonts",  "command_xy",
+                                  "number_offsets",      "level_offsets",  "meter_full",     "charge_full",
+                                  "meter_empty",         "meter_offsets",  "list_map",       "list_digits",
+                                  "window_tiles",        "number_tiles",   "meter_tiles",    "list_text_tile_base",
                                   "list_digit_tile_base" });
     this->battle.enemyWindow = cellArray<81>(battle.at("enemy_window"), "battle enemy window");
     this->battle.commandWindow = cellArray<81>(battle.at("command_window"), "battle command window");
@@ -213,11 +216,33 @@ InterfaceAssets::InterfaceAssets(const Content& content) : characterResources(co
     this->battle.windowTiles = tileArray<5>(battle.at("window_tiles"), "battle window tiles");
     this->battle.numberTiles = tileArray<3>(battle.at("number_tiles"), "battle number tiles");
     this->battle.meterTiles = tileArray<4>(battle.at("meter_tiles"), "battle meter tiles");
-    this->battle.packedNumberTileBase = uint16_t(json_checks::bounded(battle.at("packed_number_tile_base"), 65535));
-    this->battle.listTextTileBase = uint16_t(json_checks::bounded(battle.at("list_text_tile_base"), 65535));
-    this->battle.listDigitTileBase = uint16_t(json_checks::bounded(battle.at("list_digit_tile_base"), 65535));
-    battleListDigits =
-        decodeHexTiles(battle.at("list_digits").get_ref<const std::string&>(), 10 * 64, "battle digit sheet");
+    for(const auto start : this->battle.partyTiles) checkTileSpan(start, 4, "battle party tiles");
+    for(size_t command = 0; command < this->battle.commandFonts.size(); command += 5) {
+        checkTileSpan(this->battle.commandFonts[command + 1], 4, "battle command tiles");
+        checkTileSpan(this->battle.commandFonts[command + 3], 4, "battle command tiles");
+    }
+    for(const auto start : this->battle.numberTiles) checkTileSpan(start, 10, "battle number tiles");
+    for(size_t i = 2; i < this->battle.meterTiles.size(); ++i)
+        checkTileSpan(this->battle.meterTiles[i], 8, "battle partial meter tiles");
+    for(size_t i = 0; i < this->battle.numberOffsets.size(); i += 2) {
+        checkPanelOffset(this->battle.numberOffsets[i], 3, this->battle.partyWindow.size(), "battle number offset");
+        checkPanelOffset(this->battle.numberOffsets[i + 1], 3, this->battle.compactWindow.size(),
+                         "battle compact number offset");
+    }
+    for(size_t i = 0; i < this->battle.levelOffsets.size(); i += 2)
+        checkPanelOffset(this->battle.levelOffsets[i], 2, this->battle.partyWindow.size(), "battle level offset");
+    for(const auto offset : this->battle.meterOffsets)
+        checkPanelOffset(offset, 6, this->battle.partyWindow.size(), "battle meter offset");
+    this->battle.listTextTileBase =
+        tileReference(battle.at("list_text_tile_base"), 6 * 16, "battle list text tile base");
+    this->battle.listDigitTileBase =
+        tileReference(battle.at("list_digit_tile_base"), 6 * 4, "battle list digit tile base");
+    if(this->battle.listTextTileBase < this->battle.listDigitTileBase + 6 * 4 &&
+       this->battle.listDigitTileBase < this->battle.listTextTileBase + 6 * 16)
+        throw std::runtime_error("Overlapping battle list tile ranges");
+    battleListDigits = decodeHexTiles(battle.at("list_digits").get_ref<const std::string&>(), 20 * tilePixelCount,
+                                      "battle digit sheet");
+    checkPixelIndices(battleListDigits, "battle digit sheet");
 
     const auto& treasure = definitions->at("treasure");
     json_checks::fields(treasure, { "popup", "selection", "party_names" });
@@ -233,12 +258,8 @@ InterfaceAssets::InterfaceAssets(const Content& content) : characterResources(co
     prompts = glyphLists(definitions->at("prompts"), "prompts", 5, 0);
 
     std::map<std::string, CharacterInterface> presentationInterfaces;
-    unsigned presentationIndex = 0;
     for(const auto& entry : characterResources->presentations().items()) {
-        if(presentationIndex >= (interfaceTileCapacity - characterNameTileBase) / characterNameTileStride)
-            throw std::runtime_error("Character name tile atlas exhausted");
-        const auto decoded = decodeCharacterInterface(entry.value().at("ui"), presentationIndex++);
-        characterPresentations.push_back(decoded);
+        const auto decoded = decodeCharacterInterface(entry.value().at("ui"));
         presentationInterfaces.emplace(entry.key(), decoded);
     }
     for(const auto& character : characterResources->characters()) {

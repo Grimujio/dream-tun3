@@ -1,11 +1,13 @@
 """Static cross-layer contracts reject cells and identities the runtime cannot load."""
 import copy
+import json
 import sys
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from resource_build import validate_content_contracts
+from combat_compiler import validate_enemies, validate_rules
 
 
 class ContentContractTests(unittest.TestCase):
@@ -36,6 +38,41 @@ class ContentContractTests(unittest.TestCase):
 
     def test_current_shapes_pass(self):
         self.validate(self.documents())
+
+    def test_recovery_divisor_accepts_full_range_and_rejects_overflow(self):
+        root = Path(__file__).resolve().parents[1]
+        source = json.loads((root / 'editable_assets/combat/rules.json').read_text(encoding='utf-8'))
+        validate_rules(source)
+        band = source['recovery']['level_bands'][0]
+        for divisor in (255, 256, 65535):
+            with self.subTest(divisor=divisor):
+                band['divisor'] = divisor
+                validate_rules(source)
+        for divisor in (0, 65536, True):
+            with self.subTest(divisor=divisor):
+                band['divisor'] = divisor
+                with self.assertRaisesRegex(ValueError, r'/recovery/level_bands/0/divisor'):
+                    validate_rules(source)
+
+    def test_positive_cast_weight_and_mp_require_a_skill_list(self):
+        root = Path(__file__).resolve().parents[1]
+        enemies = json.loads((root / 'editable_assets/enemies/enemies.json').read_text(encoding='utf-8'))
+        enemy = enemies['enemies'][59]
+        self.assertEqual(enemy['id'], 60)
+        self.assertEqual((enemy['ai']['cast'], enemy['mp'], enemy['skills']), (25, 0, []))
+        enemy = {**enemy, 'id': 1, 'speed': 1, 'traits': []}
+        del enemy['speed_tier']
+        documents = {'enemies.json': {'schema': 1, 'enemies': [enemy]},
+                     'skills.json': {'skills': [{'id': 1}]}}
+        validate_enemies(documents, {})
+        enemy['mp'] = 1
+        with self.assertRaisesRegex(ValueError, r'/skills: .*positive cast weight with positive MP'):
+            validate_enemies(documents, {})
+        enemy['skills'] = [1]
+        validate_enemies(documents, {})
+        enemy['skills'] = []
+        enemy['ai'] = {'attack': 100, 'wait': 0, 'escape': 0, 'cast': 0}
+        validate_enemies(documents, {})
 
     def test_scene_cells_must_stay_inside_every_consumer(self):
         documents = self.documents()

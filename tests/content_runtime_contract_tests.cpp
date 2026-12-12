@@ -1,4 +1,6 @@
+#include "source_fixture_bundle.hpp"
 #include "tt/audio/audio.hpp"
+#include "tt/content/interface_assets.hpp"
 #include "tt/content/world_map_catalog.hpp"
 #include "tt/render/battle_view.hpp"
 #include "tt/render/scene.hpp"
@@ -16,6 +18,76 @@
 namespace {
 void check(bool value, const char* message) {
     if(!value) throw std::runtime_error(message);
+}
+
+struct InterfaceFixtureDirectory {
+    tt::fs::path path;
+
+    InterfaceFixtureDirectory() {
+        const auto parent = tt::fs::current_path() / "test-output";
+        tt::fs::create_directories(parent);
+        for(unsigned suffix = 0;; ++suffix) {
+            path = parent / ("content-runtime-interface-" + std::to_string(suffix));
+            if(tt::fs::create_directory(path)) break;
+        }
+    }
+
+    ~InterfaceFixtureDirectory() {
+        std::error_code error;
+        tt::fs::remove_all(path, error);
+    }
+};
+
+void rejectInvalidInterfaceAssets(const tt::Content& content, const tt::ResourceBundle& resources) {
+    const auto& original = resources.json("interface.json");
+    const InterfaceFixtureDirectory fixture;
+    const auto& root = fixture.path;
+    auto manifest = tt::readJson(content.root / "build-manifest.json");
+    const auto originalFiles = manifest.at("files");
+    manifest["files"] = tt::Json::object();
+    manifest["inputs"] = tt::Json::object();
+    const auto& shop = original.at("shop");
+    for(const auto& name :
+        { std::string("font_glyphs.json"), std::string("character_packages.json"), std::string("items.json"),
+          std::string("skills.json"), shop.at("ui_tiles").at("file").get<std::string>(),
+          shop.at("back_tiles").at("file").get<std::string>() }) {
+        tt::test::writeSourceFixtureFile(root / tt::fs::u8path(name), resources.bytes(name));
+        manifest["files"][name] = originalFiles.at(name);
+    }
+
+    const auto publish = [&](const tt::Json& document) {
+        tt::test::installSourceFixtureResources(
+            root, manifest, { { "schema", 2 }, { "resources", { { "interface.json", document } } } });
+    };
+    publish(original);
+    const tt::InterfaceAssets valid{ tt::Content(root) };
+    const auto reject = [&](const char* path, const tt::Json& value, const char* expected) {
+        auto modified = original;
+        modified.at(tt::Json::json_pointer(path)) = value;
+        publish(modified);
+        try {
+            const tt::InterfaceAssets invalid{ tt::Content(root) };
+        } catch(const std::runtime_error& error) {
+            if(std::string(error.what()).find(expected) != std::string::npos) return;
+            throw std::runtime_error(std::string("Wrong failure for interface field ") + path + ": " + error.what());
+        }
+        throw std::runtime_error(std::string("Invalid interface field accepted: ") + path);
+    };
+    reject("/menu/root_map/0/0", tt::interfaceTileCapacity, "menu root map");
+    reject("/battle/party_tiles/0", tt::interfaceTileCapacity - 3, "battle party tiles");
+    reject("/battle/command_fonts/1", tt::interfaceTileCapacity - 3, "battle command tiles");
+    reject("/battle/number_tiles/0", tt::interfaceTileCapacity - 9, "battle number tiles");
+    reject("/battle/meter_tiles/2", tt::interfaceTileCapacity - 7, "battle partial meter tiles");
+    reject("/battle/number_offsets/0", -2, "battle number offset");
+    reject("/battle/number_offsets/1", (81 - 2) * 2, "battle compact number offset");
+    reject("/battle/level_offsets/0", 1, "battle level offset");
+    reject("/battle/meter_offsets/0", (198 - 5) * 2, "battle meter offset");
+    reject("/battle/list_digit_tile_base", tt::interfaceTileCapacity - 6 * 4 + 1, "battle list digit tile base");
+    reject("/battle/list_digit_tile_base", original.at("battle").at("list_text_tile_base"), "battle list tile ranges");
+    reject("/battle/list_digits", std::string(19 * tt::tilePixelCount * 2, '0'), "battle digit sheet");
+    auto badPixels = original.at("battle").at("list_digits").get<std::string>();
+    badPixels.replace(0, 2, "10");
+    reject("/battle/list_digits", badPixels, "Invalid palette index in battle digit sheet");
 }
 
 tt::Scene loadScene(const tt::ResourceBundle& resources, const std::string& key) {
@@ -53,6 +125,7 @@ int main(int argc, char** argv) {
         check(argc == 2, "Expected current compiled resources");
         tt::Content content(tt::fs::u8path(argv[1]));
         tt::ResourceBundle resources(content);
+        rejectInvalidInterfaceAssets(content, resources);
         const auto catalog = content.worldMapCatalog();
         tt::BuildingSystem buildings(content.buildingCatalog());
         tt::Campaign noFlags(*content.storyCatalog());

@@ -13,6 +13,7 @@
 namespace tt {
 enum class CombatStatus : uint8_t {Sleep,Blind,Poison,Confusion,Silence,None};
 enum class AilmentAttempt : uint8_t {Applied,Blocked,Missed};
+enum class AilmentTiming : uint8_t { TurnReady, ActionFinished };
 class CombatAilment {
 public:
     CombatStatus kind() const {return condition;}
@@ -23,10 +24,18 @@ public:
     uint16_t icon() const {return frame;}
     void apply(CombatStatus status,uint8_t turns,uint16_t icon){condition=status;remaining=turns;frame=icon;}
     void clear(){*this={};}
-    bool tick(){
+    // Timed ailments advance at readiness. Player poison skips readiness, while
+    // enemy poison spends an extra count there. Both can deal damage only after
+    // a normal action, and the count that expires poison never deals damage.
+    bool advance(AilmentTiming timing, bool ally) {
+        if(!present()) return false;
+        const bool poison = has(CombatStatus::Poison);
+        const bool scheduled = timing == AilmentTiming::TurnReady ? !poison || !ally : poison;
+        if(!scheduled) return false;
         if(remaining&&--remaining)return true;
         clear();return false;
     }
+
 private:
     CombatStatus condition=CombatStatus::None;
     uint8_t remaining=0;
@@ -102,6 +111,11 @@ private:
     std::bitset<8> disabledMask,readyMask,selectedMask;
 };
 enum class CombatChange:uint8_t {HealHp,DamageHp,HealMp,DamageMp};
+struct TacticHealingAmounts {
+    uint64_t total, perTarget;
+};
+TacticHealingAmounts tacticHealingAmounts(uint64_t baseIntelligence, int64_t equipmentIntelligence, unsigned potency,
+                                          unsigned powerPercent, size_t targetCount);
 struct CombatSetup {
     CombatClock clock;
     std::array<CombatUnit,8> units{};

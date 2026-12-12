@@ -272,13 +272,12 @@ void BattleRuntime::resolvePendingItem(unsigned actor) {
     pendingItem.reset();
     const auto& definition = *rules.battleItem(pending.identity);
     const auto operation = definition.operation;
-    const auto amount = definition.amount;
     for(auto target : pending.targets) {
         if(state.units[target].outOfFight()) continue;
         // Recovery traits boost item healing; a full restore and the revive
         // path keep their original fixed amounts.
-        const auto healedHp = definition.fullHp ? state.party[target].maxHp : amount;
-        const auto healedMp = definition.fullMp ? state.party[target].maxMp : amount;
+        const auto healedHp = definition.fullHp ? state.party[target].maxHp : definition.hp;
+        const auto healedMp = definition.fullMp ? state.party[target].maxMp : definition.mp;
         if(operation != BattleItemOperation::HealMana)
             change({ target, healedHp, CombatChange::HealHp },
                    definition.fullHp ? RecoverySource::None : RecoverySource::Item, actor);
@@ -907,10 +906,8 @@ void BattleRuntime::finishAction(unsigned actor) {
     if(!unit.ally)
         for(const auto tid : endTraits) recordSettlementEvent(EnemyTraitTriggerEvent{ actor, tid });
     if(restored) change({ actor, restored, CombatChange::HealHp });
-    if(unit.ailment.has(CombatStatus::Poison) && !unit.outOfFight()) {
-        if(unit.ailment.tick())
-            change({ actor, random.poisonDamage(rules.definitions().poisonDamage), CombatChange::DamageHp });
-    }
+    if(!unit.outOfFight() && unit.ailment.advance(AilmentTiming::ActionFinished, unit.ally))
+        change({ actor, random.poisonDamage(rules.definitions().poisonDamage), CombatChange::DamageHp });
     state.clock.complete(actor);
     actions[actor] = BattleWait{};
     if(!unit.ally && unit.active) {

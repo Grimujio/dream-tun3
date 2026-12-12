@@ -12,15 +12,11 @@
 #include <vector>
 
 namespace tt {
-inline constexpr unsigned interfaceTileCount = interfaceTileCapacity;
-// Packed numbers use one scratch region shared by every panel: it starts above
-// all authored interface art and character-name slots, so stamping long values
-// never overwrites the panel's own base tiles.
-inline unsigned packedNumberTileBase(const InterfaceAssets& assets) { return assets.battle.packedNumberTileBase; }
 // A glyph occupies four 8x8 tiles in the decoded tile atlas.
-inline void rasterGlyph(std::array<uint8_t, interfaceAtlasBytes>& tiles, const Content& content, unsigned id,
-                        unsigned tile, unsigned ink = 2, unsigned background = 0) {
-    if(tile > interfaceTileCount - 4 || id == 0) return;
+inline void rasterGlyph(std::vector<uint8_t>& tiles, const Content& content, unsigned id, unsigned tile,
+                        unsigned ink = 2, unsigned background = 0) {
+    if(!id) return;
+    if(size_t(tile) + 4 > tiles.size() / tilePixelCount) throw std::out_of_range("Interface glyph outside atlas");
     const auto& rows = content.dialogueGlyph(id);
     for(unsigned t = 0; t < 4; ++t)
         for(unsigned y = 0; y < 8; ++y) {
@@ -133,17 +129,31 @@ struct Plane {
     const MenuInterfaceLayout& menu;
     const ShopInterfaceLayout& shop;
     const std::map<std::string, std::vector<uint8_t>>& banks;
-    std::array<uint8_t, interfaceAtlasBytes> tiles;
+    std::vector<uint8_t> tiles;
     std::array<TileCell, 1024> front{};
     std::array<uint32_t, 64> palette{};
-    unsigned nextNumberTile = 0;
-    Plane(const Content& c, const InterfaceAssets& a, bool shopMode,
-          const std::array<uint8_t, interfaceAtlasBytes>& base, unsigned numberTileBase)
-        : content(c), assets(a), menu(a.menu), shop(a.shop), banks(a.banks), nextNumberTile(numberTileBase) {
-        if(numberTileBase > interfaceTileCount) throw std::invalid_argument("Packed-number tile base outside atlas");
-        const auto& colors = shopMode ? shop.palette : menu.palette;
-        for(unsigned i = 0; i < 64; ++i) palette[i] = colors[i];
-        tiles = base;
+    Plane(const Content& c, const InterfaceAssets& a, bool shopMode, const std::vector<uint8_t>& base)
+        : content(c), assets(a), menu(a.menu), shop(a.shop), banks(a.banks), tiles(base) {
+        if(tiles.size() % tilePixelCount) throw std::invalid_argument("Incomplete interface tile");
+        palette = shopMode ? shop.palette : menu.palette;
+    }
+    unsigned allocateTiles(unsigned count) {
+        const auto first = tiles.size() / tilePixelCount;
+        if(first >= emptyTile || count > emptyTile - first)
+            throw std::length_error("Interface tile reference overflow");
+        tiles.resize((first + count) * tilePixelCount);
+        return unsigned(first);
+    }
+    void characterName(const CharacterInterface& character, int x, int y) {
+        const auto start = allocateTiles(unsigned(character.nameGlyphs.size()) * 4);
+        TileCells<8> cells{};
+        for(unsigned i = 0; i < character.nameGlyphs.size(); ++i) {
+            const auto tile = start + i * 4;
+            glyph(character.nameGlyphs[i], tile);
+            for(unsigned part = 0; part < 4; ++part)
+                cells[(part / 2) * 4 + i * 2 + part % 2] = TileCell{ uint16_t(tile + part) };
+        }
+        map(cells, 4, 2, x, y);
     }
     void glyph(unsigned id, unsigned tile, unsigned ink = 2, unsigned background = 0) {
         rasterGlyph(tiles, content, id, tile, ink, background);
@@ -183,12 +193,6 @@ struct Plane {
         for(unsigned row = 0; row < h; ++row)
             for(unsigned col = 0; col < w; ++col) front[(y + row) * 32 + x + col] = TileCell{};
     }
-    unsigned reserveNumberTiles(unsigned count) {
-        const auto start = nextNumberTile;
-        nextNumberTile += count;
-        if(nextNumberTile > interfaceTileCount) throw std::logic_error("Too many packed numbers in interface");
-        return start;
-    }
     void abbreviateNumber(std::string& decimal, unsigned capacity) const {
         if(decimal.size() <= capacity) return;
         constexpr char units[] = " KMBTPE";
@@ -203,7 +207,7 @@ struct Plane {
     template <class Glyph> unsigned packedNumber(std::string decimal, unsigned width, unsigned rows, Glyph glyph) {
         const auto pixels = width * 8;
         abbreviateNumber(decimal, pixels / 3);
-        const auto start = reserveNumberTiles(width * rows);
+        const auto start = allocateTiles(width * rows);
         const auto advance = std::min<unsigned>(8, pixels / unsigned(decimal.size()));
         const auto left = pixels - advance * unsigned(decimal.size());
         for(unsigned row = 0; row < rows; ++row) {
@@ -249,7 +253,7 @@ struct Plane {
         constexpr std::array<unsigned, 4> oneColumns{ 2, 3, 4, 6 };
         constexpr unsigned advance = 5;
         abbreviateNumber(decimal, (8 * width + 1) / advance);
-        const auto start = reserveNumberTiles(width);
+        const auto start = allocateTiles(width);
         std::fill_n(tiles.begin() + start * tilePixelCount, width * tilePixelCount, 0);
         auto x = leftAlign ? 0 : int(8 * width + 1) - int(advance * decimal.size());
         for(char character : decimal) {
@@ -319,13 +323,13 @@ struct Plane {
         }
     }
     unsigned rawPixel(unsigned tile, unsigned x, unsigned y) const {
-        return tiles[size_t(tile) * tilePixelCount + y * 8 + x];
+        return tiles.at(size_t(tile) * tilePixelCount + y * 8 + x);
     }
     unsigned pixel(const TileCell& cell, unsigned x, unsigned y) const {
         if(cell.tile == emptyTile) return 0;
         if(cell.flipX) x = 7 - x;
         if(cell.flipY) y = 7 - y;
-        const auto value = tiles[size_t(cell.tile) * tilePixelCount + y * 8 + x];
+        const auto value = rawPixel(cell.tile, x, y);
         return value ? cell.paletteBank * 16 + value : 0;
     }
     std::vector<uint32_t> render() const {

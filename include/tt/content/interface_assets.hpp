@@ -51,12 +51,10 @@ struct BattleInterfaceLayout {
     std::array<uint16_t, 5> windowTiles{};
     std::array<uint16_t, 3> numberTiles{};
     std::array<uint16_t, 4> meterTiles{};
-    uint16_t packedNumberTileBase = 0;
     uint16_t listTextTileBase = 0;
     uint16_t listDigitTileBase = 0;
     std::array<int, 8> meterOffsets{};
     TileCells<168> listMap{};
-    std::vector<uint8_t> listDigits;
 };
 
 struct MenuInterfaceLayout {
@@ -121,8 +119,6 @@ struct TreasureInterfaceLayout {
 struct CharacterInterface {
     std::string file;
     std::array<uint32_t, 2> nameGlyphs{};
-    uint16_t nameTile = 0;
-    TileCells<8> nameMap{};
     uint16_t battleNameBackground = 0;
     uint16_t shopSpacing = 32;
     uint16_t recordSpacing = 32;
@@ -147,7 +143,6 @@ struct InterfaceAssets {
     std::map<unsigned, std::vector<uint32_t>> skillDescriptions;
     std::map<unsigned, unsigned> skillCosts;
     std::map<unsigned, unsigned> skillIcons;
-    std::vector<CharacterInterface> characterPresentations;
     std::map<unsigned, CharacterInterface> characterInterfaces;
     std::map<unsigned, CharacterInterface> worldActorInterfaces;
     // The ten battle menu digits, decoded once: each digit owns two 8x8 tiles of the packed sheet.

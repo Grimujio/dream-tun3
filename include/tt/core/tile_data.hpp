@@ -11,8 +11,6 @@ inline constexpr unsigned tileHeight = 8;
 inline constexpr unsigned tilePixelCount = tileWidth * tileHeight;
 inline constexpr unsigned interfaceTileCapacity = 2048;
 inline constexpr unsigned interfaceAtlasBytes = interfaceTileCapacity * tilePixelCount;
-inline constexpr uint16_t characterNameTileBase = 0x600;
-inline constexpr unsigned characterNameTileStride = 8;
 inline constexpr uint16_t emptyTile = 0xffff;
 
 inline std::vector<uint8_t> decodeHexTiles(const std::string& hex, size_t minimum, const char* location) {

@@ -111,6 +111,64 @@ def encode_tile_words(value, key=None):
     return value
 
 
+INTERFACE_CELL_TABLES = {
+    'menu': {
+        'root_map': 72, 'portrait_map': 175, 'status': 21, 'actions': 36, 'description': 56,
+        'equipment': 120, 'attributes': 110, 'use_name': 16, 'minus': 2, 'prompts': 100,
+        'bag_map': 396, 'candidate_map': 112, 'status_map': 204, 'status_left': 136, 'skill_bank': 460,
+        'skill_levels': 74, 'status_icons': 8, 'key_map': 672, 'display_map': 32, 'record_actions': 20,
+        'record_time': 24, 'record_portraits': 112,
+    },
+    'shop': {
+        'back_map': 960, 'maps': 80, 'list_map': 96, 'quantity_map': 16, 'digit_map': 20,
+        'currency': 2, 'icons': 48, 'compare': 12,
+    },
+    'tactics': {'icons': 16, 'actions': 24},
+    'battle': {
+        'enemy_window': 81, 'command_window': 81, 'compact_window': 81, 'party_window': 198,
+        'list_window': 198, 'divider': 9, 'meter_full': 6, 'charge_full': 6, 'meter_empty': 6, 'list_map': 168,
+    },
+    'treasure': {'popup': 56, 'selection': 60},
+}
+INTERFACE_CELL_FLAGS = ('flip_x', 'flip_y', 'foreground')
+INTERFACE_CELL_FIELDS = {'tile', 'palette_bank', *INTERFACE_CELL_FLAGS}
+
+
+def interface_cell(value, location):
+    if not isinstance(value, dict) or 'tile' not in value or value.keys() - INTERFACE_CELL_FIELDS:
+        raise ValueError(f'{location}: expected a named interface cell with a tile')
+    tile = value['tile']
+    if tile is not None and (type(tile) is not int or not 0 <= tile < 2048):
+        raise ValueError(f'{location}/tile: expected null or an integer from 0 to 2047')
+    bank = value.get('palette_bank', 0)
+    if type(bank) is not int or not 0 <= bank < 4:
+        raise ValueError(f'{location}/palette_bank: expected an integer from 0 to 3')
+    flags = [value.get(flag, False) for flag in INTERFACE_CELL_FLAGS]
+    for flag, enabled in zip(INTERFACE_CELL_FLAGS, flags):
+        if type(enabled) is not bool:
+            raise ValueError(f'{location}/{flag}: expected a boolean')
+    return [tile, bank, *flags]
+
+
+def compile_interface_cells(document):
+    """Write runtime interface tuples from the named source cells."""
+    for section, fields in INTERFACE_CELL_TABLES.items():
+        location = f'interface.json/{section}'
+        definitions = document.get(section)
+        if not isinstance(definitions, dict):
+            raise ValueError(f'{location}: expected an interface section')
+        if section == 'tactics' and definitions.keys() != fields.keys():
+            raise ValueError(f'{location}: expected icons and actions')
+        if section == 'battle' and 'packed_number_tile_base' in definitions:
+            raise ValueError(f'{location}/packed_number_tile_base: number tiles are allocated by the renderer')
+        for field, count in fields.items():
+            cells = definitions.get(field)
+            path = f'{location}/{field}'
+            if not isinstance(cells, list) or len(cells) != count:
+                raise ValueError(f'{path}: expected {count} interface cells')
+            definitions[field] = [interface_cell(cell, f'{path}/{index}') for index, cell in enumerate(cells)]
+
+
 def encode_battle_clip_ends(value):
     """Publish a clip's end code as a semantic flag instead of the ROM number."""
     if isinstance(value,dict):
@@ -134,12 +192,8 @@ def document_declarations(source):
         if name=='interface.json':
             from palette import pack_fields
             pack_fields(doc,{'palette'},name);compile_interface_text(doc,glyphs)
-            # Tactics scroll/name-slot tables were not consumed by the runtime and
-            # are kept only in the editable source; the published interface owns
-            # the icons and action cells that are actually rendered.
-            doc['tactics'] = {key: value for key, value in doc['tactics'].items()
-                              if key in ('icons', 'actions')}
-            doc['schema']=2;doc=encode_tile_words(doc)
+            compile_interface_cells(doc)
+            doc['schema']=2
         elif name=='narration.json':compile_narration(doc,glyphs)
         if name=='battle_art.json':
             from battle_art import CODE_FRAMES, COLOR_FIELDS, validate_restore_tables

@@ -47,6 +47,11 @@ int main(int argc,char** argv){
         check(record.get<tt::Character>().equipment[0]==369,"JSON codec rejected an item identity");
         record=tt::Json(rules.createCharacter(1));record["tactics"][0]=87;
         check(record.get<tt::Character>().tactics[0]==87,"JSON codec rejected a tactic identity");
+        record["recovery_carry"] = 65534;
+        check(record.get<tt::Character>().recoveryCarry == 65534, "JSON codec narrowed a valid recovery remainder");
+        record["recovery_carry"] = 65535;
+        rejects([&] { record.get<tt::Character>(); });
+        record["recovery_carry"] = 0;
         record["extra"] = true;
         check(record.get<tt::Character>().id == 1, "Unknown character record field was rejected");
         record.erase("extra");record["id"]=256;rejects([&]{record.get<tt::Character>();});

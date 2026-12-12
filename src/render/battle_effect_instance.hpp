@@ -1,4 +1,5 @@
 #pragma once
+#include "battle_render_common.hpp"
 #include "tt/render/battle_view.hpp"
 
 namespace tt {
@@ -48,6 +49,7 @@ private:
         };
         std::vector<InspectGlyph> inspectGlyphs;
         std::vector<TileCell> inspectTextTiles;
+        std::array<std::array<uint32_t, inspectionNumberHeight>, inspectionNumberLeft.size()> inspectNumberRows{};
         void clear() {
             mode = Mode::None;
             frameKey.clear();
@@ -60,6 +62,7 @@ private:
             rowKeys = {};
             inspectGlyphs.clear();
             inspectTextTiles.clear();
+            inspectNumberRows = {};
         }
         bool active() const { return mode != Mode::None; }
     };

@@ -1,4 +1,5 @@
 #include "tt/world/session.hpp"
+#include "../src/render/battle_render_common.hpp"
 #include "tt/content/battle_art_catalog.hpp"
 #include "tt/content/audio_requests.hpp"
 #include "tt/render/palette.hpp"
@@ -9,8 +10,10 @@
 #include "world_view_fixture.hpp"
 #include "inventory_fixture.hpp"
 #include "story_checkpoint_fixture.hpp"
+#include "source_fixture_bundle.hpp"
 #include <fstream>
 #include <iostream>
+#include <limits>
 #include <set>
 #include <stdexcept>
 #include <functional>
@@ -34,6 +37,348 @@ Json observe(const tt::WorldSession& w) {
                                             m.list);
     result["audio"] = state.at("audio");
     return result;
+}
+
+void verifyWideTacticCosts(const tt::Content& official, const tt::fs::path& output) {
+    const std::vector<unsigned> ids{ 1, 2, 3, 4 };
+    const std::vector<unsigned> costs{ 99, 100, 260, 65535 };
+    auto skills = tt::ResourceBundle(official).json("skills.json");
+    auto& definitions = skills.at("skills");
+    for(size_t i = 0; i < ids.size(); ++i) {
+        const auto found = std::find_if(definitions.begin(), definitions.end(),
+                                        [&](const auto& row) { return row.at("id") == ids[i]; });
+        check(found != definitions.end(), "Missing HUD fixture tactic");
+        (*found)["mp_cost"] = costs[i];
+    }
+    const auto fixture =
+        tt::test::sourceFixtureBundle(official.root, output / "test-output" / "wide-tactic-cost",
+                                      { { "schema", 2 }, { "resources", { { "skills.json", std::move(skills) } } } });
+    const tt::Content content(fixture);
+    tt::BattleSession session(content);
+    const auto& battle = session.runtime();
+    tt::PartyRoster party(battle.rules);
+    party.recruit(1);
+    auto hero = party.character(1);
+    hero.mp = hero.maxMp = 65535;
+    hero.tactics.fill(0);
+    for(size_t i = 0; i < ids.size(); ++i) hero.tactics[i] = uint8_t(ids[i]);
+    party.replaceRecord(1, hero);
+
+    tt::BattlePrepared prepared;
+    prepared.setup = battle.rules.prepareBattle(512, tt::FormationBattle{ 0 }, { { hero, 0, false } }, prepared.random);
+    for(unsigned slot = 1; slot < 8; ++slot) prepared.setup.clock.pause(slot);
+    prepared.setup.clock.markReady(0);
+    prepared.menuMemory[0].command = tt::battleCommandGridIndex(tt::BattleCommandKind::Tactic);
+    session.beginPrepared(party, prepared);
+    for(unsigned frame = 0; frame < 400 && battle.phase == tt::BattlePhase::Opening; ++frame) session.step();
+    check(battle.phase == tt::BattlePhase::Running, "HUD fixture did not finish the battle opening");
+
+    tt::BattleInteraction interaction(session);
+    tt::InputTracker keyboard;
+    const auto press = [&] {
+        interaction.step(keyboard.sample(tt::InputAction::Confirm), false);
+        for(unsigned frame = 0; frame < 180; ++frame) {
+            interaction.step(keyboard.sample({}), false);
+            if(!battle.menuPresentation.busy()) return;
+        }
+        throw std::runtime_error("Tactic cost HUD transition did not finish");
+    };
+    press();
+    check(interaction.state().stage == tt::BattleMenuStage::Command &&
+              interaction.state().command == tt::BattleCommandKind::Tactic,
+          "HUD fixture could not open the tactic command");
+    press();
+    auto hud = tt::buildBattleHud(battle, interaction.state());
+    check(hud.stage == tt::BattleMenuStage::List && hud.menu.listTextReady && hud.menu.ring == 0 &&
+              hud.listIds == ids && hud.listValues == costs,
+          "The real tactic menu lost a cost before drawing the HUD");
+
+    const tt::InterfaceView view(content);
+    auto background = battle.render();
+    const auto pixels = view.battle(hud, background, false);
+    auto zeroHud = hud;
+    std::fill(zeroHud.listValues.begin(), zeroHud.listValues.end(), 0);
+    background = battle.render();
+    const auto reference = view.battle(zeroHud, background, false);
+    const auto interface = content.interfaceAssets();
+    const auto& art = interface->battle;
+
+    // Read the original 99 glyphs from the shipped sheet. For expanded
+    // values compare every bit of the expected 3x5 digit strokes.
+    constexpr std::array<std::array<unsigned, 5>, 10> expectedShapes{ {
+        { 7, 5, 5, 5, 7 },
+        { 2, 6, 2, 2, 7 },
+        { 7, 1, 7, 4, 7 },
+        { 7, 1, 7, 1, 7 },
+        { 5, 5, 7, 1, 1 },
+        { 7, 4, 7, 1, 7 },
+        { 7, 4, 7, 5, 7 },
+        { 7, 1, 2, 2, 2 },
+        { 7, 5, 7, 5, 7 },
+        { 7, 5, 7, 1, 7 },
+    } };
+    const std::array<std::string_view, 4> labels{ "99", "100", "260", "65535" };
+    std::vector<bool> costPixels(pixels.size(), false);
+    for(size_t logical = 0; logical < costs.size(); ++logical) {
+        check(hud.menu.displayedList.rows[logical] == int(logical), "Tactic cost row is not visible");
+        const auto base = art.listDigitTileBase + logical * 4;
+        const auto label = labels[logical];
+        unsigned count = 0;
+        for(unsigned subTile = 0; subTile < 4; ++subTile) {
+            const auto cell = std::find_if(art.listMap.begin(), art.listMap.end(),
+                                           [&](const auto& entry) { return entry.tile == base + subTile; });
+            check(cell != art.listMap.end(), "Tactic cost tile is missing from the layout");
+            const auto index = size_t(cell - art.listMap.begin());
+            const auto left = 32 + (11 + index % 21) * 8;
+            const auto top = (19 + index / 21) * 8;
+            for(unsigned y = 0; y < 8; ++y)
+                for(unsigned x = 0; x < 8; ++x) {
+                    const auto at = (top + y) * 320 + left + x;
+                    costPixels[at] = true;
+                    const auto sourceX = cell->flipX ? 7 - x : x;
+                    const auto sourceY = cell->flipY ? 7 - y : y;
+                    const auto column = subTile / 2 * 8 + sourceX;
+                    const auto row = subTile % 2 * 8 + sourceY;
+                    unsigned ink = 0;
+                    if(logical == 0) {
+                        ink = interface->battleListDigits.at((9 * 2 + subTile % 2) * 64 + sourceY * 8 + sourceX);
+                    } else if(row >= 3 && row < 13) {
+                        const auto advance = label.size() == 5 ? 3u : 4u;
+                        const auto start = 16 - (label.size() - 1) * advance - 3;
+                        for(size_t digit = 0; digit < label.size(); ++digit) {
+                            const auto anchor = start + digit * advance;
+                            if(column >= anchor && column < anchor + 3 &&
+                               (expectedShapes[label[digit] - '0'][(row - 3) / 2] & (4u >> (column - anchor))))
+                                ink = 3;
+                        }
+                    }
+                    const auto expected = ink            ? hud.palette->at(cell->paletteBank * 16 + ink)
+                                          : logical == 0 ? hud.palette->at(0)
+                                                         : reference[at];
+                    check(pixels[at] == expected, "Tactic cost glyph changed, clipped or rendered a different digit");
+                    count += pixels[at] != reference[at];
+                }
+        }
+        check(count != 0, "The tactic cost was invisible");
+    }
+    for(size_t i = 0; i < pixels.size(); ++i)
+        check(costPixels[i] || pixels[i] == reference[i], "Tactic cost drawing changed an adjacent HUD field");
+}
+
+void verifyWideInspectionNumbers(const tt::Content& content) {
+    const auto art = content.battleArtCatalog();
+    const auto* inspection = art->skillEffect(29);
+    check(inspection != nullptr, "Missing inspection effect definition");
+    const auto& hiddenEnemies = inspection->hiddenEnemies;
+    uint64_t maxVisibleHp = 0, maxVisibleMp = 0;
+    for(unsigned cycle = 1; cycle <= 5; ++cycle) {
+        const auto catalog = content.combatCatalog(cycle);
+        check(catalog->enemies.size() == 142, "Inspection sweep did not cover all enemy definitions");
+        unsigned hiddenCount = 0;
+        for(const auto& enemy : catalog->enemies) {
+            const bool hidden =
+                std::find(hiddenEnemies.begin(), hiddenEnemies.end(), int(enemy.id)) != hiddenEnemies.end();
+            hiddenCount += hidden;
+            for(uint64_t value : { uint64_t(enemy.hp), uint64_t(enemy.maxMp) }) {
+                const auto text = tt::inspectionNumberText(value, hidden);
+                if(hidden) {
+                    check(text == "???", "Inspection revealed a hidden enemy");
+                    continue;
+                }
+                check(text.size() >= 3 && std::stoull(text) == value, "Inspection lost a digit of a visible enemy");
+                if(text.size() > 4) {
+                    const auto glyph = tt::compactInspectionNumber(text);
+                    check(std::any_of(glyph.begin(), glyph.end(), [](auto row) { return row != 0; }),
+                          "An expanded inspection number drew no digits");
+                }
+            }
+            if(!hidden) {
+                maxVisibleHp = std::max(maxVisibleHp, uint64_t(enemy.hp));
+                maxVisibleMp = std::max(maxVisibleMp, uint64_t(enemy.maxMp));
+            }
+        }
+        check(hiddenCount == 50 && catalog->enemies.size() - hiddenCount == 92,
+              "Inspection sweep did not exercise the configured 50 hidden and 92 visible enemies");
+    }
+
+    const tt::CombatRules rules(content.combatCatalog());
+    const auto hero = rules.createCharacter(1, 60);
+    tt::BattleView view(content);
+    const auto render = [&](unsigned enemyId, uint64_t hp, uint64_t mp) {
+        tt::BattlePrepared prepared;
+        prepared.setup = rules.prepareBattle(512, tt::FormationBattle{ 0 }, { { hero, 0, false } }, prepared.random);
+        auto& enemy = prepared.setup.units[4];
+        enemy.enemyId = uint16_t(enemyId);
+        enemy.type = uint8_t(rules.enemy(enemyId).element);
+        enemy.hp = enemy.maxHp = hp;
+        enemy.mp = mp;
+        view.begin(prepared.setup);
+        check(view.skillEffect(prepared.setup, 29, { 4 }, 0), "Inspection animation could not start");
+        for(unsigned i = 0; i < 400 && view.activeInspectTraits().empty(); ++i) view.step(prepared.setup);
+        check(!view.activeInspectTraits().empty(), "Inspection numbers did not reach the rendered panel");
+        return view.render(prepared.setup);
+    };
+    const auto compareFields = [&](const auto& before, const auto& after, bool hpChanged, bool mpChanged) {
+        check(before.size() == 320 * 224 && before.size() == after.size(), "Inspection frame dimensions changed");
+        std::array<bool, 2> changed{};
+        for(size_t i = 0; i < before.size(); ++i) {
+            if(before[i] == after[i]) continue;
+            const auto x = i % 320, y = i / 320;
+            const bool numberRow =
+                y >= tt::inspectionNumberTop && y < tt::inspectionNumberTop + tt::inspectionNumberHeight;
+            size_t field = 0;
+            for(; field < tt::inspectionNumberLeft.size(); ++field) {
+                const auto left = 32 + tt::inspectionNumberLeft[field];
+                if(numberRow && x >= left && x < left + tt::inspectionNumberWidth) break;
+            }
+            check(field < changed.size(), "Inspection number overlapped the labels or another layer");
+            changed[field] = true;
+        }
+        check(changed[0] == hpChanged && changed[1] == mpChanged, "Inspection drew the wrong number fields");
+    };
+    const auto visible =
+        std::find_if(rules.definitions().enemies.begin(), rules.definitions().enemies.end(), [&](const auto& enemy) {
+            return std::find(hiddenEnemies.begin(), hiddenEnemies.end(), int(enemy.id)) == hiddenEnemies.end();
+        });
+    check(visible != rules.definitions().enemies.end() && !hiddenEnemies.empty(), "Missing inspection fixtures");
+    const auto maxUint = std::numeric_limits<uint64_t>::max();
+    const auto at998 = render(visible->id, 998, 998);
+    const auto at999 = render(visible->id, 999, 998);
+    const auto at1000 = render(visible->id, 1000, 998);
+    compareFields(at998, at999, true, false);
+    compareFields(at999, at1000, true, false);
+    const auto largestOfficial = render(visible->id, maxVisibleHp, maxVisibleMp);
+    compareFields(at1000, largestOfficial, true, true);
+    compareFields(largestOfficial, render(visible->id, maxUint, maxUint), true, true);
+    compareFields(render(unsigned(hiddenEnemies.front()), 999, 998),
+                  render(unsigned(hiddenEnemies.front()), maxUint, maxUint), false, false);
+}
+
+void verifyBattleItemLastPage(const tt::Content& official, const tt::fs::path& output) {
+    const tt::ResourceBundle resources(official);
+    auto items = resources.json("items.json");
+    auto& definitions = items.at("items");
+    const auto medicine =
+        std::find_if(definitions.begin(), definitions.end(), [](const auto& row) { return row.at("id") == 1u; });
+    check(medicine != definitions.end(), "Missing battle medicine fixture");
+    const auto use = medicine->at("use");
+    unsigned extendedItems = 0;
+    for(auto& item : definitions) {
+        const auto id = item.at("id").get<unsigned>();
+        if(id < 255 || id > 257) continue;
+        item["type"] = "medicine";
+        item["use"] = use;
+        ++extendedItems;
+    }
+    check(extendedItems == 3, "Missing item identities around the byte boundary");
+    const auto fixture =
+        tt::test::sourceFixtureBundle(official.root, output / "test-output" / "item-last-page",
+                                      { { "schema", 2 }, { "resources", { { "items.json", std::move(items) } } } });
+    const tt::Content content(fixture);
+    tt::Inventory inventory(content);
+    const auto emptyBag = inventory.snapshot();
+    tt::BattleSession session(content);
+    const auto& battle = session.runtime();
+    tt::PartyRoster party(battle.rules);
+    party.recruit(1);
+    auto hero = party.character(1);
+    hero.hp = 1;
+    party.replaceRecord(1, hero);
+    tt::InterfaceView view(content);
+
+    for(unsigned count = 249; count <= 254; ++count) {
+        const unsigned lastSlot = count - 1;
+        const unsigned id = 255 + (count - 249) % 3;
+        auto stock = emptyBag;
+        for(unsigned slot = 0; slot < count; ++slot)
+            stock.at("bag").at(slot) = Json::array({ slot == lastSlot ? id : 1u, 2u });
+        inventory.restore(stock);
+        tt::BattlePrepared prepared;
+        prepared.setup =
+            battle.rules.prepareBattle(512, tt::FormationBattle{ 0 }, { { hero, 0, false } }, prepared.random);
+        for(unsigned slot = 1; slot < 8; ++slot) prepared.setup.clock.pause(slot);
+        prepared.setup.clock.rates[0] = tt::CombatClock::fullGauge;
+        prepared.setup.clock.markReady(0);
+        prepared.menuMemory[0].command = 3;
+        prepared.menuMemory[0].item = id;
+        prepared.menuMemory[0].itemEntry = inventory.referenceAt(lastSlot);
+        session.beginPrepared(party, prepared, &inventory);
+        while(battle.phase == tt::BattlePhase::Opening) session.step();
+
+        tt::BattleInteraction interaction(session);
+        tt::InputTracker keyboard;
+        const auto step = [&](tt::InputActions actions = {}) { interaction.step(keyboard.sample(actions), false); };
+        const auto settle = [&] {
+            for(unsigned frame = 0; frame < 180; ++frame) {
+                step();
+                if(!battle.menuPresentation.busy()) return;
+            }
+            throw std::runtime_error("Last-page panel transition did not finish");
+        };
+        const auto tap = [&](tt::InputAction key) {
+            step();
+            step(key);
+            settle();
+        };
+        const auto& menu = interaction.state();
+        const auto selectedLast = [&] {
+            return menu.stage == tt::BattleMenuStage::List && menu.list.hasSelectedEntry() &&
+                   menu.itemIndex == lastSlot && menu.listIds.at(lastSlot) == id &&
+                   menu.listEntries.at(lastSlot).slot == lastSlot;
+        };
+        const auto openItemList = [&] {
+            tap(tt::InputAction::Confirm);
+            check(menu.stage == tt::BattleMenuStage::Command && menu.command == tt::BattleCommandKind::Item,
+                  "Expected the remembered item command");
+            tap(tt::InputAction::Confirm);
+            check(menu.listIds.size() == count && selectedLast() && !battle.menuPresentation.arrows.down,
+                  "Item menu did not reopen on its actual last page");
+        };
+
+        openItemList();
+        auto background = battle.render();
+        check(view.battle(tt::buildBattleHud(battle, menu), background).size() == 320 * 224,
+              "Last item page could not render the full item identity");
+        for(unsigned presses = 0; presses < 3; ++presses) tap(tt::InputAction::East);
+        if(count % 2) {
+            check(!menu.list.hasSelectedEntry() && menu.itemIndex == count, "Odd last page lost its empty position");
+            tap(tt::InputAction::Confirm);
+            check(menu.stage == tt::BattleMenuStage::List && inventory.snapshot() == stock,
+                  "Empty last-page position confirmed an item");
+            tap(tt::InputAction::West);
+        }
+        check(selectedLast(), "Right on the last page wrapped to a hidden item");
+        tap(tt::InputAction::Confirm);
+        check(menu.stage == tt::BattleMenuStage::Target, "Visible last item could not target");
+        tap(tt::InputAction::Cancel);
+        check(selectedLast() && inventory.snapshot() == stock && !battle.state.clock.queued(0),
+              "Target cancellation consumed or retained a reservation");
+        tap(tt::InputAction::Cancel);
+        check(menu.stage == tt::BattleMenuStage::Command && inventory.snapshot() == stock,
+              "Leaving the last page changed the bag");
+        tap(tt::InputAction::Confirm);
+        check(selectedLast(), "Reopening the list forgot the last item");
+        tap(tt::InputAction::Confirm);
+        step();
+        step(tt::InputAction::Confirm);
+        check(inventory.entryAt(0).quantity == 2 && inventory.entryAt(lastSlot).quantity == 1 &&
+                  battle.menuMemory[0].item == id,
+              "Final confirmation reserved the wrong stack or truncated its identity");
+
+        if(count == 254) {
+            session.reset();
+            check(inventory.snapshot() == stock, "Interrupted menu close failed to refund the final stack");
+            continue;
+        }
+        for(unsigned frame = 0; frame < 1000 && (battle.actionsCompleted != 1 || battle.readyAllies().empty()); ++frame)
+            step();
+        check(battle.actionsCompleted == 1 && !battle.readyAllies().empty() && battle.state.units[0].hp > 1,
+              "Confirmed last item never settled or returned to the next turn");
+        openItemList();
+        check(inventory.entryAt(0).quantity == 2 && inventory.entryAt(lastSlot).quantity == 1,
+              "Spending the last item changed the wrong stack");
+        session.reset();
+    }
 }
 }
 
@@ -169,6 +514,9 @@ int main(int argc, char** argv) {
             std::cout << "PASS authored skill " << id << " menu, MP cost, reused visual and health settlement\n";
             return 0;
         }
+        verifyBattleItemLastPage(content, output);
+        verifyWideInspectionNumbers(content);
+        verifyWideTacticCosts(content, output);
         // Constructed input fixtures cover command, skill and item menus in both
         // clock modes. Old state/pixel snapshots are not architecture acceptance.
         for(bool halfTime : { false, true })

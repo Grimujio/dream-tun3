@@ -25,7 +25,9 @@ Character decodeCharacterRecord(const Json& j){
     result.bonusHp=number("bonus_hp",full);result.bonusMp=number("bonus_mp",full);
     auto array=[&](const char* key,auto& values,unsigned maximum){const auto& source=j.at(key);if(!source.is_array()||source.size()!=values.size())throw std::runtime_error("Invalid character save array");for(unsigned i=0;i<values.size();++i){const auto& value=source.at(i);if(!value.is_number_integer()||(!value.is_number_unsigned()&&value.get<int64_t>()<0)||value.get<uint64_t>()>maximum)throw std::runtime_error("Character save array value outside table");values[i]=value.template get<typename std::decay_t<decltype(values)>::value_type>();}};
     array("equipment",result.equipment,65535);array("tactics",result.tactics,255);
-    result.recoveryQueue=uint8_t(number("recovery_queue",255));result.recoveryCarry=uint8_t(number("recovery_carry",255));result.recoveryMeter=uint8_t(number("recovery_meter",33));
+    result.recoveryQueue = uint8_t(number("recovery_queue", 255));
+    result.recoveryCarry = uint16_t(number("recovery_carry", maxRecoveryDivisor - 1));
+    result.recoveryMeter = uint8_t(number("recovery_meter", 33));
     return result;
 }
 }

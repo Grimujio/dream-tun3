@@ -206,6 +206,31 @@ class EconomyCompilerTests(unittest.TestCase):
         self.assertEqual(compiled[4]['use']['full_hp'], True)
         self.assertEqual(compiled[11]['use']['full_mp'], True)
 
+    def test_independent_health_and_mana_restoration(self):
+        from combat_compiler import validate_restore_use
+
+        source = json.loads((ROOT / 'editable_assets/items/items.json').read_text(encoding='utf-8'))
+        definition = next(row for row in source['items'] if row['id'] == 11)
+        for values in ({'hp': 100, 'mp': 40}, {'hp': 40, 'mp': 100}, {'full_hp': True, 'mp': 40},
+                       {'hp': 100, 'full_mp': True}, {'full_hp': True, 'full_mp': True}):
+            with self.subTest(values=values):
+                use = {'kind': 'restore', 'all_targets': False, 'battle': True, **values}
+                definition['use'] = use
+                result = self.compile(self.valid, items_override=source)
+                compiled = next(row['use'] for row in json.loads(result['items.json'])['items'] if row['id'] == 11)
+                self.assertEqual(compiled, use)
+                validate_restore_use(compiled, 'fixture/restore')
+
+        for resource in ('hp', 'mp'):
+            use = {'kind': 'restore', 'all_targets': False, 'battle': True,
+                   resource: 20, f'full_{resource}': True}
+            definition['use'] = use
+            with self.subTest(resource=resource):
+                with self.assertRaisesRegex(ValueError, 'mutually exclusive'):
+                    self.compile(self.valid, items_override=source)
+                with self.assertRaisesRegex(ValueError, 'mutually exclusive'):
+                    validate_restore_use(use, 'fixture/restore')
+
     def test_rejects_unknown_items_counts_duplicates_and_money(self):
         for field, value in [('gold', -1), ('gold', 10000000), ('gold', True)]:
             data = copy.deepcopy(self.valid); data['recipes'][0][field] = value

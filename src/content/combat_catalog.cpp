@@ -70,6 +70,9 @@ EnemyDefinition readEnemy(const Json& row){
     definition.goldReward=row.at("gold_reward");definition.xpReward=row.at("xp_reward");
     definition.hardHpPercent = unsigned(json_checks::positive(row.value("hard_hp_percent", 100u), 10000));
     definition.ai=weights;definition.skills=row.at("skills").get<std::vector<unsigned>>();
+    if(definition.ai.cast && definition.maxMp && definition.skills.empty())
+        throw std::runtime_error("Enemy " + std::to_string(definition.id) +
+                                 "/skills: a positive cast weight with positive MP requires at least one skill");
     const auto& category=row.at("category").get_ref<const std::string&>();
     if(category=="boss")definition.category=EnemyCategory::Boss;
     else if(category=="story_special")definition.category=EnemyCategory::StorySpecial;
@@ -122,10 +125,11 @@ std::optional<BattleItemDefinition> readBattleItem(const Json& row,const std::ve
     BattleItemDefinition item;
     if(kind=="restore"){
         if(!use.value("battle",false))return std::nullopt;
-        const unsigned hp=use.value("hp",0u),mp=use.value("mp",0u);
+        item.hp = use.value("hp", 0u);
+        item.mp = use.value("mp", 0u);
         item.fullHp = use.value("full_hp", false);
         item.fullMp = use.value("full_mp", false);
-        const bool healsHp = hp || item.fullHp, healsMp = mp || item.fullMp;
+        const bool healsHp = item.hp || item.fullHp, healsMp = item.mp || item.fullMp;
         if(!healsHp && !healsMp) return std::nullopt;
         if(healsHp && healsMp)
             item.operation = BattleItemOperation::HealBoth;
@@ -133,7 +137,6 @@ std::optional<BattleItemDefinition> readBattleItem(const Json& row,const std::ve
             item.operation = BattleItemOperation::HealHealth;
         else
             item.operation = BattleItemOperation::HealMana;
-        item.amount = hp ? hp : mp;
         item.targets.side=TargetSide::Ally;
         item.targets.shape=use.at("all_targets").get<bool>()?TargetShape::Group:TargetShape::Single;
         return item;
@@ -250,8 +253,14 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
                         .at(elementIndex(pair.at("defender").get<std::string>()))=outcome;
     const auto& rec=rulesDoc.at("recovery");
     for(const auto& row:rec.at("level_bands")){
+        const auto band = recoveryLevels.size();
         recoveryLevels.push_back(row.at("level_up_to"));
-        recoveryDivisors.push_back(row.at("divisor"));
+        try {
+            recoveryDivisors.push_back(unsigned(json_checks::positive(row.at("divisor"), maxRecoveryDivisor)));
+        } catch(const std::exception& error) {
+            throw std::runtime_error("combat_rules.json/recovery/level_bands/" + std::to_string(band) +
+                                     "/divisor: " + error.what());
+        }
     }
     const auto& ec=rulesDoc.at("effect_chance");
     effectChance={ec.at("base_percent"),ec.at("band_step_percent"),ec.at("penalty_step_percent"),

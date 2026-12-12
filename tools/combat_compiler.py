@@ -104,6 +104,7 @@ NGPLUS_FIELDS = ("周目", "敌人ID", "HP", "攻击", "防御", "智力", "速�
 NGPLUS_STAT_MINIMUMS = {"HP": 1, "攻击": 1, "防御": 1, "智力": 0}
 characterTraitCapacity = 2
 AI_ACTIONS = ("attack", "wait", "escape", "cast")
+MAX_RECOVERY_DIVISOR = 65_535
 SKILL_FIELDS = {"id", "name", "description", "category", "mp_cost", "all_targets", "operation", "learnable",
                 "presentation_skill"}
 # Fields a skill may carry beyond the common ones, by operation.
@@ -496,7 +497,7 @@ def validate_rules(rules):
     for index, row in enumerate(recovery["level_bands"]):
         at = f"{location}/recovery/level_bands/{index}"
         section(row, ("level_up_to", "divisor"), at)
-        number(row["divisor"], 65535, f"{at}/divisor", 1)
+        number(row["divisor"], MAX_RECOVERY_DIVISOR, f"{at}/divisor", 1)
     bands(recovery["level_bands"], "level_up_to", f"{location}/recovery/level_bands")
     ec = section(rules["effect_chance"], ("base_percent", "band_step_percent", "penalty_step_percent",
                                           "min_percent", "max_percent"), f"{location}/effect_chance")
@@ -566,6 +567,8 @@ def validate_enemies(documents, defined, items=None):
             raise ValueError(f"{path}/ai: weights must sum to 100 (got {total_ai})")
         if not isinstance(enemy["skills"], list):
             raise ValueError(f"{path}/skills: expected a skill list")
+        if ai["cast"] and enemy["mp"] and not enemy["skills"]:
+            raise ValueError(f"{path}/skills: a positive cast weight with positive MP requires at least one skill")
         for index, skill in enumerate(enemy["skills"]):
             skill_reference(skills, skill, f"{path}/skills/{index}")
         category = named(enemy["category"], ENEMY_CATEGORIES, f"{path}/category")
@@ -668,7 +671,7 @@ def validate_combat(documents):
 
 
 def validate_restore_use(use, path):
-    """A restore effect states either an amount or an explicit full restore."""
+    """Each restored resource uses an amount or an explicit full restore."""
     for field in ("full_hp", "full_mp"):
         if field in use and type(use[field]) is not bool:
             raise ValueError(f"{path}/{field}: expected boolean")
@@ -676,8 +679,8 @@ def validate_restore_use(use, path):
     mp = use.get("mp", 0)
     if hp == 999 or mp == 999:
         raise ValueError(f"{path}: 999 is not a restoration amount, use full_hp or full_mp")
-    if (use.get("full_hp") or use.get("full_mp")) and (hp or mp):
-        raise ValueError(f"{path}: hp/mp amounts and full_hp/full_mp are mutually exclusive")
+    if (use.get("full_hp") and hp) or (use.get("full_mp") and mp):
+        raise ValueError(f"{path}: amount and full restore are mutually exclusive for the same resource")
     if not hp and not mp and not use.get("full_hp") and not use.get("full_mp"):
         raise ValueError(f"{path}: restore item needs hp or mp")
 

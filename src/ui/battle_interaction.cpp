@@ -9,7 +9,8 @@ std::vector<PlaybackRequest> BattleInteraction::step(const InputFrame& input,boo
 
     auto& ui=battle.menuPresentation;
     ui.readyMarker.step();
-    ui.arrows.step(ui.listClockOpen()&&!(ui.completing()&&ui.to!=BattlePanel::List),uint8_t(menu.list.first),uint8_t(menu.listIds.size()));
+    ui.arrows.step(ui.listClockOpen() && !(ui.completing() && ui.to != BattlePanel::List), menu.list.first,
+                   unsigned(menu.listIds.size()));
     const bool target=menu.stage==BattleMenuStage::Target&&battle.targetMenuInitialized;
     const bool pendingTarget=menu.stage==BattleMenuStage::Target&&!battle.targetMenuInitialized;
     const bool openingList=ui.busy()&&ui.from==BattlePanel::Command&&ui.to==BattlePanel::List;
@@ -147,7 +148,7 @@ std::vector<PlaybackRequest> BattleInteraction::step(const InputFrame& input,boo
         unsigned count = unsigned(menu.listIds.size());
         unsigned& index = menu.command == BattleCommandKind::Item ? menu.itemIndex : menu.skillIndex;
         if(confirm) {
-            if(index < count) {
+            if(index < count && menu.list.hasSelectedEntry()) {
                 menu.stage = BattleMenuStage::Target;
                 battle.targetMenuInitialized = false;
             }
@@ -181,7 +182,7 @@ std::vector<PlaybackRequest> BattleInteraction::step(const InputFrame& input,boo
             auto& memory = battle.menuMemory[menu.actor];
             if(rememberTarget) memory.targetSlot = menu.target;
             if(item) {
-                memory.item = uint8_t(item->id);
+                memory.item = item->id;
                 memory.itemEntry = item->entry;
             } else if(choosingSkill)
                 memory.skill = uint8_t(skill);
@@ -227,7 +228,11 @@ std::vector<PlaybackRequest> BattleInteraction::step(const InputFrame& input,boo
     if(beforeStage==BattleMenuStage::Command&&menu.stage==BattleMenuStage::List){ui.pendingList=menu.list;ui.begin(BattlePanel::List);}
     else if(beforeStage>=BattleMenuStage::List&&menu.stage<BattleMenuStage::List&&ui.panel==BattlePanel::List){ui.begin(BattlePanel::Command);}
     else if((beforeStage==BattleMenuStage::Ready)&&menu.stage==BattleMenuStage::Command&&ui.panel==BattlePanel::Enemy){ui.begin(BattlePanel::Command);}
-    if(menu.stage==BattleMenuStage::List&&menu.list.first!=beforeListFirst){ui.pendingList=menu.list;ui.pendingRing=(ui.ring+(uint8_t(menu.list.first-beforeListFirst)==2?1:2))%3;ui.scrollPending=true;}
+    if(menu.stage == BattleMenuStage::List && menu.list.first != beforeListFirst) {
+        ui.pendingList = menu.list;
+        ui.pendingRing = (ui.ring + (menu.list.first > beforeListFirst ? 1 : 2)) % 3;
+        ui.scrollPending = true;
+    }
     }
     if(selectingReady)ui.readyMarker.actor=menu.actor;
     battle.state.clock.halfTime=halfTime;

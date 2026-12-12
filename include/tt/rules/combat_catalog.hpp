@@ -69,6 +69,13 @@ struct EnemyAiWeights {
 };
 struct EffectChanceFormula {
     unsigned basePercent = 50, bandStepPercent = 5, penaltyStepPercent = 5, minPercent = 5, maxPercent = 100;
+    unsigned levelsPerBand = 10, maxLevelBand = 9, assassinationPenalty = 7;
+};
+struct EnemyEffectLimits {
+    std::optional<uint64_t> drainHealth, drainMana, assassination, itemAssassination;
+};
+struct EnemyEffectImmunities {
+    bool drainHealth = false, drainMana = false, assassination = false, itemAssassination = false;
 };
 struct EnemyReward {
     unsigned item = 0, quantity = 0;
@@ -79,6 +86,7 @@ struct EnemyDrop : EnemyReward {
 struct EnemyDefinition {
     unsigned id = 0, hp = 0, maxMp = 0, attack = 0, defense = 0, intelligence = 0, speed = 0, level = 0, element = 0;
     unsigned effectBand = 0;
+    EnemyEffectImmunities effectImmunities;
     unsigned hitRate = 0, criticalRate = 0, goldReward = 0, xpReward = 0;
     unsigned targetLevel = 0;
     unsigned hardHpPercent = 100;
@@ -108,7 +116,7 @@ struct AtbDefinition {
 };
 struct BattleItemDefinition {
     BattleItemOperation operation = BattleItemOperation::Unavailable;
-    unsigned amount = 0, skill = 0;
+    unsigned hp = 0, mp = 0, skill = 0;
     bool fullHp = false, fullMp = false;
     TargetPolicy targets;
 };
@@ -150,7 +158,7 @@ struct CombatCatalog {
     CombatProbabilityTables accuracy;
     AtbDefinition atb;
     EffectChanceFormula effectChance;
-    uint64_t effectHpThreshold = 999;
+    EnemyEffectLimits enemyEffectLimits;
     PoisonDamageRange poisonDamage;
     std::vector<std::vector<unsigned>> elementalDefense, recoveryRows;
     std::vector<unsigned> enemyRecoveryLevels, recoveryLevels, recoveryDivisors, statusFrames;

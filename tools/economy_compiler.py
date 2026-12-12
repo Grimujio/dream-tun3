@@ -54,8 +54,8 @@ def validate_use(use, skills, location):
             raise ValueError(f'{location}: full_hp and full_mp must be booleans')
         if hp == 999 or mp == 999:
             raise ValueError(f'{location}: 999 is not a restoration amount, use full_hp or full_mp')
-        if (full_hp or full_mp) and (hp or mp):
-            raise ValueError(f'{location}: hp/mp amounts and full_hp/full_mp are mutually exclusive')
+        if (full_hp and hp) or (full_mp and mp):
+            raise ValueError(f'{location}: amount and full restore are mutually exclusive for the same resource')
         if not hp and not mp and not full_hp and not full_mp:
             raise ValueError(f'{location}: restore item needs hp or mp')
     elif kind == 'increase_maximum':
