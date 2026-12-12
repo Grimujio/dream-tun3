@@ -1,4 +1,4 @@
-# 开发任务队列：资产瘦身、热点拆解与内存体检
+# 开发任务队列
 
 [项目状态](PROJECT_STATUS.md)记录最近一次验收结果，[目标架构](TARGET_ARCHITECTURE.md)说明模块边界。已完成批次可通过 `git log -p -- TASKS.md` 查阅。
 
@@ -34,38 +34,43 @@
 
 ---
 
-## 发版前工程深化（资产瘦身、热点拆解、内存体检）
+## 发版前工程深化
 
-### - [ ] `OPT-02` 场景源资产去重与发行包 `content/` 瘦身
-- **目标**：消除 `editable_assets/scenes/` 173 MB 中 614 份重复 `tiles.png`，并将发行包 `content/` 从 `131.6 MB` 压到 **`≤ 50 MB`**，同时加快启动加载速度，零视觉与行为漂移。
-- **前置核对**：
-  - 统计 `editable_assets/scenes/*/tiles.png` 唯一哈希分布、`content/assets/scenes/0000_*.ttsc` 77 份大地图变体差异、`content/events.json` 与 `content/npc_dialogues.json` 的 `authored_glyph` 展开比例，以及 `SpriteBank` / `Scene` 加载路径。
-- **具体执行步骤**：
-  1. **源侧 `tiles.png` 共享去重**：将 642 份场景目录中仅有的 28 张唯一图块提取到 `editable_assets/scenes/tilesets/<id>.png`，`scene.json` 改为显式引用 `tileset` 名称，删除 614 份重复 `tiles.png`（减少 ~15+ MB 源资产与后续 Git 膨胀）。
-  2. **编译产物对话去 `authored_glyph` 11× 膨胀**：`content/events.json`（4.79 MB）与 `content/npc_dialogues.json`（1.25 MB）改为直接存 UTF-8 文本 + 控制 token，由 `StoryCatalog` 加载期按字形表解码为码点数组，不再把每个汉字展开成 JSON 对象。
-  3. **大地图 77 份变体 `.ttsc` 去重**：让大地图变体共享基础图块/像素或以场景差分/共享图块表加载，消除 ~23.8 MB 重复复制。
-  4. **贴图与字模紧凑存储**：将 `content/font_glyphs.json`（471 KB 十六进制字符串）改为紧凑二进制或无损压缩存储；将运行期未压缩 `.rgba`（26 MB）与 `.roles`（11 MB）切换为无损压缩容器（如 PNG / zlib 压缩流），`SpriteBank` 加载期解包为原 POD 结构。
-- **禁止事项**：
-  - 严禁改变任何场景像素、精灵渲染像素、对话断行/字形显示或存档兼容。
-- **改动白名单**：`editable_assets/scenes/*`、`tools/*`、`include/tt/content/*`、`src/content/*`、`include/tt/render/*`、`src/render/*`、`tests/*`、`build/release-check/candidate/*`、`TASKS.md`、`PROJECT_STATUS.md`。
-- **验收命令**：
-  - 实测 `build/release-check/candidate/content/` 总大小 `≤ 50 MB`
-  - `python tools/resource_build.py validate`
-  - `python tools/check_md_remnants.py`
-  - `python tools/check_rule_dependencies.py`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`（含 `content_runtime_contract`、`world_view`、`battle_interaction`、`win32_presentation`）
-  - 同步候选包并跑 `tunshi_windows_checks.exe launch` 隔离启动 + 验证 `slot1.json` 正常读档
-  - `python tools/check_format.py --base HEAD`
+[资源结构审计与 ROM 约束复核](RESOURCE_AUDIT.md)记录了基线、复现方法和上两轮审计项的处理状态。先保证增量和干净构建结果一致，再改动源文件间的共享关系。
+
+### - [ ] `RES-01` 修正资源编译缓存遗漏的地图依赖
+
+- **已复现**　仅交换“楼桑村/村外”和“楼桑村/民居”的地图编号，文档组复用旧缓存后，首个宝箱仍指向 260，干净编译为 261。当前正式包与干净构建一致。此问题发生在分组缓存，不能靠每次手工清缓存解决。
+- **改动**　核对 `source_data` 中每组实际读取的目录外输入。使 `documents` 组的依赖包括 `scenes/maps.json` 和 `story/chapters/world.json`，保留无关组的缓存复用。仅调整分组声明和必要的验证，不改地图、宝箱编号或存档。
+- **回归**　隔离复制源文件，覆盖仅改地图编号、仅改区域声明、无改动三种场景。前两种必须重新执行有关转换和校验，重复构建应复用缓存。合法输入对比冷热构建的文档内容和整包 `content_id`，非法输入对比拒绝原因。
+- **白名单**　`tools/resource_build.py`、`tools/resource_cache.py`、`tests/resource_cache_tool_tests.py`、`tests/resource_build_fixture.py`、`TASKS.md`、`PROJECT_STATUS.md`。测试变体和输出使用项目临时目录。
+- **验收**　运行 `python tools/resource_build.py validate`、`python tools/check_md_remnants.py`、`python tools/check_rule_dependencies.py`、`python tools/check_format.py --base HEAD`、`cmake --build --preset windows-mingw` 及 `ctest --preset windows-mingw --output-on-failure`。正式输入不变时，核对冷、热构建与原包的逐文件内容。
 
 ---
 
-### - [ ] `OPT-03` 拆解剩余 3 个千行级核心热点（`battle/runtime.cpp`、`story_catalog.cpp`、`battle_view.cpp`）
+### - [ ] `OPT-02` 共享场景主体并验证入口与加载成本
+
+- **已完成部分**　`abe00963` 已将 642 份场景定义收敛到 28 张共享图集。719 个 TTSC、90 个 RGBA 和 60 个角色色彩绑定文件均已使用 TTZ1。当前 `content/` 含清单为 43,015,689 字节，已满足原 50 MB 目标。无需再次迁移 `tiles.png` 或压缩这三类文件。
+- **剩余工作**
+  1. 对照 [资源审计](RESOURCE_AUDIT.md) 重新统计源场景定义、图集与块组合、发布主体和入口。当前 719 个入口按 TTSC v2 排除镜头与入口字段后只有 243 种主体。按现存压缩文件估计重复约 8.18 MiB，已包含大地图。旧数字 23.8 MB 是大地图全部文件解压后的总量。
+  2. 把共享的场景主体和各入口独立的相机、坐标、朝向、姿态分开。用内容一致性判断能否共享，不能只按图集或画面合并。保留地图和视觉编号、别名、不同入口的触发器与存档引用，允许相同画面的场景独立编辑。
+  3. 编译分组、发布索引、加载器与测试同时切换。同一 `Content` 共享不可变定义，箱子、机关和进度留在会话内。确认只改一个入口和修改共享主体两种情况下的缓存失效范围。
+  4. 分别记录冷启动、同图往返、多入口切换时的字节数、解压次数、加载耗时与内存峰值。剧情文本与字模另测当前解析成本，比较连续 UTF-8 文本加控制标记和压缩存储的代价。若改动编码，统一读侧，核对显示、分页、停顿、字形及资源工具的读取结果。
+- **白名单**　`editable_assets/scenes/*`、`tools/*`、`include/tt/content/*`、`src/content/*`、`include/tt/render/*`、`src/render/*`、`include/tt/core/resource_bundle.hpp`、`src/core/resource_bundle.cpp`、`src/world/assets.cpp`、`tests/*`、`RESOURCE_AUDIT.md`、`TASKS.md`、`PROJECT_STATUS.md`、`build/release-check/candidate/*`。
+- **验收**
+  - 用同一份正式输入对比改造前后所有入口，逐项核对镜头、坐标、朝向、姿态、调色板、布局、图块、通行性和触发结果。验证同主体不同入口、宝箱收集前后与存读档，代表场景和对话截图逐像素一致。
+  - 报告实际净节省和加载实测值。`content/` 继续满足 50 MB 上限，不能把未扣除新索引开销的估计值当成净节省。
+  - 运行 `python tools/resource_build.py validate`、`python tools/check_md_remnants.py`、`python tools/check_rule_dependencies.py`、`python tools/check_format.py --base HEAD`、`cmake --build --preset windows-mingw` 和 `ctest --preset windows-mingw --output-on-failure`，覆盖资源缓存、发布、`content_runtime_contract`、`world_view`、`battle_interaction`、`win32_presentation`。
+  - 同步受影响候选产物并核验清单。运行 `tunshi_windows_checks.exe launch`，用隔离副本验证已有存档可正常加载，保留玩家存档和额外文件。
+
+---
+
+### - [ ] `OPT-03` 拆解 3 个超过 850 行的核心热点（`battle/runtime.cpp`、`story_catalog.cpp`、`battle_view.cpp`）
 - **目标**：将全仓剩余 3 个 `> 850` 行热点文件按单一职责拆分为**单文件 `≤ 550` 行**的实现文件，并顺手消除 `WorldSession::render()` 残留的每帧 `colors` 堆分配，零行为变更。
 - **前置核对**：
-  - 用 `codegraph_explore` 列出 `src/battle/runtime.cpp`（1,142 行）、`src/content/story_catalog.cpp`（1,039 行）、`src/render/battle_view.cpp`（881 行）全部函数与内部依赖。
+  - 用 `codegraph_explore` 列出 `src/battle/runtime.cpp`（1,372 行）、`src/content/story_catalog.cpp`（1,044 行）、`src/render/battle_view.cpp`（881 行）全部函数与内部依赖。行数按 `032777ab` 统计，执行时重新计数。
 - **具体执行步骤**：
-  1. 拆分 `src/battle/runtime.cpp` 为 3 个职责清晰的 `.cpp`（生命周期/ATB 推进、行动执行与派生特性队列、战果结算与战利品分配），注册到 `CMakeLists.txt` 的 `tunshi_game`。
+  1. 先核对已独立的 `runtime_escape.cpp` 和 `runtime_outcome.cpp`，再将 `src/battle/runtime.cpp` 拆分为 3 个职责清晰的 `.cpp`（生命周期/ATB 推进、行动执行与派生特性队列、战果结算与战利品分配），注册到 `CMakeLists.txt` 的 `tunshi_game`。
   2. 拆分 `src/content/story_catalog.cpp` 为 2–3 个 `.cpp`（条件/对话解码、事件节点解码、NPC 与战役总装），注册到 `CMakeLists.txt` 的 `tunshi_base`。
   3. 拆分 `src/render/battle_view.cpp` 为 2 个 `.cpp`（状态/边界/光标控制、帧渲染与受击/表现调度），注册到 `CMakeLists.txt` 的 `tunshi_render`。
   4. 将 `src/world/world_composition.cpp` 中的 `std::vector<uint32_t> colors(320, 0)` 改为栈数组 `std::array<uint32_t, 320> colors{}` 并同步更新相关辅助签名。
@@ -104,12 +109,16 @@
 
 ---
 
-## 明确止损边界
+## ROM 审计对照与保留边界
 
-以下项目不进入当前 320×224 像素版的重构队列：
+已验收的 `FIX-16` 覆盖金币余额，单笔配置范围和商店只按第一叠判断能否购买仍是独立问题。`OPT-02` 聚焦资源复用，`OPT-03` 和 `OPT-04` 分别处理职责拆分与内存检查。以上任务的验收均不能代替[玩法与存档的行为核对](RESOURCE_AUDIT.md)。
 
-1. **320×224 像素版专用渲染底层**：`interface.json` 的 `tile_words`、界面/战斗视图的固定瓦片槽位、64 色 4-bank 淡入掩码与 CPU 软件光栅呈现，留待正式立项高清版时整体替换为 GPU 2D 32-bit 渲染层。
-2. **MD 原版芯片音频格式**：YM2612 寄存器日志、SN76489 `psg.json` 与 `psg.cpp` 硬件常数、Z80 `pcm.json`/`.bin`，仅在未来改用全 WAV/OGG 音轨时一并移除。
+| 分类 | 决定 |
+|---|---|
+| 当前内容会受影响 | 逃跑等级回绕、侦敌超过 999 显示问号、物品叠放与空位遍历、战斗列表末页索引分别验证。不要因完成渲染或内存检查而一并销项。 |
+| 改资源前需防护 | 宝箱存档按行序、蓄力除数、双恢复道具、空编队、群体吸取及敌方空技能表，按审计报告的复现样例核对。涉及存档格式和玩法平衡时独立立项。 |
+| 保留像素版渲染 | 320×224 逻辑画面、固定瓦片槽位、64 色四组调色板和 CPU 软件光栅保留。`tile_words` 属于编辑源，发布时已经展开。显示上限和可见性错误应独立修复。GPU 2D 32 位渲染留待高清版立项。 |
+| 保留芯片音频 | 继续使用 YM2612 合成、PSG 指令和原生 PCM 采样。`pcm.json` 与样本文件不涉及执行 Z80 程序。仅在全面迁移 WAV/OGG 时替换。 |
 
 ---
 
