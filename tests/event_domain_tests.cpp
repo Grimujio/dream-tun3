@@ -603,23 +603,61 @@ struct EventFixture {
         rejects([&] { normal->startNextCycle(); });
     }
     static void nextPlaythroughResetsTreasures(const Content& content) {
-        auto session = test::stableNewGameSession(content);
-        auto& world = *session;
-        auto checkpoint = world.checkpoint();
-        auto& collected = checkpoint["inventory"]["collected"];
-        collected[0] = collected[0].get<uint32_t>() | 1u;
+        struct PublishedTreasure {
+            unsigned map, cell, slot;
+        };
+        constexpr PublishedTreasure riverCamp{ 5377, 924, 101 }, nextRiverCamp{ 5378, 139, 104 };
+        // Exercise the first and last boundaries of the published eight-word bitmap.
+        constexpr std::array boundaries{ PublishedTreasure{ 1281, 24, 31 }, PublishedTreasure{ 1282, 26, 32 },
+                                         PublishedTreasure{ 10499, 69, 223 }, PublishedTreasure{ 10502, 51, 224 } };
+        const auto collected = [](const Inventory& inventory, PublishedTreasure location) {
+            const auto entries = inventory.worldTreasures(location.map);
+            const auto entry = std::find_if(entries.begin(), entries.end(),
+                                            [&](const auto& value) { return value.cell == location.cell; });
+            check(entry != entries.end(), "Published treasure is missing from the map");
+            return entry->collected;
+        };
+
+        auto checkpoint = test::stableNewGameCheckpoint(content);
+        Inventory inventory(content);
+        inventory.restore(checkpoint.at("inventory"));
+        const std::array<uint32_t, 8> empty{};
+        auto words = empty;
+        check(inventory.snapshot().at("collected") == Json(empty), "New game did not have eight empty treasure words");
+        const auto collect = [&](PublishedTreasure location) {
+            check(!collected(inventory, location), "Another collection marked this treasure");
+            check(inventory.collectWorldTreasure(location.map, location.cell), "Could not collect published treasure");
+            words[location.slot / 32] |= uint32_t{ 1 } << (location.slot % 32);
+            check(inventory.snapshot().at("collected") == Json(words),
+                  "Collection did not set exactly its published bit");
+            check(collected(inventory, location), "Collected treasure did not report its state");
+        };
+        collect(riverCamp);
+        for(const auto location : boundaries) collect(location);
+        check(!collected(inventory, nextRiverCamp), "Collecting one river camp treasure opened the other");
+        checkpoint["inventory"] = inventory.snapshot();
+
         auto restored = WorldSession::fromCheckpoint(content, checkpoint);
-        check(restored->checkpoint().at("inventory").at("collected").at(0) != 0,
-              "Checkpoint fixture did not carry a collected treasure");
+        Inventory observed(content);
+        observed.restore(restored->checkpoint().at("inventory"));
+        check(observed.snapshot().at("collected") == Json(words), "Checkpoint changed the published collection bits");
+        check(collected(observed, riverCamp) && !collected(observed, nextRiverCamp),
+              "Checkpoint restored a collected treasure to the wrong river camp");
+        for(const auto location : boundaries)
+            check(collected(observed, location), "Checkpoint lost a treasure next to a collection word boundary");
+
         action(*restored, { { "op", "ending_card" } });
         check(restored->ending() && restored->canStartNextCycle(), "Ending did not allow the next playthrough");
         restored->startNextCycle();
         for(unsigned frame = 0; frame < 8000 && !restored->canSave(); ++frame)
             restored->step(frame % 17 == 0 ? InputAction::Confirm : InputActions{});
-        check(restored->canSave(), "Next playthrough did not reach a stable field");
-        const auto afterCheckpoint = restored->checkpoint();
-        const auto& after = afterCheckpoint.at("inventory").at("collected");
-        for(const auto& word : after) check(word == 0, "Next playthrough inherited a collected treasure");
+        check(restored->canSave() && restored->playthrough() == 2, "Next playthrough did not reach a stable field");
+        observed.restore(restored->checkpoint().at("inventory"));
+        check(observed.snapshot().at("collected") == Json(empty), "Next playthrough did not clear all eight words");
+        check(!collected(observed, riverCamp) && !collected(observed, nextRiverCamp),
+              "Next playthrough did not reopen both river camp treasures");
+        for(const auto location : boundaries)
+            check(!collected(observed, location), "Next playthrough inherited a treasure at a word boundary");
     }
     static Json visibleNpcs(const WorldSession& w) {
         Json names = Json::array();

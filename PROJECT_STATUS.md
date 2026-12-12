@@ -1,5 +1,7 @@
 # 当前状态
 
-- [DONE] RES-01　documents 缓存按地图表和区域声明精确失效。交换地图后宝箱按 260、261、261 解析。非法区域声明冷热同样拒绝，无关组复用正常，恢复旧分组会触发回归失败。
-- 2,470 个正式输入、9 个缓存组、1,084 个资源逐文件核对通过，禁用整包缓存后冷热构建与候选包一致，资源清单相同，无需替换产物。validate、MinGW 构建、29 项 CTest、隔离启动、规则、残留与格式检查均通过。
-- 余下 34 项 Codex 主责任务优先，22 项 Flash 和 Flash＋复核任务后置。
+- [IN_PROGRESS] ROM-02 冻结已发布宝箱的字符串 ID、收集位和位置，阻止重排或重写已有位。允许按新位追加。存档迁移另归 RES-02。
+- 白名单为 tools/economy_compiler.py、tests/economy_tool_tests.py、tests/event_domain_tests.cpp、editable_assets/economy/treasure_slots.json、PROJECT_STATUS.md、TASKS.md。按项目要求同步受影响候选清单 build/release-check/candidate/content/build-manifest.json 和 build/release-check/candidate/package-manifest.json。
+- 验收按经济编译测试、事件与存档检查、python tools/resource_build.py validate、格式、依赖与残留检查、MinGW 全量构建及 CTest、候选校验和隔离启动。
+- 按用户最新指令并行独立任务，共享全量验收。STORY-01 徐州朝堂信使与关羽重叠，限定 editable_assets/story/npc_scenes.json、editable_assets/story/chapters/regions-00.json、tests/event_domain_tests.cpp、候选包对应 npc_scenes.json、events.json 及清单。用剧情重放检查重叠、旧档信使交互。ROM-11 空技能表施法决策，限定 tools/combat_compiler.py、src/content/combat_catalog.cpp、src/rules/combat_ai.cpp、src/rules/combat_setup.cpp、tests/content_contract_tool_tests.py、tests/battle_session_domain_tests.cpp。VIS-08 视口与上传，限定 src/platform/sdl_client_surface.cpp、src/platform/sdl_client_surface.hpp、tests/win32_presentation_tests.cpp、src/app/windows_application.hpp、src/app/windows.cpp、src/app/title_screen.hpp、include/tt/render/viewport.hpp、src/world/world_composition.cpp、src/world/credits.cpp、src/world/narration.cpp、src/scene/camera.cpp、include/tt/scene/camera.hpp、tests/scene_camera_tests.cpp。受影响的候选程序和资源清单一并同步。
+- VIS-08 补充锁定 include/tt/render/world_view.hpp、src/render/world_view.cpp、tests/world_view_tests.cpp，传递视口大小并校验波浪行数、遮挡与裁剪。

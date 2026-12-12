@@ -1,6 +1,7 @@
 """Validate and compile unified items, shops and crafting recipes."""
 import copy
 import json
+from resource_pack import fingerprint
 from unicode_font import register
 
 
@@ -187,6 +188,35 @@ def compile_shops(source, items_by_id):
     return raw
 
 
+def validate_treasure_slots(source, objects):
+    # Save files store bits in inventory order. Pin the published prefix separately
+    # so reordering both editable lists cannot silently reassign existing saves.
+    path = source / 'economy/treasure_slots.json'
+    table = json.loads(path.read_bytes())
+    if (not isinstance(table, dict) or set(table) != {'schema', 'slots'}
+            or type(table['schema']) is not int or table['schema'] != 1 or not isinstance(table['slots'], list)):
+        raise ValueError('treasure_slots.json: invalid schema')
+    slots = table['slots']
+    published_count = 232
+    published_hash = 'e3d10bf4e2e20962818c85c2b391c967d31b39fc0d86948670ef95a7b2ac2cea'
+    if fingerprint(slots[:published_count]) != published_hash:
+        raise ValueError('treasure_slots.json: published treasure slots changed, save migration required')
+    if len(slots) != len(objects):
+        raise ValueError('inventory.json: treasure count differs from treasure_slots.json, register additions at the end')
+    # Inventory::restore requires the exact word count until the save migration.
+    if (len(slots) + 31) // 32 != (published_count + 31) // 32:
+        raise ValueError('treasure_slots.json: changing the collection word count requires save migration')
+    positions = set()
+    for index, (slot, obj) in enumerate(zip(slots, objects)):
+        expected = {'slot': index, 'id': obj['id'], 'map': obj['map'], 'cell': obj['cell']}
+        if slot != expected or any(type(slot[key]) is not int for key in ('slot', 'map', 'cell')):
+            raise ValueError(f'inventory.json: treasure slot {index} does not match treasure_slots.json')
+        position = obj['map'], obj['cell']
+        if position in positions:
+            raise ValueError(f'inventory.json: duplicate treasure position at slot {index}')
+        positions.add(position)
+
+
 def compile_economy(source, files):
     path = source / 'economy' / 'economy.json'
     data = json.loads(path.read_text(encoding='utf-8'))
@@ -226,6 +256,7 @@ def compile_economy(source, files):
             raise ValueError(f'{at}/reward: unknown item')
         if encoded['kind'] == 'tactic' and encoded['id'] not in learnable:
             raise ValueError(f'{at}/reward: unknown or non-learnable tactic')
+    validate_treasure_slots(source, inventory['treasures']['objects'])
     inventory['schema'] = 6
 
     def amount(row, location):
