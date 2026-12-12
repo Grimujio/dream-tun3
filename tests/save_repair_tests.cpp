@@ -168,7 +168,7 @@ int main(int argc, char** argv) {
             check(formed.size() == rules.characterCatalog().entries().size(), "NG+ repair did not seat every general");
             check(ngReport.droppedTreasureBits == 0, "NG+ repair dropped current treasure bits");
             check(ngReport.partyMembersAdded ==
-                      rules.characterCatalog().entries().size() - carried.snapshot().records.size(),
+                      formed.size() - carried.activeMembers().size() - carried.reserveMembers().size(),
                   "NG+ repair party member count mismatch");
             check(ngReport.partyMembersHealed == carried.snapshot().records.size(),
                   "NG+ repair healed member count mismatch");
@@ -185,7 +185,13 @@ int main(int argc, char** argv) {
                   "First-playthrough report counted party repairs");
 
             auto base = tt::test::stableNewGameCheckpoint(content);
-            base["playthrough"] = 2;
+            base["playthrough"] = 5;
+            // Leave one active and one reserve seat vacant, keeping both permanent records.
+            auto incomplete = snapshot.formation;
+            incomplete.at(1) = 0;
+            incomplete.back() = 0;
+            repairedParty.setFormation(incomplete);
+            base["party"] = repairedParty.encode();
             for(auto& record : base["party"]["records"]) {
                 record["hp"] = 1;
                 record["mp"] = 0;
@@ -195,9 +201,13 @@ int main(int argc, char** argv) {
             }
             tt::SaveRepairReport healedReport;
             const auto healedState = tt::repairLegacySaveState(content, base, healedReport);
-            check(healedReport.partyMembersAdded == 0 &&
-                      healedReport.partyMembersHealed == base.at("party").at("records").size(),
+            check(healedReport.partyMembersAdded == 2, "NG+ repair missed returning active or reserve members");
+            check(healedReport.partyMembersHealed == base.at("party").at("records").size(),
                   "NG+ checkpoint heal report mismatch");
+            tt::SaveRepairReport repeatedReport;
+            const auto repeated = tt::repairLegacySaveState(content, healedState, repeatedReport);
+            check(repeatedReport.partyMembersAdded == 0 && repeated.at("party") == healedState.at("party"),
+                  "Repeated NG+ repair recounted members or changed the full party");
             const auto ngFile = output / "ng-repaired.json";
             tt::writeCheckedJson(ngFile, tt::worldSaveEnvelope, identity, healedState);
             auto ngWorld = tt::WorldSession::fromSave(content, ngFile);

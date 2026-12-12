@@ -323,12 +323,13 @@ void normalizeNextCycleParty(const Content& content, Json& state, SaveRepairRepo
     CombatRules rules(content.combatCatalog());
     PartyRoster carried(rules, content.storyCatalog()->partyRoles().size());
     carried.decode(state.at("party"));
-    const auto before = carried.snapshot().records.size();
     for(const auto& entry : carried.snapshot().records)
         if(entry.second.hp != entry.second.maxHp || entry.second.mp != entry.second.maxMp) ++report.partyMembersHealed;
     PartyRoster repaired(rules, carried.formationCapacity());
     repaired.startNextCycle(carried);
-    report.partyMembersAdded += repaired.snapshot().records.size() - before;
+    // Departed generals keep their records. Only the formation determines membership.
+    for(const auto id : repaired.snapshot().formation)
+        if(id && !carried.inParty(id)) ++report.partyMembersAdded;
     state["party"] = repaired.encode();
 }
 } // namespace
