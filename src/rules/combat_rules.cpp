@@ -7,6 +7,27 @@ namespace tt {
 CombatRules::CombatRules(std::shared_ptr<const CombatCatalog> definitions):catalog(std::move(definitions)){
     if(!catalog)throw std::invalid_argument("Missing combat catalog");
 }
+std::optional<uint64_t> CombatRules::meanLivingLevel(const CombatSetup& state, bool allies) const {
+    std::array<uint64_t, 4> levels{};
+    unsigned count = 0;
+    const unsigned start = allies ? 0 : 4;
+    const unsigned seats = allies ? state.clock.allyCount : state.clock.enemyCount;
+    if(seats > levels.size()) throw std::runtime_error("Invalid level average seat count");
+    for(unsigned slot = start; slot < start + seats; ++slot) {
+        const auto& unit = state.units[slot];
+        if(unit.active && !unit.unavailable())
+            levels[count++] = allies ? state.party[slot].level : enemy(unit.enemyId).level;
+    }
+    if(!count) return std::nullopt;
+    // Separate quotients and remainders so the full sum never has to fit in uint64_t.
+    uint64_t quotient = 0;
+    unsigned remainder = 0;
+    for(unsigned i = 0; i < count; ++i) {
+        quotient += levels[i] / count;
+        remainder += unsigned(levels[i] % count);
+    }
+    return quotient + remainder / count;
+}
 std::vector<unsigned> CombatRules::specialSkills(const CharacterCombatData& character) const {
     if(!character.level)throw std::runtime_error("Invalid special-move character level");
     std::vector<unsigned> result;

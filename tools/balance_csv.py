@@ -22,7 +22,7 @@ ITEM_COLUMNS = ('id', 'name', 'type', 'price', 'sellable', 'sell_price',
                  'critical_rate', 'atb_rate_percent', 'use_hp', 'use_mp')
 ENEMY_COLUMNS = ('id', 'name', 'category', 'element', 'level', 'hp', 'mp',
                  'attack', 'defense', 'intelligence', 'speed', 'hit_rate',
-                 'critical_rate', 'gold_reward', 'xp_reward', 'hard_hp_percent')
+                 'critical_rate', 'gold_reward', 'xp_reward', 'hard_hp_percent', 'effect_band')
 
 # The editable numbers of one item: the column, the field in the JSON entry
 # and the range the resource compiler accepts.
@@ -53,6 +53,7 @@ ENEMY_NUMBERS = (
     ('gold_reward', 'gold_reward', 0, 0xFFFFFFFF),
     ('xp_reward', 'xp_reward', 0, 0xFFFFFFFF),
     ('hard_hp_percent', 'hard_hp_percent', 1, 10000),
+    ('effect_band', 'effect_band', 0, 65535),
 )
 PRICE_RANGE = (0, 9999999)
 SELL_PRICE_RANGE = (0, 9999999)

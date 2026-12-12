@@ -2,19 +2,11 @@
 
 namespace tt {
 bool BattleRuntime::tryEscape(unsigned actor) {
-    const auto& unit=state.units[actor];auto opponents=living(!unit.ally);if(opponents.empty())return false;
-    uint64_t average=0;
-    if(unit.ally){
-        for(auto slot:opponents)average=(average+rules.enemy(state.units[slot].enemyId).level)&255;
-        average/=opponents.size();
-    }else{
-        const auto count=state.clock.allyCount;
-        unsigned remainder=0;
-        for(auto slot:opponents){average+=state.party[slot].level/count;remainder+=unsigned(state.party[slot].level%count);}
-        average+=remainder/count;
-    }
-    const auto level=unit.ally?state.party[actor].level:rules.enemy(unit.enemyId).level;
-    return rules.escapeRoll(level,average,0,random);
+    const auto& unit = state.units[actor];
+    const auto average = rules.meanLivingLevel(state, !unit.ally);
+    if(!average) return false;
+    const auto level = unit.ally ? state.party[actor].level : rules.enemy(unit.enemyId).level;
+    return rules.escapeRoll(level, *average, 0, random);
 }
 void BattleRuntime::stepEscape(unsigned actor){
     auto& unit=state.units[actor];

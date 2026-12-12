@@ -90,6 +90,40 @@ void rejectInvalidInterfaceAssets(const tt::Content& content, const tt::Resource
     reject("/battle/list_digits", badPixels, "Invalid palette index in battle digit sheet");
 }
 
+void retryFailedCatalogLoads(const tt::Content& content, const tt::ResourceBundle& resources) {
+    const InterfaceFixtureDirectory fixture;
+    auto inventory = resources.json("inventory.json");
+    auto interface = resources.json("interface.json");
+    inventory["schema"] = 0;
+    interface["schema"] = 0;
+    const auto root = tt::test::sourceFixtureBundle(
+        content.root, fixture.path,
+        { { "schema", 2 },
+          { "resources",
+            { { "inventory.json", std::move(inventory) }, { "interface.json", std::move(interface) } } } });
+    const tt::Content invalid(root);
+    const auto failsTwice = [&](const auto& load, const char* message) {
+        for(unsigned attempt = 0; attempt < 2; ++attempt) {
+            bool rejected = false;
+            try {
+                load(invalid);
+            } catch(const std::runtime_error& error) {
+                check(std::string(error.what()).find(message) != std::string::npos,
+                      "Catalog retry failed with the wrong diagnostic");
+                rejected = true;
+            }
+            check(rejected, "Invalid catalog was published after failed initialization");
+        }
+    };
+    failsTwice([](const auto& source) { source.inventoryCatalog(); }, "Invalid inventory resource schema");
+    failsTwice([](const auto& source) { source.interfaceAssets(); }, "Unsupported interface schema");
+    const auto loadedInventory = content.inventoryCatalog();
+    const auto loadedInterface = content.interfaceAssets();
+    check(loadedInventory && loadedInventory == content.inventoryCatalog() && loadedInterface &&
+              loadedInterface == content.interfaceAssets(),
+          "Successful catalog initialization did not share one immutable result");
+}
+
 tt::Scene loadScene(const tt::ResourceBundle& resources, const std::string& key) {
     tt::Scene scene;
     scene.load(resources, "assets/scenes/" + key);
@@ -126,6 +160,7 @@ int main(int argc, char** argv) {
         tt::Content content(tt::fs::u8path(argv[1]));
         tt::ResourceBundle resources(content);
         rejectInvalidInterfaceAssets(content, resources);
+        retryFailedCatalogLoads(content, resources);
         const auto catalog = content.worldMapCatalog();
         tt::BuildingSystem buildings(content.buildingCatalog());
         tt::Campaign noFlags(*content.storyCatalog());

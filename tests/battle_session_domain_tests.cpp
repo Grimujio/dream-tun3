@@ -178,6 +178,84 @@ void enemyCommands(const tt::Content& content) {
         }
     }
 }
+void escapeUsesLivingMeanWithoutTruncation(const tt::Content& content) {
+    constexpr auto maxLevel = std::numeric_limits<uint64_t>::max();
+    auto catalog = std::make_shared<tt::CombatCatalog>(*content.combatCatalog());
+    const tt::CombatRules rules(catalog);
+    std::vector<tt::BattleParticipant> party;
+    for(unsigned id = 1; id <= 4; ++id) {
+        auto hero = rules.createCharacter(id, 60);
+        hero.level = maxLevel - (id - 1);
+        party.push_back({ hero, id - 1, false });
+    }
+
+    unsigned formations = 0, previouslyWrapped = 0;
+    std::set<unsigned> wrappedKinds;
+    for(const auto& formation : catalog->formations) {
+        if(!rules.canEscape(formation.kind)) continue;
+        ++formations;
+        uint64_t total = 0;
+        for(const auto& member : formation.members) total += rules.enemy(member.enemy).level;
+        if(total >= 256) {
+            ++previouslyWrapped;
+            wrappedKinds.insert(formation.kind);
+        }
+        unsigned seed = 1;
+        if(catalog->formationChoices.at(formation.kind)) {
+            for(;; ++seed) {
+                tt::CombatRandom opening(seed);
+                if(opening.formationChoice(catalog->formationChoices.at(formation.kind)) == formation.choice) break;
+                check(seed < 4096, "Could not select an escapable formation deterministically");
+            }
+        }
+        tt::CombatRandom opening(seed);
+        const auto setup = rules.prepareBattle(512, tt::FormationBattle{ uint16_t(formation.kind) }, party, opening);
+        check(setup.choice == formation.choice &&
+                  rules.meanLivingLevel(setup, false) == total / formation.members.size(),
+              "Escapable formation mean changed before or after dividing");
+        if(formation.kind == 65 && formation.choice == 6)
+            check(total == 266 && rules.meanLivingLevel(setup, false) == 66, "Four-enemy regression mean must be 66");
+    }
+    check(formations == 288 && previouslyWrapped == 32 &&
+              wrappedKinds == std::set<unsigned>{ 46, 60, 62, 63, 64, 65, 75 },
+          "Escapable formation regression no longer covers the original wrap cases");
+
+    for(auto& formation : catalog->formations)
+        if(formation.kind == 0) formation.members = { { 1, 0, 0 }, { 2, 0, 0 }, { 3, 0, 0 }, { 4, 0, 0 } };
+    for(unsigned total : { 255u, 256u, 257u, 511u, 512u }) {
+        for(unsigned slot = 0; slot < 4; ++slot) catalog->enemies.at(slot).level = total / 4 + (slot < total % 4);
+        tt::CombatRandom opening;
+        auto setup = rules.prepareBattle(512, tt::FormationBattle{ 0 }, party, opening);
+        check(rules.meanLivingLevel(setup, false) == total / 4, "Enemy mean lost a high bit");
+        check(rules.meanLivingLevel(setup, true) == maxLevel - 2, "Party mean overflowed before division");
+        for(unsigned slot = 0; slot < 3; ++slot) {
+            setup.units[slot].knockOut();
+            setup.units[slot + 4].startLeaving();
+        }
+        check(rules.meanLivingLevel(setup, false) == rules.enemy(4).level &&
+                  rules.meanLivingLevel(setup, true) == maxLevel - 3,
+              "Departing and defeated combatants must not count toward either part of the mean");
+        setup.units[7].depart();
+        check(!rules.meanLivingLevel(setup, false), "Empty opposition should have no level mean");
+    }
+
+    catalog->enemies.front().ai = { 0, 0, 100, 0 };
+    for(unsigned level : { 255u, 256u, 257u, 511u, 512u }) {
+        party.front().character.level = level;
+        tt::CombatRandom opening;
+        auto setup = rules.prepareBattle(512, tt::FormationBattle{ 0 }, party, opening);
+        for(unsigned slot = 1; slot < 4; ++slot) setup.units[slot].knockOut();
+        for(unsigned slot = 4; slot < 8; ++slot) setup.clock.pause(slot);
+        setup.clock.markReady(4);
+        tt::BattleActions actions;
+        tt::CombatRandom decision(77), sampled(77);
+        sampled.enemyDecision(100);
+        check(rules.chooseEnemyAction(setup, actions, decision) == 4 &&
+                  std::holds_alternative<tt::BattleEscape>(actions[4]) && decision.snapshot() == sampled.snapshot(),
+              "Enemy escape decision wrapped a surviving ally's level or consumed another sample");
+    }
+}
+
 void emptyEnemySkillListUsesAttack(const tt::Content& content) {
     constexpr unsigned enemySlot = 5;
     const tt::CombatRules rules(content.combatCatalog());
@@ -415,6 +493,108 @@ void independentItemRecovery(const tt::Content& content) {
                   "Battle item restored the wrong resources, trait amount or ceiling");
         }
     }
+}
+
+void independentEnemyEffectLimitsAndBands(const tt::Content& content) {
+    constexpr unsigned drainHealth = 14, drainMana = 15, assassination = 20;
+    constexpr unsigned caster = 0, target = 4;
+    const auto original = content.combatCatalog();
+    auto definitions = std::make_shared<tt::CombatCatalog>(*original);
+    const tt::CombatRules rules(definitions);
+    const auto* flag = rules.battleItem(23);
+    check(flag && flag->operation == tt::BattleItemOperation::Skill && flag->skill == assassination,
+          "Assassination item no longer invokes the expected ability");
+    const auto prepare = [&](unsigned enemy, unsigned level, bool immune = false) {
+        for(auto& formation : definitions->formations)
+            if(formation.kind == 0) formation.members.front().enemy = enemy;
+        auto hero = rules.createCharacter(1, level);
+        if(immune) {
+            tt::Inventory equipment(content);
+            check(equipment.add(347) &&
+                      equipment.changeEquipment(hero, tt::EquipmentSlot::Accessory1, equipment.referenceAt(0)),
+                  "Could not equip the assassination immunity fixture");
+        }
+        tt::CombatRandom opening;
+        return rules.prepareBattle(512, tt::FormationBattle{ 0 }, { { hero, 0, false } }, opening);
+    };
+    const auto checkEffect = [&](tt::CombatSetup& setup, unsigned ability, bool item, unsigned actor, unsigned victim,
+                                 unsigned chance, unsigned seed, bool equipmentImmune = false) {
+        tt::CombatRandom random(seed), expected(seed);
+        const bool landed = chance && expected.effectChancePercent() < chance;
+        const auto event = rules.resolveSkill(setup, actor, ability, { victim }, random, item);
+        check(random.snapshot() == expected.snapshot(), "Enemy effect changed random sample consumption");
+        check(event.changes.empty() == !landed, "Enemy effect changed its expected chance or resource limit");
+        const auto misses = landed || equipmentImmune ? std::vector<unsigned>{} : std::vector<unsigned>{ victim };
+        check(event.misses == misses, "Enemy effect did not preserve miss semantics");
+    };
+    unsigned hitSeed = 1;
+    for(;; ++hitSeed) {
+        tt::CombatRandom random(hitSeed);
+        if(random.effectChancePercent() == 0) break;
+        check(hitSeed < 4096, "No deterministic hit seed found");
+    }
+    for(const auto identity : { 10u, 28u, 140u }) {
+        auto& enemy = definitions->enemies.at(identity - 1);
+        enemy.hp = enemy.maxMp = 1000;
+        auto battle = prepare(identity, 99);
+        for(unsigned amount : { 1000u, 999u, 998u }) {
+            const bool allowed = amount < 1000;
+            const auto drainChance = 50 + (9 - enemy.level / 10) * 5;
+            const auto koChance =
+                unsigned(std::clamp(15 + (int(enemy.effectBand) - int(enemy.level / 10)) * 5, 5, 100));
+            check(battle.units[target].hp == amount && battle.units[target].mp == amount,
+                  "Expected the wounded target to keep its authored resource ceilings");
+            checkEffect(battle, drainHealth, false, caster, target, allowed ? drainChance : 0, hitSeed);
+            checkEffect(battle, drainMana, false, caster, target, allowed ? drainChance : 0, hitSeed);
+            checkEffect(battle, assassination, false, caster, target, allowed ? koChance : 0, hitSeed);
+            checkEffect(battle, assassination, true, caster, target, allowed ? koChance : 0, hitSeed);
+            rules.settle(battle.units[target], nullptr, 1, tt::CombatChange::DamageHp);
+            rules.settle(battle.units[target], nullptr, 1, tt::CombatChange::DamageMp);
+        }
+    }
+    auto& enemy = definitions->enemies.at(9);
+    definitions->enemyEffectLimits = { 998, 999, 1000, std::nullopt };
+    enemy.effectImmunities = { false, true, false, true };
+    auto battle = prepare(10, 99);
+    checkEffect(battle, drainHealth, false, caster, target, 0, hitSeed);
+    checkEffect(battle, drainMana, false, caster, target, 0, hitSeed);
+    checkEffect(battle, assassination, false, caster, target, 20, hitSeed);
+    checkEffect(battle, assassination, true, caster, target, 0, hitSeed);
+    enemy.effectImmunities.itemAssassination = false;
+    checkEffect(battle, assassination, true, caster, target, 20, hitSeed);
+    rules.settle(battle.units[target], nullptr, 1, tt::CombatChange::DamageHp);
+    rules.settle(battle.units[target], nullptr, 1, tt::CombatChange::DamageMp);
+    checkEffect(battle, drainHealth, false, caster, target, 0, hitSeed);
+    checkEffect(battle, drainMana, false, caster, target, 0, hitSeed);
+    enemy.effectImmunities = { true, false, true, false };
+    rules.settle(battle.units[target], nullptr, 1, tt::CombatChange::DamageHp);
+    checkEffect(battle, drainHealth, false, caster, target, 0, hitSeed);
+    checkEffect(battle, drainMana, false, caster, target, 95, hitSeed);
+    checkEffect(battle, assassination, false, caster, target, 0, hitSeed);
+    checkEffect(battle, assassination, true, caster, target, 20, hitSeed);
+
+    for(const unsigned band : { 1u, 14u }) {
+        for(const unsigned level : { 89u, 90u, 99u, 100u, 270u }) {
+            const auto targetBand = level == 89 ? 8 : 9;
+            const auto chance = unsigned(std::clamp(15 + (int(band) - targetBand) * 5, 5, 100));
+            for(const unsigned identity : { 10u, 140u }) {
+                auto& opponent = definitions->enemies.at(identity - 1);
+                opponent.hp = 998;
+                opponent.level = level;
+                opponent.effectBand = band;
+                opponent.effectImmunities = {};
+                auto encounter = prepare(identity, 89);
+                for(unsigned seed = 1; seed <= 100; ++seed) {
+                    checkEffect(encounter, assassination, false, caster, target, chance, seed);
+                    const unsigned casterChance = level == 89 ? 15 : 20;
+                    checkEffect(encounter, assassination, false, target, caster, casterChance, seed);
+                }
+            }
+        }
+    }
+    auto immuneAlly = prepare(10, 89, true);
+    checkEffect(immuneAlly, assassination, false, target, caster, 0, hitSeed, true);
+    checkEffect(immuneAlly, assassination, true, target, caster, 0, hitSeed, true);
 }
 
 void poisonUsesDistinctReadinessAndActionTicks(const tt::Content& content) {
@@ -984,8 +1164,10 @@ int main(int argc, char** argv) {
         characterBindings(content, rules);
         for(unsigned level : { 25u, 98u, 99u, 5000u }) battleGrowth(content, rules, level);
         enemyCommands(content);
+        escapeUsesLivingMeanWithoutTruncation(content);
         emptyEnemySkillListUsesAttack(content);
         independentItemRecovery(content);
+        independentEnemyEffectLimitsAndBands(content);
         fieldAndBattleTacticHealing(content, rules);
         recoveryCarrySurvivesRepeatedHitsAndSave(content);
         poisonUsesDistinctReadinessAndActionTicks(content);

@@ -48,7 +48,8 @@ struct InventoryCatalog {
 };
 
 std::shared_ptr<const InventoryCatalog> Content::inventoryCatalog() const {
-    std::call_once(*inventoryOnce,[&]{inventoryCache=std::make_shared<const InventoryCatalog>(*this);});
+    const std::lock_guard<std::mutex> lock(*inventoryMutex);
+    if(!inventoryCache) inventoryCache = std::make_shared<const InventoryCatalog>(*this);
     return inventoryCache;
 }
 Inventory::Inventory(const Content& content) : catalog(content.inventoryCatalog()) {

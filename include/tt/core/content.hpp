@@ -57,24 +57,26 @@ private:
     std::shared_ptr<const ResourceBundleData> resourceData;
     mutable std::unique_ptr<std::mutex> catalogMutex = std::make_unique<std::mutex>();
     mutable std::shared_ptr<const CharacterResources> characterCache;
-    mutable std::unique_ptr<std::once_flag> battleArtOnce = std::make_unique<std::once_flag>();
+    // Construction can throw or request another catalog. Each of these locks
+    // releases on failure and protects only its own published cache.
+    mutable std::unique_ptr<std::mutex> battleArtMutex = std::make_unique<std::mutex>();
     mutable std::shared_ptr<const BattleArtCatalog> battleArtCache;
-    mutable std::unique_ptr<std::once_flag> inventoryOnce = std::make_unique<std::once_flag>();
-    mutable std::unique_ptr<std::once_flag> interfaceOnce = std::make_unique<std::once_flag>();
+    mutable std::unique_ptr<std::mutex> inventoryMutex = std::make_unique<std::mutex>();
+    mutable std::unique_ptr<std::mutex> interfaceMutex = std::make_unique<std::mutex>();
     mutable std::shared_ptr<const InventoryCatalog> inventoryCache;
     mutable std::shared_ptr<const InterfaceAssets> interfaceCache;
     mutable std::shared_ptr<const Economy> economyCache;
-    mutable std::unique_ptr<std::once_flag> storyOnce = std::make_unique<std::once_flag>();
+    mutable std::unique_ptr<std::mutex> storyMutex = std::make_unique<std::mutex>();
     mutable std::shared_ptr<const StoryCatalog> storyCache;
-    mutable std::unique_ptr<std::once_flag> worldMapOnce = std::make_unique<std::once_flag>();
+    mutable std::unique_ptr<std::mutex> worldMapMutex = std::make_unique<std::mutex>();
     mutable std::shared_ptr<const WorldMapCatalog> worldMapCache;
-    mutable std::unique_ptr<std::once_flag> combatOnce = std::make_unique<std::once_flag>();
+    mutable std::unique_ptr<std::mutex> combatMutex = std::make_unique<std::mutex>();
     mutable std::shared_ptr<const CombatCatalog> combatCache;
-    mutable std::unique_ptr<std::once_flag> playthroughOnce = std::make_unique<std::once_flag>();
+    mutable std::unique_ptr<std::mutex> playthroughMutex = std::make_unique<std::mutex>();
     mutable std::array<std::shared_ptr<const CombatCatalog>, 4> playthroughCaches{};
-    mutable std::unique_ptr<std::once_flag> buildingOnce = std::make_unique<std::once_flag>();
+    mutable std::unique_ptr<std::mutex> buildingMutex = std::make_unique<std::mutex>();
     mutable std::shared_ptr<const BuildingCatalog> buildingCache;
-    mutable std::unique_ptr<std::once_flag> soundOnce = std::make_unique<std::once_flag>();
+    mutable std::unique_ptr<std::mutex> soundMutex = std::make_unique<std::mutex>();
     mutable std::shared_ptr<const std::array<PsgCommand, soundSignalCount>> soundCache;
 };
 }

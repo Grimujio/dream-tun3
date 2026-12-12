@@ -68,7 +68,8 @@ Content::Content(const fs::path& directory) : root(fs::absolute(directory)) {
     readFontGlyphs(resources);
 }
 PsgCommand Content::soundCommand(SoundSignal signal) const {
-    std::call_once(*soundOnce, [&] {
+    const std::lock_guard<std::mutex> lock(*soundMutex);
+    if(!soundCache) {
         const ResourceBundle resources(*this);
         const auto& psg = resources.json("psg.json");
         if(psg.at("schema") != 2 || !psg.at("commands").is_array() || psg.at("commands").empty() ||
@@ -80,42 +81,49 @@ PsgCommand Content::soundCommand(SoundSignal signal) const {
             commands->at(i).id =
                 uint16_t(json_checks::bounded(psg.at("signals").at(soundSignalNames[i]), commandLimit));
         soundCache = commands;
-    });
+    }
     const auto index = std::size_t(signal);
     if(index >= soundSignalCount) throw std::invalid_argument("Sound signal outside range");
     return soundCache->at(index);
 }
 
 std::shared_ptr<const StoryCatalog> Content::storyCatalog() const {
-    std::call_once(*storyOnce, [&] { storyCache = std::make_shared<const StoryCatalog>(*this); });
+    const std::lock_guard<std::mutex> lock(*storyMutex);
+    if(!storyCache) storyCache = std::make_shared<const StoryCatalog>(*this);
     return storyCache;
 }
 std::shared_ptr<const WorldMapCatalog> Content::worldMapCatalog() const {
-    std::call_once(*worldMapOnce, [&] { worldMapCache = std::make_shared<const WorldMapCatalog>(*this); });
+    const std::lock_guard<std::mutex> lock(*worldMapMutex);
+    if(!worldMapCache) worldMapCache = std::make_shared<const WorldMapCatalog>(*this);
     return worldMapCache;
 }
 uint16_t Content::mapRegion(uint16_t map) const { return storyCatalog()->mapRegion(map); }
 std::shared_ptr<const CombatCatalog> Content::combatCatalog() const {
-    std::call_once(*combatOnce, [&] { combatCache = std::make_shared<const CombatCatalog>(*this); });
+    const std::lock_guard<std::mutex> lock(*combatMutex);
+    if(!combatCache) combatCache = std::make_shared<const CombatCatalog>(*this);
     return combatCache;
 }
 std::shared_ptr<const CombatCatalog> Content::combatCatalog(unsigned playthrough) const {
     if(playthrough < 1 || playthrough > 5) throw std::invalid_argument("Playthrough outside 1..5");
     if(playthrough == 1) return combatCatalog();
-    std::call_once(*playthroughOnce, [&] {
+    const std::lock_guard<std::mutex> lock(*playthroughMutex);
+    if(!playthroughCaches.front()) {
         const auto base = combatCatalog();
         const ResourceBundle resources(*this);
         const auto& document = resources.json("ngplus.json");
+        decltype(playthroughCaches) catalogs{};
         for(unsigned cycle = 2; cycle <= 5; ++cycle) {
             auto catalog = std::make_shared<CombatCatalog>(*base);
             applyPlaythroughOverrides(*catalog, document, cycle);
-            playthroughCaches[cycle - 2] = catalog;
+            catalogs[cycle - 2] = std::move(catalog);
         }
-    });
+        playthroughCaches = std::move(catalogs);
+    }
     return playthroughCaches[playthrough - 2];
 }
 std::shared_ptr<const BuildingCatalog> Content::buildingCatalog() const {
-    std::call_once(*buildingOnce, [&] { buildingCache = std::make_shared<const BuildingCatalog>(*this); });
+    const std::lock_guard<std::mutex> lock(*buildingMutex);
+    if(!buildingCache) buildingCache = std::make_shared<const BuildingCatalog>(*this);
     return buildingCache;
 }
 
@@ -125,7 +133,8 @@ std::shared_ptr<const CharacterResources> Content::characterResources() const {
     return characterCache;
 }
 std::shared_ptr<const BattleArtCatalog> Content::battleArtCatalog() const {
-    std::call_once(*battleArtOnce, [&] { battleArtCache = std::make_shared<BattleArtCatalog>(*this); });
+    const std::lock_guard<std::mutex> lock(*battleArtMutex);
+    if(!battleArtCache) battleArtCache = std::make_shared<const BattleArtCatalog>(*this);
     return battleArtCache;
 }
 }

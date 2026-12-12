@@ -74,6 +74,41 @@ class ContentContractTests(unittest.TestCase):
         enemy['ai'] = {'attack': 100, 'wait': 0, 'escape': 0, 'cast': 0}
         validate_enemies(documents, {})
 
+    def test_enemy_effect_rules_require_independent_limits_and_explicit_bands(self):
+        root = Path(__file__).resolve().parents[1]
+        rules = json.loads((root / 'editable_assets/combat/rules.json').read_text(encoding='utf-8'))
+        self.assertEqual(rules['enemy_effect_limits'], {
+            'drain_hp': 999, 'drain_mp': 999, 'assassinate': 999, 'assassinate_item': 999})
+        rules['enemy_effect_limits'].update(drain_hp=None, drain_mp=10_000, assassinate=0)
+        validate_rules(rules)
+        for limit in (-1, True, 1 << 64):
+            rules['enemy_effect_limits']['assassinate_item'] = limit
+            with self.subTest(limit=limit), self.assertRaisesRegex(ValueError, 'enemy_effect_limits/assassinate_item'):
+                validate_rules(rules)
+        rules['enemy_effect_limits']['assassinate_item'] = 999
+        rules['effect_chance']['levels_per_band'] = 0
+        with self.assertRaisesRegex(ValueError, 'effect_chance/levels_per_band'):
+            validate_rules(rules)
+
+        enemy = json.loads((root / 'editable_assets/enemies/enemies.json').read_text(encoding='utf-8'))['enemies'][0]
+        enemy['speed'] = enemy.pop('speed_tier')
+        enemy.update(effect_band=14, effect_immunities=['drain_mp', 'assassinate_item'])
+        documents = {'enemies.json': {'schema': 1, 'enemies': [enemy]},
+                     'skills.json': {'skills': [{'id': 1}]}}
+        validate_enemies(documents, {})
+        for immunities in (['assassinate', 'assassinate'], ['visible'], False):
+            enemy['effect_immunities'] = immunities
+            with self.subTest(immunities=immunities), self.assertRaisesRegex(ValueError, 'effect_immunities'):
+                validate_enemies(documents, {})
+        del enemy['effect_immunities']
+        for band in (-1, True, 65_536):
+            enemy['effect_band'] = band
+            with self.subTest(band=band), self.assertRaisesRegex(ValueError, 'effect_band'):
+                validate_enemies(documents, {})
+        del enemy['effect_band']
+        with self.assertRaisesRegex(ValueError, 'effect_band'):
+            validate_enemies(documents, {})
+
     def test_scene_cells_must_stay_inside_every_consumer(self):
         documents = self.documents()
         documents['map_progress.json']['maps']['0'][0]['cell'] = 12

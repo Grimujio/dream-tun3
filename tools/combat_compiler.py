@@ -99,6 +99,8 @@ NON_NONE_ELEMENTS = ELEMENT_NAMES[1:]
 STATUS_NAMES = ("sleep", "blind", "poison", "confusion", "silence")
 ELEMENT_OUTCOMES = ("resisted", "weak")
 ENEMY_CATEGORIES = ("normal", "boss", "story_special")
+ENEMY_EFFECTS = ("drain_hp", "drain_mp", "assassinate", "assassinate_item")
+MAX_EFFECT_BAND = 65_535
 NGPLUS_FIELDS = ("周目", "敌人ID", "HP", "攻击", "防御", "智力", "速度定位", "目标等级", "经验", "金币")
 # Enemies without spellcasting legitimately use intelligence 0.
 NGPLUS_STAT_MINIMUMS = {"HP": 1, "攻击": 1, "防御": 1, "智力": 0}
@@ -438,7 +440,7 @@ def section(document, keys, location):
 def validate_rules(rules):
     location = "combat_rules.json"
     section(rules, ("schema", "party_formation", "accuracy", "atb", "element_matchup", "recovery", "effect_chance",
-                    "poison_damage", "status_frames"), location)
+                    "enemy_effect_limits", "poison_damage", "status_frames"), location)
     if rules["schema"] != 3:
         raise ValueError(f"{location}: expected schema 3")
     party = section(rules["party_formation"], ("front_x", "rear_offset", "column_step", "first_y", "row_step"),
@@ -500,11 +502,19 @@ def validate_rules(rules):
         number(row["divisor"], MAX_RECOVERY_DIVISOR, f"{at}/divisor", 1)
     bands(recovery["level_bands"], "level_up_to", f"{location}/recovery/level_bands")
     ec = section(rules["effect_chance"], ("base_percent", "band_step_percent", "penalty_step_percent",
-                                          "min_percent", "max_percent"), f"{location}/effect_chance")
-    for k in ec:
+                                          "min_percent", "max_percent", "levels_per_band", "max_level_band",
+                                          "assassination_penalty"), f"{location}/effect_chance")
+    for k in ("base_percent", "band_step_percent", "penalty_step_percent", "min_percent", "max_percent",
+              "assassination_penalty"):
         number(ec[k], 100, f"{location}/effect_chance/{k}")
+    number(ec["levels_per_band"], MAX_EFFECT_BAND, f"{location}/effect_chance/levels_per_band", 1)
+    number(ec["max_level_band"], MAX_EFFECT_BAND, f"{location}/effect_chance/max_level_band")
     if ec["min_percent"] > ec["max_percent"]:
         raise ValueError("combat_rules.json/effect_chance: min_percent exceeds max_percent")
+    limits = section(rules["enemy_effect_limits"], ENEMY_EFFECTS, f"{location}/enemy_effect_limits")
+    for effect, limit in limits.items():
+        if limit is not None:
+            number(limit, 0xFFFF_FFFF_FFFF_FFFF, f"{location}/enemy_effect_limits/{effect}")
     poison = section(rules["poison_damage"], ("minimum", "maximum"), f"{location}/poison_damage")
     minimum = number(poison["minimum"], 65535, f"{location}/poison_damage/minimum", 1)
     if number(poison["maximum"], 65535, f"{location}/poison_damage/maximum", 1) < minimum:
@@ -551,9 +561,18 @@ def validate_enemies(documents, defined, items=None):
         if not isinstance(enemy, dict) or enemy.get("id") != identity:
             raise ValueError(f"{path}/id: must equal its catalog index")
         required = {"id", "level", "hp", "mp", "attack", "defense", "intelligence", "speed", "element", "hit_rate",
-                    "critical_rate", "ai", "skills", "gold_reward", "xp_reward", "category"}
-        if not required <= enemy.keys() or not enemy.keys() <= required | {"traits", "drops", "first_win", "hard_hp_percent"}:
+                    "critical_rate", "ai", "skills", "gold_reward", "xp_reward", "category", "effect_band"}
+        optional = {"traits", "drops", "first_win", "hard_hp_percent", "effect_immunities"}
+        if not required <= enemy.keys() or not enemy.keys() <= required | optional:
             raise ValueError(f"{path}: invalid enemy fields {sorted(enemy.keys() ^ required)}")
+        number(enemy["effect_band"], MAX_EFFECT_BAND, f"{path}/effect_band")
+        immunities = enemy.get("effect_immunities", [])
+        if not isinstance(immunities, list):
+            raise ValueError(f"{path}/effect_immunities: expected a list of effects")
+        for index, immunity in enumerate(immunities):
+            named(immunity, ENEMY_EFFECTS, f"{path}/effect_immunities/{index}")
+        if len(set(immunities)) != len(immunities):
+            raise ValueError(f"{path}/effect_immunities: duplicate effect")
         for name in ("hp", "mp", "attack", "defense", "intelligence", "speed", "gold_reward"):
             number(enemy[name], 0xFFFF_FFFF, f"{path}/{name}")
         for name in ("hit_rate", "critical_rate"):

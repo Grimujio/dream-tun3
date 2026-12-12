@@ -316,7 +316,8 @@ const CharacterInterface* InterfaceAssets::findWorldActorInterface(unsigned id) 
     return found == worldActorInterfaces.end() ? nullptr : &found->second;
 }
 std::shared_ptr<const InterfaceAssets> Content::interfaceAssets() const {
-    std::call_once(*interfaceOnce, [&] { interfaceCache = std::make_shared<const InterfaceAssets>(*this); });
+    const std::lock_guard<std::mutex> lock(*interfaceMutex);
+    if(!interfaceCache) interfaceCache = std::make_shared<const InterfaceAssets>(*this);
     return interfaceCache;
 }
 } // namespace tt

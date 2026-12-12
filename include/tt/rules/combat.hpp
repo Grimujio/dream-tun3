@@ -187,6 +187,7 @@ public:
     SpellAmounts spellAmounts(unsigned skill,const CombatUnit& caster,const CharacterCombatData* character,
         const std::vector<CombatUnit>& targets,const std::vector<CharacterCombatData>& targetCharacters,
         bool fromItem=false,unsigned powerPercent=100,std::optional<uint64_t> itemPower={}) const;
+    std::optional<uint64_t> meanLivingLevel(const CombatSetup& state, bool allies) const;
     bool escapeRoll(uint64_t level, uint64_t opponent, uint8_t penalty, CombatRandom& random) const;
     AilmentAttempt tryAilment(CombatSetup& state,unsigned caster,unsigned target,SkillOperation operation,
                               StatusSamples& rolls) const;

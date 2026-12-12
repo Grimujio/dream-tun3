@@ -1,5 +1,4 @@
 #include "tt/rules/combat.hpp"
-#include <stdexcept>
 
 namespace tt {
 std::optional<unsigned> CombatRules::chooseEnemyAction(CombatSetup& state, BattleActions& actions,
@@ -7,7 +6,6 @@ std::optional<unsigned> CombatRules::chooseEnemyAction(CombatSetup& state, Battl
                                                                std::optional<unsigned> blockedSlot) const {
     auto& clock=state.clock;
     auto& units=state.units;
-    const auto& party=state.party;
     unsigned slot=4;
     while(slot < 8 && (!clock.ready(slot) || clock.queued(slot) || (blockedSlot && slot == *blockedSlot))) ++slot;
     if(slot==8)return std::nullopt;
@@ -21,10 +19,8 @@ std::optional<unsigned> CombatRules::chooseEnemyAction(CombatSetup& state, Battl
     BattleAction action=BattleAttack{};
     if(decision==EnemyDecision::Wait)action=BattleWait{};
     if(decision==EnemyDecision::Escape){
-        if(!clock.allyCount||clock.allyCount>4)throw std::runtime_error("Invalid AI party count");
-        unsigned levels=0;
-        for(unsigned i=0;i<clock.allyCount;++i)if(!units[i].outOfFight())levels+=party[i].level;
-        if(((levels/clock.allyCount)&255)>definition.level)action=BattleEscape{};
+        const auto average = meanLivingLevel(state, true);
+        if(average && *average > definition.level) action = BattleEscape{};
     } else if(decision == EnemyDecision::Cast && unit.mp && !unit.ailment.has(CombatStatus::Silence) &&
               !definition.skills.empty()) {
         const auto& skills = definition.skills;

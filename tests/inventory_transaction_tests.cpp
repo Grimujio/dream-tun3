@@ -285,7 +285,7 @@ struct InventoryFixture {
         for(unsigned cancel=0;cancel<5&&world->fieldInteraction().active();++cancel)press(InputAction::Cancel);
         check(!world->fieldInteraction().active(),"Equipment menu did not close");
     }
-    static void menuFieldTactic(const Content& content){
+    static void menuFieldTactic(const Content& content, unsigned skill = 1, bool available = true) {
         auto fixture=session(content);auto& world=*fixture;
         auto party=world.party();
         auto caster=world.party().character(1);
@@ -293,7 +293,7 @@ struct InventoryFixture {
         caster.mp=caster.maxMp;
         // Isolated fixture for the field skill path, independent of story rewards.
         caster.tactics.fill(0);
-        caster.tactics[0]=1;
+        caster.tactics[0] = skill;
         party.replaceRecord(caster.id,caster);
         world.commitParty(party.snapshot());
         const auto stock=InventoryFixture::stock(world);
@@ -303,12 +303,39 @@ struct InventoryFixture {
         check(world.fieldInteraction().menuState().page==MenuPage::Tactics&&
               world.fieldInteraction().menuState().stage==MenuStage::List,"Tactic menu did not open its list");
         press(tt::InputAction::Confirm);press(tt::InputAction::Confirm);
+        if(!available) {
+            check(world.fieldInteraction().menuState().stage == MenuStage::List &&
+                      world.party().character(caster.id).hp == caster.hp &&
+                      world.party().character(caster.id).mp == caster.mp && InventoryFixture::stock(world) == stock,
+                  "Low-numbered non-healing tactic became available in the field");
+            return;
+        }
         check(world.fieldInteraction().menuState().stage==MenuStage::Recipient,"Available field skill did not open targeting");
         press(tt::InputAction::Confirm);
         const auto& after=world.party().character(caster.id);
         check(after.hp==std::min(after.maxHp,1u+50u+caster.intelligence)&&after.mp+5==caster.mp,
               "Menu field tactic did not settle healing and MP");
         check(InventoryFixture::stock(world)==stock,"Field tactic altered the bag");
+    }
+    static constexpr unsigned highFieldTactic = 200, lowBattleTactic = 2;
+    static fs::path fieldTacticBundle(const fs::path& source, const fs::path& output) {
+        auto skills = ResourceBundle(source).json("skills.json");
+        auto& rows = skills.at("skills");
+        const auto skill = [&](unsigned id) -> Json& {
+            const auto found =
+                std::find_if(rows.begin(), rows.end(), [&](const Json& row) { return row.at("id") == id; });
+            if(found == rows.end()) throw std::runtime_error("Field tactic fixture lacks a source skill");
+            return *found;
+        };
+        auto field = skill(1);
+        field["id"] = highFieldTactic;
+        auto battle = skill(6);
+        check(battle.at("category") != "field_heal", "Low-numbered fixture must be a non-healing tactic");
+        battle["id"] = lowBattleTactic;
+        skill(lowBattleTactic) = std::move(battle);
+        rows.push_back(std::move(field));
+        return test::sourceFixtureBundle(
+            source, output, { { "schema", 2 }, { "resources", { { "skills.json", std::move(skills) } } } });
     }
     // Group-use fixture: no shipped item restores the whole party, so an isolated bundle adds one
     // (转生金丹 restored to every member, on the map only) to reach the recipient step of the item menu.
@@ -490,5 +517,8 @@ int main(int argc,char** argv){try{
     tt::WorldSession world(content);InventoryFixture::originalEarlyShops(world);InventoryFixture::shop(content);InventoryFixture::rejectedShopTrades(content);InventoryFixture::battle(content);InventoryFixture::menuReorder(content);InventoryFixture::menuEquipment(content);
     tt::Content groupContent(InventoryFixture::groupBundle(source,output/"group-content"));
     InventoryFixture::menuFieldUse(groupContent);InventoryFixture::menuFieldTactic(content);
+    const tt::Content tacticContent(InventoryFixture::fieldTacticBundle(source, output / "field-tactic-content"));
+    InventoryFixture::menuFieldTactic(tacticContent, InventoryFixture::highFieldTactic);
+    InventoryFixture::menuFieldTactic(tacticContent, InventoryFixture::lowBattleTactic, false);
     std::cout<<"PASS batch transactions, atomic failures, gold bounds, high-slot shop sales, menu reorder/cancel/reservation, base/new equipment menu entries, defined field item and tactic use, and battle reservation lifecycles (isolated fixtures)\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

@@ -3,6 +3,7 @@
  "enemies": [
   {
    "id": 1,
+   "effect_band": 0,
    "category": "normal",
    "level": 2,
    "hp": 35,
@@ -43,6 +44,7 @@
   },
   {
    "id": 2,
+   "effect_band": 0,
    "category": "normal",
    "level": 1,
    "hp": 30,
@@ -66,6 +68,7 @@
   },
   {
    "id": 3,
+   "effect_band": 0,
    "category": "normal",
    "level": 1,
    "hp": 20,
@@ -89,6 +92,7 @@
   },
   {
    "id": 4,
+   "effect_band": 0,
    "category": "boss",
    "traits": [
     128
@@ -121,6 +125,7 @@
   },
   {
    "id": 5,
+   "effect_band": 0,
    "category": "boss",
    "traits": [
     101
@@ -153,6 +158,7 @@
   },
   {
    "id": 6,
+   "effect_band": 0,
    "category": "boss",
    "traits": [
     123
@@ -186,6 +192,7 @@
   },
   {
    "id": 7,
+   "effect_band": 0,
    "category": "normal",
    "traits": [
     130
@@ -231,6 +238,7 @@
   },
   {
    "id": 8,
+   "effect_band": 0,
    "category": "normal",
    "traits": [
     105
@@ -274,6 +282,7 @@
   },
   {
    "id": 9,
+   "effect_band": 0,
    "category": "normal",
    "traits": [
     101
@@ -300,6 +309,7 @@
   },
   {
    "id": 10,
+   "effect_band": 1,
    "category": "normal",
    "traits": [
     107
@@ -326,6 +336,7 @@
   },
   {
    "id": 11,
+   "effect_band": 1,
    "category": "normal",
    "traits": [
     111
@@ -369,6 +380,7 @@
   },
   {
    "id": 12,
+   "effect_band": 1,
    "category": "normal",
    "level": 7,
    "hp": 70,
@@ -409,6 +421,7 @@
   },
   {
    "id": 13,
+   "effect_band": 1,
    "category": "normal",
    "traits": [
     109
@@ -454,6 +467,7 @@
   },
   {
    "id": 14,
+   "effect_band": 1,
    "category": "normal",
    "level": 8,
    "hp": 70,
@@ -477,6 +491,7 @@
   },
   {
    "id": 15,
+   "effect_band": 1,
    "category": "normal",
    "traits": [
     104
@@ -520,6 +535,7 @@
   },
   {
    "id": 16,
+   "effect_band": 1,
    "category": "normal",
    "traits": [
     101
@@ -563,6 +579,7 @@
   },
   {
    "id": 17,
+   "effect_band": 1,
    "category": "normal",
    "traits": [
     108
@@ -606,6 +623,7 @@
   },
   {
    "id": 18,
+   "effect_band": 1,
    "category": "normal",
    "traits": [
     108
@@ -649,6 +667,7 @@
   },
   {
    "id": 19,
+   "effect_band": 1,
    "category": "normal",
    "traits": [
     118
@@ -694,6 +713,7 @@
   },
   {
    "id": 20,
+   "effect_band": 2,
    "category": "normal",
    "traits": [
     121
@@ -720,6 +740,7 @@
   },
   {
    "id": 21,
+   "effect_band": 2,
    "category": "normal",
    "traits": [
     112
@@ -766,6 +787,7 @@
   },
   {
    "id": 22,
+   "effect_band": 2,
    "category": "normal",
    "traits": [
     107
@@ -812,6 +834,7 @@
   },
   {
    "id": 23,
+   "effect_band": 2,
    "category": "boss",
    "traits": [
     130
@@ -845,6 +868,7 @@
   },
   {
    "id": 24,
+   "effect_band": 2,
    "category": "boss",
    "traits": [
     115
@@ -877,6 +901,7 @@
   },
   {
    "id": 25,
+   "effect_band": 2,
    "category": "boss",
    "traits": [
     126,
@@ -911,6 +936,7 @@
   },
   {
    "id": 26,
+   "effect_band": 2,
    "category": "boss",
    "traits": [
     121,
@@ -941,6 +967,7 @@
   },
   {
    "id": 27,
+   "effect_band": 2,
    "category": "boss",
    "traits": [
     107,
@@ -975,6 +1002,7 @@
   },
   {
    "id": 28,
+   "effect_band": 2,
    "category": "story_special",
    "level": 99,
    "hp": 2000000000,
@@ -1002,6 +1030,7 @@
   },
   {
    "id": 29,
+   "effect_band": 2,
    "category": "story_special",
    "level": 99,
    "hp": 2000000000,
@@ -1029,6 +1058,7 @@
   },
   {
    "id": 30,
+   "effect_band": 3,
    "category": "story_special",
    "level": 99,
    "hp": 2000000000,
@@ -1056,6 +1086,7 @@
   },
   {
    "id": 31,
+   "effect_band": 3,
    "category": "normal",
    "traits": [
     111
@@ -1101,6 +1132,7 @@
   },
   {
    "id": 32,
+   "effect_band": 3,
    "category": "normal",
    "traits": [
     102
@@ -1144,6 +1176,7 @@
   },
   {
    "id": 33,
+   "effect_band": 3,
    "category": "normal",
    "traits": [
     131
@@ -1187,6 +1220,7 @@
   },
   {
    "id": 34,
+   "effect_band": 3,
    "category": "normal",
    "traits": [
     108
@@ -1232,6 +1266,7 @@
   },
   {
    "id": 35,
+   "effect_band": 3,
    "category": "normal",
    "traits": [
     108
@@ -1275,6 +1310,7 @@
   },
   {
    "id": 36,
+   "effect_band": 3,
    "category": "normal",
    "traits": [
     109
@@ -1318,6 +1354,7 @@
   },
   {
    "id": 37,
+   "effect_band": 3,
    "category": "normal",
    "traits": [
     133
@@ -1361,6 +1398,7 @@
   },
   {
    "id": 38,
+   "effect_band": 3,
    "category": "normal",
    "traits": [
     125
@@ -1407,6 +1445,7 @@
   },
   {
    "id": 39,
+   "effect_band": 3,
    "category": "normal",
    "traits": [
     111
@@ -1450,6 +1489,7 @@
   },
   {
    "id": 40,
+   "effect_band": 4,
    "category": "normal",
    "traits": [
     104
@@ -1496,6 +1536,7 @@
   },
   {
    "id": 41,
+   "effect_band": 4,
    "category": "normal",
    "traits": [
     111
@@ -1539,6 +1580,7 @@
   },
   {
    "id": 42,
+   "effect_band": 4,
    "category": "normal",
    "traits": [
     108
@@ -1582,6 +1624,7 @@
   },
   {
    "id": 43,
+   "effect_band": 4,
    "category": "normal",
    "traits": [
     107
@@ -1617,6 +1660,7 @@
   },
   {
    "id": 44,
+   "effect_band": 4,
    "category": "normal",
    "traits": [
     112
@@ -1662,6 +1706,7 @@
   },
   {
    "id": 45,
+   "effect_band": 4,
    "category": "normal",
    "traits": [
     112
@@ -1707,6 +1752,7 @@
   },
   {
    "id": 46,
+   "effect_band": 4,
    "category": "normal",
    "traits": [
     121,
@@ -1743,6 +1789,7 @@
   },
   {
    "id": 47,
+   "effect_band": 4,
    "category": "normal",
    "traits": [
     104
@@ -1788,6 +1835,7 @@
   },
   {
    "id": 48,
+   "effect_band": 4,
    "category": "normal",
    "traits": [
     101
@@ -1831,6 +1879,7 @@
   },
   {
    "id": 49,
+   "effect_band": 4,
    "category": "normal",
    "traits": [
     101
@@ -1876,6 +1925,7 @@
   },
   {
    "id": 50,
+   "effect_band": 5,
    "category": "boss",
    "traits": [
     115,
@@ -1910,6 +1960,7 @@
   },
   {
    "id": 51,
+   "effect_band": 5,
    "category": "boss",
    "traits": [
     106,
@@ -1945,6 +1996,7 @@
   },
   {
    "id": 52,
+   "effect_band": 5,
    "category": "boss",
    "traits": [
     118,
@@ -1979,6 +2031,7 @@
   },
   {
    "id": 53,
+   "effect_band": 5,
    "category": "boss",
    "traits": [
     123,
@@ -2013,6 +2066,7 @@
   },
   {
    "id": 54,
+   "effect_band": 5,
    "category": "boss",
    "traits": [
     103,
@@ -2047,6 +2101,7 @@
   },
   {
    "id": 55,
+   "effect_band": 5,
    "category": "boss",
    "traits": [
     106,
@@ -2082,6 +2137,7 @@
   },
   {
    "id": 56,
+   "effect_band": 5,
    "category": "boss",
    "traits": [
     124,
@@ -2116,6 +2172,7 @@
   },
   {
    "id": 57,
+   "effect_band": 5,
    "category": "boss",
    "traits": [
     111,
@@ -2151,6 +2208,7 @@
   },
   {
    "id": 58,
+   "effect_band": 5,
    "category": "boss",
    "traits": [
     101,
@@ -2185,6 +2243,7 @@
   },
   {
    "id": 59,
+   "effect_band": 5,
    "category": "boss",
    "traits": [
     111,
@@ -2219,6 +2278,7 @@
   },
   {
    "id": 60,
+   "effect_band": 6,
    "category": "boss",
    "traits": [
     104
@@ -2249,6 +2309,7 @@
   },
   {
    "id": 61,
+   "effect_band": 6,
    "category": "normal",
    "traits": [
     113,
@@ -2276,6 +2337,7 @@
   },
   {
    "id": 62,
+   "effect_band": 6,
    "category": "normal",
    "traits": [
     107
@@ -2302,6 +2364,7 @@
   },
   {
    "id": 63,
+   "effect_band": 6,
    "category": "normal",
    "traits": [
     112
@@ -2328,6 +2391,7 @@
   },
   {
    "id": 64,
+   "effect_band": 6,
    "category": "normal",
    "traits": [
     130
@@ -2374,6 +2438,7 @@
   },
   {
    "id": 65,
+   "effect_band": 6,
    "category": "normal",
    "traits": [
     105
@@ -2417,6 +2482,7 @@
   },
   {
    "id": 66,
+   "effect_band": 6,
    "category": "normal",
    "traits": [
     112
@@ -2464,6 +2530,7 @@
   },
   {
    "id": 67,
+   "effect_band": 6,
    "category": "normal",
    "traits": [
     107
@@ -2504,6 +2571,7 @@
   },
   {
    "id": 68,
+   "effect_band": 6,
    "category": "normal",
    "traits": [
     104
@@ -2550,6 +2618,7 @@
   },
   {
    "id": 69,
+   "effect_band": 6,
    "category": "normal",
    "traits": [
     133
@@ -2593,6 +2662,7 @@
   },
   {
    "id": 70,
+   "effect_band": 7,
    "category": "normal",
    "traits": [
     108
@@ -2636,6 +2706,7 @@
   },
   {
    "id": 71,
+   "effect_band": 7,
    "category": "normal",
    "traits": [
     133
@@ -2679,6 +2750,7 @@
   },
   {
    "id": 72,
+   "effect_band": 7,
    "category": "normal",
    "traits": [
     114
@@ -2725,6 +2797,7 @@
   },
   {
    "id": 73,
+   "effect_band": 7,
    "category": "normal",
    "traits": [
     111
@@ -2768,6 +2841,7 @@
   },
   {
    "id": 74,
+   "effect_band": 7,
    "category": "normal",
    "traits": [
     123
@@ -2814,6 +2888,7 @@
   },
   {
    "id": 75,
+   "effect_band": 7,
    "category": "normal",
    "traits": [
     123
@@ -2861,6 +2936,7 @@
   },
   {
    "id": 76,
+   "effect_band": 7,
    "category": "normal",
    "traits": [
     120
@@ -2904,6 +2980,7 @@
   },
   {
    "id": 77,
+   "effect_band": 7,
    "category": "boss",
    "traits": [
     102,
@@ -2942,6 +3019,7 @@
   },
   {
    "id": 78,
+   "effect_band": 7,
    "category": "boss",
    "traits": [
     122,
@@ -2980,6 +3058,7 @@
   },
   {
    "id": 79,
+   "effect_band": 7,
    "category": "boss",
    "traits": [
     108,
@@ -3016,6 +3095,7 @@
   },
   {
    "id": 80,
+   "effect_band": 8,
    "category": "boss",
    "traits": [
     108,
@@ -3052,6 +3132,7 @@
   },
   {
    "id": 81,
+   "effect_band": 8,
    "category": "boss",
    "traits": [
     124,
@@ -3089,6 +3170,7 @@
   },
   {
    "id": 82,
+   "effect_band": 8,
    "category": "boss",
    "traits": [
     102,
@@ -3126,6 +3208,7 @@
   },
   {
    "id": 83,
+   "effect_band": 8,
    "category": "normal",
    "traits": [
     113,
@@ -3153,6 +3236,7 @@
   },
   {
    "id": 84,
+   "effect_band": 8,
    "category": "normal",
    "traits": [
     107
@@ -3179,6 +3263,7 @@
   },
   {
    "id": 85,
+   "effect_band": 8,
    "category": "normal",
    "traits": [
     121,
@@ -3206,6 +3291,7 @@
   },
   {
    "id": 86,
+   "effect_band": 8,
    "category": "normal",
    "traits": [
     134
@@ -3251,6 +3337,7 @@
   },
   {
    "id": 87,
+   "effect_band": 8,
    "category": "normal",
    "traits": [
     102,
@@ -3278,6 +3365,7 @@
   },
   {
    "id": 88,
+   "effect_band": 8,
    "category": "normal",
    "traits": [
     105,
@@ -3324,6 +3412,7 @@
   },
   {
    "id": 89,
+   "effect_band": 8,
    "category": "normal",
    "traits": [
     133
@@ -3371,6 +3460,7 @@
   },
   {
    "id": 90,
+   "effect_band": 9,
    "category": "normal",
    "traits": [
     114
@@ -3414,6 +3504,7 @@
   },
   {
    "id": 91,
+   "effect_band": 9,
    "category": "normal",
    "traits": [
     134
@@ -3457,6 +3548,7 @@
   },
   {
    "id": 92,
+   "effect_band": 9,
    "category": "normal",
    "traits": [
     111
@@ -3503,6 +3595,7 @@
   },
   {
    "id": 93,
+   "effect_band": 9,
    "category": "normal",
    "traits": [
     133
@@ -3546,6 +3639,7 @@
   },
   {
    "id": 94,
+   "effect_band": 9,
    "category": "normal",
    "traits": [
     111
@@ -3589,6 +3683,7 @@
   },
   {
    "id": 95,
+   "effect_band": 9,
    "category": "normal",
    "traits": [
     131,
@@ -3635,6 +3730,7 @@
   },
   {
    "id": 96,
+   "effect_band": 9,
    "category": "normal",
    "traits": [
     105
@@ -3680,6 +3776,7 @@
   },
   {
    "id": 97,
+   "effect_band": 9,
    "category": "normal",
    "traits": [
     113,
@@ -3707,6 +3804,7 @@
   },
   {
    "id": 98,
+   "effect_band": 9,
    "category": "normal",
    "traits": [
     107
@@ -3733,6 +3831,7 @@
   },
   {
    "id": 99,
+   "effect_band": 9,
    "category": "normal",
    "traits": [
     111
@@ -3778,6 +3877,7 @@
   },
   {
    "id": 100,
+   "effect_band": 10,
    "category": "normal",
    "traits": [
     112
@@ -3825,6 +3925,7 @@
   },
   {
    "id": 101,
+   "effect_band": 10,
    "category": "normal",
    "traits": [
     133
@@ -3871,6 +3972,7 @@
   },
   {
    "id": 102,
+   "effect_band": 10,
    "category": "normal",
    "traits": [
     116,
@@ -3917,6 +4019,7 @@
   },
   {
    "id": 103,
+   "effect_band": 10,
    "category": "normal",
    "traits": [
     103
@@ -3960,6 +4063,7 @@
   },
   {
    "id": 104,
+   "effect_band": 10,
    "category": "boss",
    "traits": [
     107,
@@ -3996,6 +4100,7 @@
   },
   {
    "id": 105,
+   "effect_band": 10,
    "category": "boss",
    "traits": [
     123,
@@ -4031,6 +4136,7 @@
   },
   {
    "id": 106,
+   "effect_band": 10,
    "category": "boss",
    "traits": [
     113,
@@ -4067,6 +4173,7 @@
   },
   {
    "id": 107,
+   "effect_band": 10,
    "category": "boss",
    "traits": [
     107,
@@ -4103,6 +4210,7 @@
   },
   {
    "id": 108,
+   "effect_band": 10,
    "category": "boss",
    "traits": [
     101,
@@ -4139,6 +4247,7 @@
   },
   {
    "id": 109,
+   "effect_band": 10,
    "category": "boss",
    "traits": [
     111,
@@ -4174,6 +4283,7 @@
   },
   {
    "id": 110,
+   "effect_band": 11,
    "category": "boss",
    "traits": [
     123,
@@ -4214,6 +4324,7 @@
   },
   {
    "id": 111,
+   "effect_band": 11,
    "category": "boss",
    "traits": [
     123,
@@ -4252,6 +4363,7 @@
   },
   {
    "id": 112,
+   "effect_band": 11,
    "category": "boss",
    "traits": [
     128,
@@ -4293,6 +4405,7 @@
   },
   {
    "id": 113,
+   "effect_band": 11,
    "category": "normal",
    "traits": [
     121,
@@ -4329,6 +4442,7 @@
   },
   {
    "id": 114,
+   "effect_band": 11,
    "category": "normal",
    "traits": [
     113,
@@ -4356,6 +4470,7 @@
   },
   {
    "id": 115,
+   "effect_band": 11,
    "category": "normal",
    "traits": [
     107
@@ -4391,6 +4506,7 @@
   },
   {
    "id": 116,
+   "effect_band": 11,
    "category": "normal",
    "traits": [
     108
@@ -4434,6 +4550,7 @@
   },
   {
    "id": 117,
+   "effect_band": 11,
    "category": "normal",
    "level": 64,
    "hp": 630,
@@ -4474,6 +4591,7 @@
   },
   {
    "id": 118,
+   "effect_band": 11,
    "category": "normal",
    "traits": [
     131
@@ -4519,6 +4637,7 @@
   },
   {
    "id": 119,
+   "effect_band": 11,
    "category": "normal",
    "traits": [
     112
@@ -4559,6 +4678,7 @@
   },
   {
    "id": 120,
+   "effect_band": 12,
    "category": "normal",
    "traits": [
     114
@@ -4602,6 +4722,7 @@
   },
   {
    "id": 121,
+   "effect_band": 12,
    "category": "normal",
    "traits": [
     112
@@ -4647,6 +4768,7 @@
   },
   {
    "id": 122,
+   "effect_band": 12,
    "category": "normal",
    "traits": [
     102
@@ -4694,6 +4816,7 @@
   },
   {
    "id": 123,
+   "effect_band": 12,
    "category": "normal",
    "traits": [
     103
@@ -4737,6 +4860,7 @@
   },
   {
    "id": 124,
+   "effect_band": 12,
    "category": "normal",
    "traits": [
     133
@@ -4780,6 +4904,7 @@
   },
   {
    "id": 125,
+   "effect_band": 12,
    "category": "normal",
    "traits": [
     103
@@ -4823,6 +4948,7 @@
   },
   {
    "id": 126,
+   "effect_band": 12,
    "category": "normal",
    "traits": [
     111
@@ -4868,6 +4994,7 @@
   },
   {
    "id": 127,
+   "effect_band": 12,
    "category": "normal",
    "traits": [
     102,
@@ -4912,6 +5039,7 @@
   },
   {
    "id": 128,
+   "effect_band": 12,
    "category": "boss",
    "traits": [
     108,
@@ -4949,6 +5077,7 @@
   },
   {
    "id": 129,
+   "effect_band": 12,
    "category": "story_special",
    "level": 70,
    "hp": 2000000000,
@@ -4974,6 +5103,7 @@
   },
   {
    "id": 130,
+   "effect_band": 13,
    "category": "story_special",
    "level": 72,
    "hp": 2000000000,
@@ -4999,6 +5129,7 @@
   },
   {
    "id": 131,
+   "effect_band": 13,
    "category": "boss",
    "traits": [
     112,
@@ -5036,6 +5167,7 @@
   },
   {
    "id": 132,
+   "effect_band": 13,
    "category": "boss",
    "traits": [
     103,
@@ -5074,6 +5206,7 @@
   },
   {
    "id": 133,
+   "effect_band": 13,
    "category": "boss",
    "traits": [
     122,
@@ -5113,6 +5246,7 @@
   },
   {
    "id": 134,
+   "effect_band": 13,
    "category": "boss",
    "traits": [
     124,
@@ -5151,6 +5285,7 @@
   },
   {
    "id": 135,
+   "effect_band": 13,
    "category": "boss",
    "traits": [
     102,
@@ -5190,6 +5325,7 @@
   },
   {
    "id": 136,
+   "effect_band": 13,
    "category": "boss",
    "traits": [
     103,
@@ -5222,6 +5358,7 @@
   },
   {
    "id": 137,
+   "effect_band": 13,
    "category": "boss",
    "traits": [
     122,
@@ -5260,6 +5397,7 @@
   },
   {
    "id": 138,
+   "effect_band": 13,
    "category": "boss",
    "traits": [
     122,
@@ -5306,6 +5444,7 @@
   },
   {
    "id": 139,
+   "effect_band": 13,
    "category": "boss",
    "traits": [
     107
@@ -5332,6 +5471,7 @@
   },
   {
    "id": 140,
+   "effect_band": 14,
    "category": "boss",
    "traits": [
     105
@@ -5364,6 +5504,7 @@
   },
   {
    "id": 141,
+   "effect_band": 14,
    "category": "boss",
    "traits": [
     106
@@ -5396,6 +5537,7 @@
   },
   {
    "id": 142,
+   "effect_band": 14,
    "category": "boss",
    "traits": [
     121,

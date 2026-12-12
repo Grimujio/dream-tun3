@@ -62,7 +62,22 @@ EnemyDefinition readEnemy(const Json& row){
     EnemyAiWeights weights{ai.at("attack"),ai.at("wait"),ai.at("escape"),ai.at("cast")};
     EnemyDefinition definition;
     definition.id=row.at("id");
-    definition.effectBand = definition.id / 10;
+    definition.effectBand = unsigned(json_checks::bounded(row.at("effect_band"), UINT16_MAX));
+    if(row.contains("effect_immunities")) {
+        static const std::map<std::string, bool EnemyEffectImmunities::*> immunities{
+            { "drain_hp", &EnemyEffectImmunities::drainHealth },
+            { "drain_mp", &EnemyEffectImmunities::drainMana },
+            { "assassinate", &EnemyEffectImmunities::assassination },
+            { "assassinate_item", &EnemyEffectImmunities::itemAssassination },
+        };
+        const auto& effects = row.at("effect_immunities");
+        if(!effects.is_array()) throw std::runtime_error("Invalid enemy effect immunities");
+        for(const auto& effect : effects) {
+            bool& immune = definition.effectImmunities.*namedValue(effect, immunities);
+            if(immune) throw std::runtime_error("Duplicate enemy effect immunity");
+            immune = true;
+        }
+    }
     definition.hp=row.at("hp");definition.maxMp=row.at("mp");definition.attack=row.at("attack");definition.defense=row.at("defense");
     definition.intelligence=row.at("intelligence");definition.speed=row.at("speed");definition.level=row.at("level");
     definition.element=namedValue(row.at("element"),elements);
@@ -262,9 +277,30 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
                                      "/divisor: " + error.what());
         }
     }
-    const auto& ec=rulesDoc.at("effect_chance");
-    effectChance={ec.at("base_percent"),ec.at("band_step_percent"),ec.at("penalty_step_percent"),
-                  ec.at("min_percent"),ec.at("max_percent")};
+    const auto& ec = rulesDoc.at("effect_chance");
+    json_checks::fields(ec, { "base_percent", "band_step_percent", "penalty_step_percent", "min_percent", "max_percent",
+                              "levels_per_band", "max_level_band", "assassination_penalty" });
+    const auto chanceValue = [&](const char* field, unsigned maximum = 100) {
+        return unsigned(json_checks::bounded(ec.at(field), maximum));
+    };
+    effectChance = { chanceValue("base_percent"),
+                     chanceValue("band_step_percent"),
+                     chanceValue("penalty_step_percent"),
+                     chanceValue("min_percent"),
+                     chanceValue("max_percent"),
+                     unsigned(json_checks::positive(ec.at("levels_per_band"), UINT16_MAX)),
+                     chanceValue("max_level_band", UINT16_MAX),
+                     chanceValue("assassination_penalty") };
+    if(effectChance.minPercent > effectChance.maxPercent) throw std::runtime_error("Invalid effect chance range");
+    const auto& limits = rulesDoc.at("enemy_effect_limits");
+    json_checks::fields(limits, { "drain_hp", "drain_mp", "assassinate", "assassinate_item" });
+    const auto readLimit = [&](const char* effect) -> std::optional<uint64_t> {
+        const auto& limit = limits.at(effect);
+        if(limit.is_null()) return std::nullopt;
+        return json_checks::bounded(limit, UINT64_MAX);
+    };
+    enemyEffectLimits = { readLimit("drain_hp"), readLimit("drain_mp"), readLimit("assassinate"),
+                          readLimit("assassinate_item") };
     const auto& pd = rulesDoc.at("poison_damage");
     poisonDamage = { pd.at("minimum"), pd.at("maximum") };
     static const std::array<const char*,5> statusOrder{"sleep","blind","poison","confusion","silence"};

@@ -25,7 +25,7 @@ def traits():
 
 
 def enemy(identity, **extra):
-    return {'id': identity, 'category': 'normal', 'level': 1, 'hp': 10, 'mp': 0, 'attack': 10, 'defense': 0,
+    return {'id': identity, 'effect_band': 0, 'category': 'normal', 'level': 1, 'hp': 10, 'mp': 0, 'attack': 10, 'defense': 0,
             'intelligence': 0, 'speed': 60, 'element': 'wind', 'hit_rate': 100, 'critical_rate': 0,
             'ai': {'attack': 100, 'wait': 0, 'escape': 0, 'cast': 0}, 'skills': [], 'gold_reward': 0,
             'xp_reward': 0, **extra}
