@@ -18,6 +18,40 @@
 
 ---
 
+## 存档与二周目修复
+
+### - [x] `FIX-12` 二周目重置宝箱收集位
+- **完成摘要**：`Inventory::restoreCarry()` 恢复背包/钥匙并清空 `collected`，`startNextCycle()` 已切换；新增单元与 NG+ 集成回归，28/28 CTest 通过。
+- **目标**：新周目只继承背包、钥匙与金钱，`collected` 全部清零，宝箱可重新打开；不改存档格式与渲染层。
+- **根因**：`WorldSession::startNextCycle()` 把包含 `collected` 的 `inventory.snapshot()` 原样恢复到新周目。
+- **具体执行步骤**：
+  1. `Inventory` 新增 `restoreCarry(const Json&)`：先 `restore()` 校验并恢复背包/钥匙，再将 `collected` 清零；保持 `snapshot()`/`restore()` 的存档语义不变。
+  2. `startNextCycle()` 改用 `restoreCarry()`。
+  3. 补 `tests/inventory_transaction_tests.cpp` 单元回归与 `tests/event_domain_tests.cpp` 的 NG+ 集成回归。
+- **禁止事项**：不改 `world_composition.cpp`、`planTerrain()` 与存档格式；不引入按角色/地图特判。
+- **改动白名单**：`include/tt/inventory/inventory.hpp`、`src/inventory/inventory.cpp`、`src/world/session.cpp`、`tests/inventory_transaction_tests.cpp`、`tests/event_domain_tests.cpp`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
+  - `python tools/check_format.py --base HEAD`
+
+### - [ ] `FIX-13` 旧档修复按 `legacy_flag` 映射宝箱位
+- **目标**：1.5.5.2 旧档的 43-word `collected` 按历史 `legacy_flag` 映射到当前宝箱索引，消除线性截断造成的 130 个丢失与 11 个错位。
+- **根因**：`src/app/save_repair_core.cpp` 把旧位图的 bit 位置直接当成当前 `inventory.json` 对象下标。
+- **具体执行步骤**：
+  1. 在离线修复器内加入当前 `id -> legacy_flag` 的 232 行历史映射表（来源 `git show 1689f65^:editable_assets/documents/json/inventory.json`）。
+  2. 校验旧 `collected` 必须为 43 words；按 `legacy_flag -> 当前索引` 置位；无映射位计入 `droppedTreasureBits`。
+  3. 表内 `id` 必须存在于当前内容，`flag` 必须唯一，否则抛错。
+  4. 更新 `tests/save_repair_tests.cpp`：删除线性同下标断言，改为江夏 `675/678/679 -> 101/104/105`、`672 -> 98` 与无映射位丢弃的回归。
+- **禁止事项**：不把 `legacy_flag` 加回 `editable_assets`、`content/` 或 `InventoryCatalog`；不在运行时恢复 43-word 双轨。
+- **改动白名单**：`src/app/save_repair_core.cpp`、`tests/save_repair_tests.cpp`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure -R save_repair`
+  - `python tools/check_md_remnants.py`
+  - `python tools/check_format.py --base HEAD`
+  - 用 `tunshi_save_repair.exe` 处理 `build/release-check/candidate/slot11.json`，输出 148 个置位，江夏 `101/104/105` 打开、`98` 关闭。
+
 ## 发版前工程深化（资产瘦身、热点拆解、内存体检）
 
 ### - [ ] `OPT-02` 场景源资产去重与发行包 `content/` 瘦身

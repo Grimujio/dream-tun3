@@ -1,32 +1,12 @@
 # 当前状态
 
-- **状态**：`[DONE]` 任务队列清理；已完成条目归档到 Git 历史，当前待办只剩 `OPT-02`–`OPT-04`。
-- **实际改动**：
-  - `EnemyDefinition` 新增 `actionResetLevel()`：有 NG+ `target_level` 时返回目标等级，否则返回一周目原 `level`。
-  - `BattleRuntime::finishAction()` 的敌人行动后 ATB 重置改为使用 `actionResetLevel()`，不再误读一周目等级。
-  - `enemy_action_reset` 新增末档 `level_up_to = 270`，低/高起始格均为 `32`；二～五周目目标等级全覆盖。
-  - 资源编译校验最后一档不得低于 NG+ 最高目标等级 270。
-  - 回归测试固化一周目 / 二周目 / 五周目敌人 1 的重置等级分别为 `2 / 70 / 220`，并校验重置表末档覆盖 `270`。
-  - 前序 `ATB-01` 保持完成：敌我共用 `0.048 × max(1, speed)^0.24`，`max_rate = 0.4`，NG+ 速度按 `mob/elite/boss × 周目系数` 编译。
-  - `enemies.json` 的 142 个源表速度字段改为 `speed_tier`；编译器先校验档位，再按原字段位置输出最终 `speed`，避免运行时/产物语义残留。
-  - 平衡表导出/导入与特性设计校验同步使用 `speed_tier`。
-- **任务队列清理**：
-  - `TASKS.md` 移除已验收的 `NG-03`、`ATB-01`–`ATB-03`、`OPT-01` 详情，只在历史批次摘要中保留编号。
-  - 当前队列从 `OPT-02` 场景瘦身开始，后续为 `OPT-03` 热点拆解与 `OPT-04` Sanitizer/clang-tidy 体检。
-- **数值结果**：
-  - 二周目敌人 1 速度 `194`，讨董 Boss `320`；五周目敌人 1 速度 `1377`，讨董 Boss `2269`。
-  - 二周目敌人 1 的 ATB 读条速率 `6126`；五周目敌人 1 为 `9805`。
-  - 敌人行动后重置等级：一周目敌人 1 为 `2`，二周目为 `70`，五周目为 `220`。
-- **验证结果**：
-  - `python tools/resource_build.py validate`：通过（1084 资源）。
-  - `cmake --build --preset windows-mingw`：通过。
-  - `python -m unittest tests.ngplus_tool_tests`：19/19 通过。
-  - 全量 CTest：28/28 通过（`resource_tools` 实测 `39.31s`）。
-  - `mainline-five-cycle-route.json --require-ending`：通过，18,079 帧。
-  - 五周目候选包路由：通过，18,079 帧。
-  - 候选包隔离启动：`passed: true`，`message_loop_verified: true`。
-  - `python tools/check_md_remnants.py`：通过。
-  - `python tools/check_rule_dependencies.py`：通过。
-  - `python tools/check_format.py --base HEAD`：通过。
-- **候选包同步**：`tunshi_game.exe`、`游戏设置.exe`、`tunshi_save_repair.exe`、`content/`、`licenses/`、`README.md` 与 `package-manifest.json` 已覆盖更新；保留候选包内既有存档等附加文件。`content_id = 5bcbc42c950a70042553de1f67b869d097d0996dd95618840b13c400e3861ecf`，`source_id = cb82922ba0408eb5e82882017fa5b69359d6ff4ab9ac1ee24557b03e35dbab84`。
-- **未执行范围**：本次仅清理任务文档，不改源码、资源与候选包；未运行 `tools/check_project.py` 全总检查。
+- **状态**：`[IN_PROGRESS]` `FIX-12` 二周目重置宝箱收集位。
+- **锁定白名单**：`include/tt/inventory/inventory.hpp`、`src/inventory/inventory.cpp`、`src/world/session.cpp`、`tests/inventory_transaction_tests.cpp`、`tests/event_domain_tests.cpp`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **预期改动**：
+  - `Inventory` 新增 `restoreCarry()`：恢复背包/钥匙后清空 `collected`，存档用 `snapshot()`/`restore()` 语义不变。
+  - `WorldSession::startNextCycle()` 改用 `restoreCarry()`。
+  - 补齐 `inventory_transaction_tests.cpp` 单元回归与 `event_domain_tests.cpp` 的 NG+ 集成回归。
+- **验收命令**：
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
+  - `python tools/check_format.py --base HEAD`

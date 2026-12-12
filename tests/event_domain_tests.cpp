@@ -600,6 +600,25 @@ struct EventFixture {
         auto normal = test::stableNewGameSession(content);
         rejects([&] { normal->startNextCycle(); });
     }
+    static void nextPlaythroughResetsTreasures(const Content& content) {
+        auto session = test::stableNewGameSession(content);
+        auto& world = *session;
+        auto checkpoint = world.checkpoint();
+        auto& collected = checkpoint["inventory"]["collected"];
+        collected[0] = collected[0].get<uint32_t>() | 1u;
+        auto restored = WorldSession::fromCheckpoint(content, checkpoint);
+        check(restored->checkpoint().at("inventory").at("collected").at(0) != 0,
+              "Checkpoint fixture did not carry a collected treasure");
+        action(*restored, { { "op", "ending_card" } });
+        check(restored->ending() && restored->canStartNextCycle(), "Ending did not allow the next playthrough");
+        restored->startNextCycle();
+        for(unsigned frame = 0; frame < 8000 && !restored->canSave(); ++frame)
+            restored->step(frame % 17 == 0 ? InputAction::Confirm : InputActions{});
+        check(restored->canSave(), "Next playthrough did not reach a stable field");
+        const auto afterCheckpoint = restored->checkpoint();
+        const auto& after = afterCheckpoint.at("inventory").at("collected");
+        for(const auto& word : after) check(word == 0, "Next playthrough inherited a collected treasure");
+    }
     static Json visibleNpcs(const WorldSession& w) {
         Json names = Json::array();
         for(const auto& actor : w.sceneActors().snapshot().actors)
@@ -1063,6 +1082,7 @@ int main(int argc, char** argv) {
         check(world->finished() && Observation::credits(*world) && !world->canSave(),
               "Ending action did not enter its terminal state");
         Access::nextPlaythrough(content);
+        Access::nextPlaythroughResetsTreasures(content);
         world = tt::test::stableNewGameSession(content);
         world->step(tt::InputAction::Menu);
         auto recordTap = [&](tt::InputAction key) {

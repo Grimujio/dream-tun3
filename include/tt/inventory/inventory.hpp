@@ -149,6 +149,10 @@ public:
     bool useTactic(Character& caster,unsigned skill,const std::vector<Character*>& targets);
     Json snapshot() const;
     void restore(const Json& json);
+    // A new playthrough replays every treasure; only the bag and key items
+    // carry over, so the world collection state is restored empty.
+    void restoreCarry(const Json& carried);
+
 private:
     friend class Economy;
     friend class VictoryLootPlan;

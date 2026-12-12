@@ -444,4 +444,8 @@ void Inventory::restore(const Json& j){
         loadedFlags[i] = uint32_t(read(savedCollected.at(i), 0xffffffff));
     bag=loaded;keys=loadedKeys;collected=loadedFlags;++bagGeneration;
 }
+void Inventory::restoreCarry(const Json& carried) {
+    restore(carried);
+    collected.assign(catalog->collectionGroups, 0);
+}
 }

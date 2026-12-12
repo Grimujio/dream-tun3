@@ -349,6 +349,26 @@ int main(int argc,char** argv){try{
         } catch(const std::exception&) { rejected = true; }
         check(rejected, "Inventory restore accepted a non-compact legacy collected bitset");
     }
+    {
+        const tt::ResourceBundle resources(content);
+        const auto& first = resources.json("inventory.json").at("treasures").at("objects").at(0);
+        const auto map = first.at("map").get<unsigned>();
+        const auto cell = first.at("cell").get<unsigned>();
+        tt::Inventory carry(content);
+        check(carry.add(1), "Could not add an item to the carried inventory");
+        const auto carried = carry.snapshot();
+        check(carry.collectWorldTreasure(map, cell), "Could not collect the fixture treasure");
+        const auto collected = carry.worldTreasures(map);
+        const auto chest =
+            std::find_if(collected.begin(), collected.end(), [&](const auto& entry) { return entry.cell == cell; });
+        check(chest != collected.end() && chest->collected, "Fixture treasure was not collected");
+        carry.restoreCarry(carried);
+        const auto reset = carry.worldTreasures(map);
+        const auto closed =
+            std::find_if(reset.begin(), reset.end(), [&](const auto& entry) { return entry.cell == cell; });
+        check(closed != reset.end() && !closed->collected, "Next-cycle carry kept the collected state");
+        check(carry.quantity(1) == 1, "Next-cycle carry lost the bag");
+    }
     check(inventory.transact({{1,1},{1,2}},{{2,100}},-25,gold)==R::Success,"Batch transaction failed");
     check(inventory.quantity(1)==0&&inventory.quantity(2)==100&&gold==75,"Batch totals or price incorrect");
     unchanged([&]{return inventory.transact({{2,101}},{{3,1}},0,gold);},R::MissingItems);

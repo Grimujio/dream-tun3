@@ -179,7 +179,7 @@ void WorldSession::startNextCycle() {
         if(assigned.count(id)) rear.insert(id);
     snapshot.rear = std::move(rear);
     roster.restore(std::move(snapshot));
-    inventory.restore(carriedBag);
+    inventory.restoreCarry(carriedBag);
     lootProgress.restore(carriedLoot, inventory);
     gold = carriedGold;
     playthroughValue = nextPlaythrough;
