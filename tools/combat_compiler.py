@@ -99,10 +99,10 @@ NON_NONE_ELEMENTS = ELEMENT_NAMES[1:]
 STATUS_NAMES = ("sleep", "blind", "poison", "confusion", "silence")
 ELEMENT_OUTCOMES = ("resisted", "weak")
 ENEMY_CATEGORIES = ("normal", "boss", "story_special")
-NGPLUS_FIELDS = ("周目", "敌人ID", "HP", "攻击", "防御", "智力", "速度", "目标等级", "编队经验池",
+NGPLUS_FIELDS = ("周目", "敌人ID", "HP", "攻击", "防御", "智力", "速度定位", "目标等级", "编队经验池",
                  "经验", "金币")
 # Enemies without spellcasting legitimately use intelligence 0.
-NGPLUS_STAT_MINIMUMS = {"HP": 1, "攻击": 1, "防御": 1, "智力": 0, "速度": 1}
+NGPLUS_STAT_MINIMUMS = {"HP": 1, "攻击": 1, "防御": 1, "智力": 0}
 characterTraitCapacity = 2
 AI_ACTIONS = ("attack", "wait", "escape", "cast")
 SKILL_FIELDS = {"id", "name", "description", "category", "mp_cost", "all_targets", "operation", "learnable",
@@ -231,8 +231,19 @@ def compile_skills(source, documents):
 
 def compile_combat_tables(source, documents):
     import json
+    from enemy_speed_anchor import SpeedAnchor
     compile_skills(source, documents)
     documents["enemies.json"] = json.loads((source / "enemies" / "enemies.json").read_text(encoding="utf-8"))
+    anchor = SpeedAnchor(source)
+    for index, row in enumerate(documents["enemies.json"]["enemies"], 1):
+        tier = number(row["speed_tier"], 0xFFFF_FFFF, f"enemies.json/enemies/{index}/speed_tier")
+        compiled = {}
+        for key, value in row.items():
+            if key == "speed_tier":
+                compiled["speed"] = anchor.derived_speed(tier, row["level"])
+            else:
+                compiled[key] = value
+        documents["enemies.json"]["enemies"][index - 1] = compiled
     from map_catalog import find as find_map_catalog
     catalog = find_map_catalog(source)
     encounters = json.loads((source / "encounters" / "encounters.json").read_text(encoding="utf-8"))
@@ -241,7 +252,7 @@ def compile_combat_tables(source, documents):
     encounters["schema"] = 2
     documents["encounters.json"] = encounters
     documents["combat_rules.json"] = json.loads((source / "combat" / "rules.json").read_text(encoding="utf-8"))
-    documents["ngplus.json"] = compile_ngplus(source, documents)
+    documents["ngplus.json"] = compile_ngplus(source, documents, anchor)
 
 
 def csv_number(value, minimum, maximum, location):
@@ -273,28 +284,41 @@ def ngplus_story_specials(enemies_doc):
     return {row["id"] for row in enemies_doc["enemies"] if row["category"] == "story_special"}
 
 
-def ngplus_speed_values(rules):
-    try:
-        bands = rules["atb"]["speed_bands"]
-        speeds = {row["speed_up_to"] for row in bands}
-    except (KeyError, TypeError):
-        raise ValueError("combat_rules.json/atb/speed_bands: missing playthrough speed bands") from None
-    if not speeds or any(type(value) is not int for value in speeds):
-        raise ValueError("combat_rules.json/atb/speed_bands: invalid playthrough speed bands")
-    return speeds
-
-
-def compile_ngplus(source, documents):
+def compile_ngplus(source, documents, anchor):
+    roles = read_speed_roles(source)
     path = source / "enemies" / "ngplus.csv"
     return parse_ngplus(path.read_text(encoding="utf-8-sig"), "enemies/ngplus.csv",
-                        documents["enemies.json"], documents["combat_rules.json"])
+                        documents["enemies.json"], anchor, roles)
 
 
-def parse_ngplus(text, location, enemies_doc, rules):
+def read_speed_roles(source):
+    """Enemy speed = role multiplier times the per-playthrough factor."""
+    import json
+    path = source / "enemies" / "speed_roles.json"
+    document = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(document, dict) or document.get("schema") != 1 or set(document) != {
+            "schema", "min_multiplier", "max_multiplier", "roles", "playthrough_multipliers"}:
+        raise ValueError("enemies/speed_roles.json: expected schema 1 with the role and playthrough tables")
+    def positive(value):
+        return type(value) in (int, float) and value > 0
+    if not positive(document["min_multiplier"]) or not positive(document["max_multiplier"]) or \
+            document["min_multiplier"] > document["max_multiplier"]:
+        raise ValueError("enemies/speed_roles.json: multiplier bounds must be positive and ordered")
+    roles = document["roles"]
+    if not isinstance(roles, dict) or not roles or not all(isinstance(name, str) and positive(value)
+                                                           for name, value in roles.items()):
+        raise ValueError("enemies/speed_roles.json: roles must map names to positive multipliers")
+    playthroughs = document["playthrough_multipliers"]
+    if not isinstance(playthroughs, dict) or sorted(playthroughs) != ["2", "3", "4", "5"] or \
+            not all(positive(value) for value in playthroughs.values()):
+        raise ValueError("enemies/speed_roles.json: playthrough_multipliers must cover playthroughs 2..5")
+    return document
+
+
+def parse_ngplus(text, location, enemies_doc, anchor, roles):
     import csv, io
     expected = ngplus_enemy_categories(enemies_doc)
     special = ngplus_story_specials(enemies_doc)
-    speeds = ngplus_speed_values(rules)
     if text.startswith("\ufeff"):
         text = text[1:]
     reader = csv.DictReader(io.StringIO(text))
@@ -325,14 +349,18 @@ def parse_ngplus(text, location, enemies_doc, rules):
         seen.add(key)
         row = {"playthrough": playthrough, "id": identity}
         for csv_field, json_field in (("HP", "hp"), ("攻击", "attack"), ("防御", "defense"),
-                                      ("智力", "intelligence"), ("速度", "speed")):
-            row[json_field] = csv_number(raw[csv_field], NGPLUS_STAT_MINIMUMS[csv_field], 65535,
+                                      ("智力", "intelligence")):
+            row[json_field] = csv_number(raw[csv_field], NGPLUS_STAT_MINIMUMS[csv_field], 0xFFFF_FFFF,
                                          f"{at}/{csv_field}")
-        if row["speed"] not in speeds:
-            raise ValueError(f"{at}/速度: expected an ATB band boundary")
         target_level = csv_number(raw["目标等级"], 70, 270, f"{at}/目标等级")
         if target_level % 10:
             raise ValueError(f"{at}/目标等级: expected a ten-level stage boundary")
+        role = raw["速度定位"].strip()
+        if role not in roles["roles"]:
+            raise ValueError(f"{at}/速度定位: unknown role {role!r}")
+        multiplier = roles["roles"][role] * roles["playthrough_multipliers"][str(playthrough)]
+        multiplier = min(roles["max_multiplier"], max(roles["min_multiplier"], multiplier))
+        row["speed"] = anchor.multiplier_speed(multiplier, target_level)
         pool_xp = csv_number(raw["编队经验池"], 0 if story_special else 1, 0xFFFF_FFFF,
                              f"{at}/编队经验池")
         xp_reward = csv_number(raw["经验"], 0, 0xFFFF_FFFF, f"{at}/经验")
@@ -351,9 +379,10 @@ def parse_ngplus(text, location, enemies_doc, rules):
             base_gold = base_enemy.get("gold_reward")
             if type(base_xp) is not int or type(base_gold) is not int:
                 raise ValueError(f"{at}: enemies.json reward fields are invalid")
-            expected_gold = base_gold if base_xp == 0 else (base_gold * xp_reward + base_xp // 2) // base_xp
+            # NG+ keeps the playthrough-one gold reward; only experience scales.
+            expected_gold = base_gold
             if gold_reward != expected_gold:
-                raise ValueError(f"{at}/金币: expected {expected_gold} from the experience multiplier")
+                raise ValueError(f"{at}/金币: expected {expected_gold} from the playthrough-one gold")
         target_by_enemy.setdefault(identity, {})[playthrough] = target_level
         row["target_level"] = target_level
         row["pool_xp"] = pool_xp
@@ -367,14 +396,13 @@ def parse_ngplus(text, location, enemies_doc, rules):
             if levels[playthrough] - levels[playthrough - 1] != 50:
                 raise ValueError(f"{location}/{identity}: target level must advance by 50 per playthrough")
     document = {"schema": 2, "enemies": sorted(rows, key=lambda row: (row["playthrough"], row["id"]))}
-    validate_ngplus(document, enemies_doc, rules)
+    validate_ngplus(document, enemies_doc)
     return document
 
 
-def validate_ngplus(document, enemies_doc, rules):
+def validate_ngplus(document, enemies_doc):
     expected = ngplus_enemy_categories(enemies_doc)
     special = ngplus_story_specials(enemies_doc)
-    speeds = ngplus_speed_values(rules)
     if not isinstance(document, dict) or set(document) != {"schema", "enemies"} or document.get("schema") != 2:
         raise ValueError("ngplus.json: expected schema 2 with enemies rows")
     rows = document["enemies"]
@@ -395,9 +423,7 @@ def validate_ngplus(document, enemies_doc, rules):
             raise ValueError(f"{path}/id: unknown enemy")
         story_special = identity in special
         for name, minimum in (("hp", 1), ("attack", 1), ("defense", 1), ("intelligence", 0), ("speed", 1)):
-            number(row[name], 65535, f"{path}/{name}", minimum)
-        if row["speed"] not in speeds:
-            raise ValueError(f"{path}/speed: expected an ATB band boundary")
+            number(row[name], 0xFFFF_FFFF, f"{path}/{name}", minimum)
         target_level = number(row["target_level"], 270, f"{path}/target_level", 70)
         if target_level % 10:
             raise ValueError(f"{path}/target_level: expected a ten-level stage boundary")
@@ -461,12 +487,15 @@ def validate_rules(rules):
         number(row["party_hit_percent"], 100, f"{at}/party_hit_percent")
         number(row["enemy_hit_percent"], 100, f"{at}/enemy_hit_percent")
     bands(accuracy["level_bands"], "level_up_to", f"{location}/accuracy/level_bands")
-    atb = section(rules["atb"], ("speed_bands", "enemy_action_reset"), f"{location}/atb")
-    for index, row in enumerate(atb["speed_bands"]):
-        at = f"{location}/atb/speed_bands/{index}"
-        section(row, ("speed_up_to", "period"), at)
-        number(row["period"], 255, f"{at}/period")
-    bands(atb["speed_bands"], "speed_up_to", f"{location}/atb/speed_bands")
+    atb = section(rules["atb"], ("base_rate", "speed_exponent", "max_rate", "haste_rate_percent",
+                                 "slow_rate_percent", "enemy_action_reset"), f"{location}/atb")
+    import math
+    for key in ("base_rate", "speed_exponent", "max_rate"):
+        value = atb[key]
+        if type(value) not in (int, float) or not math.isfinite(value) or value <= 0:
+            raise ValueError(f"{location}/atb/{key}: expected a positive finite number")
+    number(atb["haste_rate_percent"], 1000, f"{location}/atb/haste_rate_percent", 1)
+    number(atb["slow_rate_percent"], 1000, f"{location}/atb/slow_rate_percent", 1)
     reset = section(atb["enemy_action_reset"], ("edge_restart_bound", "bands"), f"{location}/atb/enemy_action_reset")
     number(reset["edge_restart_bound"], 32, f"{location}/atb/enemy_action_reset/edge_restart_bound")
     for index, row in enumerate(reset["bands"]):
@@ -476,6 +505,8 @@ def validate_rules(rules):
         if number(row["high_restart_bound"], 32, f"{at}/high_restart_bound") < low:
             raise ValueError(f"{at}: high_restart_bound is below low_restart_bound")
     bands(reset["bands"], "level_up_to", f"{location}/atb/enemy_action_reset/bands")
+    if reset["bands"][-1]["level_up_to"] < 270:
+        raise ValueError(f"{location}/atb/enemy_action_reset/bands: final band must cover NG+ target level 270")
     matchup = section(rules["element_matchup"], ("physical_defense_change_percent", "spell_damage_change_percent",
                                                  "resisted", "weak"), f"{location}/element_matchup")
     number(matchup["physical_defense_change_percent"], 100, f"{location}/element_matchup/physical_defense_change_percent")
@@ -655,7 +686,7 @@ def validate_combat(documents):
     validate_encounters(documents, len(enemies))
     if "ngplus.json" not in documents:
         raise ValueError("ngplus.json: missing compiled playthrough table")
-    validate_ngplus(documents["ngplus.json"], documents["enemies.json"], documents["combat_rules.json"])
+    validate_ngplus(documents["ngplus.json"], documents["enemies.json"])
 
     for item in documents["items.json"]["items"]:
         use = item.get("use")

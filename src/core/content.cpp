@@ -26,11 +26,11 @@ void applyPlaythroughOverrides(CombatCatalog& catalog, const Json& document, uns
         auto& enemy = catalog.enemies[id - 1];
         if(!seen.insert(id).second) throw std::runtime_error("Duplicate playthrough enemy override");
         const bool storySpecial = enemy.category == EnemyCategory::StorySpecial;
-        const auto hp = json_checks::positive(row.at("hp"), 65535);
-        const auto attack = json_checks::positive(row.at("attack"), 65535);
-        const auto defense = json_checks::positive(row.at("defense"), 65535);
-        const auto intelligence = json_checks::bounded(row.at("intelligence"), 65535);
-        const auto speed = json_checks::positive(row.at("speed"), 65535);
+        const auto hp = json_checks::positive(row.at("hp"), 0xffffffffu);
+        const auto attack = json_checks::positive(row.at("attack"), 0xffffffffu);
+        const auto defense = json_checks::positive(row.at("defense"), 0xffffffffu);
+        const auto intelligence = json_checks::bounded(row.at("intelligence"), 0xffffffffu);
+        const auto speed = json_checks::positive(row.at("speed"), 0xffffffffu);
         const auto targetLevel = json_checks::bounded(row.at("target_level"), 270);
         const auto poolXp = json_checks::bounded(row.at("pool_xp"), 0xffffffff);
         if(targetLevel < 70 || targetLevel % 10)

@@ -2,6 +2,7 @@
 #include "tt/content/audio_requests.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include <algorithm>
+#include <cmath>
 #include <set>
 #include <stdexcept>
 #include <type_traits>
@@ -109,7 +110,7 @@ EquipmentBattleDefinition readEquipment(const Json& row){
     result.maxHp = row.value("max_hp", 0u);
     result.intelligence=row.at("intelligence");result.speed=row.at("speed");
     result.hitRate=row.at("hit_rate");result.criticalRate=row.at("critical_rate");
-    result.periodReduction=row.at("period_reduction");
+    result.atbRatePercent = row.at("atb_rate_percent");
     if(row.contains("passive")){
         const auto& passive=row.at("passive");
         result.passive=namedValue(passive.at("id"),passives);result.rate=passive.at("percent");
@@ -215,18 +216,21 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
                        unsigned(json_checks::bounded(party.at("row_step"), 64)) };
     using Row=std::vector<unsigned>;
     const auto& acc=rulesDoc.at("accuracy");
-    const auto& atb=rulesDoc.at("atb");
+    const auto& atbDoc = rulesDoc.at("atb");
     for(const auto& row:acc.at("level_bands")){
         accuracy.levels.push_back(row.at("level_up_to"));
         accuracy.partyLevelHitRates.push_back(row.at("party_hit_percent"));
         accuracy.enemyLevelHitRates.push_back(row.at("enemy_hit_percent"));
     }
-    for(const auto& row:atb.at("speed_bands")){
-        accuracy.speeds.push_back(row.at("speed_up_to"));
-        accuracy.periods.push_back(row.at("period"));
-    }
+    atb = { atbDoc.at("base_rate").get<double>(), atbDoc.at("speed_exponent").get<double>(),
+            atbDoc.at("max_rate").get<double>(), atbDoc.at("haste_rate_percent").get<unsigned>(),
+            atbDoc.at("slow_rate_percent").get<unsigned>() };
+    if(!std::isfinite(atb.baseRate) || atb.baseRate <= 0 || !std::isfinite(atb.speedExponent) ||
+       atb.speedExponent < 0 || !std::isfinite(atb.maxRate) || atb.maxRate <= 0 || !atb.hastePercent ||
+       !atb.slowPercent)
+        throw std::runtime_error("Invalid ATB curve definition");
     // Rolls 0 and 9 restart at the edge bound, 1..4 at the low and 5..8 at the high bound.
-    const auto& reset=atb.at("enemy_action_reset");
+    const auto& reset = atbDoc.at("enemy_action_reset");
     const unsigned edge=reset.at("edge_restart_bound");
     for(const auto& row:reset.at("bands")){
         enemyRecoveryLevels.push_back(row.at("level_up_to"));

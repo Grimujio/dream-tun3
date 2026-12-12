@@ -42,7 +42,7 @@ struct ItemDefinition {
     unsigned price=0;
     std::optional<unsigned> sellPrice;
     int attack=0,defense=0,intelligence=0,speed=0;
-    unsigned hitRate=0,criticalRate=0,periodReduction=0;
+    unsigned hitRate = 0, criticalRate = 0, atbRatePercent = 0;
     ItemUseEffect use;
     bool sellable() const {return sellPrice.has_value();}
     bool isWeapon() const {

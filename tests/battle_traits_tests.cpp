@@ -49,7 +49,6 @@ public:
 struct BattleFixtureSetup {
     uint64_t enemyHp=1000000000;
     std::optional<uint64_t> allyHp{};
-    unsigned allyPeriod=0,allyDelay=0;
     bool attacksAlwaysMiss=false;
     unsigned enemyDefense=0;
     tt::EnemyDecision enemyAction=tt::EnemyDecision::Attack;
@@ -136,10 +135,6 @@ struct Harness {
         if(fixture.allyHp)participants.front().character.hp=*fixture.allyHp;
         auto random = tt::CombatRandom(uint16_t(seed));
         auto setup=battle.rules.prepareBattle(512,tt::FormationBattle{0},participants,random);
-        if(fixture.allyPeriod){
-            setup.clock.periods[0]=uint8_t(fixture.allyPeriod);
-            setup.clock.delays[0]=uint8_t(fixture.allyDelay);
-        }
         battle.beginPrepared(setup,random);
         return setup;
     }

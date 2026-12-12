@@ -119,7 +119,7 @@ def compile_items(source, skills_doc, font):
         else:
             required = {'id', 'name', 'description', 'type', 'price', 'sell_price',
                         'attack', 'defense', 'intelligence', 'speed',
-                        'hit_rate', 'critical_rate', 'period_reduction'}
+                        'hit_rate', 'critical_rate', 'atb_rate_percent'}
             allowed = required | {'passive'}
             if item_type in {'armor', 'helmet'}:
                 allowed.add('max_hp')
@@ -139,7 +139,7 @@ def compile_items(source, skills_doc, font):
             else:
                 if hit_rate != 0 or critical_rate != 0:
                     raise ValueError(f'{location}: non-weapon must have hit_rate=0 and critical_rate=0')
-            integer(entry['period_reduction'], 0, 255, f'{location}/period_reduction')
+            integer(entry['atb_rate_percent'], 0, 100, f'{location}/atb_rate_percent')
             if 'passive' in entry:
                 passive = entry['passive']
                 if not isinstance(passive, dict) or set(passive) not in ({'id', 'percent'}, {'id', 'percent', 'inherited_horse'}):

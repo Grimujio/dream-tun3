@@ -736,7 +736,7 @@ int main(int argc, char** argv) {
                     prepared.setup.units[4].hp = 900;
                     prepared.setup.units[4].maxHp = 900;
                     prepared.setup.units[4].mp = 200;
-                    prepared.setup.clock.periods[4] = 1;
+                    prepared.setup.clock.rates[4] = tt::CombatClock::fullGauge;
                     prepared.setup.clock.meters[4] = 32;
                     for(unsigned s = 5; s < 8; ++s) {
                         prepared.setup.units[s].depart();

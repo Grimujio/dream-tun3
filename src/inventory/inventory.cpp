@@ -89,7 +89,7 @@ InventoryCatalog::InventoryCatalog(const Content& content):combat(content.combat
             definition.speed=row.at("speed").get<int>();
             definition.hitRate=row.at("hit_rate").get<unsigned>();
             definition.criticalRate=row.at("critical_rate").get<unsigned>();
-            definition.periodReduction=row.at("period_reduction").get<unsigned>();
+            definition.atbRatePercent = row.at("atb_rate_percent").get<unsigned>();
         }else if(row.contains("use")){
             const auto& use=row.at("use");
             const auto& kind=use.at("kind").get_ref<const std::string&>();

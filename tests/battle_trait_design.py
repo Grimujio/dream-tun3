@@ -188,7 +188,7 @@ def expected_document(root):
 
     categories = {"普通怪物": "normal", "BOSS": "boss", "剧情特殊": "story_special"}
     stats = {"等级": "level", "HP": "hp", "MP": "mp", "攻击": "attack", "防御": "defense",
-             "智力": "intelligence", "速度": "speed"}
+             "智力": "intelligence", "速度": "speed_tier"}
     source_enemies = {str(enemy["id"]): enemy for enemy in read_json(assets / "enemies/enemies.json")["enemies"]}
     for row in read_table("enemy_assignments_142.csv"):
         identity = row["EnemyID"]

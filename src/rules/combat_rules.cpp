@@ -1,6 +1,7 @@
 #include "tt/rules/combat.hpp"
 #include "tt/rules/combat_arithmetic.hpp"
 #include <algorithm>
+#include <cmath>
 #include <stdexcept>
 namespace tt {
 CombatRules::CombatRules(std::shared_ptr<const CombatCatalog> definitions):catalog(std::move(definitions)){
@@ -26,7 +27,7 @@ EquipmentStats CombatRules::equipmentStats(const CharacterCombatData& character)
         result.defense+=gear.defense;
         result.intelligence+=gear.intelligence;
         result.speed+=gear.speed;
-        result.periodReduction+=gear.periodReduction;
+        result.atbRatePercent += gear.atbRatePercent;
     }
     return result;
 }
@@ -129,17 +130,22 @@ void CombatRules::damage(CombatUnit& unit,const CharacterCombatData* character,C
     inflicted=scaled(inflicted,result.critical?modifiers.criticalDamagePercent:0);
     result.damage=inflicted;
 }
-unsigned CombatRules::atbPeriod(const CharacterCombatData* character,const CombatUnit& unit) const {
+uint32_t CombatRules::atbRate(const CharacterCombatData* character, const CombatUnit& unit) const {
     uint64_t speed=0;
-    unsigned reduction=0;
+    unsigned bonusPercent = 0;
     if(unit.ally){
         if(!character)throw std::runtime_error("Missing ATB character");
         const auto equipped=equipmentStats(*character);
         speed=adjusted(character->speed,equipped.speed);
-        reduction=equipped.periodReduction;
+        bonusPercent = equipped.atbRatePercent;
     }else speed=enemy(unit.enemyId).speed;
-    const auto speedBand=std::min<uint64_t>(speed,catalog->accuracy.speeds.back());
-    const unsigned period=unsigned(referenceAtbPeriod(catalog->accuracy,unsigned(speedBand)));
-    return period>reduction?period-reduction:1;
+    const auto& curve = catalog->atb;
+    const double exponent = std::pow(std::max(1.0, static_cast<double>(speed)), curve.speedExponent);
+    const double perSecond = std::min(curve.baseRate * exponent, curve.maxRate);
+    const double perTick = perSecond / CombatClock::ticksPerSecond * static_cast<double>(CombatClock::fullGauge) *
+                           (100.0 + bonusPercent) / 100.0;
+    if(!std::isfinite(perTick) || perTick >= static_cast<double>(UINT32_MAX))
+        throw std::runtime_error("ATB rate outside the gauge resolution");
+    return std::max<uint32_t>(1, uint32_t(std::floor(perTick + 0.5)));
 }
 }

@@ -267,8 +267,7 @@ int main(int argc,char** argv){try{
     reflection.units[4].hp=500;
     for(unsigned slot=0;slot<8;++slot)if(slot!=4)reflection.clock.pause(slot);
     reflection.clock.meters[4]=32;
-    reflection.clock.delays[4]=1;
-    reflection.clock.initialized=true;
+    reflection.clock.rates[4] = tt::CombatClock::fullGauge;
     battle.beginPrepared(std::move(reflection),{});
     while(battle.phase==tt::BattlePhase::Opening)battle.step();
     for(unsigned frame=0;frame<12000&&battle.state.units[4].hp==500;++frame)battle.step();

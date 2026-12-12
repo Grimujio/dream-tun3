@@ -445,14 +445,18 @@ class RuleTableTests(unittest.TestCase):
     def test_production_rules_validate(self):
         validate_rules(production()['combat_rules.json'])
 
-    def test_bands_must_increase_and_stay_in_range(self):
+    def test_atb_curve_and_bands_stay_in_range(self):
         rules = production()['combat_rules.json']
         atb = rules['atb']
-        limit = atb['speed_bands'][3]['speed_up_to']
-        atb['speed_bands'][3]['speed_up_to'] = atb['speed_bands'][2]['speed_up_to']
-        with self.assertRaisesRegex(ValueError, 'must increase'):
+        validate_rules(rules)
+        atb['base_rate'] = 0
+        with self.assertRaisesRegex(ValueError, 'base_rate'):
             validate_rules(rules)
-        atb['speed_bands'][3]['speed_up_to'] = limit
+        atb['base_rate'] = 0.048
+        atb['haste_rate_percent'] = 0
+        with self.assertRaisesRegex(ValueError, 'haste_rate_percent'):
+            validate_rules(rules)
+        atb['haste_rate_percent'] = 150
         atb['enemy_action_reset']['bands'][0]['low_restart_bound'] = 40
         with self.assertRaises(ValueError):
             validate_rules(rules)

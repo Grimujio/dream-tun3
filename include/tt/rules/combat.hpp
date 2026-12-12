@@ -64,7 +64,7 @@ struct AttackScratch {bool hit=false,critical=false;uint8_t type=0;uint64_t powe
 struct EquipmentStats {
     int attack=0,defense=0,intelligence=0,speed=0;
     uint64_t maxHp = 0;
-    unsigned periodReduction=0;
+    unsigned atbRatePercent = 0;
 };
 // Only actual participants cross into combat preparation, in formation order.
 struct BattleParticipant {Character character;unsigned formationPosition=0;bool rear=false;};
@@ -75,11 +75,18 @@ struct EnemyRewardShare {
 // allies and 4..7 enemies; ranks preserve the source's stable queue order.
 struct CombatClock {
     static constexpr uint8_t fullMeter=33;
-    std::array<uint8_t,8> periods{},delays{},meters{},queueRanks{};
+    // One displayed point is pointScale sub-units; the simulation advances by
+    // whole sub-units per 60 Hz tick, so no rate ever needs a float in battle.
+    static constexpr uint32_t pointScale = 1u << 16;
+    static constexpr uint32_t fullGauge = uint32_t(fullMeter) * pointScale;
+    static constexpr unsigned ticksPerSecond = 60;
+    std::array<uint32_t, 8> rates{}, fractions{};
+    std::array<uint8_t, 8> meters{}, queueRanks{};
     std::array<uint8_t,4> readyRanks{};
     uint8_t allyCount=0,enemyCount=0;
     uint8_t nextQueueRank=1,nextReadyRank=1;
-    bool initialized=false,halfTime=false,menuOpen=false;
+    uint32_t hastePercent = 100, slowPercent = 100;
+    bool halfTime = false, menuOpen = false;
     void step(std::array<CombatUnit,8>& units,BattleActions& actions);
     bool select(unsigned slot,BattleAction action,BattleActions& actions);
     std::optional<unsigned> acquire();
@@ -154,7 +161,8 @@ public:
                     unsigned criticalChancePoints=0) const;
     void damage(CombatUnit& defender,const CharacterCombatData* character,CombatRandom::Attack samples,AttackScratch& result,
                 uint8_t defenderTypeSeed=0,const DamageModifiers& modifiers={}) const;
-    unsigned atbPeriod(const CharacterCombatData* character,const CombatUnit& unit) const;
+    // Gauge sub-units advanced per tick, from the shared static power law.
+    uint32_t atbRate(const CharacterCombatData* character, const CombatUnit& unit) const;
     unsigned spellAffinity(unsigned element,const CombatUnit& caster,const CombatUnit& target,
                            const CharacterCombatData* defender) const;
     uint64_t elementalDamage(unsigned element,const CombatUnit& caster,const CombatUnit& target,

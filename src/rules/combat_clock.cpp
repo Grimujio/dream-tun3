@@ -5,22 +5,26 @@
 namespace tt {
 void CombatClock::step(std::array<CombatUnit,8>& units,BattleActions& actions){
     if(allyCount>4||enemyCount>4)throw std::runtime_error("Invalid combat roster size");
-    if(!initialized){delays=periods;initialized=true;}
     if(halfTime&&menuOpen)return;
     for(unsigned side=0;side<2;++side){
         const unsigned count=side?enemyCount:allyCount;
         for(unsigned i=0;i<count;++i){
             const unsigned slot=side*4+i;
             if(paused(slot)||ready(slot))continue;
-            if(--delays[slot])continue;
             auto& unit=units[slot];
-            delays[slot]=periods[slot];
-            if(unit.slow)delays[slot]=uint8_t(delays[slot]+8);
-            if(unit.haste){
-                delays[slot]=uint8_t(delays[slot]-8);
-                if(!delays[slot]||(delays[slot]&128))delays[slot]=1;
-            }
-            if(meters[slot]<fullMeter)++meters[slot];
+            auto& fraction = fractions[slot];
+            if(meters[slot] < fullMeter) {
+                uint64_t advance = rates[slot];
+                if(unit.haste) advance = advance * hastePercent / 100;
+                if(unit.slow) advance = advance * slowPercent / 100;
+                // One tick never adds more than a single displayed point.
+                fraction += uint32_t(std::min<uint64_t>(advance, pointScale));
+                while(fraction >= pointScale && meters[slot] < fullMeter) {
+                    ++meters[slot];
+                    fraction -= pointScale;
+                }
+            } else
+                fraction = 0;
             if(meters[slot]<fullMeter)continue;
             if(unit.haste)--unit.haste;
             if(unit.slow)--unit.slow;
@@ -70,7 +74,10 @@ void CombatClock::markReady(unsigned slot){
     readyMask.set(slot);
 }
 void CombatClock::complete(unsigned slot){
-    selectedMask.reset(slot);readyMask.reset(slot);meters.at(slot)=0;
+    selectedMask.reset(slot);
+    readyMask.reset(slot);
+    meters.at(slot) = 0;
+    fractions.at(slot) = 0;
 }
 void CombatClock::adjustMeter(unsigned combatant,int points){
     auto& meter=meters.at(combatant);
@@ -86,7 +93,6 @@ void CombatClock::interrupt(unsigned slot){
         if(rank){queueRanks[slot]=0;for(auto& other:queueRanks)if(rank<=other)--other;--nextQueueRank;}
     }
     complete(slot);
-    delays[slot]=periods[slot];
 }
 void CombatClock::remove(unsigned slot){
     interrupt(slot);

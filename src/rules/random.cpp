@@ -3,13 +3,6 @@
 #include <stdexcept>
 
 namespace tt {
-int referenceAtbPeriod(const CombatProbabilityTables& tables, unsigned speed) {
-    const auto& limits = tables.speeds;
-    const auto& periods = tables.periods;
-    for(size_t i = 0; i < limits.size(); ++i)
-        if(speed <= limits[i]) return periods.at(i);
-    throw std::runtime_error("Speed outside verified ATB table");
-}
 
 unsigned CombatRandom::index(unsigned bound) {
     if(!bound) throw std::runtime_error("Empty random sample range");

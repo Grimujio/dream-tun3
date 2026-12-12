@@ -1,18 +1,29 @@
 # 当前状态
 
-- **状态**：`[DONE]` `NG-02` 二周目队伍两变量重构与必败战修正。
+- **状态**：`[DONE]` `ATB-03` 敌人源表速度档位改名 `speed_tier`；ATB 读条闭环与源语义清理已完成。
 - **实际改动**：
-  - `include/tt/world/session.hpp`、`src/world/session.cpp`、`src/world/party.cpp`：新增 `storyFormation`/`storyFormationActive`；二周目起剧情 `assemble_formation`/`restore_formation` 只写剧情编队并同步场景演员，`beginBattle` 与 `activePartyMembers()` 读取剧情编队，`roster.formation` 冻结；一周目路径不变。
-  - `src/world/actors.cpp`、`src/world/field_interaction.cpp`：`regroupSceneParty` 与全体道具目标改读 `currentPartySnapshot()`/`activePartyMembers()`。
-  - `editable_assets/story/chapters/regions-00.json`：张角（kind 3）与姜维+典韦（kind 67）战斗补 `victory`/`defeat` 双向结局；清理 3 处姜维 retain。
-  - `editable_assets/story/chapters/regions-08/16/32.json`：清理姜维 retain；意识世界战斗前补 7 人救援编队（不含刘备）并改为 `party_source: party`。
-  - `editable_assets/enemies/enemies.json`：5 个必败 Boss HP 2,000,000,000、攻击/防御/智力 200,000、速度 2,000。
-  - `tools/combat_compiler.py`、`tools/balance_csv.py`：敌人数值上限从 65535 放开到 0xFFFFFFFF；`tests/fixtures/battle_traits/*` 与 `balance_csv_tool_tests.py` 同步。
+  - `EnemyDefinition` 新增 `actionResetLevel()`：有 NG+ `target_level` 时返回目标等级，否则返回一周目原 `level`。
+  - `BattleRuntime::finishAction()` 的敌人行动后 ATB 重置改为使用 `actionResetLevel()`，不再误读一周目等级。
+  - `enemy_action_reset` 新增末档 `level_up_to = 270`，低/高起始格均为 `32`；二～五周目目标等级全覆盖。
+  - 资源编译校验最后一档不得低于 NG+ 最高目标等级 270。
+  - 回归测试固化一周目 / 二周目 / 五周目敌人 1 的重置等级分别为 `2 / 70 / 220`，并校验重置表末档覆盖 `270`。
+  - 前序 `ATB-01` 保持完成：敌我共用 `0.048 × max(1, speed)^0.24`，`max_rate = 0.4`，NG+ 速度按 `mob/elite/boss × 周目系数` 编译。
+  - `enemies.json` 的 142 个源表速度字段改为 `speed_tier`；编译器先校验档位，再按原字段位置输出最终 `speed`，避免运行时/产物语义残留。
+  - 平衡表导出/导入与特性设计校验同步使用 `speed_tier`。
+- **数值结果**：
+  - 二周目敌人 1 速度 `194`，讨董 Boss `320`；五周目敌人 1 速度 `1377`，讨董 Boss `2269`。
+  - 二周目敌人 1 的 ATB 读条速率 `6126`；五周目敌人 1 为 `9805`。
+  - 敌人行动后重置等级：一周目敌人 1 为 `2`，二周目为 `70`，五周目为 `220`。
 - **验证结果**：
+  - `python tools/resource_build.py validate`：通过（1084 资源）。
   - `cmake --build --preset windows-mingw`：通过。
-  - `ctest -R "event_domain|resource_tools|battle_session_domain|battle_interaction|party_|scene_motion|content_runtime_contract"`：全部通过。
-  - 候选包隔离启动 `launch`：`passed: true`，`message_loop_verified: true`。
-- **候选包同步**：`content/` 与 `tunshi_game.exe` 已同步；`content_id = 9f65515aa2e350a3567586aef6aea3de711e7ce0de871225a13b12fdb2ad0813`，`source_id = 29229b7fa5d0da9e637a187dd243d94da9ec75dabfb5153d089a94f350e1ea0f`。
-- **未执行范围**：未运行完整 CTest 与 `tools/check_project.py` 总检查；未重生成候选包根 `package-manifest.json`。
-- **后续排队**：`FIX-14`、`OPT-02` 仍待恢复；字体层现代化（替换原版烘焙字模）待单独评估。
-- **现场备注**：白名单外的 `STORY_AUTHORING_GUIDELINES.md` 删除仍保持未提交，本轮未恢复、未覆盖；本轮临时脚本与测试输出目录已清理。
+  - `python -m unittest tests.ngplus_tool_tests`：19/19 通过。
+  - 全量 CTest：28/28 通过（`resource_tools` 实测 `39.31s`）。
+  - `mainline-five-cycle-route.json --require-ending`：通过，18,079 帧。
+  - 五周目候选包路由：通过，18,079 帧。
+  - 候选包隔离启动：`passed: true`，`message_loop_verified: true`。
+  - `python tools/check_md_remnants.py`：通过。
+  - `python tools/check_rule_dependencies.py`：通过。
+  - `python tools/check_format.py --base HEAD`：通过。
+- **候选包同步**：`tunshi_game.exe`、`游戏设置.exe`、`tunshi_save_repair.exe`、`content/`、`licenses/`、`README.md` 与 `package-manifest.json` 已覆盖更新；保留候选包内既有存档等附加文件。`content_id = 5bcbc42c950a70042553de1f67b869d097d0996dd95618840b13c400e3861ecf`，`source_id = cb82922ba0408eb5e82882017fa5b69359d6ff4ab9ac1ee24557b03e35dbab84`。
+- **未执行范围**：未运行 `tools/check_project.py` 全总检查。工作区仍包含 `NG-03` / `ATB-01` 起始前的未提交改动，本次未代为提交。

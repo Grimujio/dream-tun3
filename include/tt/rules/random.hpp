@@ -5,7 +5,7 @@
 namespace tt {
 struct CombatProbabilityTables {
     std::vector<unsigned> partyLevelHitRates, enemyLevelHitRates;
-    std::vector<unsigned> levels, speeds, periods;
+    std::vector<unsigned> levels;
 };
 struct PoisonDamageRange {
     unsigned minimum = 3, maximum = 20;
@@ -23,7 +23,6 @@ inline uint32_t nextRandom(uint32_t& state) {
     state = xorshift32(state);
     return state;
 }
-int referenceAtbPeriod(const CombatProbabilityTables& tables, unsigned speed);
 class OpeningSamples {
 public:
     unsigned index(unsigned bound);

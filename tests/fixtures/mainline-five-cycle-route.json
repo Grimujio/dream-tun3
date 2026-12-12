@@ -17,8 +17,8 @@
         "hp": 90,
         "attack": 35,
         "defense": 10,
-        "speed": 90,
-        "atb": 22,
+        "speed": 9,
+        "atb": 2932,
         "xp": 200,
         "gold": 1000
       }
@@ -34,8 +34,8 @@
         "hp": 240,
         "attack": 48,
         "defense": 22,
-        "speed": 90,
-        "atb": 22,
+        "speed": 18,
+        "atb": 3462,
         "xp": 500,
         "gold": 300
       }
@@ -51,8 +51,8 @@
         "hp": 320,
         "attack": 54,
         "defense": 26,
-        "speed": 90,
-        "atb": 22,
+        "speed": 21,
+        "atb": 3593,
         "xp": 1000,
         "gold": 800
       }
@@ -68,8 +68,8 @@
         "hp": 420,
         "attack": 62,
         "defense": 30,
-        "speed": 90,
-        "atb": 22,
+        "speed": 25,
+        "atb": 3746,
         "xp": 1300,
         "gold": 1200
       }
@@ -85,8 +85,8 @@
         "hp": 520,
         "attack": 70,
         "defense": 34,
-        "speed": 90,
-        "atb": 22,
+        "speed": 32,
+        "atb": 3975,
         "xp": 1600,
         "gold": 1500
       }
@@ -102,8 +102,8 @@
         "hp": 700,
         "attack": 100,
         "defense": 50,
-        "speed": 90,
-        "atb": 22,
+        "speed": 37,
+        "atb": 4116,
         "xp": 3000,
         "gold": 2000
       }
@@ -116,11 +116,11 @@
       "expect": {
         "count": 3,
         "enemies": [28, 29, 30],
-        "hp": 60000,
-        "attack": 1000,
-        "defense": 1000,
-        "speed": 400,
-        "atb": 2,
+        "hp": 2000000000,
+        "attack": 200000,
+        "defense": 200000,
+        "speed": 896,
+        "atb": 8844,
         "xp": 0,
         "gold": 0
       }
@@ -137,13 +137,13 @@
         "hp": 80000,
         "attack": 700,
         "defense": 500,
-        "speed": 240,
-        "atb": 12
+        "speed": 716,
+        "atb": 8380
       }
     },
-    {"op": "restore_party_health"},
-    {"op": "checkpoint_roundtrip"},
+    {"op": "stop_at_node", "node": "主线/最终战前集结/步骤090"},
     {"op": "stage_node", "node": "主线/最终战前集结/步骤089"},
+    {"op": "clear_stop_at_node"},
     {"op": "next_playthrough"},
     {"op": "expect_playthrough", "playthrough": 2},
     {"op": "prepare_vanguard_party", "members": [1, 2, 3]},
@@ -156,13 +156,13 @@
       "expect": {
         "count": 2,
         "enemies": [4, 5],
-        "hp": 15520,
-        "attack": 420,
-        "defense": 318,
-        "speed": 210,
-        "atb": 14,
+        "hp": 1825,
+        "attack": 795,
+        "defense": 338,
+        "speed": 320,
+        "atb": 6907,
         "xp": 27460,
-        "gold": 137300
+        "gold": 1000
       }
     },
     {"op": "restore_party_health"},
@@ -173,13 +173,13 @@
       "expect": {
         "count": 1,
         "enemies": [139],
-        "hp": 15550,
-        "attack": 454,
-        "defense": 343,
-        "speed": 210,
-        "atb": 14,
+        "hp": 3138,
+        "attack": 690,
+        "defense": 415,
+        "speed": 320,
+        "atb": 6907,
         "xp": 27460,
-        "gold": 16476
+        "gold": 300
       }
     },
     {"op": "restore_party_health"},
@@ -193,8 +193,11 @@
         "hp": 22860,
         "attack": 814,
         "defense": 480,
-        "speed": 360,
-        "atb": 4,
+        "hp": 2000000000,
+        "attack": 200000,
+        "defense": 200000,
+        "speed": 638,
+        "atb": 8152,
         "xp": 0,
         "gold": 0
       }
@@ -208,16 +211,16 @@
       "expect": {
         "count": 1,
         "enemies": [138],
-        "hp": 53436,
-        "attack": 879,
-        "defense": 536,
-        "speed": 360,
-        "atb": 4
+        "hp": 181608,
+        "attack": 1395,
+        "defense": 994,
+        "speed": 638,
+        "atb": 8152
       }
     },
-    {"op": "restore_party_health"},
-    {"op": "checkpoint_roundtrip"},
+    {"op": "stop_at_node", "node": "主线/最终战前集结/步骤090"},
     {"op": "stage_node", "node": "主线/最终战前集结/步骤089"},
+    {"op": "clear_stop_at_node"},
     {"op": "next_playthrough"},
     {"op": "expect_playthrough", "playthrough": 3},
     {"op": "prepare_vanguard_party", "members": [1, 2, 3]},
@@ -230,13 +233,13 @@
       "expect": {
         "count": 2,
         "enemies": [4, 5],
-        "hp": 21860,
-        "attack": 749,
-        "defense": 456,
-        "speed": 360,
-        "atb": 4,
+        "hp": 4115,
+        "attack": 1573,
+        "defense": 668,
+        "speed": 766,
+        "atb": 8517,
         "xp": 87720,
-        "gold": 438600
+        "gold": 1000
       }
     },
     {"op": "restore_party_health"},
@@ -247,13 +250,13 @@
       "expect": {
         "count": 1,
         "enemies": [139],
-        "hp": 22000,
-        "attack": 755,
-        "defense": 460,
-        "speed": 360,
-        "atb": 4,
+        "hp": 6843,
+        "attack": 1343,
+        "defense": 806,
+        "speed": 766,
+        "atb": 8517,
         "xp": 87720,
-        "gold": 52632
+        "gold": 300
       }
     },
     {"op": "restore_party_health"},
@@ -264,18 +267,18 @@
       "expect": {
         "count": 3,
         "enemies": [28, 29, 30],
-        "hp": 31213,
-        "attack": 1220,
-        "defense": 656,
-        "speed": 360,
-        "atb": 4,
+        "hp": 2000000000,
+        "attack": 200000,
+        "defense": 200000,
+        "speed": 1159,
+        "atb": 9407,
         "xp": 0,
         "gold": 0
       }
     },
-    {"op": "restore_party_health"},
-    {"op": "checkpoint_roundtrip"},
+    {"op": "stop_at_node", "node": "主线/最终战前集结/步骤090"},
     {"op": "stage_node", "node": "主线/最终战前集结/步骤089"},
+    {"op": "clear_stop_at_node"},
     {"op": "next_playthrough"},
     {"op": "expect_playthrough", "playthrough": 4},
     {"op": "prepare_vanguard_party", "members": [1, 2, 3]},
@@ -288,13 +291,13 @@
       "expect": {
         "count": 2,
         "enemies": [4, 5],
-        "hp": 29848,
-        "attack": 1122,
-        "defense": 624,
-        "speed": 360,
-        "atb": 4,
+        "hp": 6541,
+        "attack": 2363,
+        "defense": 1005,
+        "speed": 1400,
+        "atb": 9844,
         "xp": 185810,
-        "gold": 929050
+        "gold": 1000
       }
     },
     {"op": "restore_party_health"},
@@ -305,13 +308,13 @@
       "expect": {
         "count": 1,
         "enemies": [139],
-        "hp": 30000,
-        "attack": 1130,
-        "defense": 630,
-        "speed": 360,
-        "atb": 4,
+        "hp": 10736,
+        "attack": 2005,
+        "defense": 1204,
+        "speed": 1400,
+        "atb": 9844,
         "xp": 185810,
-        "gold": 111486
+        "gold": 300
       }
     },
     {"op": "restore_party_health"},
@@ -322,18 +325,18 @@
       "expect": {
         "count": 3,
         "enemies": [28, 29, 30],
-        "hp": 39601,
-        "attack": 1629,
-        "defense": 833,
-        "speed": 360,
-        "atb": 4,
+        "hp": 2000000000,
+        "attack": 200000,
+        "defense": 200000,
+        "speed": 1880,
+        "atb": 10565,
         "xp": 0,
         "gold": 0
       }
     },
-    {"op": "restore_party_health"},
-    {"op": "checkpoint_roundtrip"},
+    {"op": "stop_at_node", "node": "主线/最终战前集结/步骤090"},
     {"op": "stage_node", "node": "主线/最终战前集结/步骤089"},
+    {"op": "clear_stop_at_node"},
     {"op": "next_playthrough"},
     {"op": "expect_playthrough", "playthrough": 5},
     {"op": "prepare_vanguard_party", "members": [1, 2, 3]},
@@ -346,13 +349,13 @@
       "expect": {
         "count": 2,
         "enemies": [4, 5],
-        "hp": 37868,
-        "attack": 1499,
-        "defense": 792,
-        "speed": 360,
-        "atb": 4,
+        "hp": 8995,
+        "attack": 3156,
+        "defense": 1342,
+        "speed": 2269,
+        "atb": 11053,
         "xp": 323860,
-        "gold": 1619300
+        "gold": 1000
       }
     },
     {"op": "restore_party_health"},
@@ -363,13 +366,13 @@
       "expect": {
         "count": 1,
         "enemies": [139],
-        "hp": 38000,
-        "attack": 1510,
-        "defense": 800,
-        "speed": 360,
-        "atb": 4,
+        "hp": 14671,
+        "attack": 2670,
+        "defense": 1604,
+        "speed": 2269,
+        "atb": 11053,
         "xp": 323860,
-        "gold": 194316
+        "gold": 300
       }
     },
     {"op": "restore_party_health"},
@@ -380,11 +383,11 @@
       "expect": {
         "count": 3,
         "enemies": [28, 29, 30],
-        "hp": 45900,
-        "attack": 1877,
-        "defense": 960,
-        "speed": 360,
-        "atb": 4,
+        "hp": 2000000000,
+        "attack": 200000,
+        "defense": 200000,
+        "speed": 2849,
+        "atb": 11674,
         "xp": 0,
         "gold": 0
       }

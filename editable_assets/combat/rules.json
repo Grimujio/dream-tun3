@@ -62,60 +62,11 @@
     ]
   },
   "atb": {
-    "speed_bands": [
-      {
-        "speed_up_to": 60,
-        "period": 24
-      },
-      {
-        "speed_up_to": 90,
-        "period": 22
-      },
-      {
-        "speed_up_to": 120,
-        "period": 20
-      },
-      {
-        "speed_up_to": 150,
-        "period": 18
-      },
-      {
-        "speed_up_to": 180,
-        "period": 16
-      },
-      {
-        "speed_up_to": 210,
-        "period": 14
-      },
-      {
-        "speed_up_to": 240,
-        "period": 12
-      },
-      {
-        "speed_up_to": 270,
-        "period": 10
-      },
-      {
-        "speed_up_to": 300,
-        "period": 8
-      },
-      {
-        "speed_up_to": 330,
-        "period": 6
-      },
-      {
-        "speed_up_to": 360,
-        "period": 4
-      },
-      {
-        "speed_up_to": 390,
-        "period": 2
-      },
-      {
-        "speed_up_to": 1000,
-        "period": 2
-      }
-    ],
+    "base_rate": 0.048,
+    "speed_exponent": 0.24,
+    "max_rate": 0.4,
+    "haste_rate_percent": 150,
+    "slow_rate_percent": 50,
     "enemy_action_reset": {
       "edge_restart_bound": 32,
       "bands": [
@@ -168,6 +119,11 @@
           "level_up_to": 99,
           "low_restart_bound": 32,
           "high_restart_bound": 32
+      },
+      {
+        "level_up_to": 270,
+        "low_restart_bound": 32,
+        "high_restart_bound": 32
         }
       ]
     }

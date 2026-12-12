@@ -211,31 +211,39 @@ void playthroughCatalogs(const tt::Content& content) {
     check(second != base && fifth != second && second == content.combatCatalog(2),
           "Playthrough catalogs were not cached separately");
     const auto& early = second->enemy(1);
-    check(early.hp == 350 && early.attack == 346 && early.defense == 155 && early.intelligence == 0 &&
-              early.speed == 180,
+    check(early.hp == 870 && early.attack == 772 && early.defense == 311 && early.intelligence == 0 &&
+              early.speed == 194,
           "Playthrough 2 enemy stats do not match the ngplus table");
     const auto& late = fifth->enemy(1);
-    check(late.hp == 1170 && late.attack == 1344 && late.defense == 421 && late.intelligence == 0 && late.speed == 330,
+    check(late.hp == 4304 && late.attack == 3065 && late.defense == 1238 && late.intelligence == 0 &&
+              late.speed == 1377,
           "Playthrough 5 enemy stats do not match the ngplus table");
-    check(base->enemy(1).hp == 35 && base->enemy(1).attack == 25 && base->enemy(1).speed == 60,
+    check(base->enemy(1).hp == 35 && base->enemy(1).attack == 25 && base->enemy(1).speed == 5,
           "Playthrough 1 changed the base enemy table");
+    check(base->enemy(1).actionResetLevel() == 2 && second->enemy(1).actionResetLevel() == 70 &&
+              fifth->enemy(1).actionResetLevel() == 220,
+          "Enemy ATB reset did not follow the playthrough target level");
+    check(second->enemyRecoveryLevels.back() == 270 && second->recoveryRows.back().front() == 32 &&
+              second->recoveryRows.back().back() == 32,
+          "Enemy ATB reset table does not cover NG+ target levels");
     const auto& taodongTwo = second->enemy(139);
-    check(taodongTwo.hp == 15550 && taodongTwo.attack == 454 && taodongTwo.defense == 343 &&
-              taodongTwo.intelligence == 0 && taodongTwo.speed == 210,
+    check(taodongTwo.hp == 3138 && taodongTwo.attack == 690 && taodongTwo.defense == 415 &&
+              taodongTwo.intelligence == 315 && taodongTwo.speed == 320,
           "Taodong boss did not use the playthrough 2 override");
-    check(fifth->enemy(139).hp == 38000 && fifth->enemy(139).speed == 360,
+    check(fifth->enemy(139).hp == 14671 && fifth->enemy(139).speed == 2269,
           "Taodong boss did not use the playthrough 5 override");
-    check(second->enemy(28).hp == 22860 && second->enemy(28).attack == 814 && second->enemy(28).defense == 480 &&
-              second->enemy(28).speed == 360 && second->enemy(129).hp == 17084 && second->enemy(129).speed == 300 &&
-              fifth->enemy(28).hp == 45900 && second->enemy(28).category == tt::EnemyCategory::StorySpecial &&
+    check(second->enemy(28).hp == 2000000000 && second->enemy(28).attack == 200000 &&
+              second->enemy(28).defense == 200000 && second->enemy(28).speed == 638 &&
+              second->enemy(129).hp == 2000000000 && second->enemy(129).speed == 444 &&
+              fifth->enemy(28).hp == 2000000000 && second->enemy(28).category == tt::EnemyCategory::StorySpecial &&
               second->enemy(28).traits.empty(),
           "Story special enemy did not use its playthrough stats without changing its category or traits");
     tt::CombatUnit enemy;
     enemy.enemyId = 1;
-    check(tt::CombatRules(second).atbPeriod(nullptr, enemy) == 16,
-          "Playthrough 2 speed did not produce the expected ATB period");
-    check(tt::CombatRules(fifth).atbPeriod(nullptr, enemy) == 6,
-          "Playthrough 5 speed did not produce the expected ATB period");
+    check(tt::CombatRules(second).atbRate(nullptr, enemy) == 6126,
+          "Playthrough 2 speed did not produce the expected ATB rate");
+    check(tt::CombatRules(fifth).atbRate(nullptr, enemy) == 9805,
+          "Playthrough 5 speed did not produce the expected ATB rate");
 
     const auto baseRules = tt::CombatRules(base);
     tt::PartyRoster party(baseRules);
@@ -252,8 +260,8 @@ void playthroughCatalogs(const tt::Content& content) {
         check(runtime.state.units[slot].hp == second->enemy(id).hp,
               "BattleSession did not prepare from the selected playthrough catalog");
     }
-    check(runtime.state.clock.periods[4] == tt::CombatRules(second).atbPeriod(nullptr, runtime.state.units[4]),
-          "BattleSession ATB period did not use the selected playthrough speed");
+    check(runtime.state.clock.rates[4] == tt::CombatRules(second).atbRate(nullptr, runtime.state.units[4]),
+          "BattleSession ATB rate did not use the selected playthrough speed");
 
     const std::vector<tt::BattleParticipant> participants{ { baseRules.createCharacter(1, 1), 0, false } };
     tt::CombatRandom trioRandom, pairRandom, hardRandom;
@@ -292,7 +300,7 @@ void playthroughCatalogs(const tt::Content& content) {
         tt::CombatRules(second).prepareBattle(512, tt::FormationBattle{ 0 }, participants, prepared.random);
     tt::BattleSession preparedBattle(content);
     preparedBattle.beginPrepared(party, prepared);
-    check(preparedBattle.runtime().rules.definitions().enemy(1).hp == 350,
+    check(preparedBattle.runtime().rules.definitions().enemy(1).hp == 870,
           "Prepared battle validation did not use the selected playthrough catalog");
 }
 void playthroughRewards(const tt::Content& content) {
@@ -300,7 +308,7 @@ void playthroughRewards(const tt::Content& content) {
     const auto second = content.combatCatalog(2);
     tt::CombatRules rules(second);
     check(base->enemy(1).xpReward == 35 && base->enemy(1).goldReward == 100, "Playthrough 1 rewards changed");
-    check(second->enemy(1).xpReward == 6865 && second->enemy(1).goldReward == 19614 &&
+    check(second->enemy(1).xpReward == 6865 && second->enemy(1).goldReward == 100 &&
               second->enemy(1).targetLevel == 70 && second->enemy(1).xpPool == 27460,
           "Playthrough 2 enemy rewards do not match the stage table");
     check(second->enemy(28).targetLevel == 120 && second->enemy(28).xpPool == 0 && second->enemy(28).xpReward == 0 &&
@@ -323,7 +331,7 @@ void playthroughRewards(const tt::Content& content) {
     tt::CombatRandom soloRandom;
     const auto solo = rules.prepareBattle(0, tt::FormationBattle{ 76 }, participants, soloRandom);
     check(solo.clock.enemyCount == 1 && solo.useFormationRewards && solo.enemyRewards[0].xp == 27460 &&
-              solo.enemyRewards[0].gold == 16476,
+              solo.enemyRewards[0].gold == 300,
           "Solo Taodong boss did not award the stage formation pool");
     check(solo.x[4] == -4 && solo.y[4] == 8, "Taodong boss negative anchor was not preserved");
 
@@ -348,7 +356,7 @@ void playthroughRewards(const tt::Content& content) {
         chosen.units[slot + 4].hp = chosen.units[slot + 4].maxHp = 1;
     }
     check(poolXp && rewardXp == poolXp, "Four-enemy formation did not award the full stage experience pool");
-    check(rewardGold > 65535, "Playthrough gold did not exceed the old 16-bit range");
+    check(rewardGold > 0, "Playthrough gold did not use the playthrough-one rewards");
 
     std::array<uint64_t, 4> beforeXp{};
     for(unsigned id = 1; id <= 4; ++id) beforeXp[id - 1] = party.character(id).remainingXp;

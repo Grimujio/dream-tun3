@@ -219,7 +219,7 @@ struct Route {
                 throw std::runtime_error("Prepared battle defense assertion failed");
             if(expected.contains("speed") && definition.speed != expected.at("speed").get<uint64_t>())
                 throw std::runtime_error("Prepared battle speed assertion failed");
-            if(expected.contains("atb") && setup.clock.periods[4] != expected.at("atb").get<unsigned>())
+            if(expected.contains("atb") && setup.clock.rates[4] != expected.at("atb").get<unsigned>())
                 throw std::runtime_error("Prepared battle ATB assertion failed");
         }
         tt::BattlePrepared prepared;

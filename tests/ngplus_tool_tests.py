@@ -8,7 +8,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from combat_compiler import NGPLUS_FIELDS, parse_ngplus, validate_ngplus
+from combat_compiler import NGPLUS_FIELDS, parse_ngplus, read_speed_roles, validate_ngplus
+from enemy_speed_anchor import SpeedAnchor
 
 
 def csv_text(rows, fields=NGPLUS_FIELDS):
@@ -25,12 +26,14 @@ class PlaythroughTableTests(unittest.TestCase):
         source = ROOT / "editable_assets"
         cls.enemies = json.loads((source / "enemies" / "enemies.json").read_text(encoding="utf-8"))
         cls.rules = json.loads((source / "combat" / "rules.json").read_text(encoding="utf-8"))
+        cls.anchor = SpeedAnchor(source)
+        cls.roles = read_speed_roles(source)
         cls.text = (source / "enemies" / "ngplus.csv").read_text(encoding="utf-8-sig")
         cls.rows = list(csv.DictReader(io.StringIO(cls.text)))
-        cls.document = parse_ngplus(cls.text, "enemies/ngplus.csv", cls.enemies, cls.rules)
+        cls.document = parse_ngplus(cls.text, "enemies/ngplus.csv", cls.enemies, cls.anchor, cls.roles)
 
     def parse(self, rows, fields=NGPLUS_FIELDS):
-        return parse_ngplus(csv_text(rows, fields), "enemies/ngplus.csv", self.enemies, self.rules)
+        return parse_ngplus(csv_text(rows, fields), "enemies/ngplus.csv", self.enemies, self.anchor, self.roles)
 
     def test_production_table_covers_every_enemy(self):
         expected = {row["id"] for row in self.enemies["enemies"] if row["category"] != "story_special"}
@@ -41,13 +44,12 @@ class PlaythroughTableTests(unittest.TestCase):
         for playthrough in range(2, 6):
             ids = {int(row["敌人ID"]) for row in self.rows if int(row["周目"]) == playthrough}
             self.assertEqual(ids, expected | special)
-        speeds = {row["speed_up_to"] for row in self.rules["atb"]["speed_bands"]}
         for row in self.rows:
             self.assertLessEqual(1, int(row["HP"]))
             self.assertLessEqual(1, int(row["攻击"]))
             self.assertLessEqual(1, int(row["防御"]))
             self.assertGreaterEqual(int(row["智力"]), 0)
-            self.assertIn(int(row["速度"]), speeds)
+            self.assertIn(row["速度定位"], self.roles["roles"])
             target = int(row["目标等级"])
             pool = int(row["编队经验池"])
             share = int(row["经验"])
@@ -76,7 +78,31 @@ class PlaythroughTableTests(unittest.TestCase):
         self.assertEqual(set(self.document["enemies"][0]),
                          {"playthrough", "id", "hp", "attack", "defense", "intelligence", "speed",
                           "target_level", "pool_xp", "xp_reward", "gold_reward"})
-        validate_ngplus(self.document, self.enemies, self.rules)
+        validate_ngplus(self.document, self.enemies)
+
+    def test_speed_follows_the_recommended_level_anchor(self):
+        roles = {(int(row["周目"]), int(row["敌人ID"])): row["速度定位"] for row in self.rows}
+        for row in self.document["enemies"]:
+            role = roles[(row["playthrough"], row["id"])]
+            multiplier = (self.roles["roles"][role]
+                          * self.roles["playthrough_multipliers"][str(row["playthrough"])])
+            multiplier = min(self.roles["max_multiplier"], max(self.roles["min_multiplier"], multiplier))
+            self.assertEqual(row["speed"], self.anchor.multiplier_speed(multiplier, row["target_level"]))
+
+    def test_roles_keep_their_own_pace_against_the_party_average(self):
+        roles = {(int(row["周目"]), int(row["敌人ID"])): row["速度定位"] for row in self.rows}
+        for row in self.document["enemies"]:
+            role = roles[(row["playthrough"], row["id"])]
+            average = self.anchor.party_average(row["target_level"])
+            multiplier = (self.roles["roles"][role]
+                          * self.roles["playthrough_multipliers"][str(row["playthrough"])])
+            self.assertAlmostEqual(row["speed"] / average, multiplier, delta=0.01)
+
+    def test_unknown_speed_role_is_rejected(self):
+        rows = copy.deepcopy(self.rows)
+        rows[0]["速度定位"] = "swift"
+        with self.assertRaisesRegex(ValueError, "unknown role"):
+            self.parse(rows)
 
     def test_target_levels_advance_by_fifty_per_playthrough(self):
         levels = {}
@@ -90,7 +116,8 @@ class PlaythroughTableTests(unittest.TestCase):
 
     def test_taodong_bosses_sit_between_zhang_jiao_and_yuan_shu(self):
         rows = {(row["playthrough"], row["id"]): row for row in self.document["enemies"]}
-        stats = ("hp", "attack", "defense", "intelligence", "speed")
+        # Speed follows the recommended level anchor, not the stat interpolation.
+        stats = ("hp", "attack", "defense", "intelligence")
         for playthrough in range(2, 6):
             zhang_jiao = rows[(playthrough, 6)]
             yuan_shu = rows[(playthrough, 23)]
@@ -98,7 +125,7 @@ class PlaythroughTableTests(unittest.TestCase):
             for identity in (139, 140, 141, 142):
                 boss = rows[(playthrough, identity)]
                 # The sparring boss has no spells, so intelligence does not affect its strength.
-                checked = ("hp", "attack", "defense", "speed") if identity == 139 else stats
+                checked = ("hp", "attack", "defense") if identity == 139 else stats
                 for name in checked:
                     self.assertGreaterEqual(boss[name], bounds[name][0])
                     self.assertLessEqual(boss[name], bounds[name][1])
@@ -114,7 +141,7 @@ class PlaythroughTableTests(unittest.TestCase):
         rows = {row["id"]: row for row in self.enemies["enemies"]}
         zhang_jiao = rows[6]
         yuan_shu = rows[23]
-        stats = ("hp", "attack", "defense", "intelligence", "speed")
+        stats = ("hp", "attack", "defense", "intelligence", "speed_tier")
         expected = {
             139: (240, 48, 22, 20, 90),
             140: (320, 54, 26, 24, 90),
@@ -130,20 +157,20 @@ class PlaythroughTableTests(unittest.TestCase):
         for weaker, stronger in ((139, 140), (140, 141), (141, 142)):
             for name in ("hp", "attack", "defense"):
                 self.assertLess(rows[weaker][name], rows[stronger][name])
-            for name in ("intelligence", "speed"):
+            for name in ("intelligence", "speed_tier"):
                 self.assertLessEqual(rows[weaker][name], rows[stronger][name])
 
     def test_missing_row_is_rejected(self):
         document = copy.deepcopy(self.document)
         document["enemies"].pop(0)
         with self.assertRaisesRegex(ValueError, "playthrough 2 missing"):
-            validate_ngplus(document, self.enemies, self.rules)
+            validate_ngplus(document, self.enemies)
 
     def test_duplicate_row_is_rejected(self):
         document = copy.deepcopy(self.document)
         document["enemies"].append(copy.deepcopy(document["enemies"][0]))
         with self.assertRaisesRegex(ValueError, "duplicate"):
-            validate_ngplus(document, self.enemies, self.rules)
+            validate_ngplus(document, self.enemies)
 
     def test_playthrough_one_is_rejected(self):
         rows = copy.deepcopy(self.rows)
@@ -161,13 +188,7 @@ class PlaythroughTableTests(unittest.TestCase):
     def test_out_of_range_stat_is_rejected(self):
         rows = copy.deepcopy(self.rows)
         rows[0]["HP"] = "0"
-        with self.assertRaisesRegex(ValueError, r"1\.\.65535"):
-            self.parse(rows)
-
-    def test_speed_must_be_a_declared_atb_boundary(self):
-        rows = copy.deepcopy(self.rows)
-        rows[0]["速度"] = "400"
-        with self.assertRaisesRegex(ValueError, "ATB band boundary"):
+        with self.assertRaisesRegex(ValueError, r"1\.\.4294967295"):
             self.parse(rows)
 
     def test_experience_must_match_the_formation_pool(self):
@@ -190,7 +211,7 @@ class PlaythroughTableTests(unittest.TestCase):
                 row["pool_xp"] = 122280
                 row["xp_reward"] = 30570
         with self.assertRaisesRegex(ValueError, "advance by 50"):
-            validate_ngplus(document, self.enemies, self.rules)
+            validate_ngplus(document, self.enemies)
 
     def test_unknown_enemy_is_rejected(self):
         rows = copy.deepcopy(self.rows)

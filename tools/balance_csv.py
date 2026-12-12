@@ -19,7 +19,7 @@ INTERFACE_FILE = Path('documents/json/interface.json')
 
 ITEM_COLUMNS = ('id', 'name', 'type', 'price', 'sellable', 'sell_price',
                  'attack', 'defense', 'intelligence', 'speed', 'hit_rate',
-                 'critical_rate', 'period_reduction', 'use_hp', 'use_mp')
+                 'critical_rate', 'atb_rate_percent', 'use_hp', 'use_mp')
 ENEMY_COLUMNS = ('id', 'name', 'category', 'element', 'level', 'hp', 'mp',
                  'attack', 'defense', 'intelligence', 'speed', 'hit_rate',
                  'critical_rate', 'gold_reward', 'xp_reward', 'hard_hp_percent')
@@ -33,7 +33,7 @@ ITEM_NUMBERS = (
     ('speed', 'speed', -128, 255),
     ('hit_rate', 'hit_rate', 0, 100),
     ('critical_rate', 'critical_rate', 0, 100),
-    ('period_reduction', 'period_reduction', 0, 255),
+    ('atb_rate_percent', 'atb_rate_percent', 0, 100),
 )
 # The consumable amounts live inside the use object of the entry.
 ITEM_USE_NUMBERS = (
@@ -47,7 +47,7 @@ ENEMY_NUMBERS = (
     ('attack', 'attack', 0, 0xFFFFFFFF),
     ('defense', 'defense', 0, 0xFFFFFFFF),
     ('intelligence', 'intelligence', 0, 0xFFFFFFFF),
-    ('speed', 'speed', 0, 0xFFFFFFFF),
+    ('speed', 'speed_tier', 0, 0xFFFFFFFF),
     ('hit_rate', 'hit_rate', 0, 100),
     ('critical_rate', 'critical_rate', 0, 100),
     ('gold_reward', 'gold_reward', 0, 0xFFFFFFFF),

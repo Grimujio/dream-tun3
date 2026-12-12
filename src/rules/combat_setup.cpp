@@ -36,7 +36,8 @@ void prepareFormationRewards(CombatSetup& setup, const CombatCatalog& catalog) {
     }
     if(!regular) return;
     setup.useFormationRewards = true;
-    const uint64_t goldPool = xpWeight ? goldWeight * pool / xpWeight : 0;
+    // NG+ keeps the playthrough-one gold reward; only experience scales.
+    const uint64_t goldPool = goldWeight;
     uint64_t xpBefore = 0, goldBefore = 0, cumulativeXpWeight = 0, cumulativeGoldWeight = 0;
     unsigned index = 0;
     for(unsigned slot = 0; slot < setup.clock.enemyCount; ++slot) {
@@ -63,6 +64,8 @@ CombatSetup CombatRules::prepareBattle(uint16_t map, BattleSelection selection,
                                                const std::vector<BattleParticipant>& participants, CombatRandom& random,
                                                BattleDifficulty difficulty) const {
     CombatSetup result;
+    result.clock.hastePercent = catalog->atb.hastePercent;
+    result.clock.slowPercent = catalog->atb.slowPercent;
     if(participants.empty()||participants.size()>4)throw std::runtime_error("Invalid combat participant count");
     std::set<unsigned> identities;unsigned previousPosition=0;bool first=true;
     for(const auto& participant:participants){
@@ -92,7 +95,7 @@ CombatSetup CombatRules::prepareBattle(uint16_t map, BattleSelection selection,
         result.x[slot] = int(place.frontX + participant.formationPosition * place.columnStep +
                              (participant.rear ? place.rearOffset : 0));
         result.y[slot] = int(place.firstY + participant.formationPosition * place.rowStep);
-        result.clock.periods[slot]=uint8_t(atbPeriod(&result.party[slot],unit));
+        result.clock.rates[slot] = atbRate(&result.party[slot], unit);
     }
     if(!result.clock.allyCount)throw std::runtime_error("Empty combat party");
     result.clock.enemyCount=uint8_t(members.size());
@@ -107,7 +110,7 @@ CombatSetup CombatRules::prepareBattle(uint16_t map, BattleSelection selection,
         if(definition.category==EnemyCategory::Boss)result.traitsFor(i+4).useBossEffects();
         result.y[i + 4] = member.y;
         result.x[i + 4] = member.x;
-        result.clock.periods[i+4]=uint8_t(atbPeriod(nullptr,unit));
+        result.clock.rates[i + 4] = atbRate(nullptr, unit);
     }
     for(unsigned slot=0;slot<result.clock.allyCount;++slot){
         const auto& character=result.party[slot];
