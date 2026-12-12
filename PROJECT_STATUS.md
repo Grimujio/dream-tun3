@@ -1,6 +1,5 @@
 # 当前状态
 
-- `[DONE]` `DOC-04` 完成任务分工和优先级整理。`TASKS.md` 保留原有 58 个待办编号，35 项建议 Codex 主责，13 项可交给 MiniMax M3.1 Flash，10 项建议由 Flash 先做、Codex 复核。分工基于任务风险，未做模型对比测试。
-- 资源核验步骤和复现条件已迁入对应任务，独立报告及完成条目已清理。迁入记录见 `27cf3316`，更早的原始报告可从 `2bc787c3` 查阅。工作范围只涉及任务文档、项目状态和已移除的报告。
-- 已在隔离副本复现地图编号 260、260、261 的缓存差异。无缓存内存编译核对 2,470 个输入及候选包 1,084 项输出，文件集合、清单、原始字节和发布字节一致。719 个场景入口对应 243 种主体。已检查编号、顺序、分工、白名单、文档引用、`git diff --check` 和 `python tools/check_format.py --base HEAD`。CodeGraph 不可用，调用关系已用检索和源码回读核实。
-- 下一项 `VIS-01` 建立当前画面和时序基准，其后依次处理 `RES-01` 缓存和 `ROM-02` 宝箱收集位保护。本次未改客户端、正式资源、候选包、玩家存档或模型配置，未开始渲染器改造。
+- `[IN_PROGRESS]` `VIS-01` 为用户要求的 SDL3 迁移建立离线画面与时序基准，当前参考提交 `bed83cee`。先验证世界、战斗和界面，基准通过后独立推进 SDL3。
+- 白名单为 `PROJECT_STATUS.md`、`TASKS.md`、`CMakeLists.txt`、`tests/render_equivalence_tests.cpp`、`tests/fixtures/render/world.hpp`、`tests/fixtures/render/battle.hpp`、`tests/fixtures/render/menu.hpp`、`tests/fixtures/render/baseline.json`、`tools/check_render_equivalence.py`。输出只放 `build/tmp/`。同一编号内分工采样，主代理集成、复核及推送。
+- 运行 `python tools/check_format.py --base HEAD`、`git diff --check`、规则和残留检查、`cmake --build --preset windows-mingw` 与 `ctest --preset windows-mingw --output-on-failure`，检查两次重放一致且像素和帧错误会失败。
