@@ -1,8 +1,6 @@
 # 开发任务队列：资产瘦身、热点拆解与内存体检
 
-宏观架构目标见 [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md)，当前现状与最新验证结果见 [PROJECT_STATUS.md](PROJECT_STATUS.md)。
-
-前序全部历史批次均已验收并提交：`ENG`、`SAVE`、`TD`、`NG`、`EQ`、`FIX`（含 `FIX-11`）、`GATE`、`BT`、`TEST`、`MD`、`REF`、`NAM`、运行期去 JSON 与 ROM 残留封口的 `CLN-01`–`CLN-06`、二周目数值重算的 `NG-03`、ATB 读条闭环的 `ATB-01`–`ATB-03`，以及工程提速清理的 `OPT-01`。完整过程由 Git 保留。
+[项目状态](PROJECT_STATUS.md)记录最近一次验收结果，[目标架构](TARGET_ARCHITECTURE.md)说明模块边界。已完成批次可通过 `git log -p -- TASKS.md` 查阅。
 
 ---
 
@@ -17,73 +15,6 @@
 7. **验收后收尾**：删除 `build/windows-mingw/Testing`、`test-output`、`build/tmp/` 临时文件；涉及客户端或资源变更时同步更新 `build/release-check/candidate/` 并跑 `tunshi_windows_checks.exe launch`；勾选 `[x]` 补完成摘要；覆写 `PROJECT_STATUS.md` 为 `[DONE]` 并最终提交。
 
 ---
-
-## 存档与二周目修复
-
-### - [x] `FIX-12` 二周目重置宝箱收集位
-- **完成摘要**：`Inventory::restoreCarry()` 恢复背包/钥匙并清空 `collected`，`startNextCycle()` 已切换；新增单元与 NG+ 集成回归，28/28 CTest 通过。
-- **目标**：新周目只继承背包、钥匙与金钱，`collected` 全部清零，宝箱可重新打开；不改存档格式与渲染层。
-- **根因**：`WorldSession::startNextCycle()` 把包含 `collected` 的 `inventory.snapshot()` 原样恢复到新周目。
-- **具体执行步骤**：
-  1. `Inventory` 新增 `restoreCarry(const Json&)`：先 `restore()` 校验并恢复背包/钥匙，再将 `collected` 清零；保持 `snapshot()`/`restore()` 的存档语义不变。
-  2. `startNextCycle()` 改用 `restoreCarry()`。
-  3. 补 `tests/inventory_transaction_tests.cpp` 单元回归与 `tests/event_domain_tests.cpp` 的 NG+ 集成回归。
-- **禁止事项**：不改 `world_composition.cpp`、`planTerrain()` 与存档格式；不引入按角色/地图特判。
-- **改动白名单**：`include/tt/inventory/inventory.hpp`、`src/inventory/inventory.cpp`、`src/world/session.cpp`、`tests/inventory_transaction_tests.cpp`、`tests/event_domain_tests.cpp`、`TASKS.md`、`PROJECT_STATUS.md`。
-- **验收命令**：
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
-  - `python tools/check_format.py --base HEAD`
-
-### - [x] `FIX-13` 旧档修复按 `legacy_flag` 映射宝箱位
-- **完成摘要**：离线修复器加入 232 行 `id -> legacy_flag` 映射，43-word 位图按历史标志重排；真实 `slot11.json` 修复为 148 个置位，江夏 `101/104/105` 打开、`98` 关闭。
-- **目标**：1.5.5.2 旧档的 43-word `collected` 按历史 `legacy_flag` 映射到当前宝箱索引，消除线性截断造成的 130 个丢失与 11 个错位。
-- **根因**：`src/app/save_repair_core.cpp` 把旧位图的 bit 位置直接当成当前 `inventory.json` 对象下标。
-- **具体执行步骤**：
-  1. 在离线修复器内加入当前 `id -> legacy_flag` 的 232 行历史映射表（来源 `git show 1689f65^:editable_assets/documents/json/inventory.json`）。
-  2. 校验旧 `collected` 必须为 43 words；按 `legacy_flag -> 当前索引` 置位；无映射位计入 `droppedTreasureBits`。
-  3. 表内 `id` 必须存在于当前内容，`flag` 必须唯一，否则抛错。
-  4. 更新 `tests/save_repair_tests.cpp`：删除线性同下标断言，改为江夏 `675/678/679 -> 101/104/105`、`672 -> 98` 与无映射位丢弃的回归。
-- **禁止事项**：不把 `legacy_flag` 加回 `editable_assets`、`content/` 或 `InventoryCatalog`；不在运行时恢复 43-word 双轨。
-- **改动白名单**：`src/app/save_repair_core.cpp`、`tests/save_repair_tests.cpp`、`TASKS.md`、`PROJECT_STATUS.md`。
-- **验收命令**：
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure -R save_repair`
-  - `python tools/check_md_remnants.py`
-  - `python tools/check_format.py --base HEAD`
-  - 用 `tunshi_save_repair.exe` 处理 `build/release-check/candidate/slot11.json`，输出 148 个置位，江夏 `101/104/105` 打开、`98` 关闭。
-
-### - [x] `FIX-14` 修复器补齐二周目队伍
-- **完成摘要**：抽出 `PartyRoster::startNextCycle()` 统一新周目队伍归一化；修复器对 `playthrough >= 2` 补齐全武将、填满编队、HP/MP 全满并清零恢复队列；一周目不动；新增 NG+ 修复与加载回归。
-- **目标**：现有 `playthrough >= 2` 存档经修复器处理后，队伍与新周目开始状态一致：所有武将入队、编队无空位、HP/MP 全满、恢复队列清零；一周目队伍不动。
-- **根因**：旧版 `startNextCycle()` 只把剧情开场队伍写入编队，后续武将没有入队；现有 NG+ 存档保留了该错误编队。
-- **具体执行步骤**：
-  1. 抽出 `PartyRoster::startNextCycle(const PartyRoster&)`，统一新周目队伍归一化规则。
-  2. `WorldSession::startNextCycle()` 改用该方法，删除重复逻辑。
-  3. `save_repair_core.cpp` 在 `playthrough >= 2` 时调用归一化；同时允许当前 8-word `collected` 原样保留。
-  4. 补齐 `save_repair_tests.cpp` 的 NG+ 队伍回归与一周目不改动断言。
-- **禁止事项**：不改一周目队伍；不改存档格式；不在运行时增加 NG+ 特判。
-- **改动白名单**：`include/tt/characters/party_roster.hpp`、`src/characters/party_roster.cpp`、`src/world/session.cpp`、`include/tt/app/save_repair.hpp`、`src/app/save_repair_core.cpp`、`src/app/save_repair.cpp`、`tests/save_repair_tests.cpp`、`TASKS.md`、`PROJECT_STATUS.md`。
-- **验收命令**：
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure -R "save_repair|event_domain|party_roster"`
-  - `python tools/check_md_remnants.py`
-  - `python tools/check_format.py --base HEAD`
-
-### - [x] `FIX-15` 修复器按实际归队人数显示补齐结果
-- **完成摘要**：`[DONE]` `0ab213a9` 按修复前后的编队统计新增成员，包含已有档案的离队武将。三组 CTest 通过。样档的弹窗与命令行均报告一周目 0 人、二周目 6 人、五周目 2 人、重复修复 0 人。候选包已更新，原槽 1 校验值不变。
-- **目标**：二至五周目按编队成员统计补齐人数，已保留武将记录的离队成员也计入。重复修复完整编队时显示 0，一周目队伍不变。
-- **改动白名单**：`src/app/save_repair_core.cpp`、`src/app/save_repair.cpp`、`tests/save_repair_tests.cpp`、`TASKS.md`、`PROJECT_STATUS.md`。构建及验收产物限 `build/`，保留候选包存档。
-- **验收**：`python tools/check_format.py --base HEAD`、`python tools/check_md_remnants.py`、MinGW 编译修复器及相关测试，CTest 运行 `save_repair|party_roster|event_domain`，校验候选包与隔离启动。
-
-## 多周目经验调整
-
-### - [x] `NG-XP-01` 按怪物强度配置二至五周目固定击杀经验
-- **完成摘要**：`[DONE]` `ab4478fc` 已改为固定单怪经验，更新二至五周目全部 568 行及结算回归。四人存活、每组奖励 BOSS 各一次加 110 场野战时，四个周目的预计成长均约 50 级。28 项 CTest 分组通过（资源组有 1 个符号链接用例因权限跳过），五周目阶段化路线、候选包完整性与隔离启动通过。
-- **目标**：按各周目 HP、攻击、防御、速度、计策、特性和剧情难度独立定价，特殊剧情敌人保持零奖励。每个周目以正常探索约升 50 级为调平参考。
-- **规则**：删除编队经验池及其分配逻辑。逐只累计击杀经验，只有存活的出战武将均分，不随玩家等级动态调整。保留一周目、金币、掉落、存档和升级曲线。
-- **改动白名单**：`editable_assets/enemies/ngplus.csv`、`tools/combat_compiler.py`、`include/tt/rules/combat.hpp`、`include/tt/rules/combat_catalog.hpp`、`src/content/combat_catalog.cpp`、`src/core/content.cpp`、`src/rules/combat_setup.cpp`、`src/battle/runtime.cpp`、`tests/ngplus_tool_tests.py`、`tests/complete_resource_tool_tests.py`、`tests/battle_session_domain_tests.cpp`、`tests/fixtures/mainline-five-cycle-route.json`、`README.md`、`TASKS.md`、`PROJECT_STATUS.md`，构建与验收产物限 `build/`，本机工具限 `.tools/`。
-- **验收**：`python tools/resource_build.py validate`、`python tools/check_rule_dependencies.py`、`python tools/check_md_remnants.py`、`python tools/check_format.py --base HEAD`、`cmake --build --preset windows-mingw`、`ctest --preset windows-mingw --output-on-failure`、`tunshi_route` 五周目路线、候选包 `tunshi_windows_checks.exe launch`。核对真实编队、不同存活人数、替补零经验与四个周目的经验预算。
 
 ## 发版前工程深化（资产瘦身、热点拆解、内存体检）
 
