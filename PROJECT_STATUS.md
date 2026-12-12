@@ -1,5 +1,7 @@
 # 当前状态
 
-- `[IN_PROGRESS]` `DOC-03` 将本会话两次 ROM 审计和资源审计中的未决事项逐项写入任务队列，撤销渲染实现的整体豁免。
-- 白名单仅含 `PROJECT_STATUS.md`、`TASKS.md`、`RESOURCE_AUDIT.md`、`TARGET_ARCHITECTURE.md`。补任务编号、复现条件、文件范围和验收标准，区分已修复、待修复、待验证设计和当前效果。同步渲染架构目标。本次不修改游戏实现、正式资源或玩家存档。
-- 验收包括核对审计原文与任务对应关系、编号和顺序、白名单、文档链接及渲染效果基准，执行 `python tools/check_format.py --base HEAD` 和 `git diff --check`。
+- `[DONE]` `DOC-03` 已将两轮 ROM 审计及资源审计逐项关联到任务队列。新增 54 项待办，包含 17 项规则与操作问题、5 项资源任务、8 项渲染任务、14 项范围与容量核查、9 项设计验证及 1 项漏检防护。金币余额问题已由 `FIX-16` 修复。
+- 渲染实现可替换。先由 `VIS-01` 建立基准，按相同场景和输入对照逐帧像素、时序与运行状态。尚未执行新旧渲染对照。每个编号仍须限定改动文件。
+- 本项只改 `TASKS.md`、`RESOURCE_AUDIT.md`、`TARGET_ARCHITECTURE.md` 和 `PROJECT_STATUS.md`。未改客户端、资源和存档，未重建候选包。CodeGraph 在本环境不可用，相关位置已用检索和回读源码核对。
+- 已核对任务唯一性、顺序、文件范围、审计映射和文档链接。`git diff --check`、`python tools/check_format.py --base HEAD`、`python tools/check_rule_dependencies.py`、`python tools/check_md_remnants.py` 通过。本次没有 C++ 差异。
+- 队列剩余 58 项。下一项 `RES-01` 修正只改地图编号或区域声明时文档组可能沿用旧缓存的问题。

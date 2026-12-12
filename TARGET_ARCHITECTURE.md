@@ -48,7 +48,7 @@ flowchart TD
     World --> Systems["systems/ 战斗·剧情·规则·经济"]
     World --> Entities["entities/ 人物·队伍·库存·场景"]
     World --> UI["ui/ 交互意图与只读呈现模型"]
-    UI --> Render["render/ 只读软件光栅渲染器"]
+    UI --> Render["render/ 只读渲染与视口输出"]
     Systems --> Resource["resource/ Content 与静态只读目录"]
     Entities --> Resource
     Render --> Resource
@@ -70,22 +70,20 @@ flowchart TD
 
 ## 3. 渲染与美术资产架构
 
-渲染层采用确定性 2D 软件光栅管线（320×224 逻辑画面，窗口等比/客户区拉伸呈现），遵循以下工程规范：
+**把现有画面、动画时序和交互结果作为验收依据。** 目前以 CPU 软件光栅输出 320×224 逻辑画面，窗口等比或按客户区拉伸。这些参数描述当前实现。内部画布、绘制后端、字形尺寸、瓦片槽、调色板数量、素材编码和精灵分块均可替换，CPU、GPU 等方案采用同一套验收标准。无需先立项高清版。
 
-- **热路径零解析与零冗余拷贝**：
-  - `SpriteBank` 在加载期将帧与分块预解析为紧凑的 POD 结构（`SpritePart`、`SpriteFrame`）；
-  - `Content` 在载入期将字形预解码为定长 `GlyphBitmap`（`std::array<uint16_t, 16>`）；
-  - `InterfaceAssets` 在加载期预解码界面数字图块；
-  - `Scene::render` 原生支持实时调色板覆盖与逐行波浪偏移，不做每帧整图深拷贝；
-  - 渲染热路径严禁访问 JSON、解析十六进制字符串，并复用高频临时缓冲与静态 UI 图块模板。
-- **去 MD 硬件残留与真彩统一**：
-  - 彻底移除 MD 硬件时代限制（无 80 精灵发布上限 `cost`、无 512 卷轴 `wrap` 窗口、无 32×32 `pieces` 碎图切块）；
-  - 现有 9 名武将及后续二开美术统一为**单帧整图真彩 RGBA PNG**（所见即所得，不依赖 `.roles` 绑定或 `shared_party_palette`）；
-  - 仍需跟随实时调色板变化的原版场景/敌人/特效明确走索引整图模式，与纯真彩模式清晰分离。
-- **统一 32-bit RGB 后处理与战斗区几何**：
-  - 颜色后处理统一收口在 `include/tt/render/pixel_ops.hpp`：战斗区宽度（`battleAreaWidth`）、Alpha 混合（`blendRgb`）、染色闪白（`tintRgb`）与亮度淡入淡出（`gradeRgbBrightness`）；渲染层全程使用 32-bit RGB，不再保留 MD 调色板展开或 OAM 坐标转换原语。
-- **只读渲染与呈现模型**：
-  - 渲染视图（`WorldView`、`BattleRenderer`、`InterfaceView`）对外保持只读；菜单、商店/锻造、宝器与战斗 HUD 均消费独立的只读呈现模型（`MenuPresentation`、`ShopPresentation`、`TreasurePresentation`、`BattleHudPresentation`）。
+### 数据与职责
+
+- `WorldView`、`BattleRenderer`、`InterfaceView` 只读消费场景与呈现模型。保留 `MenuPresentation`、`ShopPresentation`、`TreasurePresentation` 和 `BattleHudPresentation` 的职责边界。渲染不得写回玩法状态、推进动画、消耗玩法随机数或按角色与敌人编号选择效果。
+- 静态定义由同一 `Content` 构建并共享。`SpriteBank` 在加载期解析帧与分块，`Content` 和 `InterfaceAssets` 预解码字形及界面素材。热路径不解析 JSON 或十六进制字符串，复用缓冲，避免逐帧整图深拷贝。
+- 当前武将使用单帧整图真彩 RGBA PNG。场景、敌人与特效需要动态换色时，显式描述颜色绑定、透明、优先级和变化范围。素材引用和动画结束方式由数据决定。单帧分块校验与同屏精灵数量分别核查。
+- 当前 `Scene::render` 负责调色板覆盖与逐行波浪，`pixel_ops.hpp` 集中处理战斗区几何、混合、染色和亮度。新实现必须复现取整、裁剪、遮挡、颜色、滚动和动画时点。视口负责逻辑坐标与客户区的双向映射。数据结构和执行方式可以改变。
+
+### 替换前的验证
+
+依照 [任务队列](TASKS.md) 中 `VIS-01` 和“渲染验收表”先建基准，再推进 `VIS-02` 至 `VIS-08`。用相同内容、初始状态、输入、种子、逻辑帧及视口分别运行基准和候选。记录提交与资源指纹，若资源格式变化，保留同一编辑内容到两份产物的对应关系。将输出统一为可比较的 RGB 图像，在原生 320×224 及相同窗口条件下检查完整序列，核对事件、输入响应与游戏状态。
+
+对受影响效果缺少样例、存在漏帧、像素或时序差异未解释时，不能认定等效。独立修复显示错误时预先列出特定样例的变化区域、帧及新断言，其余部分照常比较。基准数据可离线留存，临时图片与日志放 `build/tmp/`。替换落地时同步更新所有调用者并删除旧实现，不在正式程序内保留新旧路径开关。
 
 ---
 
