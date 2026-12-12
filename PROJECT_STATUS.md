@@ -1,12 +1,14 @@
 # 当前状态
 
-- **状态**：`[IN_PROGRESS]` `FIX-12` 二周目重置宝箱收集位。
-- **锁定白名单**：`include/tt/inventory/inventory.hpp`、`src/inventory/inventory.cpp`、`src/world/session.cpp`、`tests/inventory_transaction_tests.cpp`、`tests/event_domain_tests.cpp`、`TASKS.md`、`PROJECT_STATUS.md`。
-- **预期改动**：
-  - `Inventory` 新增 `restoreCarry()`：恢复背包/钥匙后清空 `collected`，存档用 `snapshot()`/`restore()` 语义不变。
-  - `WorldSession::startNextCycle()` 改用 `restoreCarry()`。
-  - 补齐 `inventory_transaction_tests.cpp` 单元回归与 `event_domain_tests.cpp` 的 NG+ 集成回归。
-- **验收命令**：
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
-  - `python tools/check_format.py --base HEAD`
+- **状态**：`[DONE]` `FIX-12`、`FIX-13` 已完成并验收。
+- **实际改动**：
+  - `FIX-12`：`Inventory::restoreCarry()` 恢复背包/钥匙并清空 `collected`，`startNextCycle()` 已切换；宝箱在新周目重新关闭。
+  - `FIX-13`：`save_repair_core.cpp` 加入 232 行 `id -> legacy_flag` 历史映射，旧 43-word 位图按标志重排；无映射位计入 `droppedTreasureBits`。
+- **验证结果**：
+  - `cmake --build --preset windows-mingw`：通过。
+  - 全量 CTest：28/28 通过。
+  - `save_repair` 回归：通过；真实 `slot11.json` 修复为 148 个置位，江夏 `101/104/105` 打开、`98` 关闭。
+  - `python tools/check_md_remnants.py`：通过。
+  - `python tools/check_format.py --base HEAD`：通过。
+- **候选包同步**：`tunshi_game.exe`、`tunshi_save_repair.exe` 已更新；保留候选包内既有存档等附加文件。
+- **未执行范围**：未改地图、图片与 `content/` 资源。

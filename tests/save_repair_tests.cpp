@@ -45,13 +45,12 @@ int main(int argc, char** argv) {
         };
         auto& collected = oldState["inventory"]["collected"];
         for (size_t index = 0; index < 43; ++index) collected.push_back(0);
-        const size_t boundary = treasureCount;
-        setBit(collected, 0);
-        setBit(collected, 31);
         setBit(collected, 32);
-        setBit(collected, boundary - 1);
-        setBit(collected, boundary);
-        setBit(collected, boundary + 24);
+        setBit(collected, 33);
+        setBit(collected, 672);
+        setBit(collected, 675);
+        setBit(collected, 678);
+        setBit(collected, 679);
         setBit(collected, 43 * 32 - 1);
         oldState["field"]["progress_flags"] = {
             "进度·区域00事件020·步骤040",
@@ -63,13 +62,26 @@ int main(int argc, char** argv) {
         tt::SaveRepairReport report;
         const auto repaired = tt::repairLegacySaveState(content, oldState, report);
         const auto& newCollected = repaired.at("inventory").at("collected");
-        check(newCollected.size() == groups, "Collected was not truncated to the current treasure groups");
-        check(testBit(newCollected, 0) && testBit(newCollected, 31) && testBit(newCollected, 32) &&
-                  testBit(newCollected, boundary - 1),
-              "Current treasure bits were not preserved");
-        check(boundary >= groups * 32 || !testBit(newCollected, boundary),
-              "Removed treasure bit inside the truncated array was not dropped");
-        check(report.droppedTreasureBits == 3, "Dropped treasure bit count mismatch");
+        check(newCollected.size() == groups, "Collected was not rebuilt into the current treasure groups");
+        check(testBit(newCollected, 0) && testBit(newCollected, 1),
+              "Legacy flags 32/33 did not map to the first current treasures");
+        check(testBit(newCollected, 98) && testBit(newCollected, 101) && testBit(newCollected, 104) &&
+                  testBit(newCollected, 105),
+              "Jiangxia legacy flags did not map to their current treasure indices");
+        check(!testBit(newCollected, 32),
+              "Legacy flag 32 was copied linearly instead of through the historical mapping");
+        check(report.droppedTreasureBits == 1, "Dropped treasure bit count mismatch");
+
+        auto wrongShape = oldState;
+        auto currentShape = tt::Json::array();
+        for(size_t index = 0; index < groups; ++index) currentShape.push_back(0);
+        wrongShape["inventory"]["collected"] = std::move(currentShape);
+        bool rejectedShape = false;
+        try {
+            tt::SaveRepairReport ignored;
+            tt::repairLegacySaveState(content, wrongShape, ignored);
+        } catch(const std::exception&) { rejectedShape = true; }
+        check(rejectedShape, "Legacy repair accepted a non-43-word collected bitmap");
 
         const auto& flags = repaired.at("field").at("progress_flags");
         check(contains(flags, "进度·大地图·蔡瑁剧情"), "Legacy progress flag was not mapped");

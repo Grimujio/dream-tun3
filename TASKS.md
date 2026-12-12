@@ -35,7 +35,8 @@
   - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
   - `python tools/check_format.py --base HEAD`
 
-### - [ ] `FIX-13` 旧档修复按 `legacy_flag` 映射宝箱位
+### - [x] `FIX-13` 旧档修复按 `legacy_flag` 映射宝箱位
+- **完成摘要**：离线修复器加入 232 行 `id -> legacy_flag` 映射，43-word 位图按历史标志重排；真实 `slot11.json` 修复为 148 个置位，江夏 `101/104/105` 打开、`98` 关闭。
 - **目标**：1.5.5.2 旧档的 43-word `collected` 按历史 `legacy_flag` 映射到当前宝箱索引，消除线性截断造成的 130 个丢失与 11 个错位。
 - **根因**：`src/app/save_repair_core.cpp` 把旧位图的 bit 位置直接当成当前 `inventory.json` 对象下标。
 - **具体执行步骤**：
