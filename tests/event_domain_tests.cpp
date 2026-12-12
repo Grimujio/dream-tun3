@@ -660,15 +660,14 @@ struct EventFixture {
         for(const auto location : boundaries)
             check(!collected(observed, location), "Next playthrough inherited a treasure at a word boundary");
     }
-    static void xuzhouMessengerStaysClearOfTheCast(const Content& content) {
-        constexpr auto messengerName = "讨董信使";
-        constexpr int messengerX = 224, messengerY = 160;
+    static void xuzhouCourtHasNoMessenger(const Content& content) {
+        constexpr auto messengerName = u8"讨董信使";
         const auto checkpoint = test::stableNewGameCheckpoint(content);
         const auto replay = [&](const std::string& entry, bool expectBattle) {
             auto world = WorldSession::fromCheckpoint(content, checkpoint);
             test::prepareStoryVanguard(*world);
             world->startEvent({ entry, 0 });
-            bool sawMessenger = false, sawBattle = false;
+            bool sawCourt = false, sawBattle = false;
             for(unsigned frame = 0; frame < 12000 && !world->freeToMove(); ++frame) {
                 if(world->battling()) {
                     sawBattle = true;
@@ -679,63 +678,87 @@ struct EventFixture {
                     }
                 }
                 world->step(frame % 17 == 0 ? InputAction::Confirm : InputActions{});
-                if(world->battling() || !world->sceneActors().contains(messengerName)) continue;
-                const auto snapshot = world->sceneActors().snapshot();
-                const auto& mask = world->presentationMask();
-                bool found = false;
-                for(size_t index = 0; index < snapshot.actors.size(); ++index) {
-                    const auto& actor = snapshot.actors[index];
-                    const auto& position = actor.position;
-                    const bool visible = mask[index] && actor.visibility != SceneActorVisibility::Hidden;
-                    if(actor.name == messengerName) {
-                        check(actor.source == SceneActorSource::Map && visible && position.x == messengerX &&
-                                  position.y == messengerY,
-                              "Xuzhou messenger was displaced or hidden during the ceremony");
-                        found = true;
-                    } else if(visible) {
-                        check(std::abs(position.x - messengerX) >= 32 || std::abs(position.y - messengerY) >= 32,
-                              "A Xuzhou court actor overlapped the messenger");
-                    }
+                if(!world->battling()) {
+                    check(!world->sceneActors().contains(messengerName), "Removed messenger appeared in Xuzhou court");
+                    if(!sawCourt && frame % 8 == 0) sawCourt = world->observe().at("map") == 771;
                 }
-                sawMessenger |= found;
             }
-            check(world->freeToMove() && sawMessenger && sawBattle == expectBattle,
+            check(world->freeToMove() && sawCourt && sawBattle == expectBattle,
                   "Xuzhou court scene replay did not cover the requested sequence");
-            return world;
         };
-        auto world = replay("主线/徐州-主街·曹操剧情·其三/步骤000", true);
+        replay("主线/徐州-主街·曹操剧情·其三/步骤000", true);
         replay("主线/钜鹿山-前山·刘备剧情/步骤074", false);
 
+        auto world = WorldSession::fromCheckpoint(content, checkpoint);
         scene(*world, 771, 777);
-        const auto walkable = [&](int x, int y) {
-            const auto* cell = world->terrainCell(x, y);
-            return cell && cell->walkable();
-        };
-        check(walkable(7, 5) && !world->mapTrigger(7, 5, MapTriggerKind::Interact),
-              "The messenger's new position is blocked or has an interaction trigger");
-        for(const auto& cell : std::array{ std::array{ 5, 8 }, std::array{ 5, 7 }, std::array{ 5, 6 },
-                                           std::array{ 6, 6 }, std::array{ 7, 6 } })
-            check(walkable(cell[0], cell[1]) && !world->npcOccupiesCell(cell[0], cell[1]) &&
-                      !world->mapTrigger(cell[0], cell[1], MapTriggerKind::Step),
-                  "The player cannot walk from the court entrance to the messenger");
-        const auto courtCheckpoint = world->checkpoint();
-        const auto talk = [&](const Json& candidate) {
-            auto visitor = WorldSession::fromCheckpoint(content, candidate);
-            visitor->step(InputAction::Confirm);
-            check(visitor->talking() && visitor->message().npcActor == messengerName,
-                  "The messenger cannot be reached using normal interaction");
-        };
-        talk(test::faceLeader(courtCheckpoint, 224, 192, 0));
+        check(world->freeToMove() && !world->sceneActors().contains(messengerName),
+              "Removed messenger appeared during free movement in Xuzhou court");
+        auto restored = WorldSession::fromCheckpoint(content, world->checkpoint());
+        check(restored->freeToMove() && !restored->sceneActors().contains(messengerName),
+              "New Xuzhou court checkpoint reintroduced the messenger");
 
-        // A checkpoint made inside the court before the move still loads and can talk to the saved NPC.
-        auto oldCourt = courtCheckpoint;
-        auto& actors = oldCourt.at("scene").at("actors");
-        const auto savedNpc = std::find_if(actors.begin(), actors.end(),
-                                           [&](const auto& actor) { return actor.at("name") == messengerName; });
-        check(savedNpc != actors.end(), "Xuzhou checkpoint did not include the messenger");
-        savedNpc->at("position")["x"] = 160;
-        savedNpc->at("position")["y"] = 128;
-        talk(test::faceLeader(std::move(oldCourt), 192, 128, 2));
+        const auto& village = content.storyCatalog()->npcActors(256);
+        const auto courier = std::find_if(village.begin(), village.end(),
+                                          [](const NpcSceneActor& actor) { return actor.name == u8"幽州传令兵"; });
+        check(courier != village.end(), "Missing reference for the old court messenger fixture");
+        auto oldActors = world->sceneActors();
+        oldActors.place({ messengerName,
+                          SceneActorReference::npc(courier->graphic),
+                          { 160, 128, ActorFacing::South, 0, false, ActorFacing::South, u8"交谈_讨董信使" },
+                          SceneActorLifetime::Layout,
+                          SceneActorSource::Map });
+        oldActors.place({ "fixture-story-attendant",
+                          SceneActorReference::npc(courier->graphic),
+                          { 224, 160, ActorFacing::South, 0, false, ActorFacing::South, {} },
+                          SceneActorLifetime::Layout,
+                          SceneActorSource::Story });
+        auto oldCourt = world->checkpoint();
+        oldCourt["scene"] = oldActors.encode();
+        restored = WorldSession::fromCheckpoint(content, test::faceLeader(std::move(oldCourt), 192, 128, 2));
+        check(!restored->sceneActors().contains(messengerName) &&
+                  restored->sceneActors().contains("fixture-story-attendant"),
+              "Restoring an old court snapshot did not remove only the deleted map NPC");
+        restored->step(InputAction::Confirm);
+        check(!restored->talking(), "An old court checkpoint still started the removed dialogue");
+
+        scene(*world, 256, 256);
+        auto actors = world->sceneActors();
+        constexpr auto validName = "npc_0100_128_320";
+        auto position = actors.actor(validName).position;
+        ++position.x;
+        actors.setPosition(validName, position);
+        auto moved = world->checkpoint();
+        moved["scene"] = actors.encode();
+        restored = WorldSession::fromCheckpoint(content, moved);
+        check(restored->sceneActors().actor(validName).position.x == position.x &&
+                  restored->sceneActors().encode() == actors.encode(),
+              "Restoring valid map NPCs changed a saved position or other scene actor");
+    }
+    static void taodongOrderStillComesFromLousang(const Content& content) {
+        auto world = test::stableNewGameSession(content);
+        // Recreate a stable village return after the early noticeboard event and Zhang Jiao.
+        for(const auto flag : { u8"进度·楼桑村-主街·告示板剧情", u8"进度·讨董·黄巾已平" })
+            action(*world, { { "op", "set_progress" }, { "flag", flag } });
+        scene(*world, 256, 256);
+        world = WorldSession::fromCheckpoint(content, test::faceLeader(world->checkpoint(), 320, 96, 0));
+        const auto* notice = world->mapTrigger(10, 2, MapTriggerKind::Interact);
+        check(notice && notice->node == u8"主线/楼桑村-主街·告示板剧情·其二/步骤000",
+              "Post-Zhang Jiao noticeboard lost its interaction entry");
+        world->step(InputAction::Confirm);
+        bool sawNotice = false, sawOrder = false;
+        for(unsigned frame = 0; frame < 3500; ++frame) {
+            if(world->talking() && !sawOrder) {
+                const auto state = world->observe();
+                sawNotice |= state.at("last_message") == u8"主线/dialogues/讨董对白·读讨董檄文";
+                sawOrder |= state.at("last_message") == u8"主线/dialogues/讨董对白·传令兵授令";
+            }
+            if(sawOrder && world->freeToMove()) break;
+            world->step(frame % 17 == 0 ? InputAction::Confirm : InputActions{});
+        }
+        const auto& progress = world->storyProgress();
+        check(sawNotice && sawOrder && world->freeToMove() && progress.mapFlag(u8"进度·讨董·受邀") &&
+                  progress.mapFlag(u8"进度·讨董·公孙手令"),
+              "Lousang noticeboard did not complete the authored dispatch and grant both progress flags");
     }
     static Json visibleNpcs(const WorldSession& w) {
         Json names = Json::array();
@@ -1203,7 +1226,8 @@ int main(int argc, char** argv) {
               "Ending action did not enter its terminal state");
         Access::nextPlaythrough(content);
         Access::nextPlaythroughResetsTreasures(content);
-        Access::xuzhouMessengerStaysClearOfTheCast(content);
+        Access::xuzhouCourtHasNoMessenger(content);
+        Access::taodongOrderStillComesFromLousang(content);
         world = tt::test::stableNewGameSession(content);
         world->step(tt::InputAction::Menu);
         auto recordTap = [&](tt::InputAction key) {

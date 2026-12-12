@@ -179,6 +179,20 @@ void WorldSession::restoreField(const Json& value) {
     mapId = uint16_t(number("map", 65535));
     visualId = uint16_t(number("visual", 65535));
     scene = loadScene(mapId, visualId, SceneLookup::SavedReference);
+    const auto& authoredNpcs = story.npcActors(mapId);
+    auto savedActors = instances.snapshot();
+    auto& actors = savedActors.actors;
+    const auto removed = std::remove_if(actors.begin(), actors.end(), [&](const SceneActor& actor) {
+        return actor.source == SceneActorSource::Map &&
+               std::none_of(authoredNpcs.begin(), authoredNpcs.end(),
+                            [&](const NpcSceneActor& npc) { return npc.name == actor.name; });
+    });
+    if(removed != actors.end()) {
+        // A removed map NPC can still be present in an older checkpoint. Keep
+        // all surviving positions, including the movement of roaming NPCs.
+        actors.erase(removed, actors.end());
+        instances.restore(std::move(savedActors));
+    }
     frame = uint32_t(optionalNumber("frame", 0xffffffff, 0));
     storyStage.roleVisibility.clear();
     if(value.contains("role_visibility")) {

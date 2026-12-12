@@ -422,20 +422,7 @@
       ]
     },
     "徐州/朝堂": {
-      "actors": [
-        {
-          "name": "讨董信使",
-          "at": [
-            224,
-            160
-          ],
-          "facing": "south",
-          "conversation": "交谈_讨董信使",
-          "visible": true,
-          "layout": "standard",
-          "appearance": "npc/08"
-        }
-      ]
+      "actors": []
     },
     "徐州/道具店": {
       "actors": [
