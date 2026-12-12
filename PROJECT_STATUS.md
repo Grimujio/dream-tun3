@@ -1,7 +1,4 @@
 # 当前状态
 
-- [DONE] VIS-09　候选客户端来自干净源码 `bea50ecc4bd5`，静态链接 SDL 3.4.22。原窗口呈现已删除。SDL 负责纹理上传、整数缩放和最终呈现，非整数轴在上传时按像素中心采样，世界、战斗、界面内部仍使用既有 CPU 合成。首次 Windows 配置需取得 CMake 中固定 SHA-256 的源码包。
-- Windows MinGW 构建通过。29 项 CTest 分组全通过，资源联接测试在沙箱外执行。参考 `31b89683`，正式资源 1,665 帧两次离线重放的 RGB 与状态均一致。真实加载和焦点恢复由 windows_smoke 覆盖。格式、规则、残留检查通过。
-- 同机离屏连续测试每次 100 帧，1280×896 旧 GDI 2.79 ms，SDL 软件渲染 1.05–1.56 ms，1305×881 分别为 1.88 和 1.52–1.69 ms。测试进程峰值约 132 MiB。隐藏窗口 D3D11 各 120 帧平均 0.63 和 5.10 ms，仅计呈现，非整数缩放有额外上传成本。环境与负载会影响结果。
-- 清单校验 1,096 个文件，隔离 launch 和标题窗口最小化、还原、缩放、重绘、退出均通过。D3D11 窗口注入 SDL RESET/LOST 事件后可继续绘制，未测试物理显卡断开。逐像素测试使用 SDL 离屏软件渲染器。候选程序、清单与许可已同步，存档和附加文件保留。
-- 后续按 TASKS.md 推进。VIS-08 继续解除游戏内部画布与逻辑尺寸绑定。
+- [IN_PROGRESS] RES-01 核实资源分组的跨目录依赖，修正 documents 对地图及区域声明的缓存失效，增加隔离测试。锁定 tools/resource_build.py、tools/resource_cache.py、tests/resource_cache_tool_tests.py、tests/resource_build_fixture.py、TASKS.md 和 PROJECT_STATUS.md。
+- 验收执行 python tools/resource_build.py validate、python tools/check_format.py --base HEAD、残留和规则检查、cmake --build --preset windows-mingw、ctest --preset windows-mingw --output-on-failure，并比较正式资源冷热结果和旧包。

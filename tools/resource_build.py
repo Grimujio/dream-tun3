@@ -49,7 +49,8 @@ def source_data(source, cache=None):
         ('npc-art', ('actors', 'world_layouts.json'), lambda: compile_npc_art(source).items()),
         ('graphics', ('graphics',), lambda: ((name, data) for name, data, _ in compiled_graphics(source/'graphics'))),
         ('remaining', ('remaining',), lambda: compiled_remaining(source/'remaining')),
-        ('documents', ('documents',), lambda: compiled_documents(source/'documents')),
+        ('documents', ('documents', 'scenes/maps.json', 'story/chapters/world.json'),
+         lambda: compiled_documents(source/'documents')),
         ('pcm', ('pcm',), audio_pcm),
         ('scores', ('scores', 'documents'), lambda: compiled_scores(source/'scores')),
     )

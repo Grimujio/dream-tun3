@@ -18,7 +18,7 @@
 
 ## 分工与顺序
 
-按正文顺序领取任务，编号保持稳定。沿用现有画面与时序基准，先处理缓存、存档和两项直接影响玩家的错误。渲染改造从视口与界面开始，后续再调整颜色、特效、动作和文字。优先解除各层之间的固定尺寸与编码依赖，是否换绘制后端由效果对照和测量结果决定。
+按正文顺序领取任务，编号保持稳定。沿用现有画面与时序基准，收尾已启动的缓存检查后优先处理 Codex 主责任务，Flash 与 Flash＋复核统一后置。渲染改造从视口与界面开始，后续再调整颜色、特效、动作和文字。优先解除各层之间的固定尺寸与编码依赖，是否换绘制后端由效果对照和测量结果决定。
 
 | 标记 | 建议分工 | 完成条件 |
 |---|---|---|
@@ -62,27 +62,7 @@
 
 ---
 
-## 二、修正已复现的逃跑与购买问题
-
-两项都可以用正式数据验证。优先消除对当前玩家的影响。
-
-### - [ ] `ROM-01` 修复双方逃跑判断的等级回绕　·　Flash＋复核
-
-- **处理**　敌方 AI 在求平均等级后取低 8 位，玩家逃跑先截断敌人等级和。用不会溢出的算法求均值，明确阵亡、离场者是否参与分子和分母。
-- **验收**　对照 288 组可逃编队，复查 46、60、62、63、64、65、75 七类中的 32 组回绕。战斗 65 选项 6 的等级和 266 除以 4 取整应为 66。覆盖 255/256/257、511/512、空队及固定抽样次数。
-- **Codex 复核**　核对参与均值的人数、整数取整和随机数消耗。
-- **白名单**　`src/rules/combat_ai.cpp`、`src/battle/runtime_escape.cpp`、`include/tt/rules/combat*.hpp`、`src/rules/combat_rules.cpp`、`tests/battle_session_domain_tests.cpp`、`tests/battle_interaction_tests.cpp`。
-
-### - [ ] `ROM-03` 购买容量覆盖全部物品叠和空格　·　Flash＋复核
-
-- **处理**　修正 buyCapacity 看见第一叠就返回的行为。统一商店可选数量、实际交易和背包可容纳量，区分单次购买限制与余额限制。
-- **验收**　物品 1 分为 99+1 和 1+99，交换及排序前后购买能力一致。有空格、只有半叠、全满、余额不足及高额余额分别核对库存和扣款。
-- **Codex 复核**　核对购买上限、金额计算及失败交易不改库存。
-- **白名单**　`src/inventory/inventory.cpp`、`include/tt/inventory/inventory.hpp`、`src/world/field_interaction.cpp`、`src/world/session.cpp`、`src/ui/shop.cpp`、`tests/inventory_transaction_tests.cpp`。
-
----
-
-## 三、解耦视口与界面，修正侦敌显示
+## 二、解耦视口与界面，修正侦敌显示
 
 先打通从画面缓冲到窗口的尺寸传递，再替换固定字槽。最后单独修复侦敌信息，避免混淆等效改造和预期变化。
 
@@ -110,29 +90,15 @@
 
 ---
 
-## 四、统一资源校验与运行时行为
+## 三、统一资源校验与运行时行为
 
 先阻止会使结算或决策抛错的配置，再对齐数据范围、数值语义与技能能力。
-
-### - [ ] `ROM-10` 在发布前阻止非法多目标吸取　·　Flash＋复核
-
-- **处理**　对齐技能目标校验、目标选择与吸取结算。当前单体语义下拒绝给夺魂计、夺气计声明群体，指明技能及字段。
-- **验收**　14 号技能 all_targets 为真在编译和加载时均被拒。单体 HP、MP 吸取均可结算。扩展群体技能另见 `DES-02`。
-- **Codex 复核**　核对编译器和运行时拒绝相同目标组合，单体效果仍可结算。
-- **白名单**　`tools/combat_compiler.py`、`src/content/combat_catalog.cpp`、`src/rules/combat_targets.cpp`、`src/rules/combat_effects.cpp`、`tests/content_contract_tool_tests.py`、`tests/content_runtime_contract_tests.cpp`、`tests/battle_session_domain_tests.cpp`。
 
 ### - [ ] `ROM-11` 消除敌方施法权重与空技能表的运行时异常　·　Codex
 
 - **处理**　校验施法权重、技能表和可用 MP 的组合。为运行时的空列表指定明确回退行为，不能按敌人 ID 特判。
 - **验收**　以战斗 21 的 60 号敌人为样例，施法权重 25%、空表、MP 0 和 1。原配置保留普攻回退，变体应提前拒绝或安全执行。用种子 1 至 1,000 验证没有决策异常。
 - **白名单**　`tools/combat_compiler.py`、`src/content/combat_catalog.cpp`、`src/rules/combat_ai.cpp`、`src/rules/combat_setup.cpp`、`tests/content_contract_tool_tests.py`、`tests/battle_session_domain_tests.cpp`。
-
-### - [ ] `ROM-12` 区分禁用战斗类型和缺失编队　·　Flash＋复核
-
-- **处理**　类型 29 声明 8 个选项却没有编队。让工具、加载器和选择器识别禁用条目，校验所有可抽取选项的覆盖与唯一性。
-- **验收**　正式可用类型逐选项进入准备流程。引用禁用项、缺项或重项应在发布前失败，不能直接删行造成后续编号偏移或留下 map::at 异常。
-- **Codex 复核**　检查禁用类型的引用，防止调整行序或破坏正式编队抽样。
-- **白名单**　`editable_assets/encounters/encounters.json`、`tools/combat_compiler.py`、`tools/event_resources.py`、`include/tt/rules/combat_catalog.hpp`、`src/content/combat_catalog.cpp`、`src/rules/combat_setup.cpp`、`tests/encounter_bounds_tool_tests.py`、`tests/content_runtime_contract_tests.cpp`、`tests/battle_session_domain_tests.cpp`。
 
 ### - [ ] `ROM-08` 统一受击蓄力除数、余数和记录范围　·　Codex
 
@@ -146,15 +112,9 @@
 - **验收**　配置 100/40、40/100、单项回满、双项回满，用同一物品在野外和战斗核算实际增量，另测加成和上限。
 - **白名单**　`include/tt/rules/combat_catalog.hpp`、`src/content/combat_catalog.cpp`、`src/battle/runtime.cpp`、`src/inventory/inventory.cpp`、`tools/combat_compiler.py`、`tools/economy_compiler.py`、`tests/inventory_transaction_tests.cpp`、`tests/battle_session_domain_tests.cpp`、`tests/economy_tool_tests.py`、`include/tt/inventory/inventory.hpp`。
 
-### - [ ] `ROM-07` 野外治疗按能力识别计策　·　Flash
-
-- **处理**　移除 skill <= 5 这一编号门槛，以 field_heal 定义、对象和 MP 决定可用性。
-- **验收**　新增 ID 大于 5 的同类计策，完成菜单选中、扣费和治疗。低编号非治疗技能不可误用，原五项行为一致。
-- **白名单**　`src/world/field_interaction.cpp`、`src/inventory/inventory.cpp`、`include/tt/inventory/inventory.hpp`、`src/ui/menu.cpp`、`tests/inventory_transaction_tests.cpp`、`tests/event_domain_tests.cpp`。
-
 ---
 
-## 五、处理颜色、特效、动作与文字
+## 四、处理颜色、特效、动作与文字
 
 颜色绑定先于特效和帧资源调整。每次只替换一个编号覆盖的实现，沿用同一套画面和时序检查。
 
@@ -192,20 +152,7 @@
 
 ---
 
-## 六、补齐操作和战斗规则回归
-
-### - [ ] `ROM-04` 空席后仍能接受群疗和出现在转授目标中　·　Flash＋复核
-
-- **处理**　群疗和转授菜单共用有效成员枚举，跳过空席并保留实际座次。
-- **验收**　刘备与关羽之间留一空席，两人从 1 HP 开始，两人都获得诸复计治疗，关羽可选为转授目标。移动空席不漏人、不重复扣 MP。
-- **Codex 复核**　核对实际座次和可见列表索引，确保 MP 只扣一次。
-- **白名单**　`src/world/field_interaction.cpp`、`src/ui/menu.cpp`、`src/characters/party_roster.cpp`、`include/tt/characters/party_roster.hpp`、`tests/inventory_transaction_tests.cpp`、`tests/party_roster_tests.cpp`、`src/inventory/inventory.cpp`、`tests/event_domain_tests.cpp`。
-
-### - [ ] `ROM-05` 转授计策先全表查重再选空位　·　Flash
-
-- **处理**　复用授予和转授的查重规则，避免在首个空格立即写入。
-- **验收**　接收者只在索引 29 持有铜仙计，再次转授必须失败，双方记录不变。覆盖满栏、空栏、正常转授和宝箱授予。
-- **白名单**　`src/world/field_interaction.cpp`、`src/world/party.cpp`、`src/inventory/inventory.cpp`、`include/tt/inventory/inventory.hpp`、`tests/inventory_transaction_tests.cpp`、`tests/event_domain_tests.cpp`。
+## 五、补齐操作和战斗规则回归
 
 ### - [ ] `ROM-06` 战斗物品末页禁止选中不可见项　·　Codex
 
@@ -245,7 +192,7 @@
 
 ---
 
-## 七、整理资源身份、编辑入口和加载
+## 六、整理资源身份、编辑入口和加载
 
 ### - [ ] `RES-02` 以稳定身份持久化宝箱收集状态　·　Codex
 
@@ -267,20 +214,6 @@
 - **复核**　使用 `map_catalog.load` 排除标记未使用的名称，把其余名称解析成地图与视觉 ID 对，再与发布入口集合比对。核查 `map_catalog.py`、`mainline_graph.py` 的区域推导、建筑、事件和缓存依赖是否共用同一事实来源。
 - **白名单**　`editable_assets/scenes/maps.json`、`editable_assets/scenes/overworld_locations.json`、`editable_assets/story/chapters/world.json`、`tools/map_catalog.py`、`tools/mainline_graph.py`、`tools/event_resources.py`、`tools/map_triggers.py`、`tools/resource_build.py`、`src/content/story_catalog.cpp`、`tests/mainline_compiler_tool_tests.py`、`tests/overworld_locations_tool_tests.py`、`tests/map_triggers_tool_tests.py`。
 
-### - [ ] `RES-05` 整理跨目录编辑源与引用关系　·　Flash＋复核
-
-- **处理**　给物品、宝箱、锻造、特性、技能表现、NPC、跳跃帧、野外图和对话框明确唯一编辑入口，清点 documents 与 remaining。先列所有者、消费者和缓存依赖，按职责整理清单。
-- **验收**　从一个技能或 NPC 追到定义、贴图、表现与产物。变更单个输入只重建依赖组。清理重复入口时逐文件对比发布结果，不能清掉有意复用的素材。
-- **交付**　Flash 在 `README.md` 补编辑入口、消费者及依赖表，核对 `items/`、`economy/`、`documents/json/inventory.json`、`skills/`、`graphics/` 与 `actors/`、`world_layouts.json`、`remaining/`。数据迁移、清单或编译器调整交由 Codex 复核后实施，不按文件名判定资源无用。
-- **白名单**　`README.md`、`editable_assets/documents/*`、`editable_assets/remaining/*`、`editable_assets/graphics/*`、`editable_assets/actors/*`、`editable_assets/world_layouts.json`、`tools/resource_build.py`、`tools/resource_codecs.py`、`tools/world_art.py`、`tools/npc_art.py`、`tests/resource_cache_tool_tests.py`、`tests/complete_resource_tool_tests.py`、`tools/combat_compiler.py`、`tools/economy_compiler.py`、`tools/resource_inputs.py`。
-
-### - [ ] `RES-06` 实测剧情文本、字模与开场资源的加载成本　·　Flash＋复核
-
-- **处理**　分别测 events.json 与 npc_dialogues.json 的 37,715 处 authored_glyph、字模及开场 GIF。对照专用解包与通用 JSON 读侧，比较连续文字加控制标记、压缩存储与现状。
-- **验收**　记录同机冷启动、解包、解析、峰值内存和包体净变化。逐页核对停顿、字形、换行与对话选项。按实测给出取舍，若变更编码，编译器、全部消费者和夹具一次切换。
-- **实测基线**　两份 JSON 共 6,329,908 字节，分别用 zlib 级别 9 压缩合计 242,703 字节，未含容器头。字模 470,333 字节，开场 GIF 11,662,803 字节。Flash 分开测读盘、解包、构造对象和首帧，记录机器、构建、次数与分布。Codex 根据结果决定是否变更编码，核对 `story_catalog.cpp` 专用解包和 `resource_bundle.cpp` 直接读 JSON 的差异。
-- **白名单**　`tools/mainline_text.py`、`tools/glyph_text.py`、`tools/resource_build.py`、`tools/resource_pack.py`、`tools/resource_codecs.py`、`tools/opening_assets.py`、`src/content/story_catalog.cpp`、`src/core/resource_bundle.cpp`、`include/tt/core/resource_bundle.hpp`、`src/story/dialogue.cpp`、`tests/mainline_text_tool_tests.py`、`tests/resource*tests.*`、`tests/content_runtime_contract_tests.cpp`、`tools/resource_pipeline.py`、`tests/event_domain_tests.cpp`。
-
 ### - [ ] `OPT-02` 共享场景主体并验证入口与加载成本　·　Codex
 
 - **测量基线**　`abe00963` 已将 642 份场景定义收敛到 28 张共享图集。719 个 TTSC、90 个 RGBA 和 60 个角色色彩绑定文件均已使用 TTZ1。当前 `content/` 含清单为 43,015,689 字节，已满足原 50 MB 目标。无需再次迁移 `tiles.png` 或压缩这三类文件。
@@ -299,26 +232,13 @@
 
 ---
 
-## 八、核实数值范围与长期成长
-
-### - [ ] `CAP-01` 锁定单怪经验、单场合计和角色累计的独立范围　·　Flash
-
-- **处理**　原 65,535 经验限制已修，单怪输入仍是 32 位，结算与累计为 64 位。登记各环节范围、均分、超限失败和存读行为，防止后续重构缩窄。
-- **验收**　覆盖 65,535/65,536、32 位最大值及其后一值、四敌合计、存活者均分、256 级与 5,000 级存读。正式五周目 710 行中 304 行超过旧上限，不得截断。
-- **白名单**　`tools/balance_csv.py`、`tools/combat_compiler.py`、`src/content/combat_catalog.cpp`、`src/core/content.cpp`、`include/tt/rules/combat_catalog.hpp`、`src/battle/runtime*.cpp`、`src/characters/progression.cpp`、`src/characters/character_record.cpp`、`tests/ngplus_tool_tests.py`、`tests/battle_session_domain_tests.cpp`、`tests/party_save_tests.cpp`。
+## 七、核实数值范围与长期成长
 
 ### - [ ] `CAP-02` 清理单价、回收价、锻造费和单笔金币奖励的七位限制　·　Codex
 
 - **处理**　将单笔输入、批量总价、手续费和有符号交易差额对齐 64 位余额，防止超额支出或收入在转换前溢出。保留不可售与售价为零的区别。
 - **验收**　分别输入 9,999,999、10,000,000 及实际类型边界。验证多件总价、宝箱、锻造、界面、路线与存读，失败不扣货或材料。回放楼桑村 9,999,999 金卖装后 10,000,034 金，再买药剩 10,000,019 金，每次存读余额一致。
 - **白名单**　`tools/balance_csv.py`、`tools/economy_compiler.py`、`tools/event_rewards.py`、`include/tt/inventory/*`、`src/inventory/*`、`include/tt/world/session.hpp`、`src/world/field_interaction.cpp`、`src/world/session.cpp`、`src/world/party.cpp`、`include/tt/ui/*`、`src/ui/shop*.cpp`、`src/ui/treasure*.cpp`、`src/render/interface*`、`src/app/route.cpp`、`tests/*economy*`、`tests/inventory_transaction_tests.cpp`、`tests/balance_csv_tool_tests.py`、`tests/event_domain_tests.cpp`、`include/tt/content/story_catalog.hpp`、`src/content/story_catalog.cpp`、`tools/mainline_graph.py`、`tests/win32_presentation_tests.cpp`。
-
-### - [ ] `CAP-03` 区分固定恢复 999 与回满　·　Flash＋复核
-
-- **处理**　清理两个编译器和残留扫描中对数值 999 的特殊拒绝，仅通过独立标志表示回满。
-- **验收**　实测 998/999/1,000 及全满，目标缺口大于 1,000。野外、战斗、双恢复、校验和反例一致，旧哨兵不能重新启用。
-- **Codex 复核**　核对内容校验、回满标志和残留扫描，避免放宽其他规则。
-- **白名单**　`tools/economy_compiler.py`、`tools/combat_compiler.py`、`tools/check_md_remnants.py`、`tests/md_remnants_tool_tests.py`、`tests/economy_tool_tests.py`、`tests/inventory_transaction_tests.cpp`、`tests/battle_session_domain_tests.cpp`。
 
 ### - [ ] `CAP-04` 统一装备修正、道具恢复与永久属性范围　·　Codex
 
@@ -356,13 +276,6 @@
 - **验收**　用 127/128 和 255/256/257 的合法及悬空引用贯穿编译、加载、换装、战斗、存读与显示，不能别名到零或其他对象。
 - **白名单**　`tools/character_packages.py`、`tools/character_runtime.py`、`tools/combat_compiler.py`、`include/tt/characters/*.hpp`、`include/tt/rules/combat*.hpp`、`include/tt/battle/battle_menu.hpp`、`src/content/character*.cpp`、`src/content/combat_catalog.cpp`、`src/characters/*.cpp`、`src/inventory/inventory.cpp`、`src/world/save.cpp`、`tests/character*tests.py`、`tests/*party*tests.cpp`、`tests/battle_interaction_tests.cpp`、`include/tt/inventory/inventory.hpp`。
 
-### - [ ] `CAP-10` 区分物品、装备、计策与钥匙的玩法容量和存储容量　·　Flash＋复核
-
-- **处理**　列出六格装备、三十格计策、背包 254 格、每叠 99、钥匙 36 格与奖励钥匙 ID 1 至 9 的定义、读写者和越界策略。
-- **验收**　每类测试最后一格、再加一件、空洞、拆叠、满载奖励与读档。数量限制须能反馈给玩家，奖励不可静默丢失。扩容前核对存档与菜单影响。
-- **Codex 复核**　对照正式存档与界面，确认容量测试没有改变容器或存档结构。
-- **白名单**　`include/tt/characters/combat_data.hpp`、`include/tt/inventory/*.hpp`、`src/characters/party_save.cpp`、`src/inventory/*.cpp`、`src/world/field_interaction.cpp`、`src/world/save.cpp`、`src/ui/*model.cpp`、`include/tt/battle/battle_menu.hpp`、`tools/economy_compiler.py`、`tests/*inventory*tests.cpp`、`tests/party_save_tests.cpp`、`tests/economy*tests.cpp`。
-
 ### - [ ] `CAP-11` 统一地图、视觉编号与场景大小校验　·　Codex
 
 - **处理**　排查地图和视觉 ID 65,535、单边 255、编辑及进度 8,192 格、运行时 16,384 格等不同边界。让编译、进度、触发与场景加载采用一致的范围和内存预算。
@@ -381,17 +294,141 @@
 - **验收**　覆盖 0、1、65,535、65,536、65,537 和高位不同的输入，记录初值和完整抽样序列。相同输入可复跑，独立列出预期变化，不能用单次随机结果相同推断种子相同。
 - **白名单**　`src/world/session.cpp`、`include/tt/rules/random.hpp`、`src/rules/random.cpp`、`tests/battle*tests.cpp`。
 
+---
+
+## 八、工程检查
+
+### - [ ] `OPT-03` 拆解 3 个超过 850 行的核心热点（`battle/runtime.cpp`、`story_catalog.cpp`、`battle_view.cpp`）　·　Codex
+- **目标**：将全仓剩余 3 个 `> 850` 行热点文件按单一职责拆分为**单文件 `≤ 550` 行**的实现文件，保持原行为。
+- **前置核对**：
+  - 用 `codegraph_explore` 列出 `src/battle/runtime.cpp`（1,372 行）、`src/content/story_catalog.cpp`（1,044 行）、`src/render/battle_view.cpp`（881 行）全部函数与内部依赖。行数按 `032777ab` 统计，执行时重新计数。
+- **具体执行步骤**：
+  1. 先核对已独立的 `runtime_escape.cpp` 和 `runtime_outcome.cpp`，再将 `src/battle/runtime.cpp` 拆分为 3 个职责清晰的 `.cpp`（生命周期/ATB 推进、行动执行与派生特性队列、战果结算与战利品分配），注册到 `CMakeLists.txt` 的 `tunshi_game`。
+  2. 拆分 `src/content/story_catalog.cpp` 为 2–3 个 `.cpp`（条件/对话解码、事件节点解码、NPC 与战役总装），注册到 `CMakeLists.txt` 的 `tunshi_base`。
+  3. 拆分 `src/render/battle_view.cpp` 为 2 个 `.cpp`（状态/边界/光标控制、帧渲染与受击/表现调度），注册到 `CMakeLists.txt` 的 `tunshi_render`。
+- **禁止事项**：纯结构拆分与局部零拷贝优化，严禁改变任何战斗时序、RNG 消耗顺序、剧情解码语义或渲染像素。
+- **改动白名单**：`CMakeLists.txt`、`src/battle/*`、`src/content/story_catalog*.cpp`、`src/content/story_catalog_internal.hpp`、`src/render/battle_view*.cpp`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - 行数硬核验：`src/battle/*.cpp`、`src/content/story_catalog*.cpp`、`src/render/battle_view*.cpp` 每个文件均 `≤ 550` 行
+  - `python tools/check_rule_dependencies.py`
+  - `python tools/check_md_remnants.py`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
+  - `python tools/check_format.py --base HEAD`
+
+### - [ ] `OPT-04` 跑通 `ASan/UBSan` 内存体检与 `clang-tidy` 高危告警清零　·　Codex
+- **目标**：在发版前对全仓 C++17 代码完成一次完整的内存安全与未定义行为体检，清理静态分析高危告警，并将关键检查固化进 CI。
+- **前置核对**：
+  - 检查本机与 CI 环境是否具备 LLVM-MinGW `clang++` / `clang-tidy`；通读 `CMakePresets.json` 的 `windows-clang-asan` 与 `.clang-tidy` 配置。
+- **具体执行步骤**：
+  1. 在 `windows-clang-asan` 预设（或可用的 Clang/GCC Sanitizer 组合）下构建并运行核心领域测试集与 `content_runtime_contract_tests`（如本机无 `clang++`，明确记录环境限制并在 `.github/workflows/project-check.yml` 中增加 Sanitizer 检查 job）。
+  2. 修复 ASan/UBSan 检出的全部越界、悬垂引用、未初始化读取或有符号溢出问题，每项修复补独立回归用例。
+  3. 用 `clang-tidy` 扫描 `include/tt/` 与 `src/`，优先清零 `bugprone-*`、`clang-analyzer-*` 与未初始化变量类高危告警。
+  4. 将验证通过的静态检查接入 `.github/workflows/project-check.yml`，并同步候选包与全量验证。
+- **禁止事项**：
+  - 严禁用 `NOLINT` 掩盖真实内存或逻辑缺陷；若遇第三方头告警仅允许按路径排除 `third_party/`。
+- **改动白名单**：`CMakePresets.json`、`.clang-tidy`、`.github/workflows/project-check.yml`、`include/tt/*`、`src/*`、`tests/*`、`build/release-check/candidate/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收命令**：
+  - Sanitizer 构建下运行核心测试与 `content_runtime_contract_tests` 零报错
+  - `python tools/check_rule_dependencies.py`
+  - `python tools/check_md_remnants.py`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
+  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
+  - `tunshi_windows_checks.exe launch` 隔离启动通过
+  - `python tools/check_format.py --base HEAD`
+
+---
+
+## 九、后置任务（Flash 与 Flash＋复核）
+
+按下列顺序执行。DES 组仅在测试与隔离数据中复现和记录行为。提出玩法改动建议时，列出受影响的正式内容，不直接改平衡、存档或正式资源。
+
+### - [ ] `ROM-01` 修复双方逃跑判断的等级回绕　·　Flash＋复核
+
+- **处理**　敌方 AI 在求平均等级后取低 8 位，玩家逃跑先截断敌人等级和。用不会溢出的算法求均值，明确阵亡、离场者是否参与分子和分母。
+- **验收**　对照 288 组可逃编队，复查 46、60、62、63、64、65、75 七类中的 32 组回绕。战斗 65 选项 6 的等级和 266 除以 4 取整应为 66。覆盖 255/256/257、511/512、空队及固定抽样次数。
+- **Codex 复核**　核对参与均值的人数、整数取整和随机数消耗。
+- **白名单**　`src/rules/combat_ai.cpp`、`src/battle/runtime_escape.cpp`、`include/tt/rules/combat*.hpp`、`src/rules/combat_rules.cpp`、`tests/battle_session_domain_tests.cpp`、`tests/battle_interaction_tests.cpp`。
+
+### - [ ] `ROM-03` 购买容量覆盖全部物品叠和空格　·　Flash＋复核
+
+- **处理**　修正 buyCapacity 看见第一叠就返回的行为。统一商店可选数量、实际交易和背包可容纳量，区分单次购买限制与余额限制。
+- **验收**　物品 1 分为 99+1 和 1+99，交换及排序前后购买能力一致。有空格、只有半叠、全满、余额不足及高额余额分别核对库存和扣款。
+- **Codex 复核**　核对购买上限、金额计算及失败交易不改库存。
+- **白名单**　`src/inventory/inventory.cpp`、`include/tt/inventory/inventory.hpp`、`src/world/field_interaction.cpp`、`src/world/session.cpp`、`src/ui/shop.cpp`、`tests/inventory_transaction_tests.cpp`。
+
+### - [ ] `ROM-10` 在发布前阻止非法多目标吸取　·　Flash＋复核
+
+- **处理**　对齐技能目标校验、目标选择与吸取结算。当前单体语义下拒绝给夺魂计、夺气计声明群体，指明技能及字段。
+- **验收**　14 号技能 all_targets 为真在编译和加载时均被拒。单体 HP、MP 吸取均可结算。扩展群体技能另见 `DES-02`。
+- **Codex 复核**　核对编译器和运行时拒绝相同目标组合，单体效果仍可结算。
+- **白名单**　`tools/combat_compiler.py`、`src/content/combat_catalog.cpp`、`src/rules/combat_targets.cpp`、`src/rules/combat_effects.cpp`、`tests/content_contract_tool_tests.py`、`tests/content_runtime_contract_tests.cpp`、`tests/battle_session_domain_tests.cpp`。
+
+### - [ ] `ROM-12` 区分禁用战斗类型和缺失编队　·　Flash＋复核
+
+- **处理**　类型 29 声明 8 个选项却没有编队。让工具、加载器和选择器识别禁用条目，校验所有可抽取选项的覆盖与唯一性。
+- **验收**　正式可用类型逐选项进入准备流程。引用禁用项、缺项或重项应在发布前失败，不能直接删行造成后续编号偏移或留下 map::at 异常。
+- **Codex 复核**　检查禁用类型的引用，防止调整行序或破坏正式编队抽样。
+- **白名单**　`editable_assets/encounters/encounters.json`、`tools/combat_compiler.py`、`tools/event_resources.py`、`include/tt/rules/combat_catalog.hpp`、`src/content/combat_catalog.cpp`、`src/rules/combat_setup.cpp`、`tests/encounter_bounds_tool_tests.py`、`tests/content_runtime_contract_tests.cpp`、`tests/battle_session_domain_tests.cpp`。
+
+### - [ ] `ROM-07` 野外治疗按能力识别计策　·　Flash
+
+- **处理**　移除 skill <= 5 这一编号门槛，以 field_heal 定义、对象和 MP 决定可用性。
+- **验收**　新增 ID 大于 5 的同类计策，完成菜单选中、扣费和治疗。低编号非治疗技能不可误用，原五项行为一致。
+- **白名单**　`src/world/field_interaction.cpp`、`src/inventory/inventory.cpp`、`include/tt/inventory/inventory.hpp`、`src/ui/menu.cpp`、`tests/inventory_transaction_tests.cpp`、`tests/event_domain_tests.cpp`。
+
+### - [ ] `ROM-04` 空席后仍能接受群疗和出现在转授目标中　·　Flash＋复核
+
+- **处理**　群疗和转授菜单共用有效成员枚举，跳过空席并保留实际座次。
+- **验收**　刘备与关羽之间留一空席，两人从 1 HP 开始，两人都获得诸复计治疗，关羽可选为转授目标。移动空席不漏人、不重复扣 MP。
+- **Codex 复核**　核对实际座次和可见列表索引，确保 MP 只扣一次。
+- **白名单**　`src/world/field_interaction.cpp`、`src/ui/menu.cpp`、`src/characters/party_roster.cpp`、`include/tt/characters/party_roster.hpp`、`tests/inventory_transaction_tests.cpp`、`tests/party_roster_tests.cpp`、`src/inventory/inventory.cpp`、`tests/event_domain_tests.cpp`。
+
+### - [ ] `ROM-05` 转授计策先全表查重再选空位　·　Flash
+
+- **处理**　复用授予和转授的查重规则，避免在首个空格立即写入。
+- **验收**　接收者只在索引 29 持有铜仙计，再次转授必须失败，双方记录不变。覆盖满栏、空栏、正常转授和宝箱授予。
+- **白名单**　`src/world/field_interaction.cpp`、`src/world/party.cpp`、`src/inventory/inventory.cpp`、`include/tt/inventory/inventory.hpp`、`tests/inventory_transaction_tests.cpp`、`tests/event_domain_tests.cpp`。
+
+### - [ ] `RES-05` 整理跨目录编辑源与引用关系　·　Flash＋复核
+
+- **处理**　给物品、宝箱、锻造、特性、技能表现、NPC、跳跃帧、野外图和对话框明确唯一编辑入口，清点 documents 与 remaining。先列所有者、消费者和缓存依赖，按职责整理清单。
+- **验收**　从一个技能或 NPC 追到定义、贴图、表现与产物。变更单个输入只重建依赖组。清理重复入口时逐文件对比发布结果，不能清掉有意复用的素材。
+- **交付**　Flash 在 `README.md` 补编辑入口、消费者及依赖表，核对 `items/`、`economy/`、`documents/json/inventory.json`、`skills/`、`graphics/` 与 `actors/`、`world_layouts.json`、`remaining/`。数据迁移、清单或编译器调整交由 Codex 复核后实施，不按文件名判定资源无用。
+- **白名单**　`README.md`、`editable_assets/documents/*`、`editable_assets/remaining/*`、`editable_assets/graphics/*`、`editable_assets/actors/*`、`editable_assets/world_layouts.json`、`tools/resource_build.py`、`tools/resource_codecs.py`、`tools/world_art.py`、`tools/npc_art.py`、`tests/resource_cache_tool_tests.py`、`tests/complete_resource_tool_tests.py`、`tools/combat_compiler.py`、`tools/economy_compiler.py`、`tools/resource_inputs.py`。
+
+### - [ ] `RES-06` 实测剧情文本、字模与开场资源的加载成本　·　Flash＋复核
+
+- **处理**　分别测 events.json 与 npc_dialogues.json 的 37,715 处 authored_glyph、字模及开场 GIF。对照专用解包与通用 JSON 读侧，比较连续文字加控制标记、压缩存储与现状。
+- **验收**　记录同机冷启动、解包、解析、峰值内存和包体净变化。逐页核对停顿、字形、换行与对话选项。按实测给出取舍，若变更编码，编译器、全部消费者和夹具一次切换。
+- **实测基线**　两份 JSON 共 6,329,908 字节，分别用 zlib 级别 9 压缩合计 242,703 字节，未含容器头。字模 470,333 字节，开场 GIF 11,662,803 字节。Flash 分开测读盘、解包、构造对象和首帧，记录机器、构建、次数与分布。Codex 根据结果决定是否变更编码，核对 `story_catalog.cpp` 专用解包和 `resource_bundle.cpp` 直接读 JSON 的差异。
+- **白名单**　`tools/mainline_text.py`、`tools/glyph_text.py`、`tools/resource_build.py`、`tools/resource_pack.py`、`tools/resource_codecs.py`、`tools/opening_assets.py`、`src/content/story_catalog.cpp`、`src/core/resource_bundle.cpp`、`include/tt/core/resource_bundle.hpp`、`src/story/dialogue.cpp`、`tests/mainline_text_tool_tests.py`、`tests/resource*tests.*`、`tests/content_runtime_contract_tests.cpp`、`tools/resource_pipeline.py`、`tests/event_domain_tests.cpp`。
+
+### - [ ] `CAP-01` 锁定单怪经验、单场合计和角色累计的独立范围　·　Flash
+
+- **处理**　原 65,535 经验限制已修，单怪输入仍是 32 位，结算与累计为 64 位。登记各环节范围、均分、超限失败和存读行为，防止后续重构缩窄。
+- **验收**　覆盖 65,535/65,536、32 位最大值及其后一值、四敌合计、存活者均分、256 级与 5,000 级存读。正式五周目 710 行中 304 行超过旧上限，不得截断。
+- **白名单**　`tools/balance_csv.py`、`tools/combat_compiler.py`、`src/content/combat_catalog.cpp`、`src/core/content.cpp`、`include/tt/rules/combat_catalog.hpp`、`src/battle/runtime*.cpp`、`src/characters/progression.cpp`、`src/characters/character_record.cpp`、`tests/ngplus_tool_tests.py`、`tests/battle_session_domain_tests.cpp`、`tests/party_save_tests.cpp`。
+
+### - [ ] `CAP-03` 区分固定恢复 999 与回满　·　Flash＋复核
+
+- **处理**　清理两个编译器和残留扫描中对数值 999 的特殊拒绝，仅通过独立标志表示回满。
+- **验收**　实测 998/999/1,000 及全满，目标缺口大于 1,000。野外、战斗、双恢复、校验和反例一致，旧哨兵不能重新启用。
+- **Codex 复核**　核对内容校验、回满标志和残留扫描，避免放宽其他规则。
+- **白名单**　`tools/economy_compiler.py`、`tools/combat_compiler.py`、`tools/check_md_remnants.py`、`tests/md_remnants_tool_tests.py`、`tests/economy_tool_tests.py`、`tests/inventory_transaction_tests.cpp`、`tests/battle_session_domain_tests.cpp`。
+
+### - [ ] `CAP-10` 区分物品、装备、计策与钥匙的玩法容量和存储容量　·　Flash＋复核
+
+- **处理**　列出六格装备、三十格计策、背包 254 格、每叠 99、钥匙 36 格与奖励钥匙 ID 1 至 9 的定义、读写者和越界策略。
+- **验收**　每类测试最后一格、再加一件、空洞、拆叠、满载奖励与读档。数量限制须能反馈给玩家，奖励不可静默丢失。扩容前核对存档与菜单影响。
+- **Codex 复核**　对照正式存档与界面，确认容量测试没有改变容器或存档结构。
+- **白名单**　`include/tt/characters/combat_data.hpp`、`include/tt/inventory/*.hpp`、`src/characters/party_save.cpp`、`src/inventory/*.cpp`、`src/world/field_interaction.cpp`、`src/world/save.cpp`、`src/ui/*model.cpp`、`include/tt/battle/battle_menu.hpp`、`tools/economy_compiler.py`、`tests/*inventory*tests.cpp`、`tests/party_save_tests.cpp`、`tests/economy*tests.cpp`。
+
 ### - [ ] `CAP-14` 清除擦伤计算中被忽略的防御差参数　·　Flash
 
 - **处理**　删除传给 glancingDamage 的防御差取余和窄化，清理无用形参与所有调用点。当前被调函数只随机产生 1 至 5，未证实伤害回绕。
 - **验收**　防御差 255/256/257 及大差值下逐种子对照擦伤结果和下一次抽样，保持分布及抽样次数。
 - **白名单**　`src/rules/combat_rules.cpp`、`include/tt/rules/random.hpp`、`src/rules/random.cpp`、`tests/battle*tests.cpp`。
-
----
-
-## 九、验证玩法与交互设计
-
-本组仅在测试与隔离数据中复现和记录行为。提出玩法改动建议时，列出受影响的正式内容，不直接改平衡、存档或正式资源。
 
 ### - [ ] `DES-01` 验证异常互斥和临时增减益扣次　·　Flash
 
@@ -446,49 +483,6 @@
 - **处理**　分别确认五周目、我方四人和敌方四席、行动与蓄力 33 格、三个存档槽在规则、显示、存档的含义。装备与背包容量另见 `CAP-10`。
 - **验收**　覆盖第五周目结束、满员与空席、进度末格前后、三槽独立读写和非法槽号。区分显示格数和结算阈值，记录扩容会影响的存档及交互。
 - **白名单**　`src/world/session.cpp`、`src/world/save_slots.cpp`、`include/tt/world/save_slots.hpp`、`include/tt/characters/party_roster.hpp`、`include/tt/rules/combat.hpp`、`src/rules/combat_clock.cpp`、`src/ui/battle_hud_model.cpp`、`tests/ngplus_tool_tests.py`、`tests/*party*tests.cpp`、`tests/save*tests.cpp`、`tests/battle*tests.cpp`。
-
----
-
-## 十、工程检查
-
-### - [ ] `OPT-03` 拆解 3 个超过 850 行的核心热点（`battle/runtime.cpp`、`story_catalog.cpp`、`battle_view.cpp`）　·　Codex
-- **目标**：将全仓剩余 3 个 `> 850` 行热点文件按单一职责拆分为**单文件 `≤ 550` 行**的实现文件，保持原行为。
-- **前置核对**：
-  - 用 `codegraph_explore` 列出 `src/battle/runtime.cpp`（1,372 行）、`src/content/story_catalog.cpp`（1,044 行）、`src/render/battle_view.cpp`（881 行）全部函数与内部依赖。行数按 `032777ab` 统计，执行时重新计数。
-- **具体执行步骤**：
-  1. 先核对已独立的 `runtime_escape.cpp` 和 `runtime_outcome.cpp`，再将 `src/battle/runtime.cpp` 拆分为 3 个职责清晰的 `.cpp`（生命周期/ATB 推进、行动执行与派生特性队列、战果结算与战利品分配），注册到 `CMakeLists.txt` 的 `tunshi_game`。
-  2. 拆分 `src/content/story_catalog.cpp` 为 2–3 个 `.cpp`（条件/对话解码、事件节点解码、NPC 与战役总装），注册到 `CMakeLists.txt` 的 `tunshi_base`。
-  3. 拆分 `src/render/battle_view.cpp` 为 2 个 `.cpp`（状态/边界/光标控制、帧渲染与受击/表现调度），注册到 `CMakeLists.txt` 的 `tunshi_render`。
-- **禁止事项**：纯结构拆分与局部零拷贝优化，严禁改变任何战斗时序、RNG 消耗顺序、剧情解码语义或渲染像素。
-- **改动白名单**：`CMakeLists.txt`、`src/battle/*`、`src/content/story_catalog*.cpp`、`src/content/story_catalog_internal.hpp`、`src/render/battle_view*.cpp`、`TASKS.md`、`PROJECT_STATUS.md`。
-- **验收命令**：
-  - 行数硬核验：`src/battle/*.cpp`、`src/content/story_catalog*.cpp`、`src/render/battle_view*.cpp` 每个文件均 `≤ 550` 行
-  - `python tools/check_rule_dependencies.py`
-  - `python tools/check_md_remnants.py`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
-  - `python tools/check_format.py --base HEAD`
-
-### - [ ] `OPT-04` 跑通 `ASan/UBSan` 内存体检与 `clang-tidy` 高危告警清零　·　Codex
-- **目标**：在发版前对全仓 C++17 代码完成一次完整的内存安全与未定义行为体检，清理静态分析高危告警，并将关键检查固化进 CI。
-- **前置核对**：
-  - 检查本机与 CI 环境是否具备 LLVM-MinGW `clang++` / `clang-tidy`；通读 `CMakePresets.json` 的 `windows-clang-asan` 与 `.clang-tidy` 配置。
-- **具体执行步骤**：
-  1. 在 `windows-clang-asan` 预设（或可用的 Clang/GCC Sanitizer 组合）下构建并运行核心领域测试集与 `content_runtime_contract_tests`（如本机无 `clang++`，明确记录环境限制并在 `.github/workflows/project-check.yml` 中增加 Sanitizer 检查 job）。
-  2. 修复 ASan/UBSan 检出的全部越界、悬垂引用、未初始化读取或有符号溢出问题，每项修复补独立回归用例。
-  3. 用 `clang-tidy` 扫描 `include/tt/` 与 `src/`，优先清零 `bugprone-*`、`clang-analyzer-*` 与未初始化变量类高危告警。
-  4. 将验证通过的静态检查接入 `.github/workflows/project-check.yml`，并同步候选包与全量验证。
-- **禁止事项**：
-  - 严禁用 `NOLINT` 掩盖真实内存或逻辑缺陷；若遇第三方头告警仅允许按路径排除 `third_party/`。
-- **改动白名单**：`CMakePresets.json`、`.clang-tidy`、`.github/workflows/project-check.yml`、`include/tt/*`、`src/*`、`tests/*`、`build/release-check/candidate/*`、`TASKS.md`、`PROJECT_STATUS.md`。
-- **验收命令**：
-  - Sanitizer 构建下运行核心测试与 `content_runtime_contract_tests` 零报错
-  - `python tools/check_rule_dependencies.py`
-  - `python tools/check_md_remnants.py`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
-  - `tunshi_windows_checks.exe launch` 隔离启动通过
-  - `python tools/check_format.py --base HEAD`
 
 ---
 
