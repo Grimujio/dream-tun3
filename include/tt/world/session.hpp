@@ -108,7 +108,7 @@ public:
     bool viewingWorldMap() const { return flow == Flow::WorldMap; }
     const std::string& eventNode() const { return storyRuntime.node; }
     Json observe() const;
-    std::vector<uint32_t> render();
+    std::vector<uint32_t> render(bool windowDetail = false);
     std::vector<PlaybackRequest> drainAudio();
     bool battleCommand(const BattleCommand& command) { return combat.command(command); }
     // Battle domain: publish a prepared battle setup and hand the field flow

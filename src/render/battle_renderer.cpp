@@ -3,18 +3,32 @@
 #include "tt/render/battle_view.hpp"
 #include "tt/render/pixel_ops.hpp"
 #include "tt/render/palette.hpp"
+#include "tt/render/viewport.hpp"
 #include <algorithm>
 #include <numeric>
 #include <set>
 #include <stdexcept>
 
 namespace tt {
-std::vector<uint32_t> BattleView::render(const CombatSetup& setup) const {
+namespace {
+void paintCell(std::vector<uint32_t>& pixels, unsigned scale, unsigned x, unsigned y, uint32_t color,
+               unsigned alpha = 255) {
+    const auto stride = gameFrame.width * scale;
+    const auto start = (y * stride + x + 32) * scale;
+    for(unsigned row = 0; row < scale; ++row)
+        for(unsigned col = 0; col < scale; ++col) {
+            auto& pixel = pixels[start + row * stride + col];
+            pixel = alpha >= 255 ? color : blendRgb(pixel, color, alpha);
+        }
+}
+}
+std::vector<uint32_t> BattleView::render(const CombatSetup& setup, bool windowDetail) const {
     const auto* layer=skillPlayback.get();
     const auto shake=layer?layer->targetShake.displacement():std::array<int,2>{};
     const bool windowOpen=windowPosition()!=0;
     std::vector<uint32_t> pixels(320*224,0);
-    priorityBuffer.assign(256*224,false);occupiedBuffer.assign(256*224,false);
+    priorityBuffer.assign(256 * 224, false);
+    unsigned scale = 1;
     auto& priority=priorityBuffer;auto& occupied=occupiedBuffer;
     const auto dynamicColors = SpriteColors::sheet(palette, 16);
     const uint32_t backdropRgb = palette[0];
@@ -157,6 +171,7 @@ std::vector<uint32_t> BattleView::render(const CombatSetup& setup) const {
         if(!unit.ally&&enemyVisuals.at(unit.enemyId).authored){
             const auto& sprite=characterBanks.at(frameLibraries[slot]).frame(std::to_string(frameIds[slot]));
             const int top=sprite.parts.at(0).y;
+            if(windowDetail && sprite.parts.front().displayHeight) scale = battleDetailScale;
             y = std::max(y, -top);
         }
         int depth = layer && layer->effectDepth[slot] ? layer->effectDepth[slot] : y + height;
@@ -235,6 +250,17 @@ std::vector<uint32_t> BattleView::render(const CombatSetup& setup) const {
         const auto& tf=targetFlashes[size_t(slotIndex)];
         return tintRgb(value,tf.color,tf.alpha);
     };
+    // Keep the background on its original grid. Sample the sprites directly at
+    // presentation resolution so a smaller on-screen drawing keeps its details.
+    const int fieldWidth = int(256 * scale), fieldHeight = int(144 * scale);
+    const unsigned stride = gameFrame.width * scale;
+    occupied.assign(size_t(fieldWidth) * fieldHeight, false);
+    if(scale > 1) {
+        std::vector<uint32_t> expanded(gameFrame.pixels() * scale * scale);
+        for(unsigned y = 0; y < 144; ++y)
+            for(unsigned x = 0; x < 256; ++x) paintCell(expanded, scale, x, y, pixels[y * 320 + x + 32]);
+        pixels.swap(expanded);
+    }
     for(const auto& sprite:sprites){
         const auto& images=(sprite.library=="__trait_status_icons__"&&traitStatusBank)?*traitStatusBank:characterBanks.at(sprite.library);
             const std::string fkey=sprite.frameKey.empty()?std::to_string(sprite.frame):sprite.frameKey;
@@ -260,18 +286,23 @@ std::vector<uint32_t> BattleView::render(const CombatSetup& setup) const {
                 }
             }
             for(const auto& part : images.frame(fkey).parts) {
-                const int left = sprite.x + part.x, top = sprite.y + part.y;
-                for(unsigned y = 0; y < part.height; ++y)
-                    for(unsigned x = 0; x < part.width; ++x) {
-                        const int dx = left + int(x), dy = top + int(y);
-                        if(dx < 0 || dx >= 256 || dy < 0 || dy >= 144) continue;
+                const unsigned height = (part.displayHeight ? part.displayHeight : part.height) * scale;
+                const unsigned width = std::max(1u, (part.width * height + part.height / 2u) / part.height);
+                const int left = (sprite.x + part.x) * int(scale) + int((part.width * scale - width + 1) / 2);
+                const int top = (sprite.y + part.y) * int(scale) + int(part.height * scale - height);
+                for(unsigned row = 0; row < height; ++row)
+                    for(unsigned col = 0; col < width; ++col) {
+                        const int dx = left + int(col), dy = top + int(row);
+                        if(dx < 0 || dx >= fieldWidth || dy < 0 || dy >= fieldHeight) continue;
+                        const unsigned x = (2 * col + 1) * part.width / (2 * width);
+                        const unsigned y = (2 * row + 1) * part.height / (2 * height);
                         const uint32_t rawRgba = images.rgba(part, x, y);
                         const unsigned alpha = rawRgba >> 24;
                         if(!alpha) continue;
-                        const unsigned at = unsigned(dy) * 256 + unsigned(dx);
+                        const unsigned at = unsigned(dy * fieldWidth + dx);
                         if(occupied[at]) continue;
                         if(!sprite.isAfterimage) occupied[at] = true;
-                        if(priority[at] && !part.priority) continue;
+                        if(priority[unsigned(dy) / scale * 256 + unsigned(dx) / scale] && !part.priority) continue;
                         uint32_t value = images.color(part, x, y, colors, images.isPureRgba() ? partyBrightness : 0);
                         if(weaponRecolor && weaponRect && value != 0) {
                             const auto& rect = *weaponRect;
@@ -314,38 +345,38 @@ std::vector<uint32_t> BattleView::render(const CombatSetup& setup) const {
                         } else if(!sprite.silhouette) {
                             value = applyTargetFlash(value, sprite.slotIndex);
                         }
-                        auto& target = pixels[unsigned(dy) * 320 + unsigned(dx) + 32];
+                        auto& target = pixels[unsigned(dy) * stride + unsigned(dx) + 32 * scale];
                         const unsigned effAlpha = sprite.isAfterimage ? (alpha * sprite.afterimageAlpha) / 255u : alpha;
                         target = blendRgb(target, value, effAlpha);
                     }
             }
     }
-    renderTransientVfx(pixels,priority);
+    renderTransientVfx(pixels, scale);
     if(!windowOpen) {
         // The original battle interrupt fills the closed half of the window flash
         // with a white field. It covers the background, actors and the scene layer.
         for(unsigned y = 0; y < 144; ++y)
-            for(unsigned x = 0; x < 256; ++x) pixels[y * 320 + x + 32] = 0xffffff;
+            for(unsigned x = 0; x < 256; ++x) paintCell(pixels, scale, x, y, 0xffffff);
     }
     if(enemyTraitFlash.ticks&&bannerKind!=1)
-        renderTextBanner(pixels,1,enemyTraitFlash.glyphs.data(),enemyTraitFlash.count);
+        renderTextBanner(pixels, 1, enemyTraitFlash.glyphs.data(), enemyTraitFlash.count, scale);
     if(battleShake.offsetY!=0){
-        const int dy=battleShake.offsetY;
-        shakeBuffer.assign(320*144,0);auto& shifted=shakeBuffer;
-        for(int y=0;y<144;++y){
+        const int dy = battleShake.offsetY * int(scale);
+        shakeBuffer.assign(stride * fieldHeight, 0);
+        auto& shifted = shakeBuffer;
+        for(int y = 0; y < fieldHeight; ++y) {
             const int srcY=y-dy;
-            if(srcY<0||srcY>=144)continue;
-            std::copy_n(pixels.begin()+srcY*320,320,shifted.begin()+y*320);
+            if(srcY < 0 || srcY >= fieldHeight) continue;
+            std::copy_n(pixels.begin() + srcY * stride, stride, shifted.begin() + y * stride);
         }
         std::copy(shifted.begin(),shifted.end(),pixels.begin());
     }
     return pixels;
 }
-void BattleView::renderTransientVfx(std::vector<uint32_t>& pixels,const std::vector<bool>&) const{
+void BattleView::renderTransientVfx(std::vector<uint32_t>& pixels, unsigned scale) const {
     auto plot=[&](int dx,int dy,uint32_t color,unsigned alpha=255){
         if(dx<0||dx>=256||dy<0||dy>=144)return;
-        auto& dst=pixels[unsigned(dy)*320+unsigned(dx)+32];
-        dst=alpha>=255?color:blendRgb(dst,color,alpha);
+        paintCell(pixels, scale, unsigned(dx), unsigned(dy), color, alpha);
     };
     auto drawLine=[&](int x0,int y0,int x1,int y1,uint32_t color,int thickness=1,unsigned alpha=255){
         const int steps=std::max(1,std::max(std::abs(x1-x0),std::abs(y1-y0)));
@@ -424,8 +455,8 @@ void BattleView::renderTransientVfx(std::vector<uint32_t>& pixels,const std::vec
         }
     }
 }
-void BattleView::renderTextBanner(std::vector<uint32_t>& pixels,unsigned bannerIndex,
-                                            const unsigned* glyphs,unsigned count) const{
+void BattleView::renderTextBanner(std::vector<uint32_t>& pixels, unsigned bannerIndex, const unsigned* glyphs,
+                                  unsigned count, unsigned scale) const {
     if(!count)return;
     const auto& banner=banners.at(bannerIndex);
     const unsigned bx=banner.x*8,by=banner.y*8;
@@ -445,7 +476,7 @@ void BattleView::renderTextBanner(std::vector<uint32_t>& pixels,unsigned bannerI
             if(dx>=256||dy>=144)continue;
             const unsigned sx = attr.flipX ? 7 - px : px, sy = attr.flipY ? 7 - py : py;
             const unsigned c = attr.tile == emptyTile ? 0 : sampleTile(attr.tile, sx, sy);
-            if(c) pixels[dy * 320 + dx + 32] = palette[attr.paletteBank * 16 + c];
+            if(c) paintCell(pixels, scale, dx, dy, palette[attr.paletteBank * 16 + c]);
         }
     }
     const uint32_t ink = palette[2], paper = palette[11];
@@ -456,7 +487,7 @@ void BattleView::renderTextBanner(std::vector<uint32_t>& pixels,unsigned bannerI
             const unsigned bits=rows[y];
             for(unsigned x=0;x<16;++x){
                 const unsigned dx=gx+x,dy=gy+y;
-                if(dx<256&&dy<144)pixels[dy*320+dx+32]=(bits&(1u<<(15-x)))?ink:paper;
+                if(dx < 256 && dy < 144) paintCell(pixels, scale, dx, dy, (bits & (1u << (15 - x))) ? ink : paper);
             }
         }
     }

@@ -684,10 +684,12 @@
    "y": 0
   },
   "139": {
-   "file": "gongsunzan.png"
+   "file": "gongsunzan_17.png",
+   "display_height": 104
   },
   "140": {
-   "file": "huaxiong.png"
+   "file": "huaxiong_19.png",
+   "display_height": 124
   },
   "141": {
    "file": "enemy_051.png",

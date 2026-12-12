@@ -288,10 +288,10 @@ public:
     const tt::WorldSession* session() const { return world.get(); }
     const NativeAudioDevice& audioDevice() const { return audio; }
     bool loading() const { return pendingLoad.valid(); }
-    std::vector<uint32_t> render() {
+    std::vector<uint32_t> render(bool windowDetail = false) {
         if(loading()) return std::vector<uint32_t>(tt::gameFrame.pixels(), 0);
         if(!world) return title.render();
-        auto pixels = world->render();
+        auto pixels = world->render(windowDetail);
         if(world->ending()) tt::drawEndingPrompt(content, pixels, world->playthrough(), world->canStartNextCycle());
         return pixels;
     }
@@ -332,12 +332,18 @@ public:
         }
     }
     bool paint(SdlClientSurface& surface) {
-        const auto image = render();
+        const auto image = render(true);
         const auto interaction = world && !loading() ? world->interaction().kind : tt::WorldInteractionKind::None;
         // The original menu and shop planes draw a centered 256-pixel image in the 320-pixel frame.
         const bool menuPlane =
             interaction == tt::WorldInteractionKind::Menu || interaction == tt::WorldInteractionKind::Shop;
-        if(!surface.present(image, frameViewport(menuPlane))) return false;
+        auto viewport = frameViewport(menuPlane);
+        if(image.size() == tt::gameFrame.pixels() * tt::battleDetailScale * tt::battleDetailScale) {
+            viewport.width *= tt::battleDetailScale;
+            viewport.height *= tt::battleDetailScale;
+            viewport.cropWidth = viewport.stride = viewport.width;
+        }
+        if(!surface.present(image, viewport)) return false;
         if(pendingLoad.valid()) loadBlackPresented = true;
         return true;
     }

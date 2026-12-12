@@ -166,6 +166,11 @@ def compile_enemy_art(source, art):
 
             parts = [sprites.image(sheet.width, sheet.height, sample,
                                    x=(enemy['width'] - sheet.width) // 2, y=enemy['height'] - sheet.height)]
+            if 'display_height' in entry:
+                height = entry['display_height']
+                if type(height) is not int or not 1 <= height <= sheet.height:
+                    raise ValueError(f'{location}: invalid display_height')
+                parts[0]['display_height'] = height
             enemy['authored'] = True
         else:
             parts = images.frame(sprites, folder, entry, location)

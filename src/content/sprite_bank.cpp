@@ -50,6 +50,11 @@ SpriteBank::SpriteBank(const CharacterResources& resources, const std::string& d
             if(!part.at("priority").is_boolean()) throw std::runtime_error("Invalid RGBA sprite geometry");
             parsed.parts.push_back({ part.at("x").get<int>(), part.at("y").get<int>(), uint16_t(width),
                                      uint16_t(height), uint32_t(offset), part.at("priority").get<bool>() });
+            if(part.contains("display_height")) {
+                const auto display = json_checks::bounded(part.at("display_height"), height);
+                if(!display) throw std::runtime_error("Invalid sprite display height");
+                parsed.parts.back().displayHeight = uint16_t(display);
+            }
         }
         if(frame.contains("size")) {
             const auto& size = frame.at("size");

@@ -17,5 +17,6 @@ struct FrameSize {
 
 // Original content coordinates, independent of the window and presentation backend.
 inline constexpr FrameSize gameFrame{ 320, 224 };
+inline constexpr unsigned battleDetailScale = 4;
 inline constexpr int menuPlaneWidth = 256;
 }

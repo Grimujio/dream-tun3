@@ -4,14 +4,18 @@
 #include <algorithm>
 #include <limits>
 namespace tt {
-std::vector<uint32_t> WorldSession::render(){
+std::vector<uint32_t> WorldSession::render(bool windowDetail) {
     if(viewingWorldMap())return worldMapPixels;
     if(flow == Flow::Defeat) return std::vector<uint32_t>(tt::gameFrame.pixels(), 0);
     if(flow==Flow::Credits||flow==Flow::Ending)return credits.render();
     if(flow==Flow::Narration)return narration.render(content);
     if(interactions.current().kind==WorldInteractionKind::Menu)return interfaceView.menu(menuPresentation());
     if(interactions.current().kind==WorldInteractionKind::Shop)return interfaceView.shop(shopPresentation());
-    if(battling()){auto frame=combat.runtime().render();return interfaceView.battle(buildBattleHud(combat.runtime(),battleInput.state()),frame);}
+    if(battling()) {
+        const auto& battle = combat.runtime();
+        auto frame = battle.view.render(battle.state, windowDetail);
+        return interfaceView.battle(buildBattleHud(battle, battleInput.state()), frame);
+    }
     WorldViewOptions options;options.cameraX=camera.x();options.cameraY=camera.y();options.frame=frame;
     options.characterPaletteShift = effects.paletteShift();
     options.palette = livePalette;

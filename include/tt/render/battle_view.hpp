@@ -53,7 +53,7 @@ public:
     void beginOpening();
     bool stepOpening();
     void step(const CombatSetup& setup, uint8_t raster = 0);
-    std::vector<uint32_t> render(const CombatSetup& setup) const;
+    std::vector<uint32_t> render(const CombatSetup& setup, bool windowDetail = false) const;
     BattleMotionProgress advanceMotion(BattleMotion motion, const CombatSetup& setup, unsigned actor) override;
     BattleFeedback feedback(BattleCue cue, const CombatSetup& setup, unsigned actor) const override;
     void cancelMotion(unsigned actor, bool returnToStart);
@@ -286,9 +286,9 @@ private:
     unsigned weaponBreathTicks = 0;
     void clearNonBlockingVfx() noexcept;
     void stepNonBlockingVfx(const CombatSetup& setup);
-    void renderTransientVfx(std::vector<uint32_t>& pixels, const std::vector<bool>& priority) const;
-    void renderTextBanner(std::vector<uint32_t>& pixels, unsigned bannerIndex, const unsigned* glyphs,
-                          unsigned count) const;
+    void renderTransientVfx(std::vector<uint32_t>& pixels, unsigned scale) const;
+    void renderTextBanner(std::vector<uint32_t>& pixels, unsigned bannerIndex, const unsigned* glyphs, unsigned count,
+                          unsigned scale) const;
     const BattleTraitArt* findTraitSpec(const CombatSetup& setup, unsigned slot, const char* key,
                                         uint16_t* traitIdOut = nullptr) const;
     const BattleClip& animation(const CombatSetup& setup, unsigned slot) const;

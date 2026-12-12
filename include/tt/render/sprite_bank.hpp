@@ -40,6 +40,7 @@ struct SpritePart {
     uint16_t width = 0, height = 0;
     uint32_t offset = 0;
     bool priority = false;
+    uint16_t displayHeight = 0;
 };
 // A frame is a publication list of parts; a full-screen image also declares its size.
 struct SpriteFrame {

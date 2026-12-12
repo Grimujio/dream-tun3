@@ -1,11 +1,31 @@
 #include "tt/render/interface_view.hpp"
+#include "tt/render/viewport.hpp"
 #include "interface_plane.hpp"
 #include "tt/render/pixel_ops.hpp"
 #include <algorithm>
 #include <stdexcept>
 
 namespace tt {
-std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std::vector<uint32_t>& out,bool withCursors)const{
+std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud, std::vector<uint32_t>& background,
+                                            bool withCursors) const {
+    // The HUD still uses logical pixels, including cursors over the battle area.
+    constexpr uint32_t transparent = 0x1000000;
+    std::vector<uint32_t> overlay;
+    if(background.size() == gameFrame.pixels() * battleDetailScale * battleDetailScale)
+        overlay.assign(gameFrame.pixels(), transparent);
+    auto& out = overlay.empty() ? background : overlay;
+    auto compose = [&]() {
+        if(!overlay.empty()) {
+            constexpr unsigned stride = gameFrame.width * battleDetailScale;
+            for(unsigned i = 0; i < overlay.size(); ++i) {
+                if(overlay[i] == transparent) continue;
+                const auto start = (i / gameFrame.width * stride + i % gameFrame.width) * battleDetailScale;
+                for(unsigned row = 0; row < battleDetailScale; ++row)
+                    std::fill_n(background.begin() + start + row * stride, battleDetailScale, overlay[i]);
+            }
+        }
+        return background;
+    };
     Plane v(content, *this->assets, false, *hud.atlas);
     v.textFrame = hud.frame;
     const auto& a = assets->battle;
@@ -271,7 +291,7 @@ std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std
             }
         }
     }
-    if(!withCursors)return out;
+    if(!withCursors) return compose();
     auto cursor = [&](unsigned tile, int x, int y, bool flip = false) {
         v.sprite(out, *hud.atlas, tile * tilePixelCount, x, y, 16, 16, 0, true, flip);
     };
@@ -314,6 +334,6 @@ std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud,std
         v.sprite(out, *hud.atlas, (0x7cc + (ui.readyMarker.alternate ? 2 : 0)) * tilePixelCount, hud.unitX[slot] + 8,
                  hud.unitY[slot] - 7, 16, 8, 0, true);
     }
-    return out;
+    return compose();
 }
 }

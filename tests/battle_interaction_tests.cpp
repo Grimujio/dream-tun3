@@ -1100,6 +1100,26 @@ int main(int argc, char** argv) {
             const tt::Json bossInput = { { "formation", { 1, 2, 3, 0 } },
                                          { "memory_command", 0 },
                                          { "half_time", false } };
+            for(const unsigned kind : { 76u, 77u, 78u }) {
+                world =
+                    prepare(content, bossInput, true, false, [](tt::PartyRoster&) {}, [](tt::BattlePrepared&) {}, kind);
+                const auto logical = world->render();
+                const auto window = world->render(true);
+                check(logical.size() == 320 * 224, "Logical battle resolution changed");
+                if(kind == 78) {
+                    check(window == logical, "Unscaled boss changed at window resolution");
+                    continue;
+                }
+                check(window.size() == 1280 * 896, "Scaled boss lost window detail");
+                bool subpixelEdge = false;
+                for(unsigned y = 0; y < 144 * 4; ++y)
+                    for(unsigned x = 32 * 4; x < 180 * 4; ++x)
+                        if(x % 4 && window[y * 1280 + x] != window[y * 1280 + x - 1]) subpixelEdge = true;
+                check(subpixelEdge, "Boss was downsampled before window presentation");
+                for(unsigned y = 144; y < 224; ++y)
+                    for(unsigned x = 0; x < 320; ++x)
+                        check(window[y * 4 * 1280 + x * 4] == logical[y * 320 + x], "Scaled battle HUD changed");
+            }
             for(const unsigned kind : { 77u, 79u }) {
                 world =
                     prepare(content, bossInput, true, false, [](tt::PartyRoster&) {}, [](tt::BattlePrepared&) {}, kind);
