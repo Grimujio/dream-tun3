@@ -1,0 +1,988 @@
+{
+  "schema": 2,
+  "recipes": [
+    {
+      "id": "V4-369",
+      "product": {
+        "item": 369,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 181,
+          "quantity": 1
+        },
+        {
+          "item": 205,
+          "quantity": 1
+        }
+      ],
+      "gold": 200
+    },
+    {
+      "id": "V4-370",
+      "product": {
+        "item": 370,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 390,
+          "quantity": 1
+        },
+        {
+          "item": 208,
+          "quantity": 1
+        }
+      ],
+      "gold": 600
+    },
+    {
+      "id": "V4-371",
+      "product": {
+        "item": 371,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 394,
+          "quantity": 1
+        },
+        {
+          "item": 300,
+          "quantity": 1
+        }
+      ],
+      "gold": 600
+    },
+    {
+      "id": "V4-372",
+      "product": {
+        "item": 372,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 393,
+          "quantity": 1
+        },
+        {
+          "item": 35,
+          "quantity": 1
+        }
+      ],
+      "gold": 600
+    },
+    {
+      "id": "V4-373",
+      "product": {
+        "item": 373,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 194,
+          "quantity": 1
+        },
+        {
+          "item": 27,
+          "quantity": 1
+        }
+      ],
+      "gold": 1400
+    },
+    {
+      "id": "V4-374",
+      "product": {
+        "item": 374,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 391,
+          "quantity": 1
+        },
+        {
+          "item": 220,
+          "quantity": 1
+        }
+      ],
+      "gold": 1400
+    },
+    {
+      "id": "V4-375",
+      "product": {
+        "item": 375,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 369,
+          "quantity": 1
+        },
+        {
+          "item": 194,
+          "quantity": 1
+        }
+      ],
+      "gold": 1400
+    },
+    {
+      "id": "V4-376",
+      "product": {
+        "item": 376,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 373,
+          "quantity": 1
+        },
+        {
+          "item": 254,
+          "quantity": 1
+        }
+      ],
+      "gold": 1400
+    },
+    {
+      "id": "V4-377",
+      "product": {
+        "item": 377,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 222,
+          "quantity": 1
+        },
+        {
+          "item": 3,
+          "quantity": 1
+        }
+      ],
+      "gold": 3600
+    },
+    {
+      "id": "V4-378",
+      "product": {
+        "item": 378,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 375,
+          "quantity": 1
+        },
+        {
+          "item": 201,
+          "quantity": 1
+        }
+      ],
+      "gold": 3600
+    },
+    {
+      "id": "V4-379",
+      "product": {
+        "item": 379,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 247,
+          "quantity": 1
+        },
+        {
+          "item": 18,
+          "quantity": 1
+        }
+      ],
+      "gold": 200
+    },
+    {
+      "id": "V4-380",
+      "product": {
+        "item": 380,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 250,
+          "quantity": 1
+        },
+        {
+          "item": 26,
+          "quantity": 1
+        }
+      ],
+      "gold": 600
+    },
+    {
+      "id": "V4-381",
+      "product": {
+        "item": 381,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 254,
+          "quantity": 1
+        },
+        {
+          "item": 351,
+          "quantity": 1
+        }
+      ],
+      "gold": 1400,
+      "equipped_material": 351
+    },
+    {
+      "id": "V4-382",
+      "product": {
+        "item": 382,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 257,
+          "quantity": 1
+        },
+        {
+          "item": 27,
+          "quantity": 1
+        }
+      ],
+      "gold": 600
+    },
+    {
+      "id": "V4-383",
+      "product": {
+        "item": 383,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 258,
+          "quantity": 1
+        },
+        {
+          "item": 352,
+          "quantity": 1
+        }
+      ],
+      "gold": 1400,
+      "equipped_material": 352
+    },
+    {
+      "id": "V4-384",
+      "product": {
+        "item": 384,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 262,
+          "quantity": 1
+        },
+        {
+          "item": 182,
+          "quantity": 1
+        }
+      ],
+      "gold": 1400
+    },
+    {
+      "id": "V4-385",
+      "product": {
+        "item": 385,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 372,
+          "quantity": 1
+        },
+        {
+          "item": 265,
+          "quantity": 1
+        }
+      ],
+      "gold": 3600
+    },
+    {
+      "id": "V4-386",
+      "product": {
+        "item": 386,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 375,
+          "quantity": 1
+        },
+        {
+          "item": 269,
+          "quantity": 1
+        }
+      ],
+      "gold": 3600
+    },
+    {
+      "id": "V4-387",
+      "product": {
+        "item": 387,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 385,
+          "quantity": 1
+        },
+        {
+          "item": 391,
+          "quantity": 1
+        }
+      ],
+      "gold": 3600
+    },
+    {
+      "id": "V4-388",
+      "product": {
+        "item": 388,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 266,
+          "quantity": 1
+        },
+        {
+          "item": 347,
+          "quantity": 1
+        }
+      ],
+      "gold": 3600,
+      "equipped_material": 347
+    },
+    {
+      "id": "V4-389",
+      "product": {
+        "item": 389,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 296,
+          "quantity": 1
+        },
+        {
+          "item": 179,
+          "quantity": 1
+        }
+      ],
+      "gold": 200
+    },
+    {
+      "id": "V4-390",
+      "product": {
+        "item": 390,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 301,
+          "quantity": 1
+        },
+        {
+          "item": 250,
+          "quantity": 1
+        }
+      ],
+      "gold": 600
+    },
+    {
+      "id": "V4-391",
+      "product": {
+        "item": 391,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 298,
+          "quantity": 1
+        },
+        {
+          "item": 21,
+          "quantity": 1
+        }
+      ],
+      "gold": 600
+    },
+    {
+      "id": "V4-392",
+      "product": {
+        "item": 392,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 302,
+          "quantity": 1
+        },
+        {
+          "item": 27,
+          "quantity": 1
+        }
+      ],
+      "gold": 600
+    },
+    {
+      "id": "V4-393",
+      "product": {
+        "item": 393,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 300,
+          "quantity": 1
+        },
+        {
+          "item": 214,
+          "quantity": 1
+        }
+      ],
+      "gold": 600
+    },
+    {
+      "id": "V4-394",
+      "product": {
+        "item": 394,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 304,
+          "quantity": 1
+        },
+        {
+          "item": 182,
+          "quantity": 1
+        }
+      ],
+      "gold": 600
+    },
+    {
+      "id": "V4-395",
+      "product": {
+        "item": 395,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 375,
+          "quantity": 1
+        },
+        {
+          "item": 312,
+          "quantity": 1
+        }
+      ],
+      "gold": 1400
+    },
+    {
+      "id": "V4-396",
+      "product": {
+        "item": 396,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 387,
+          "quantity": 1
+        },
+        {
+          "item": 317,
+          "quantity": 1
+        }
+      ],
+      "gold": 3600
+    },
+    {
+      "id": "V4-397",
+      "product": {
+        "item": 397,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 395,
+          "quantity": 1
+        },
+        {
+          "item": 314,
+          "quantity": 1
+        }
+      ],
+      "gold": 3600
+    },
+    {
+      "id": "V4-398",
+      "product": {
+        "item": 398,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 315,
+          "quantity": 1
+        },
+        {
+          "item": 205,
+          "quantity": 1
+        }
+      ],
+      "gold": 3600
+    },
+    {
+      "id": "V4-399",
+      "product": {
+        "item": 399,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 378,
+          "quantity": 1
+        },
+        {
+          "item": 225,
+          "quantity": 1
+        }
+      ],
+      "gold": 9000
+    },
+    {
+      "id": "V4-400",
+      "product": {
+        "item": 400,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 376,
+          "quantity": 1
+        },
+        {
+          "item": 349,
+          "quantity": 1
+        }
+      ],
+      "gold": 9000,
+      "equipped_material": 349
+    },
+    {
+      "id": "V4-401",
+      "product": {
+        "item": 401,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 373,
+          "quantity": 1
+        },
+        {
+          "item": 344,
+          "quantity": 1
+        }
+      ],
+      "gold": 9000,
+      "equipped_material": 344
+    },
+    {
+      "id": "V4-402",
+      "product": {
+        "item": 402,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 398,
+          "quantity": 1
+        },
+        {
+          "item": 225,
+          "quantity": 1
+        }
+      ],
+      "gold": 9000
+    },
+    {
+      "id": "V4-403",
+      "product": {
+        "item": 403,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 387,
+          "quantity": 1
+        },
+        {
+          "item": 349,
+          "quantity": 1
+        }
+      ],
+      "gold": 9000,
+      "equipped_material": 349
+    },
+    {
+      "id": "V4-404",
+      "product": {
+        "item": 404,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 386,
+          "quantity": 1
+        },
+        {
+          "item": 270,
+          "quantity": 1
+        }
+      ],
+      "gold": 9000
+    },
+    {
+      "id": "V4-405",
+      "product": {
+        "item": 405,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 382,
+          "quantity": 1
+        },
+        {
+          "item": 267,
+          "quantity": 1
+        }
+      ],
+      "gold": 9000
+    },
+    {
+      "id": "V4-406",
+      "product": {
+        "item": 406,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 381,
+          "quantity": 1
+        },
+        {
+          "item": 383,
+          "quantity": 1
+        }
+      ],
+      "gold": 9000
+    },
+    {
+      "id": "V4-407",
+      "product": {
+        "item": 407,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 396,
+          "quantity": 1
+        },
+        {
+          "item": 318,
+          "quantity": 1
+        }
+      ],
+      "gold": 9000
+    },
+    {
+      "id": "V4-408",
+      "product": {
+        "item": 408,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 395,
+          "quantity": 1
+        },
+        {
+          "item": 345,
+          "quantity": 1
+        }
+      ],
+      "gold": 9000,
+      "equipped_material": 345
+    },
+    {
+      "id": "V4-409",
+      "product": {
+        "item": 409,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 396,
+          "quantity": 1
+        },
+        {
+          "item": 338,
+          "quantity": 1
+        }
+      ],
+      "gold": 9000,
+      "equipped_material": 338
+    },
+    {
+      "id": "V4-410",
+      "product": {
+        "item": 410,
+        "quantity": 1
+      },
+      "materials": [
+        {
+          "item": 398,
+          "quantity": 1
+        },
+        {
+          "item": 312,
+          "quantity": 1
+        }
+      ],
+      "gold": 9000
+    }
+  ],
+  "forge_failure": {
+    "item": 12,
+    "quantity": 2
+  },
+  "labels": {
+    "buy": [
+      20080,
+      20837
+    ],
+    "sell": [
+      21334,
+      20986
+    ],
+    "forge": [
+      38203,
+      36896
+    ],
+    "recipes": [
+      38203,
+      36896,
+      37197,
+      26041
+    ],
+    "empty": [
+      26242,
+      26080,
+      37197,
+      26041
+    ],
+    "cost": [
+      37329,
+      24065
+    ],
+    "materials": [
+      25152,
+      38656,
+      26448,
+      26009
+    ],
+    "owned": [
+      25345,
+      26377
+    ],
+    "confirm": [
+      30830,
+      35748,
+      25171,
+      36896,
+      65311
+    ],
+    "success": [
+      25171,
+      36896,
+      25104,
+      21151
+    ],
+    "missing": [
+      26448,
+      26009,
+      19981,
+      36275
+    ],
+    "poor": [
+      37329,
+      24065,
+      19981,
+      36275
+    ],
+    "full": [
+      32972,
+      21253,
+      31354,
+      38388,
+      19981,
+      36275
+    ],
+    "invalid": [
+      26080,
+      27861,
+      23436,
+      25104,
+      20132,
+      26131
+    ],
+    "choose": [
+      19978,
+      19979,
+      36873,
+      25321,
+      32,
+      30830,
+      35748,
+      26597,
+      30475
+    ],
+    "craft_hint": [
+      30830,
+      35748,
+      25171,
+      36896,
+      32,
+      21462,
+      28040,
+      36820,
+      22238
+    ],
+    "page_hint": [
+      19978,
+      19979,
+      36873,
+      36335,
+      32447,
+      32,
+      21462,
+      28040,
+      36820,
+      22238
+    ],
+    "loot": [
+      25112,
+      26007,
+      25112,
+      21033,
+      21697
+    ],
+    "received": [
+      24050,
+      33719,
+      24471
+    ],
+    "pending": [
+      24453,
+      39046,
+      21462
+    ],
+    "receipt": [
+      30830,
+      35748,
+      32487,
+      32493
+    ],
+    "digits": [
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      32,
+      47,
+      120,
+      58,
+      62,
+      43,
+      45,
+      40,
+      41,
+      82
+    ],
+    "equipped_hint": [
+      21253,
+      21547,
+      24050,
+      35013,
+      22791,
+      39532,
+      21305
+    ],
+    "material_one": [
+      26448,
+      26009,
+      19968
+    ],
+    "material_two": [
+      26448,
+      26009,
+      20108
+    ],
+    "result": [
+      21512,
+      25104,
+      29289
+    ],
+    "extra": [
+      39069,
+      22806,
+      26448,
+      26009
+    ],
+    "execute": [
+      38203,
+      36896
+    ],
+    "cancel": [
+      21462,
+      28040
+    ],
+    "fallback": [
+      22238,
+      29983,
+      33647
+    ],
+    "attack": [
+      25915
+    ],
+    "defense": [
+      38450
+    ],
+    "intelligence": [
+      26234
+    ],
+    "speed": [
+      36895
+    ]
+  }
+}

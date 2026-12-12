@@ -1,0 +1,6956 @@
+{
+  "schema": 1,
+  "format": "rgba8",
+  "pixels": "assets/battle/effect_sprites.rgba",
+  "bindings": "assets/battle/effect_sprites.roles",
+  "frames": {
+    "hit_1/115": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 0,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "hit_1/116": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 1024,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "hit_1/117": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 2048,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "hit_1/118": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 3072,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "hit_2/119": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 48,
+          "offset": 4096,
+          "x": 8,
+          "y": 8,
+          "priority": false
+        }
+      ]
+    },
+    "hit_2/120": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 64,
+          "offset": 4864,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "hit_3/121": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 6400,
+          "x": 16,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "hit_3/122": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 48,
+          "offset": 7424,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "hit_3/123": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 9728,
+          "x": 0,
+          "y": 24,
+          "priority": false
+        }
+      ]
+    },
+    "hit_4/124": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 24,
+          "offset": 10304,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "hit_4/125": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 24,
+          "offset": 11264,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "hit_4/126": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 24,
+          "offset": 12224,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "hit_5/127": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 40,
+          "offset": 13184,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "hit_5/128": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 40,
+          "offset": 14784,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "hit_5/129": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 40,
+          "offset": 16384,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "hit_6/130": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 40,
+          "offset": 17984,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "hit_6/131": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 32,
+          "offset": 19584,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "hit_7/130": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 40,
+          "offset": 20864,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "hit_7/131": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 32,
+          "offset": 22464,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "hit_8/132": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 32,
+          "offset": 23744,
+          "x": 8,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "hit_8/133": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 24512,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "item_1/542": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 32,
+          "offset": 25536,
+          "x": -24,
+          "y": -20,
+          "priority": false
+        }
+      ]
+    },
+    "item_1/543": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 27072,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_1/544": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 28352,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_1/545": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 29632,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_1/546": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 30912,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_1/547": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 160,
+          "offset": 32192,
+          "x": -8,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_1/548": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 160,
+          "offset": 34752,
+          "x": -12,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_2/542": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 32,
+          "offset": 25536,
+          "x": -24,
+          "y": -20,
+          "priority": false
+        }
+      ]
+    },
+    "item_2/543": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 27072,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_2/544": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 28352,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_2/545": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 29632,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_2/546": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 30912,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_2/547": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 160,
+          "offset": 32192,
+          "x": -8,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_2/548": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 160,
+          "offset": 34752,
+          "x": -12,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_3/542": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 32,
+          "offset": 25536,
+          "x": -24,
+          "y": -20,
+          "priority": false
+        }
+      ]
+    },
+    "item_3/543": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 27072,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_3/544": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 28352,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_3/545": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 29632,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_3/546": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 30912,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_3/547": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 160,
+          "offset": 32192,
+          "x": -8,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_3/548": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 160,
+          "offset": 34752,
+          "x": -12,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_4/542": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 32,
+          "offset": 25536,
+          "x": -24,
+          "y": -20,
+          "priority": false
+        }
+      ]
+    },
+    "item_4/543": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 27072,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_4/544": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 28352,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_4/545": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 29632,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_4/546": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 30912,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_4/547": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 160,
+          "offset": 32192,
+          "x": -8,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_4/548": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 160,
+          "offset": 34752,
+          "x": -12,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_5/542": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 32,
+          "offset": 38592,
+          "x": -24,
+          "y": -20,
+          "priority": false
+        }
+      ]
+    },
+    "item_5/543": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 40128,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_5/544": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 41408,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_5/545": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 42688,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_5/546": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 43968,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_5/547": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 160,
+          "offset": 45248,
+          "x": -8,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_5/548": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 160,
+          "offset": 47808,
+          "x": -12,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_6/542": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 32,
+          "offset": 38592,
+          "x": -24,
+          "y": -20,
+          "priority": false
+        }
+      ]
+    },
+    "item_6/543": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 40128,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_6/544": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 41408,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_6/545": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 42688,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_6/546": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 43968,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_6/547": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 160,
+          "offset": 45248,
+          "x": -8,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_6/548": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 160,
+          "offset": 47808,
+          "x": -12,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_7/542": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 32,
+          "offset": 38592,
+          "x": -24,
+          "y": -20,
+          "priority": false
+        }
+      ]
+    },
+    "item_7/543": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 40128,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_7/544": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 41408,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_7/545": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 42688,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_7/546": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 43968,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_7/547": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 160,
+          "offset": 45248,
+          "x": -8,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_7/548": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 160,
+          "offset": 47808,
+          "x": -12,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_8/542": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 32,
+          "offset": 38592,
+          "x": -24,
+          "y": -20,
+          "priority": false
+        }
+      ]
+    },
+    "item_8/543": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 40128,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_8/544": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 41408,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_8/545": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 42688,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_8/546": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 43968,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_8/547": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 160,
+          "offset": 45248,
+          "x": -8,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_8/548": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 160,
+          "offset": 47808,
+          "x": -12,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_9/542": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 32,
+          "offset": 51648,
+          "x": -24,
+          "y": -20,
+          "priority": false
+        }
+      ]
+    },
+    "item_9/543": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 53184,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_9/544": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 54464,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_9/545": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 55744,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_9/546": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 57024,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_9/547": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 160,
+          "offset": 58304,
+          "x": -8,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_9/548": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 160,
+          "offset": 60864,
+          "x": -12,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_10/542": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 32,
+          "offset": 51648,
+          "x": -24,
+          "y": -20,
+          "priority": false
+        }
+      ]
+    },
+    "item_10/543": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 53184,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_10/544": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 54464,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_10/545": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 55744,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_10/546": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 57024,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_10/547": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 160,
+          "offset": 58304,
+          "x": -8,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_10/548": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 160,
+          "offset": 60864,
+          "x": -12,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_11/542": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 32,
+          "offset": 51648,
+          "x": -24,
+          "y": -20,
+          "priority": false
+        }
+      ]
+    },
+    "item_11/543": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 53184,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_11/544": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 54464,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_11/545": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 55744,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_11/546": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 57024,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_11/547": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 160,
+          "offset": 58304,
+          "x": -8,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "item_11/548": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 160,
+          "offset": 60864,
+          "x": -12,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "skill_1/203": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 64704,
+          "x": -4,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "skill_1/204": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 64768,
+          "x": -4,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "skill_1/205": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 64832,
+          "x": -4,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "skill_1/206": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 64896,
+          "x": -4,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "skill_2/203": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 64960,
+          "x": -4,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "skill_2/204": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 65024,
+          "x": -4,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "skill_2/205": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 65088,
+          "x": -4,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "skill_2/206": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 65152,
+          "x": -4,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "skill_3/203": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 65216,
+          "x": -4,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "skill_3/204": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 65280,
+          "x": -4,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "skill_3/205": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 65344,
+          "x": -4,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "skill_3/206": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 65408,
+          "x": -4,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "skill_4/207": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 16,
+          "offset": 65472,
+          "x": -24,
+          "y": -10,
+          "priority": false
+        }
+      ]
+    },
+    "skill_4/208": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 66240,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_4/209": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 66304,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_4/210": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 66560,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_4/211": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 66816,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_4/212": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 67072,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_5/207": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 16,
+          "offset": 65472,
+          "x": -24,
+          "y": -10,
+          "priority": false
+        }
+      ]
+    },
+    "skill_5/208": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 66240,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_5/209": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 66304,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_5/210": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 66560,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_5/211": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 66816,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_5/212": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 67072,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_6/208": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 67328,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_6/209": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 67392,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_6/210": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 67648,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_6/211": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 67904,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_6/212": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 68160,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_7/208": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 68416,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_7/209": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 68480,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_7/210": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 68736,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_7/211": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 68992,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_7/212": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 69248,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_8/208": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 69504,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_8/209": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 69568,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_8/210": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 69824,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_8/211": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 70080,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_8/212": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 70336,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_9/208": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 70592,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_9/209": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 70656,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_9/210": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 70912,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_9/211": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 71168,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_9/212": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 71424,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_10/208": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 71680,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_10/209": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 71744,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_10/210": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 72000,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_10/211": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 72256,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_10/212": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 72512,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_11/208": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 72768,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_11/209": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 72832,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_11/210": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 73088,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_11/211": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 73344,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_11/212": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 73600,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_12/220": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 73856,
+          "x": -24,
+          "y": -120,
+          "priority": false
+        }
+      ]
+    },
+    "skill_12/221": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 104,
+          "offset": 74112,
+          "x": -16,
+          "y": -120,
+          "priority": false
+        }
+      ]
+    },
+    "skill_12/222": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 72,
+          "offset": 78272,
+          "x": 0,
+          "y": -88,
+          "priority": false
+        }
+      ]
+    },
+    "skill_12/223": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 56,
+          "offset": 80000,
+          "x": -8,
+          "y": -72,
+          "priority": false
+        }
+      ]
+    },
+    "skill_12/224": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 48,
+          "offset": 81792,
+          "x": -16,
+          "y": -48,
+          "priority": false
+        }
+      ]
+    },
+    "skill_12/225": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 40,
+          "offset": 83712,
+          "x": -16,
+          "y": -40,
+          "priority": false
+        }
+      ]
+    },
+    "skill_12/226": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 40,
+          "offset": 85312,
+          "x": -24,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_12/227": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 40,
+          "offset": 87232,
+          "x": -24,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_13/220": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 89152,
+          "x": -24,
+          "y": -120,
+          "priority": false
+        }
+      ]
+    },
+    "skill_13/221": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 104,
+          "offset": 89408,
+          "x": -16,
+          "y": -120,
+          "priority": false
+        }
+      ]
+    },
+    "skill_13/222": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 72,
+          "offset": 93568,
+          "x": 0,
+          "y": -88,
+          "priority": false
+        }
+      ]
+    },
+    "skill_13/223": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 56,
+          "offset": 95296,
+          "x": -8,
+          "y": -72,
+          "priority": false
+        }
+      ]
+    },
+    "skill_13/224": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 48,
+          "offset": 97088,
+          "x": -16,
+          "y": -48,
+          "priority": false
+        }
+      ]
+    },
+    "skill_13/225": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 40,
+          "offset": 99008,
+          "x": -16,
+          "y": -40,
+          "priority": false
+        }
+      ]
+    },
+    "skill_13/226": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 40,
+          "offset": 100608,
+          "x": -24,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_13/227": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 40,
+          "offset": 102528,
+          "x": -24,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_14/364": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 104448,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_14/365": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 104704,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_14/366": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 104960,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_14/367": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 105216,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_14/368": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 105472,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_15/364": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 105728,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_15/365": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 105984,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_15/366": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 106240,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_15/367": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 106496,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_15/368": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 106752,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_16/292": {
+      "parts": [
+        {
+          "width": 64,
+          "height": 64,
+          "offset": 107008,
+          "x": -32,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_16/293": {
+      "parts": [
+        {
+          "width": 64,
+          "height": 56,
+          "offset": 111104,
+          "x": -32,
+          "y": -28,
+          "priority": false
+        }
+      ]
+    },
+    "skill_16/294": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 48,
+          "offset": 114688,
+          "x": -24,
+          "y": -24,
+          "priority": false
+        }
+      ]
+    },
+    "skill_16/297": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 116992,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_16/298": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 117248,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_16/301": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 117504,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_16/302": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 118080,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_16/303": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 118656,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_16/304": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 119232,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_17/292": {
+      "parts": [
+        {
+          "width": 64,
+          "height": 64,
+          "offset": 107008,
+          "x": -32,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_17/293": {
+      "parts": [
+        {
+          "width": 64,
+          "height": 56,
+          "offset": 111104,
+          "x": -32,
+          "y": -28,
+          "priority": false
+        }
+      ]
+    },
+    "skill_17/294": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 48,
+          "offset": 114688,
+          "x": -24,
+          "y": -24,
+          "priority": false
+        }
+      ]
+    },
+    "skill_17/297": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 116992,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_17/298": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 117248,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_17/301": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 117504,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_17/302": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 118080,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_17/303": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 118656,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_17/304": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 119232,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_18/292": {
+      "parts": [
+        {
+          "width": 64,
+          "height": 64,
+          "offset": 107008,
+          "x": -32,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_18/293": {
+      "parts": [
+        {
+          "width": 64,
+          "height": 56,
+          "offset": 111104,
+          "x": -32,
+          "y": -28,
+          "priority": false
+        }
+      ]
+    },
+    "skill_18/294": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 48,
+          "offset": 114688,
+          "x": -24,
+          "y": -24,
+          "priority": false
+        }
+      ]
+    },
+    "skill_18/295": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 119808,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_18/296": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 120064,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_18/301": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 117504,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_18/302": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 118080,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_18/303": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 118656,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_18/304": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 119232,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_19/292": {
+      "parts": [
+        {
+          "width": 64,
+          "height": 64,
+          "offset": 107008,
+          "x": -32,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_19/293": {
+      "parts": [
+        {
+          "width": 64,
+          "height": 56,
+          "offset": 111104,
+          "x": -32,
+          "y": -28,
+          "priority": false
+        }
+      ]
+    },
+    "skill_19/294": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 48,
+          "offset": 114688,
+          "x": -24,
+          "y": -24,
+          "priority": false
+        }
+      ]
+    },
+    "skill_19/295": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 119808,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_19/296": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 120064,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_19/301": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 117504,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_19/302": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 118080,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_19/303": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 118656,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_19/304": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 119232,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_20/288": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 40,
+          "offset": 120320,
+          "x": -16,
+          "y": -20,
+          "priority": false
+        }
+      ]
+    },
+    "skill_20/289": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 40,
+          "offset": 121600,
+          "x": -16,
+          "y": -20,
+          "priority": false
+        }
+      ]
+    },
+    "skill_20/290": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 64,
+          "offset": 122880,
+          "x": -16,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_20/291": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 72,
+          "offset": 124928,
+          "x": -8,
+          "y": -36,
+          "priority": false
+        }
+      ]
+    },
+    "skill_21/311": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 126080,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_21/312": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 126144,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_21/313": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 126400,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_21/315": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 126656,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_21/316": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 127232,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_21/317": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 127808,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_22/305": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 32,
+          "offset": 128384,
+          "x": -20,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_22/306": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 129664,
+          "x": -16,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_22/307": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 130688,
+          "x": -16,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_22/308": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 32,
+          "offset": 131712,
+          "x": -8,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_22/309": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 32,
+          "offset": 132224,
+          "x": -8,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_22/310": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 32,
+          "offset": 132736,
+          "x": -4,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_23/292": {
+      "parts": [
+        {
+          "width": 64,
+          "height": 64,
+          "offset": 107008,
+          "x": -32,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_23/293": {
+      "parts": [
+        {
+          "width": 64,
+          "height": 56,
+          "offset": 111104,
+          "x": -32,
+          "y": -28,
+          "priority": false
+        }
+      ]
+    },
+    "skill_23/294": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 48,
+          "offset": 114688,
+          "x": -24,
+          "y": -24,
+          "priority": false
+        }
+      ]
+    },
+    "skill_23/299": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 132992,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_23/300": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 133248,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_23/301": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 117504,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_23/302": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 118080,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_23/303": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 118656,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_23/304": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 119232,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_24/292": {
+      "parts": [
+        {
+          "width": 64,
+          "height": 64,
+          "offset": 107008,
+          "x": -32,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_24/293": {
+      "parts": [
+        {
+          "width": 64,
+          "height": 56,
+          "offset": 111104,
+          "x": -32,
+          "y": -28,
+          "priority": false
+        }
+      ]
+    },
+    "skill_24/294": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 48,
+          "offset": 114688,
+          "x": -24,
+          "y": -24,
+          "priority": false
+        }
+      ]
+    },
+    "skill_24/299": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 132992,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_24/300": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 133248,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_24/301": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 117504,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_24/302": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 118080,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_24/303": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 118656,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_24/304": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 119232,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_25/318": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 8,
+          "offset": 133504,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_25/319": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 8,
+          "offset": 133632,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_25/320": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 8,
+          "offset": 133760,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_25/321": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 8,
+          "offset": 133888,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_25/322": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 8,
+          "offset": 134016,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_26/323": {
+      "parts": [
+        {
+          "width": 64,
+          "height": 64,
+          "offset": 134144,
+          "x": -32,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_26/324": {
+      "parts": [
+        {
+          "width": 64,
+          "height": 64,
+          "offset": 138240,
+          "x": -32,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_26/325": {
+      "parts": [
+        {
+          "width": 64,
+          "height": 64,
+          "offset": 142336,
+          "x": -32,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_26/326": {
+      "parts": [
+        {
+          "width": 64,
+          "height": 64,
+          "offset": 146432,
+          "x": -32,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_26/327": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 150528,
+          "x": -16,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_26/328": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 32,
+          "offset": 151552,
+          "x": -12,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_26/329": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 32,
+          "offset": 152320,
+          "x": -8,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_26/330": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 32,
+          "offset": 152832,
+          "x": -4,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_26/331": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 32,
+          "offset": 153088,
+          "x": -4,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_26/332": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 32,
+          "offset": 153344,
+          "x": -4,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_26/333": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 32,
+          "offset": 153600,
+          "x": -8,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_26/334": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 32,
+          "offset": 154112,
+          "x": -12,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_26/335": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 154880,
+          "x": -16,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_27/336": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 40,
+          "offset": 155904,
+          "x": -20,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_27/337": {
+      "parts": [
+        {
+          "width": 64,
+          "height": 48,
+          "offset": 157504,
+          "x": -28,
+          "y": -24,
+          "priority": false
+        }
+      ]
+    },
+    "skill_27/338": {
+      "parts": [
+        {
+          "width": 72,
+          "height": 48,
+          "offset": 160576,
+          "x": -36,
+          "y": -24,
+          "priority": false
+        }
+      ]
+    },
+    "skill_27/339": {
+      "parts": [
+        {
+          "width": 72,
+          "height": 48,
+          "offset": 164032,
+          "x": -36,
+          "y": -24,
+          "priority": false
+        }
+      ]
+    },
+    "skill_27/340": {
+      "parts": [
+        {
+          "width": 72,
+          "height": 48,
+          "offset": 167488,
+          "x": -36,
+          "y": -24,
+          "priority": false
+        }
+      ]
+    },
+    "skill_27/341": {
+      "parts": [
+        {
+          "width": 72,
+          "height": 48,
+          "offset": 170944,
+          "x": -36,
+          "y": -24,
+          "priority": false
+        }
+      ]
+    },
+    "skill_27/342": {
+      "parts": [
+        {
+          "width": 72,
+          "height": 64,
+          "offset": 174400,
+          "x": -36,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_27/343": {
+      "parts": [
+        {
+          "width": 64,
+          "height": 56,
+          "offset": 179008,
+          "x": -28,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_28/336": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 40,
+          "offset": 155904,
+          "x": -20,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_28/337": {
+      "parts": [
+        {
+          "width": 64,
+          "height": 48,
+          "offset": 157504,
+          "x": -28,
+          "y": -24,
+          "priority": false
+        }
+      ]
+    },
+    "skill_28/338": {
+      "parts": [
+        {
+          "width": 72,
+          "height": 48,
+          "offset": 160576,
+          "x": -36,
+          "y": -24,
+          "priority": false
+        }
+      ]
+    },
+    "skill_28/339": {
+      "parts": [
+        {
+          "width": 72,
+          "height": 48,
+          "offset": 164032,
+          "x": -36,
+          "y": -24,
+          "priority": false
+        }
+      ]
+    },
+    "skill_28/340": {
+      "parts": [
+        {
+          "width": 72,
+          "height": 48,
+          "offset": 167488,
+          "x": -36,
+          "y": -24,
+          "priority": false
+        }
+      ]
+    },
+    "skill_28/341": {
+      "parts": [
+        {
+          "width": 72,
+          "height": 48,
+          "offset": 170944,
+          "x": -36,
+          "y": -24,
+          "priority": false
+        }
+      ]
+    },
+    "skill_28/342": {
+      "parts": [
+        {
+          "width": 72,
+          "height": 64,
+          "offset": 174400,
+          "x": -36,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_28/343": {
+      "parts": [
+        {
+          "width": 64,
+          "height": 56,
+          "offset": 179008,
+          "x": -28,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_29/208": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 182592,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_29/209": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 182656,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_29/210": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 182912,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_29/211": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 183168,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_29/212": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 183424,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_30/235": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 32,
+          "offset": 183680,
+          "x": -12,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_30/236": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 48,
+          "offset": 184448,
+          "x": -16,
+          "y": -48,
+          "priority": false
+        }
+      ]
+    },
+    "skill_30/237": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 64,
+          "offset": 185984,
+          "x": -16,
+          "y": -64,
+          "priority": false
+        }
+      ]
+    },
+    "skill_30/238": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 64,
+          "offset": 188032,
+          "x": -16,
+          "y": -64,
+          "priority": false
+        }
+      ]
+    },
+    "skill_30/239": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 64,
+          "offset": 190080,
+          "x": -16,
+          "y": -64,
+          "priority": false
+        }
+      ]
+    },
+    "skill_30/240": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 72,
+          "offset": 192128,
+          "x": -12,
+          "y": -80,
+          "priority": false
+        }
+      ]
+    },
+    "skill_30/241": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 24,
+          "offset": 193856,
+          "x": -8,
+          "y": -80,
+          "priority": false
+        }
+      ]
+    },
+    "skill_32/214": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 48,
+          "offset": 194240,
+          "x": -4,
+          "y": -48,
+          "priority": false
+        }
+      ]
+    },
+    "skill_32/215": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 48,
+          "offset": 194624,
+          "x": -16,
+          "y": -48,
+          "priority": false
+        }
+      ]
+    },
+    "skill_32/216": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 40,
+          "offset": 196160,
+          "x": -20,
+          "y": -40,
+          "priority": false
+        }
+      ]
+    },
+    "skill_32/217": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 40,
+          "offset": 197760,
+          "x": -16,
+          "y": -40,
+          "priority": false
+        }
+      ]
+    },
+    "skill_32/218": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 64,
+          "offset": 199040,
+          "x": -16,
+          "y": -64,
+          "priority": false
+        }
+      ]
+    },
+    "skill_32/219": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 56,
+          "offset": 201088,
+          "x": -8,
+          "y": -64,
+          "priority": false
+        }
+      ]
+    },
+    "skill_33/235": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 32,
+          "offset": 183680,
+          "x": -12,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_33/236": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 48,
+          "offset": 184448,
+          "x": -16,
+          "y": -48,
+          "priority": false
+        }
+      ]
+    },
+    "skill_33/237": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 64,
+          "offset": 185984,
+          "x": -16,
+          "y": -64,
+          "priority": false
+        }
+      ]
+    },
+    "skill_33/238": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 64,
+          "offset": 188032,
+          "x": -16,
+          "y": -64,
+          "priority": false
+        }
+      ]
+    },
+    "skill_33/239": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 64,
+          "offset": 190080,
+          "x": -16,
+          "y": -64,
+          "priority": false
+        }
+      ]
+    },
+    "skill_33/240": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 72,
+          "offset": 192128,
+          "x": -12,
+          "y": -80,
+          "priority": false
+        }
+      ]
+    },
+    "skill_33/241": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 24,
+          "offset": 193856,
+          "x": -8,
+          "y": -80,
+          "priority": false
+        }
+      ]
+    },
+    "skill_35/214": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 48,
+          "offset": 201984,
+          "x": -4,
+          "y": -48,
+          "priority": false
+        }
+      ]
+    },
+    "skill_35/215": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 48,
+          "offset": 202368,
+          "x": -16,
+          "y": -48,
+          "priority": false
+        }
+      ]
+    },
+    "skill_35/216": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 40,
+          "offset": 203904,
+          "x": -20,
+          "y": -40,
+          "priority": false
+        }
+      ]
+    },
+    "skill_35/217": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 40,
+          "offset": 205504,
+          "x": -16,
+          "y": -40,
+          "priority": false
+        }
+      ]
+    },
+    "skill_35/218": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 64,
+          "offset": 206784,
+          "x": -16,
+          "y": -64,
+          "priority": false
+        }
+      ]
+    },
+    "skill_35/219": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 56,
+          "offset": 208832,
+          "x": -8,
+          "y": -64,
+          "priority": false
+        }
+      ]
+    },
+    "skill_36/242": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 144,
+          "offset": 209728,
+          "x": -12,
+          "y": -144,
+          "priority": false
+        }
+      ]
+    },
+    "skill_36/243": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 144,
+          "offset": 213184,
+          "x": -12,
+          "y": -144,
+          "priority": false
+        }
+      ]
+    },
+    "skill_36/244": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 144,
+          "offset": 216640,
+          "x": -16,
+          "y": -144,
+          "priority": false
+        }
+      ]
+    },
+    "skill_38/245": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 144,
+          "offset": 221248,
+          "x": -24,
+          "y": -144,
+          "priority": false
+        }
+      ]
+    },
+    "skill_38/246": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 144,
+          "offset": 228160,
+          "x": -20,
+          "y": -144,
+          "priority": false
+        }
+      ]
+    },
+    "skill_39/242": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 144,
+          "offset": 209728,
+          "x": -12,
+          "y": -144,
+          "priority": false
+        }
+      ]
+    },
+    "skill_39/243": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 144,
+          "offset": 213184,
+          "x": -12,
+          "y": -144,
+          "priority": false
+        }
+      ]
+    },
+    "skill_39/244": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 144,
+          "offset": 216640,
+          "x": -16,
+          "y": -144,
+          "priority": false
+        }
+      ]
+    },
+    "skill_41/245": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 144,
+          "offset": 233920,
+          "x": -24,
+          "y": -144,
+          "priority": false
+        }
+      ]
+    },
+    "skill_41/246": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 144,
+          "offset": 240832,
+          "x": -20,
+          "y": -144,
+          "priority": false
+        }
+      ]
+    },
+    "skill_42/358": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 8,
+          "offset": 246592,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_42/359": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 16,
+          "offset": 246720,
+          "x": -16,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_42/360": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 24,
+          "offset": 247232,
+          "x": -16,
+          "y": -24,
+          "priority": false
+        }
+      ]
+    },
+    "skill_42/361": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 32,
+          "offset": 248192,
+          "x": -24,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_42/362": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 40,
+          "offset": 249728,
+          "x": -24,
+          "y": -40,
+          "priority": false
+        }
+      ]
+    },
+    "skill_42/363": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 48,
+          "offset": 251648,
+          "x": -24,
+          "y": -48,
+          "priority": false
+        }
+      ]
+    },
+    "skill_44/358": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 8,
+          "offset": 246592,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_44/359": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 16,
+          "offset": 246720,
+          "x": -16,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_44/360": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 24,
+          "offset": 247232,
+          "x": -16,
+          "y": -24,
+          "priority": false
+        }
+      ]
+    },
+    "skill_44/361": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 32,
+          "offset": 248192,
+          "x": -24,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_44/362": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 40,
+          "offset": 249728,
+          "x": -24,
+          "y": -40,
+          "priority": false
+        }
+      ]
+    },
+    "skill_44/363": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 48,
+          "offset": 251648,
+          "x": -24,
+          "y": -48,
+          "priority": false
+        }
+      ]
+    },
+    "skill_45/208": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 253952,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_45/209": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 254016,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_45/210": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 254272,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_45/211": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 254528,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_45/212": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 254784,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_47/279": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 24,
+          "offset": 255040,
+          "x": -24,
+          "y": -24,
+          "priority": false
+        }
+      ]
+    },
+    "skill_47/280": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 32,
+          "offset": 256192,
+          "x": -24,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_47/281": {
+      "parts": [
+        {
+          "width": 64,
+          "height": 48,
+          "offset": 257728,
+          "x": -32,
+          "y": -48,
+          "priority": false
+        }
+      ]
+    },
+    "skill_47/282": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 48,
+          "offset": 260800,
+          "x": -20,
+          "y": -48,
+          "priority": false
+        }
+      ]
+    },
+    "skill_47/283": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 48,
+          "offset": 262720,
+          "x": -20,
+          "y": -48,
+          "priority": false
+        }
+      ]
+    },
+    "skill_47/284": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 264640,
+          "x": -12,
+          "y": -24,
+          "priority": false
+        }
+      ]
+    },
+    "skill_47/285": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 265216,
+          "x": -12,
+          "y": -24,
+          "priority": false
+        }
+      ]
+    },
+    "skill_47/286": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 265792,
+          "x": -8,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_47/287": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 266048,
+          "x": -8,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_48/247": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 40,
+          "offset": 266304,
+          "x": -20,
+          "y": -40,
+          "priority": false
+        }
+      ]
+    },
+    "skill_48/248": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 40,
+          "offset": 267904,
+          "x": -20,
+          "y": -40,
+          "priority": false
+        }
+      ]
+    },
+    "skill_48/249": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 40,
+          "offset": 269504,
+          "x": -20,
+          "y": -40,
+          "priority": false
+        }
+      ]
+    },
+    "skill_48/250": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 40,
+          "offset": 271104,
+          "x": -20,
+          "y": -40,
+          "priority": false
+        }
+      ]
+    },
+    "skill_48/251": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 40,
+          "offset": 272704,
+          "x": -20,
+          "y": -40,
+          "priority": false
+        }
+      ]
+    },
+    "skill_50/208": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 274304,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_50/209": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 274368,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_50/210": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 274624,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_50/211": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 274880,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_50/212": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 275136,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_50/275": {
+      "parts": [
+        {
+          "width": 64,
+          "height": 64,
+          "offset": 275392,
+          "x": -32,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_51/247": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 40,
+          "offset": 266304,
+          "x": -20,
+          "y": -40,
+          "priority": false
+        }
+      ]
+    },
+    "skill_51/248": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 40,
+          "offset": 267904,
+          "x": -20,
+          "y": -40,
+          "priority": false
+        }
+      ]
+    },
+    "skill_51/249": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 40,
+          "offset": 269504,
+          "x": -20,
+          "y": -40,
+          "priority": false
+        }
+      ]
+    },
+    "skill_51/250": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 40,
+          "offset": 271104,
+          "x": -20,
+          "y": -40,
+          "priority": false
+        }
+      ]
+    },
+    "skill_51/251": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 40,
+          "offset": 272704,
+          "x": -20,
+          "y": -40,
+          "priority": false
+        }
+      ]
+    },
+    "skill_53/252": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 279488,
+          "x": -8,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_53/253": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 24,
+          "offset": 279744,
+          "x": -8,
+          "y": -24,
+          "priority": false
+        }
+      ]
+    },
+    "skill_53/254": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 32,
+          "offset": 280128,
+          "x": -16,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_53/255": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 48,
+          "offset": 280896,
+          "x": -16,
+          "y": -48,
+          "priority": false
+        }
+      ]
+    },
+    "skill_53/257": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 282432,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_53/258": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 282496,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_53/259": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 282560,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_54/208": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 282624,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_54/209": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 282688,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_54/210": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 282944,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_54/211": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 283200,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_54/212": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 283456,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_54/267": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 283712,
+          "x": -16,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_54/268": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 284736,
+          "x": -16,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_54/269": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 285760,
+          "x": -16,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_54/270": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 286784,
+          "x": -16,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_54/271": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 48,
+          "offset": 287808,
+          "x": -32,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_54/272": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 290112,
+          "x": -16,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_54/273": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 48,
+          "offset": 290880,
+          "x": -16,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_54/274": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 293184,
+          "x": -16,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_56/208": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 282624,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_56/209": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 282688,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_56/210": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 282944,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_56/211": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 283200,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_56/212": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 283456,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_56/267": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 283712,
+          "x": -16,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_56/268": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 284736,
+          "x": -16,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_56/269": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 285760,
+          "x": -16,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_56/270": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 286784,
+          "x": -16,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_56/271": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 48,
+          "offset": 287808,
+          "x": -32,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_56/272": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 290112,
+          "x": -16,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_56/273": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 48,
+          "offset": 290880,
+          "x": -16,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_56/274": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 293184,
+          "x": -16,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_57/260": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 293952,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_57/261": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 294208,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_57/262": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 294464,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_57/263": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 294720,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_57/264": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 294976,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_57/265": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 8,
+          "offset": 295232,
+          "x": -16,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_59/208": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 282624,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_59/209": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 282688,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_59/210": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 282944,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_59/211": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 283200,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_59/212": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 283456,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_59/266": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 160,
+          "offset": 295488,
+          "x": -16,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "skill_65/480": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 16,
+          "offset": 300608,
+          "x": -4,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_65/481": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 40,
+          "offset": 300736,
+          "x": -16,
+          "y": -40,
+          "priority": false
+        }
+      ]
+    },
+    "skill_65/482": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 48,
+          "offset": 302016,
+          "x": -16,
+          "y": -48,
+          "priority": false
+        }
+      ]
+    },
+    "skill_65/483": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 56,
+          "offset": 303552,
+          "x": -20,
+          "y": -56,
+          "priority": false
+        }
+      ]
+    },
+    "skill_65/484": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 48,
+          "offset": 305792,
+          "x": -20,
+          "y": -56,
+          "priority": false
+        }
+      ]
+    },
+    "skill_65/485": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 307712,
+          "x": -16,
+          "y": -56,
+          "priority": false
+        }
+      ]
+    },
+    "skill_65/486": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 160,
+          "offset": 308480,
+          "x": -8,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "skill_66/487": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 16,
+          "offset": 311040,
+          "x": -12,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_66/488": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 32,
+          "offset": 311424,
+          "x": -12,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_66/489": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 48,
+          "offset": 312192,
+          "x": -12,
+          "y": -48,
+          "priority": false
+        }
+      ]
+    },
+    "skill_66/490": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 56,
+          "offset": 313344,
+          "x": -12,
+          "y": -56,
+          "priority": false
+        }
+      ]
+    },
+    "skill_66/491": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 56,
+          "offset": 314688,
+          "x": -12,
+          "y": -56,
+          "priority": false
+        }
+      ]
+    },
+    "skill_66/492": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 8,
+          "offset": 316032,
+          "x": -12,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_67/493": {
+      "parts": [
+        {
+          "width": 64,
+          "height": 144,
+          "offset": 316224,
+          "x": -32,
+          "y": -144,
+          "priority": false
+        }
+      ]
+    },
+    "skill_67/494": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 144,
+          "offset": 325440,
+          "x": -24,
+          "y": -144,
+          "priority": false
+        }
+      ]
+    },
+    "skill_67/495": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 144,
+          "offset": 332352,
+          "x": -16,
+          "y": -144,
+          "priority": false
+        }
+      ]
+    },
+    "skill_67/496": {
+      "parts": [
+        {
+          "width": 64,
+          "height": 48,
+          "offset": 336960,
+          "x": -32,
+          "y": -40,
+          "priority": false
+        }
+      ]
+    },
+    "skill_67/497": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 32,
+          "offset": 340032,
+          "x": -24,
+          "y": -24,
+          "priority": false
+        }
+      ]
+    },
+    "skill_67/498": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 24,
+          "offset": 341568,
+          "x": -24,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_67/499": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 24,
+          "offset": 342720,
+          "x": -24,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_68/208": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 343872,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_68/209": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 343936,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_68/210": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 344192,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_68/211": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 344448,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_68/212": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 344704,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_68/500": {
+      "parts": [
+        {
+          "width": 104,
+          "height": 104,
+          "offset": 344960,
+          "x": -52,
+          "y": -52,
+          "priority": false
+        }
+      ]
+    },
+    "skill_68/501": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 32,
+          "offset": 355776,
+          "x": -12,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_68/502": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 32,
+          "offset": 356544,
+          "x": -12,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_68/503": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 64,
+          "offset": 357312,
+          "x": -12,
+          "y": -64,
+          "priority": false
+        }
+      ]
+    },
+    "skill_68/504": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 64,
+          "offset": 358848,
+          "x": -12,
+          "y": -64,
+          "priority": false
+        }
+      ]
+    },
+    "skill_68/505": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 96,
+          "offset": 360384,
+          "x": -12,
+          "y": -96,
+          "priority": false
+        }
+      ]
+    },
+    "skill_68/506": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 96,
+          "offset": 362688,
+          "x": -12,
+          "y": -96,
+          "priority": false
+        }
+      ]
+    },
+    "skill_68/507": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 128,
+          "offset": 364992,
+          "x": -12,
+          "y": -128,
+          "priority": false
+        }
+      ]
+    },
+    "skill_68/508": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 128,
+          "offset": 368064,
+          "x": -12,
+          "y": -128,
+          "priority": false
+        }
+      ]
+    },
+    "skill_69/208": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 371136,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_69/209": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 371200,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_69/210": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 371456,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_69/211": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 371712,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_69/212": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 371968,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_69/509": {
+      "parts": [
+        {
+          "width": 104,
+          "height": 112,
+          "offset": 372224,
+          "x": -52,
+          "y": -56,
+          "priority": false
+        }
+      ]
+    },
+    "skill_69/510": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 383872,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_69/511": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 383936,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_69/512": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 384000,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_69/513": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 384064,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_69/514": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 384128,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_69/515": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 384192,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_70/208": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 384256,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_70/209": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 384320,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_70/210": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 384576,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_70/211": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 384832,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_70/212": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 385088,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_70/516": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 32,
+          "offset": 385344,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_70/517": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 386112,
+          "x": -16,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_70/518": {
+      "parts": [
+        {
+          "width": 88,
+          "height": 16,
+          "offset": 387136,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "skill_71/519": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 64,
+          "offset": 388544,
+          "x": -16,
+          "y": -64,
+          "priority": false
+        }
+      ]
+    },
+    "skill_71/520": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 64,
+          "offset": 390592,
+          "x": -16,
+          "y": -64,
+          "priority": false
+        }
+      ]
+    },
+    "skill_71/521": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 64,
+          "offset": 392640,
+          "x": -16,
+          "y": -64,
+          "priority": false
+        }
+      ]
+    },
+    "skill_71/522": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 64,
+          "offset": 394688,
+          "x": -16,
+          "y": -64,
+          "priority": false
+        }
+      ]
+    },
+    "skill_71/523": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 64,
+          "offset": 396736,
+          "x": -16,
+          "y": -64,
+          "priority": false
+        }
+      ]
+    },
+    "skill_71/524": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 64,
+          "offset": 398784,
+          "x": -16,
+          "y": -64,
+          "priority": false
+        }
+      ]
+    },
+    "skill_72/208": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 400832,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_72/209": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 400896,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_72/210": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 401152,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_72/211": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 401408,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_72/212": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 401664,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_72/525": {
+      "parts": [
+        {
+          "width": 64,
+          "height": 104,
+          "offset": 401920,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "skill_73/208": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 408576,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_73/209": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 408640,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_73/210": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 408896,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_73/211": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 67072,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_73/212": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 67072,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_73/529": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 409152,
+          "x": -8,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_73/530": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 409408,
+          "x": -8,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_73/531": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 409664,
+          "x": -4,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_74/471": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 409728,
+          "x": -4,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_74/472": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 8,
+          "offset": 409792,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_74/473": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 40,
+          "offset": 409920,
+          "x": -16,
+          "y": -40,
+          "priority": false
+        }
+      ]
+    },
+    "skill_74/474": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 48,
+          "offset": 411200,
+          "x": -16,
+          "y": -48,
+          "priority": false
+        }
+      ]
+    },
+    "skill_74/475": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 56,
+          "offset": 412736,
+          "x": -20,
+          "y": -56,
+          "priority": false
+        }
+      ]
+    },
+    "skill_74/476": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 48,
+          "offset": 414976,
+          "x": -20,
+          "y": -56,
+          "priority": false
+        }
+      ]
+    },
+    "skill_74/477": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 416896,
+          "x": -16,
+          "y": -56,
+          "priority": false
+        }
+      ]
+    },
+    "skill_74/478": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 48,
+          "offset": 417664,
+          "x": -4,
+          "y": -48,
+          "priority": false
+        }
+      ]
+    },
+    "skill_74/479": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 32,
+          "offset": 418048,
+          "x": -4,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_74/480": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 16,
+          "offset": 418304,
+          "x": -4,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_79/369": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 24,
+          "offset": 418432,
+          "x": -28,
+          "y": -24,
+          "priority": false
+        }
+      ]
+    },
+    "skill_79/370": {
+      "parts": [
+        {
+          "width": 72,
+          "height": 40,
+          "offset": 419584,
+          "x": -36,
+          "y": -40,
+          "priority": false
+        }
+      ]
+    },
+    "skill_79/371": {
+      "parts": [
+        {
+          "width": 72,
+          "height": 40,
+          "offset": 422464,
+          "x": -36,
+          "y": -40,
+          "priority": false
+        }
+      ]
+    },
+    "skill_79/372": {
+      "parts": [
+        {
+          "width": 72,
+          "height": 40,
+          "offset": 425344,
+          "x": -28,
+          "y": -40,
+          "priority": false
+        }
+      ]
+    },
+    "skill_79/373": {
+      "parts": [
+        {
+          "width": 88,
+          "height": 40,
+          "offset": 428224,
+          "x": -60,
+          "y": -40,
+          "priority": false
+        }
+      ]
+    },
+    "skill_79/374": {
+      "parts": [
+        {
+          "width": 104,
+          "height": 32,
+          "offset": 431744,
+          "x": -100,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_80/369": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 24,
+          "offset": 435072,
+          "x": -28,
+          "y": -24,
+          "priority": false
+        }
+      ]
+    },
+    "skill_80/370": {
+      "parts": [
+        {
+          "width": 72,
+          "height": 40,
+          "offset": 436224,
+          "x": -36,
+          "y": -40,
+          "priority": false
+        }
+      ]
+    },
+    "skill_80/371": {
+      "parts": [
+        {
+          "width": 72,
+          "height": 40,
+          "offset": 439104,
+          "x": -36,
+          "y": -40,
+          "priority": false
+        }
+      ]
+    },
+    "skill_80/372": {
+      "parts": [
+        {
+          "width": 72,
+          "height": 40,
+          "offset": 441984,
+          "x": -28,
+          "y": -40,
+          "priority": false
+        }
+      ]
+    },
+    "skill_80/373": {
+      "parts": [
+        {
+          "width": 88,
+          "height": 40,
+          "offset": 444864,
+          "x": -60,
+          "y": -40,
+          "priority": false
+        }
+      ]
+    },
+    "skill_80/374": {
+      "parts": [
+        {
+          "width": 104,
+          "height": 32,
+          "offset": 448384,
+          "x": -100,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_80/375": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 451712,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_80/376": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 451968,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_80/377": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 452224,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_81/378": {
+      "parts": [
+        {
+          "width": 64,
+          "height": 24,
+          "offset": 452288,
+          "x": -32,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_81/379": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 453824,
+          "x": -16,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_81/380": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 454848,
+          "x": -16,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_81/388": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 32,
+          "offset": 455872,
+          "x": -32,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_82/381": {
+      "parts": [
+        {
+          "width": 144,
+          "height": 32,
+          "offset": 457152,
+          "x": 0,
+          "y": -28,
+          "priority": false
+        }
+      ]
+    },
+    "skill_82/382": {
+      "parts": [
+        {
+          "width": 144,
+          "height": 32,
+          "offset": 461760,
+          "x": 0,
+          "y": -28,
+          "priority": false
+        }
+      ]
+    },
+    "skill_82/383": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 466368,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_82/384": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 466624,
+          "x": -16,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_82/385": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 467648,
+          "x": -16,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_82/386": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 468672,
+          "x": -16,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_82/387": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 469696,
+          "x": -16,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_83/389": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 470720,
+          "x": -4,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "skill_83/390": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 16,
+          "offset": 470784,
+          "x": -4,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "skill_83/391": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 24,
+          "offset": 470912,
+          "x": -8,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "skill_83/392": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 40,
+          "offset": 471296,
+          "x": -8,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "skill_83/393": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 48,
+          "offset": 471936,
+          "x": -8,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "skill_83/394": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 72,
+          "offset": 472704,
+          "x": -12,
+          "y": -72,
+          "priority": false
+        }
+      ]
+    },
+    "skill_83/395": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 474432,
+          "x": -4,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_83/396": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 8,
+          "offset": 474496,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_83/397": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 16,
+          "offset": 474624,
+          "x": -16,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_83/398": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 24,
+          "offset": 475136,
+          "x": -24,
+          "y": -24,
+          "priority": false
+        }
+      ]
+    },
+    "skill_83/399": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 24,
+          "offset": 476288,
+          "x": -24,
+          "y": -24,
+          "priority": false
+        }
+      ]
+    },
+    "skill_83/400": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 24,
+          "offset": 477440,
+          "x": -24,
+          "y": -24,
+          "priority": false
+        }
+      ]
+    },
+    "skill_84/208": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 478592,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "skill_84/209": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 478656,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_84/210": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 478912,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_84/211": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 479168,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_84/212": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 479424,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "skill_85/460": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 32,
+          "offset": 479680,
+          "x": -8,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_85/461": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 32,
+          "offset": 480192,
+          "x": -8,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_85/462": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 32,
+          "offset": 480704,
+          "x": -8,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_85/463": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 32,
+          "offset": 481216,
+          "x": -8,
+          "y": -32,
+          "priority": false
+        }
+      ]
+    },
+    "skill_86/464": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 481728,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_86/465": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 482304,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_86/466": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 24,
+          "offset": 482880,
+          "x": -12,
+          "y": -12,
+          "priority": false
+        }
+      ]
+    },
+    "skill_86/467": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 483456,
+          "x": -16,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_86/468": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 484480,
+          "x": -16,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_86/469": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 485504,
+          "x": -16,
+          "y": -16,
+          "priority": false
+        }
+      ]
+    },
+    "skill_86/470": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 486528,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "summon_prelude/401": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 486784,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "summon_prelude/402": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 488064,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "summon_prelude/403": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 489344,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "summon_prelude/404": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 160,
+          "offset": 490624,
+          "x": -4,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "summon_prelude/405": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 160,
+          "offset": 491904,
+          "x": -8,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "summon_prelude/406": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 160,
+          "offset": 494464,
+          "x": -12,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "summon_prelude/407": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 160,
+          "offset": 498304,
+          "x": -16,
+          "y": -160,
+          "priority": false
+        }
+      ]
+    },
+    "summon_prelude/408": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 503424,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "summon_prelude/409": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 503488,
+          "x": -4,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "summon_prelude/410": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 503552,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "presentation/101": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 8,
+          "offset": 503808,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "presentation/532": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 504128,
+          "x": -8,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "presentation/533": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 504384,
+          "x": -8,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "presentation/534": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 504640,
+          "x": -8,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "presentation/535": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 504896,
+          "x": -8,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "presentation/536": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 505152,
+          "x": -8,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "presentation/537": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 505408,
+          "x": -8,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "presentation/538": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 8,
+          "offset": 505664,
+          "x": -8,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "presentation/539": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 8,
+          "offset": 505792,
+          "x": -8,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "presentation/540": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 8,
+          "offset": 505920,
+          "x": -8,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "presentation/541": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 506048,
+          "x": -8,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "presentation/digit_0": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 506304,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "presentation/digit_1": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 506368,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "presentation/digit_2": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 506432,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "presentation/digit_3": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 506496,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "presentation/digit_4": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 506560,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "presentation/digit_5": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 506624,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "presentation/digit_6": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 506688,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "presentation/digit_7": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 506752,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "presentation/digit_8": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 506816,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "presentation/digit_9": {
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 506880,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    }
+  }
+}

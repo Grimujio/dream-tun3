@@ -1,0 +1,162 @@
+{
+  "schema": 3,
+  "actor_id": 2,
+  "name": "关羽",
+  "weapon_types": [
+    "blade"
+  ],
+  "initial": {
+    "level": 1,
+    "equipment_ids": [
+      113,
+      177,
+      241,
+      289,
+      0,
+      0
+    ],
+    "tactic_slots": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "growth": {
+    "shape": "exp",
+    "middle_level": 40,
+    "tail_start_level": 65,
+    "tail_width": 10.0,
+    "stats": {
+      "hp": {
+        "level_1": 22,
+        "level_15": 88,
+        "initial_slope": 2.1485714285714286,
+        "slope_acceleration": 0.36653061224489797,
+        "slope_at_15": 7.28,
+        "width_after_15": 8.0,
+        "width_after_middle": 12.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 5.105499751107188,
+        "growth_after_tail": 1.5
+      },
+      "mp": {
+        "level_1": 16,
+        "level_15": 108,
+        "initial_slope": 6.182857142857142,
+        "slope_acceleration": 0.05551020408163269,
+        "slope_at_15": 6.96,
+        "width_after_15": 8.0,
+        "width_after_middle": 12.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 3.2426822743518624,
+        "growth_after_tail": 5.5
+      },
+      "strength": {
+        "level_1": 12,
+        "level_15": 65,
+        "initial_slope": 1.9314285714285715,
+        "slope_acceleration": 0.2648979591836734,
+        "slope_at_15": 5.64,
+        "width_after_15": 8.0,
+        "width_after_middle": 12.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 2.966709314832555,
+        "growth_after_tail": 0.0
+      },
+      "defense": {
+        "level_1": 8,
+        "level_15": 33,
+        "initial_slope": 0.4514285714285715,
+        "slope_acceleration": 0.1906122448979592,
+        "slope_at_15": 3.12,
+        "width_after_15": 8.0,
+        "width_after_middle": 12.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 2.483756635673767,
+        "growth_after_tail": 0.0
+      },
+      "intelligence": {
+        "level_1": 12,
+        "level_15": 37,
+        "initial_slope": 0.37142857142857144,
+        "slope_acceleration": 0.20204081632653062,
+        "slope_at_15": 3.2,
+        "width_after_15": 8.0,
+        "width_after_middle": 12.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 2.966709314832555,
+        "growth_after_tail": 2.0
+      },
+      "speed": {
+        "level_1": 12,
+        "level_15": 33,
+        "initial_slope": 0.0,
+        "slope_acceleration": 0.21428571428571427,
+        "slope_at_15": 3.0,
+        "width_after_15": 8.0,
+        "width_after_middle": 12.0,
+        "growth_after_15": 0.518687280648859,
+        "growth_after_middle": 0.014290141790351877,
+        "growth_after_tail": 1.0
+      }
+    }
+  },
+  "special_progression": [
+    {
+      "level_upper_bound": 24,
+      "skill": 81
+    },
+    {
+      "level_upper_bound": 99,
+      "skill": 83
+    }
+  ],
+  "special_notifications": [
+    {
+      "level": 1,
+      "special_name_index": 81
+    },
+    {
+      "level": 25,
+      "special_name_index": 83
+    }
+  ],
+  "excluded_skills": [],
+  "traits": [
+    {
+      "id": 3,
+      "min_level": 1
+    },
+    {
+      "id": 4,
+      "min_level": 26
+    }
+  ]
+}

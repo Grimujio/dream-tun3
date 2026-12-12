@@ -1,0 +1,152 @@
+{
+  "schema": 1,
+  "format": "rgba8",
+  "pixels": "assets/credits/sprites.rgba",
+  "bindings": "assets/credits/sprites.roles",
+  "frames": {
+    "background": {
+      "size": [
+        320,
+        224
+      ],
+      "parts": [
+        {
+          "width": 320,
+          "height": 224,
+          "offset": 0,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "card-0": {
+      "size": [
+        144,
+        24
+      ],
+      "parts": [
+        {
+          "width": 143,
+          "height": 23,
+          "offset": 71680,
+          "x": 89,
+          "y": 73,
+          "priority": false
+        }
+      ]
+    },
+    "card-1": {
+      "size": [
+        168,
+        24
+      ],
+      "parts": [
+        {
+          "width": 168,
+          "height": 23,
+          "offset": 74969,
+          "x": 80,
+          "y": 73,
+          "priority": false
+        }
+      ]
+    },
+    "card-2": {
+      "size": [
+        192,
+        24
+      ],
+      "parts": [
+        {
+          "width": 191,
+          "height": 23,
+          "offset": 78833,
+          "x": 56,
+          "y": 73,
+          "priority": false
+        }
+      ]
+    },
+    "card-3": {
+      "size": [
+        192,
+        56
+      ],
+      "parts": [
+        {
+          "width": 192,
+          "height": 54,
+          "offset": 83226,
+          "x": 56,
+          "y": 73,
+          "priority": false
+        }
+      ]
+    },
+    "card-4": {
+      "size": [
+        192,
+        56
+      ],
+      "parts": [
+        {
+          "width": 191,
+          "height": 54,
+          "offset": 93594,
+          "x": 57,
+          "y": 73,
+          "priority": false
+        }
+      ]
+    },
+    "card-5": {
+      "size": [
+        144,
+        56
+      ],
+      "parts": [
+        {
+          "width": 143,
+          "height": 55,
+          "offset": 103908,
+          "x": 89,
+          "y": 73,
+          "priority": false
+        }
+      ]
+    },
+    "card-6": {
+      "size": [
+        152,
+        120
+      ],
+      "parts": [
+        {
+          "width": 152,
+          "height": 117,
+          "offset": 111773,
+          "x": 88,
+          "y": 59,
+          "priority": false
+        }
+      ]
+    },
+    "ending": {
+      "size": [
+        232,
+        184
+      ],
+      "parts": [
+        {
+          "width": 225,
+          "height": 181,
+          "offset": 129557,
+          "x": 50,
+          "y": 19,
+          "priority": false
+        }
+      ]
+    }
+  }
+}

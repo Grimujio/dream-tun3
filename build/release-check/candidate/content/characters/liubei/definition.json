@@ -1,0 +1,162 @@
+{
+  "schema": 3,
+  "actor_id": 1,
+  "name": "刘备",
+  "weapon_types": [
+    "sword"
+  ],
+  "initial": {
+    "level": 1,
+    "equipment_ids": [
+      49,
+      177,
+      241,
+      289,
+      0,
+      0
+    ],
+    "tactic_slots": [
+      27,
+      29,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      17,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "growth": {
+    "shape": "tanh",
+    "middle_level": 40,
+    "tail_start_level": 65,
+    "tail_width": 10.0,
+    "stats": {
+      "hp": {
+        "level_1": 24,
+        "level_15": 92,
+        "initial_slope": 0.0,
+        "slope_acceleration": 0.6938775510204082,
+        "slope_at_15": 9.714285714285714,
+        "width_after_15": 8.0,
+        "width_after_middle": 12.0,
+        "growth_after_15": 0.11005801156403867,
+        "growth_after_middle": 0.4383213517754539,
+        "growth_after_tail": 2.5
+      },
+      "mp": {
+        "level_1": 20,
+        "level_15": 115,
+        "initial_slope": 6.411428571428571,
+        "slope_acceleration": 0.05346938775510208,
+        "slope_at_15": 7.16,
+        "width_after_15": 8.0,
+        "width_after_middle": 12.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 4.565167067551584,
+        "growth_after_tail": 3.0
+      },
+      "strength": {
+        "level_1": 8,
+        "level_15": 45,
+        "initial_slope": 0.8457142857142852,
+        "slope_acceleration": 0.2567346938775511,
+        "slope_at_15": 4.44,
+        "width_after_15": 8.0,
+        "width_after_middle": 12.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 2.0157880558019987,
+        "growth_after_tail": 0.0
+      },
+      "defense": {
+        "level_1": 2,
+        "level_15": 32,
+        "initial_slope": 0.5657142857142854,
+        "slope_acceleration": 0.22530612244897963,
+        "slope_at_15": 3.72,
+        "width_after_15": 8.0,
+        "width_after_middle": 12.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 1.6007728678427633,
+        "growth_after_tail": 0.0
+      },
+      "intelligence": {
+        "level_1": 16,
+        "level_15": 43,
+        "initial_slope": 0.41714285714285726,
+        "slope_acceleration": 0.21591836734693876,
+        "slope_at_15": 3.44,
+        "width_after_15": 8.0,
+        "width_after_middle": 12.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 2.3715153597670566,
+        "growth_after_tail": 3.0
+      },
+      "speed": {
+        "level_1": 8,
+        "level_15": 35,
+        "initial_slope": 0.057142857142857384,
+        "slope_acceleration": 0.2673469387755102,
+        "slope_at_15": 3.8,
+        "width_after_15": 8.0,
+        "width_after_middle": 12.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 0.4150151879592349,
+        "growth_after_tail": 0.0
+      }
+    }
+  },
+  "special_progression": [
+    {
+      "level_upper_bound": 25,
+      "skill": 79
+    },
+    {
+      "level_upper_bound": 99,
+      "skill": 86
+    }
+  ],
+  "special_notifications": [
+    {
+      "level": 1,
+      "special_name_index": 79
+    },
+    {
+      "level": 26,
+      "special_name_index": 86
+    }
+  ],
+  "excluded_skills": [],
+  "traits": [
+    {
+      "id": 1,
+      "min_level": 1
+    },
+    {
+      "id": 2,
+      "min_level": 18
+    }
+  ]
+}

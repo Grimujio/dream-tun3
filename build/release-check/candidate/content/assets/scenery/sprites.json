@@ -1,0 +1,2420 @@
+{
+  "schema": 1,
+  "format": "rgba8",
+  "pixels": "assets/scenery/sprites.rgba",
+  "bindings": "assets/scenery/sprites.roles",
+  "frames": {
+    "map-2308/57": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 0,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-2308/59": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 1024,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-2308/60": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 1280,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-2308/62": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 1536,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-2308/73": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 2560,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-2308/85": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 16,
+          "offset": 3584,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-2308/86": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 4096,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-2308/87": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 5120,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-2308/88": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 6144,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-2308/98": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 7168,
+          "x": 0,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "maps-1797-1799/57": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 8192,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-1797-1799/58": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 48,
+          "offset": 9216,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-1797-1799/59": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 11520,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-1797-1799/60": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 11776,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-1797-1799/62": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 12032,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-1797-1799/73": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 13056,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-1797-1799/85": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 16,
+          "offset": 14080,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-1797-1799/86": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 14592,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-1797-1799/87": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 15616,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-1797-1799/88": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 16640,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-1797-1799/98": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 17664,
+          "x": 0,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "map-3584/57": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 18688,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-3584/58": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 48,
+          "offset": 19712,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-3584/59": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 22016,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-3584/60": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 22272,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-3584/61": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 48,
+          "offset": 22528,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-3584/62": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 24832,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-3584/73": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 25856,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-3584/74": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 26880,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-3584/85": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 16,
+          "offset": 27904,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-3584/86": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 28416,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-3584/87": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 29440,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-3584/88": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 30464,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-3584/98": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 31488,
+          "x": 0,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "map-3844/57": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 32512,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-3844/59": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 33536,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-3844/60": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 33792,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-3844/62": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 34048,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-3844/73": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 35072,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-3844/85": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 16,
+          "offset": 36096,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-3844/86": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 36608,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-3844/87": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 37632,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-3844/88": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 38656,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-3844/98": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 39680,
+          "x": 0,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "map-4355/63": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 40704,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-4355/64": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 41728,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-4355/65": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 42752,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-4355/66": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 43776,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-5632-5887/67": {
+      "parts": [
+        {
+          "width": 64,
+          "height": 64,
+          "offset": 44800,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-5632-5887/68": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 48896,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-5632-5887/71": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 49920,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-5632-5887/72": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 50944,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-5632-5887/78": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 51712,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-5632-5887/79": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 52736,
+          "x": 0,
+          "y": 8,
+          "priority": false
+        }
+      ]
+    },
+    "maps-5632-5887/80": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 8,
+          "offset": 53504,
+          "x": 0,
+          "y": 16,
+          "priority": false
+        }
+      ]
+    },
+    "maps-5632-5887/82": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 53696,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-5632-5887/83": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 54720,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-5632-5887/89": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 16,
+          "offset": 55744,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-5632-5887/90": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 56256,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-5632-5887/91": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 57280,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-5632-5887/92": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 58048,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-5632-5887/93": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 16,
+          "offset": 59072,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-5632-5887/94": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 59584,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-5632-5887/95": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 60352,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-5632-5887/96": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 61376,
+          "x": 0,
+          "y": 8,
+          "priority": false
+        }
+      ]
+    },
+    "maps-5632-5887/97": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 24,
+          "offset": 62144,
+          "x": 8,
+          "y": 8,
+          "priority": false
+        }
+      ]
+    },
+    "map-0/57": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 62528,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-0/58": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 48,
+          "offset": 63552,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-0/59": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 65856,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-0/60": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 66112,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-0/62": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 66368,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-0/73": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 67392,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-0/74": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 68416,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-0/85": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 16,
+          "offset": 69440,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-0/86": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 69952,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-0/87": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 70976,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-0/88": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 72000,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-0/98": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 73024,
+          "x": 0,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "map-5891/57": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 74048,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-5891/59": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 75072,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-5891/60": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 75328,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-5891/62": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 75584,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-5891/73": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 76608,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-5891/85": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 16,
+          "offset": 77632,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-5891/86": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 78144,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-5891/87": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 79168,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-5891/88": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 80192,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-5891/98": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 81216,
+          "x": 0,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "map-6146/68": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 82240,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-6146/71": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 83264,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-6146/72": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 84288,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-6146/75": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 64,
+          "offset": 85056,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-6146/80": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 8,
+          "offset": 88128,
+          "x": 0,
+          "y": 16,
+          "priority": false
+        }
+      ]
+    },
+    "map-6146/82": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 88320,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-6146/83": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 89344,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-6146/91": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 90368,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-6146/92": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 91136,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-6146/93": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 16,
+          "offset": 92160,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-6146/94": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 92672,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-6146/95": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 93440,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1798/67": {
+      "parts": [
+        {
+          "width": 64,
+          "height": 64,
+          "offset": 94464,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1798/68": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 98560,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1798/71": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 99584,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1798/76": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 100608,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1798/77": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 101632,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1798/78": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 102656,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1798/79": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 103680,
+          "x": 0,
+          "y": 8,
+          "priority": false
+        }
+      ]
+    },
+    "map-1798/80": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 8,
+          "offset": 104448,
+          "x": 0,
+          "y": 16,
+          "priority": false
+        }
+      ]
+    },
+    "map-1798/81": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 104640,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1798/82": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 105664,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1798/83": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 106688,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1798/84": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 107712,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1798/89": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 16,
+          "offset": 108736,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1798/90": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 109248,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1798/91": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 110272,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1798/92": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 111040,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1798/93": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 16,
+          "offset": 112064,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1798/94": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 112576,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1798/95": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 113344,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1798/96": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 114368,
+          "x": 0,
+          "y": 8,
+          "priority": false
+        }
+      ]
+    },
+    "map-1798/97": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 24,
+          "offset": 115136,
+          "x": 8,
+          "y": 8,
+          "priority": false
+        }
+      ]
+    },
+    "map-6913/59": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 115520,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-6913/60": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 115776,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-6913/73": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 116032,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-6913/85": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 16,
+          "offset": 117056,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-7425/59": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 117568,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-7425/60": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 117824,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-7425/73": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 118080,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-7425/85": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 16,
+          "offset": 119104,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-7425/86": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 119616,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-7939/57": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 120640,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-7939/59": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 121664,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-7939/60": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 121920,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-7939/62": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 122176,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-7939/73": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 123200,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-7939/85": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 16,
+          "offset": 124224,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-7939/86": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 124736,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-7939/87": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 125760,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-7939/88": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 126784,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-7939/98": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 127808,
+          "x": 0,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "map-8194/57": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 128832,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-8194/59": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 129856,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-8194/60": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 130112,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-8194/62": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 130368,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-8194/73": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 131392,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-8194/85": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 16,
+          "offset": 132416,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-8194/86": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 132928,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-8194/87": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 133952,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-8194/88": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 134976,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-8194/98": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 136000,
+          "x": 0,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "map-8456/57": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 137024,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-8456/59": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 138048,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-8456/60": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 138304,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-8456/62": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 138560,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-8456/73": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 139584,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-8456/85": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 16,
+          "offset": 140608,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-8456/86": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 141120,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-8456/87": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 142144,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-8456/88": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 143168,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-8456/98": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 144192,
+          "x": 0,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "maps-10240-10495/68": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 145216,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-10240-10495/71": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 146240,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-10240-10495/79": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 147264,
+          "x": 0,
+          "y": 8,
+          "priority": false
+        }
+      ]
+    },
+    "maps-10240-10495/80": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 8,
+          "offset": 148032,
+          "x": 0,
+          "y": 16,
+          "priority": false
+        }
+      ]
+    },
+    "maps-10240-10495/82": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 148224,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-10240-10495/89": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 16,
+          "offset": 149248,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-10240-10495/90": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 149760,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-10240-10495/91": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 150784,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-10240-10495/92": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 151552,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-10240-10495/94": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 152576,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-10240-10495/95": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 153344,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "maps-10240-10495/96": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 154368,
+          "x": 0,
+          "y": 8,
+          "priority": false
+        }
+      ]
+    },
+    "maps-10240-10495/97": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 24,
+          "offset": 155136,
+          "x": 8,
+          "y": 8,
+          "priority": false
+        }
+      ]
+    },
+    "map-1800/68": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 155520,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1800/71": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 156544,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1800/79": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 157568,
+          "x": 0,
+          "y": 8,
+          "priority": false
+        }
+      ]
+    },
+    "map-1800/80": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 8,
+          "offset": 158336,
+          "x": 0,
+          "y": 16,
+          "priority": false
+        }
+      ]
+    },
+    "map-1800/82": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 158528,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1800/89": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 16,
+          "offset": 159552,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1800/90": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 160064,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1800/91": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 161088,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1800/92": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 161856,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1800/93": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 16,
+          "offset": 162880,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1800/94": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 163392,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1800/95": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 164160,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1800/96": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 24,
+          "offset": 165184,
+          "x": 0,
+          "y": 8,
+          "priority": false
+        }
+      ]
+    },
+    "map-1800/97": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 24,
+          "offset": 165952,
+          "x": 8,
+          "y": 8,
+          "priority": false
+        }
+      ]
+    },
+    "map-1792/57": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 166336,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1792/58": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 48,
+          "offset": 167360,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1792/59": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 169664,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1792/60": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 16,
+          "offset": 169920,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1792/61": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 48,
+          "offset": 170176,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1792/62": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 172480,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1792/73": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 173504,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1792/74": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 174528,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1792/85": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 16,
+          "offset": 175552,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1792/86": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 176064,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1792/87": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 177088,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1792/88": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 178112,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "map-1792/98": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 179136,
+          "x": 0,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    },
+    "map-1792/99": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 180160,
+          "x": 0,
+          "y": -8,
+          "priority": false
+        }
+      ]
+    }
+  }
+}

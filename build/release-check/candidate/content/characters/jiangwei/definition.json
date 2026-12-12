@@ -1,0 +1,155 @@
+{
+  "schema": 3,
+  "actor_id": 8,
+  "name": "姜维",
+  "weapon_types": [
+    "spear"
+  ],
+  "initial": {
+    "level": 65,
+    "equipment_ids": [
+      145,
+      177,
+      241,
+      289,
+      0,
+      0
+    ],
+    "tactic_slots": [
+      3,
+      4,
+      17,
+      27,
+      59,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "growth": {
+    "shape": "inverse-square",
+    "middle_level": 40,
+    "tail_start_level": 65,
+    "tail_width": 10.0,
+    "stats": {
+      "hp": {
+        "level_1": 20,
+        "level_15": 82,
+        "initial_slope": 2.017142857142858,
+        "slope_acceleration": 0.3444897959183673,
+        "slope_at_15": 6.84,
+        "width_after_15": 8.0,
+        "width_after_middle": 10.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 1.064,
+        "growth_after_tail": 9.5
+      },
+      "mp": {
+        "level_1": 35,
+        "level_15": 110,
+        "initial_slope": 4.114285714285714,
+        "slope_acceleration": 0.17755102040816326,
+        "slope_at_15": 6.6,
+        "width_after_15": 8.0,
+        "width_after_middle": 10.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 1.1199999999999999,
+        "growth_after_tail": 14.0
+      },
+      "strength": {
+        "level_1": 11,
+        "level_15": 58,
+        "initial_slope": 1.0342857142857147,
+        "slope_acceleration": 0.3318367346938775,
+        "slope_at_15": 5.68,
+        "width_after_15": 8.0,
+        "width_after_middle": 10.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 1.288,
+        "growth_after_tail": 0.0
+      },
+      "defense": {
+        "level_1": 7,
+        "level_15": 31,
+        "initial_slope": 0.0,
+        "slope_acceleration": 0.24489795918367346,
+        "slope_at_15": 3.4285714285714284,
+        "width_after_15": 8.0,
+        "width_after_middle": 10.0,
+        "growth_after_15": 0.27908571428571466,
+        "growth_after_middle": 0.5903448275862067,
+        "growth_after_tail": 1.0
+      },
+      "intelligence": {
+        "level_1": 19,
+        "level_15": 50,
+        "initial_slope": 1.3085714285714287,
+        "slope_acceleration": 0.1293877551020408,
+        "slope_at_15": 3.12,
+        "width_after_15": 8.0,
+        "width_after_middle": 10.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 3.864,
+        "growth_after_tail": 3.0
+      },
+      "speed": {
+        "level_1": 9,
+        "level_15": 37,
+        "initial_slope": 0.6000000000000001,
+        "slope_acceleration": 0.19999999999999998,
+        "slope_at_15": 3.4,
+        "width_after_15": 8.0,
+        "width_after_middle": 10.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 0.448,
+        "growth_after_tail": 0.5
+      }
+    }
+  },
+  "special_progression": [
+    {
+      "level_upper_bound": 59,
+      "skill": 79
+    },
+    {
+      "level_upper_bound": 99,
+      "skill": 83
+    }
+  ],
+  "special_notifications": [],
+  "excluded_skills": [
+    84
+  ],
+  "traits": [
+    {
+      "id": 15,
+      "min_level": 50
+    },
+    {
+      "id": 16,
+      "min_level": 50
+    }
+  ]
+}

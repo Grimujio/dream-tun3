@@ -1,0 +1,983 @@
+{
+  "schema": 1,
+  "format": "rgba8",
+  "pixels": "characters/guanyu/battle.rgba",
+  "frames": {
+    "1": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 40,
+          "offset": 0,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ],
+      "name": "idle"
+    },
+    "2": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 48,
+          "offset": 1280,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ],
+      "name": "charged"
+    },
+    "3": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 48,
+          "offset": 3200,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ],
+      "name": "charged"
+    },
+    "4": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 48,
+          "offset": 5120,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ],
+      "name": "charged"
+    },
+    "5": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 48,
+          "offset": 7040,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ],
+      "name": "charged"
+    },
+    "6": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 48,
+          "offset": 8960,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ],
+      "name": "charged"
+    },
+    "7": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 48,
+          "offset": 10880,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ],
+      "name": "charged"
+    },
+    "8": {
+      "parts": [
+        {
+          "width": 56,
+          "height": 40,
+          "offset": 12800,
+          "x": -24,
+          "y": 0,
+          "priority": false
+        }
+      ],
+      "name": "charged"
+    },
+    "9": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 40,
+          "offset": 15040,
+          "x": -16,
+          "y": 0,
+          "priority": false
+        }
+      ],
+      "name": "charged"
+    },
+    "10": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 40,
+          "offset": 16960,
+          "x": -16,
+          "y": 0,
+          "priority": false
+        }
+      ],
+      "name": "flare"
+    },
+    "11": {
+      "parts": [
+        {
+          "width": 56,
+          "height": 40,
+          "offset": 18880,
+          "x": -24,
+          "y": 0,
+          "priority": false
+        }
+      ],
+      "name": "flare"
+    },
+    "12": {
+      "parts": [
+        {
+          "width": 72,
+          "height": 40,
+          "offset": 21120,
+          "x": -40,
+          "y": 0,
+          "priority": false
+        }
+      ],
+      "name": "flare"
+    },
+    "13": {
+      "parts": [
+        {
+          "width": 72,
+          "height": 48,
+          "offset": 24000,
+          "x": -40,
+          "y": -8,
+          "priority": false
+        }
+      ],
+      "name": "flare"
+    },
+    "14": {
+      "parts": [
+        {
+          "width": 72,
+          "height": 40,
+          "offset": 27456,
+          "x": -40,
+          "y": 0,
+          "priority": false
+        }
+      ],
+      "name": "flare"
+    },
+    "15": {
+      "parts": [
+        {
+          "width": 72,
+          "height": 48,
+          "offset": 30336,
+          "x": -40,
+          "y": -8,
+          "priority": false
+        }
+      ],
+      "name": "flare"
+    },
+    "16": {
+      "parts": [
+        {
+          "width": 72,
+          "height": 40,
+          "offset": 33792,
+          "x": -40,
+          "y": 0,
+          "priority": false
+        }
+      ],
+      "name": "flare"
+    },
+    "17": {
+      "parts": [
+        {
+          "width": 72,
+          "height": 48,
+          "offset": 36672,
+          "x": -40,
+          "y": -8,
+          "priority": false
+        }
+      ],
+      "name": "flare"
+    },
+    "18": {
+      "parts": [
+        {
+          "width": 72,
+          "height": 40,
+          "offset": 40128,
+          "x": -40,
+          "y": 0,
+          "priority": false
+        }
+      ],
+      "name": "flare"
+    },
+    "19": {
+      "parts": [
+        {
+          "width": 72,
+          "height": 48,
+          "offset": 43008,
+          "x": -40,
+          "y": -8,
+          "priority": false
+        }
+      ],
+      "name": "flare"
+    },
+    "20": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 40,
+          "offset": 46464,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ],
+      "name": "flare"
+    },
+    "21": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 48,
+          "offset": 47744,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ],
+      "name": "attack"
+    },
+    "22": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 48,
+          "offset": 49664,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ],
+      "name": "attack"
+    },
+    "23": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 48,
+          "offset": 51584,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ],
+      "name": "attack"
+    },
+    "24": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 48,
+          "offset": 53504,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ],
+      "name": "attack"
+    },
+    "25": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 48,
+          "offset": 55424,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ],
+      "name": "attack"
+    },
+    "26": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 48,
+          "offset": 57344,
+          "x": -8,
+          "y": -8,
+          "priority": false
+        }
+      ],
+      "name": "attack"
+    },
+    "27": {
+      "parts": [
+        {
+          "width": 56,
+          "height": 40,
+          "offset": 59264,
+          "x": -24,
+          "y": 0,
+          "priority": false
+        }
+      ],
+      "name": "attack"
+    },
+    "28": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 40,
+          "offset": 61504,
+          "x": -16,
+          "y": 0,
+          "priority": false
+        }
+      ],
+      "name": "attack"
+    },
+    "29": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 40,
+          "offset": 63424,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ],
+      "name": "retreat"
+    },
+    "30": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 40,
+          "offset": 64704,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ],
+      "name": "retreat"
+    },
+    "31": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 40,
+          "offset": 65984,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ],
+      "name": "retreat"
+    },
+    "32": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 40,
+          "offset": 67264,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ],
+      "name": "retreat"
+    },
+    "33": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 40,
+          "offset": 68544,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ],
+      "name": "cast_walk"
+    },
+    "34": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 40,
+          "offset": 69824,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ],
+      "name": "cast_walk"
+    },
+    "35": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 40,
+          "offset": 71104,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ],
+      "name": "cast_walk"
+    },
+    "36": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 40,
+          "offset": 72384,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ],
+      "name": "cast_walk"
+    },
+    "37": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 40,
+          "offset": 73664,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ],
+      "name": "cast"
+    },
+    "38": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 40,
+          "offset": 74944,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ],
+      "name": "cast"
+    },
+    "39": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 40,
+          "offset": 76224,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ],
+      "name": "standing"
+    },
+    "40": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 40,
+          "offset": 77504,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ],
+      "name": "hurt"
+    },
+    "41": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 40,
+          "offset": 78784,
+          "x": 4,
+          "y": 0,
+          "priority": false
+        }
+      ],
+      "name": "hurt"
+    },
+    "42": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 40,
+          "offset": 80064,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ],
+      "name": "ko"
+    },
+    "43": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 40,
+          "offset": 81344,
+          "x": -8,
+          "y": 0,
+          "priority": false
+        }
+      ],
+      "name": "guard"
+    },
+    "44": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 48,
+          "offset": 82944,
+          "x": 0,
+          "y": -8,
+          "priority": false
+        }
+      ],
+      "name": "victory"
+    },
+    "45": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 48,
+          "offset": 84864,
+          "x": 0,
+          "y": -8,
+          "priority": false
+        }
+      ],
+      "name": "victory"
+    },
+    "46": {
+      "parts": [
+        {
+          "width": 16,
+          "height": 48,
+          "offset": 86784,
+          "x": 8,
+          "y": 8,
+          "priority": false
+        }
+      ],
+      "name": "impact"
+    },
+    "47": {
+      "parts": [
+        {
+          "width": 24,
+          "height": 64,
+          "offset": 87552,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ],
+      "name": "impact"
+    },
+    "48": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 40,
+          "offset": 89088,
+          "x": -16,
+          "y": -40,
+          "priority": false
+        }
+      ],
+      "name": "inspection"
+    },
+    "49": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 40,
+          "offset": 90368,
+          "x": -16,
+          "y": -40,
+          "priority": false
+        }
+      ],
+      "name": "inspection"
+    },
+    "50": {
+      "parts": [
+        {
+          "width": 56,
+          "height": 64,
+          "offset": 91648,
+          "x": -8,
+          "y": -64,
+          "priority": false
+        }
+      ],
+      "name": "dive"
+    },
+    "51": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 40,
+          "offset": 95232,
+          "x": 0,
+          "y": -40,
+          "priority": false
+        }
+      ],
+      "name": "dive"
+    }
+  },
+  "clips": {
+    "idle": {
+      "frames": [
+        [
+          1,
+          255
+        ]
+      ],
+      "signals": [],
+      "loop": true,
+      "terminal": 255,
+      "blink_from": -1
+    },
+    "charged": {
+      "frames": [
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          4
+        ],
+        [
+          4,
+          4
+        ],
+        [
+          5,
+          4
+        ],
+        [
+          6,
+          4
+        ],
+        [
+          7,
+          4
+        ],
+        [
+          8,
+          4
+        ],
+        [
+          9,
+          5
+        ]
+      ],
+      "signals": [],
+      "loop": false,
+      "terminal": 249,
+      "blink_from": -1
+    },
+    "flare": {
+      "frames": [
+        [
+          10,
+          4
+        ],
+        [
+          11,
+          4
+        ],
+        [
+          12,
+          4
+        ],
+        [
+          13,
+          4
+        ],
+        [
+          14,
+          4
+        ],
+        [
+          15,
+          4
+        ],
+        [
+          16,
+          4
+        ],
+        [
+          17,
+          4
+        ],
+        [
+          18,
+          4
+        ],
+        [
+          19,
+          4
+        ],
+        [
+          20,
+          4
+        ]
+      ],
+      "signals": [],
+      "loop": false,
+      "terminal": 249,
+      "blink_from": -1
+    },
+    "attack": {
+      "frames": [
+        [
+          21,
+          4
+        ],
+        [
+          22,
+          4
+        ],
+        [
+          23,
+          4
+        ],
+        [
+          24,
+          4
+        ],
+        [
+          25,
+          4
+        ],
+        [
+          26,
+          4
+        ],
+        [
+          27,
+          4
+        ],
+        [
+          28,
+          5
+        ]
+      ],
+      "signals": [
+        7,
+        8
+      ],
+      "loop": false,
+      "terminal": 249,
+      "blink_from": -1
+    },
+    "retreat": {
+      "frames": [
+        [
+          29,
+          3
+        ],
+        [
+          30,
+          3
+        ],
+        [
+          31,
+          3
+        ],
+        [
+          32,
+          3
+        ]
+      ],
+      "signals": [],
+      "loop": true,
+      "terminal": 255,
+      "blink_from": -1
+    },
+    "cast_walk": {
+      "frames": [
+        [
+          33,
+          3
+        ],
+        [
+          34,
+          3
+        ],
+        [
+          35,
+          3
+        ],
+        [
+          36,
+          3
+        ]
+      ],
+      "signals": [],
+      "loop": true,
+      "terminal": 255,
+      "blink_from": -1
+    },
+    "cast": {
+      "frames": [
+        [
+          37,
+          5
+        ],
+        [
+          38,
+          5
+        ]
+      ],
+      "signals": [],
+      "loop": true,
+      "terminal": 255,
+      "blink_from": -1
+    },
+    "standing": {
+      "frames": [
+        [
+          39,
+          1
+        ]
+      ],
+      "signals": [],
+      "loop": false,
+      "terminal": 249
+    },
+    "hurt": {
+      "frames": [
+        [
+          40,
+          3
+        ],
+        [
+          41,
+          3
+        ]
+      ],
+      "signals": [],
+      "loop": true,
+      "terminal": 255,
+      "blink_from": -1
+    },
+    "ko": {
+      "frames": [
+        [
+          42,
+          255
+        ]
+      ],
+      "signals": [],
+      "loop": true,
+      "terminal": 255,
+      "blink_from": -1
+    },
+    "guard": {
+      "frames": [
+        [
+          43,
+          255
+        ]
+      ],
+      "signals": [],
+      "loop": true,
+      "terminal": 255,
+      "blink_from": -1
+    },
+    "victory": {
+      "frames": [
+        [
+          44,
+          8
+        ],
+        [
+          45,
+          8
+        ]
+      ],
+      "signals": [],
+      "loop": true,
+      "terminal": 255,
+      "blink_from": -1
+    },
+    "attack_sound": 167
+  },
+  "hit": {
+    "x": 12,
+    "y": 32,
+    "animation": {
+      "frames": [
+        [
+          46,
+          4
+        ],
+        [
+          47,
+          4
+        ]
+      ],
+      "signals": [
+        2
+      ],
+      "loop": true,
+      "terminal": 255,
+      "blink_from": -1
+    }
+  },
+  "effect_frames": {
+    "inspection": [
+      48,
+      49
+    ],
+    "dive": [
+      50,
+      51
+    ]
+  }
+}

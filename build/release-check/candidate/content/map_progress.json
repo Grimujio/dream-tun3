@@ -1,0 +1,1288 @@
+{
+  "schema": 3,
+  "maps": {
+    "0": [
+      {
+        "when": {
+          "flag": "进度·徐州-主街·曹操剧情"
+        },
+        "cell": 1195,
+        "passage": "blocked",
+        "trigger": {
+          "on": "bump",
+          "target": "主线/大地图·刘备剧情·其六/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·徐州-主街·曹操剧情"
+        },
+        "cell": 1570,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/大地图·士兵剧情/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·冀州-主街·袁绍剧情·其二"
+        },
+        "cell": 1705,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/大地图·刘备剧情·其三/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·夷陵村-村长家·对话推进"
+        },
+        "cell": 2584,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/大地图·刘备剧情·其四/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·荆州-主街·刘表剧情·其二"
+        },
+        "cell": 2407,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/大地图·张济剧情/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·大地图·张济剧情"
+        },
+        "cell": 2407,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/大地图·前往新野-主街/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·大地图·张济剧情·其二"
+        },
+        "cell": 3136,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/大地图·郭汜剧情/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·大地图·郭汜剧情"
+        },
+        "cell": 3136,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/大地图·前往居阳村-主街/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·新野-主街·刘备剧情·其二"
+        },
+        "cell": 3223,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/大地图·前往荆州大殿-大殿/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·大地图·蔡瑁剧情"
+        },
+        "cell": 3343,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/大地图·前往襄阳-主街/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·夷陵洞窟-洞窟三·阿勇剧情"
+        },
+        "cell": 3556,
+        "passage": "open"
+      },
+      {
+        "when": {
+          "flag": "进度·柴桑-主街·孙权剧情·其二·其二·其二"
+        },
+        "cell": 3507,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/大地图·前往汉中关-关道一/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·大地图·曹操剧情"
+        },
+        "cell": 3034,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/大地图·岔路传送·其九/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·马腾墓-墓道二·马岱剧情"
+        },
+        "cell": 2379,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/大地图·马超剧情·其二/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·大地图·马超剧情·其二"
+        },
+        "cell": 2379,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/大地图·岔路传送·其十/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·大地图·曹仁剧情"
+        },
+        "cell": 1659,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/大地图·岔路传送·其十一/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·意识世界-境界7·妖兽剧情"
+        },
+        "cell": 1376,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/大地图·曹植剧情/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·大地图·曹植剧情"
+        },
+        "cell": 1376,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/大地图·岔路传送·其十二/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·汉中决战-战场5·曹操剧情"
+        },
+        "cell": 2125,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/大地图·刘备剧情·其五/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·大地图·夏侯渊剧情"
+        },
+        "cell": 1904,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/大地图·前往安定-主街/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·大地图·姜维剧情"
+        },
+        "cell": 1601,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/大地图·孔明剧情·其二/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·王朗伏击-谷道7·姜维剧情"
+        },
+        "cell": 1601,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/天水城会见/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·天水城会见"
+        },
+        "cell": 1601,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/大地图·岔路传送·其十三/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·天水后续异变"
+        },
+        "cell": 1102,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/大地图·岔路传送·其十四/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·街亭-村落·马钧剧情"
+        },
+        "cell": 1320,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/大地图·岔路传送·其十五/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·最后城关会见"
+        },
+        "cell": 1473,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/大地图·岔路传送·其十六/步骤000"
+        }
+      }
+    ],
+    "256": [
+      {
+        "when": true,
+        "cell": 192,
+        "passage": "blocked",
+        "trigger": {
+          "on": "bump",
+          "target": "主线/楼桑村-主街·刘备剧情/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·楼桑村-主街·张飞剧情·其二"
+        },
+        "cell": 192,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/前往钜鹿山-前山/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·楼桑村-主街·告示板剧情"
+        },
+        "cell": 58,
+        "passage": "blocked",
+        "trigger": {
+          "on": "interact",
+          "target": "主线/楼桑村-主街·告示板剧情·其二/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·楼桑村-主街·张飞剧情"
+        },
+        "cell": 222,
+        "passage": "blocked",
+        "trigger": {
+          "on": "bump",
+          "target": "主线/楼桑村-主街·张飞剧情/步骤000"
+        }
+      }
+    ],
+    "512": [
+      {
+        "when": {
+          "flag": "进度·钜鹿山-前山·张宝剧情"
+        },
+        "cell": 192,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/钜鹿山-前山·前往钜鹿山-山寨/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·钜鹿山-前山·张宝剧情"
+        },
+        "cell": 224,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/钜鹿山-前山·前往钜鹿山-山寨/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·钜鹿山-前山·张宝剧情"
+        },
+        "cell": 256,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/钜鹿山-前山·前往钜鹿山-山寨/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·钜鹿山-密道·关羽剧情"
+        },
+        "cell": 192,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/钜鹿山-前山·刘备剧情/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·钜鹿山-密道·关羽剧情"
+        },
+        "cell": 224,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/钜鹿山-前山·刘备剧情/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·钜鹿山-密道·关羽剧情"
+        },
+        "cell": 256,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/钜鹿山-前山·刘备剧情/步骤000"
+        }
+      }
+    ],
+    "768": [
+      {
+        "when": {
+          "flag": "进度·徐州-主街·曹操剧情·其二"
+        },
+        "cell": 24,
+        "passage": "blocked",
+        "trigger": {
+          "on": "bump",
+          "target": "主线/徐州-主街·前往徐州-大殿/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·徐州-主街·曹操剧情·其二·其二"
+        },
+        "cell": 391,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/徐州-主街·前往大地图/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·徐州-主街·曹操剧情·其二·其二"
+        },
+        "cell": 392,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/徐州-主街·前往大地图/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·徐州-主街·曹操剧情·其三"
+        },
+        "cell": 24,
+        "passage": "blocked",
+        "trigger": {
+          "on": "bump",
+          "target": "主线/徐州-主街·曹操剧情·其三/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·徐州-主街·曹操剧情·其三·其二"
+        },
+        "cell": 391,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/徐州-主街·曹操剧情/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·徐州-主街·曹操剧情·其三·其二"
+        },
+        "cell": 392,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/徐州-主街·曹操剧情/步骤000"
+        }
+      }
+    ],
+    "1024": [
+      {
+        "when": {
+          "flag": "进度·白马关-关道一·袁术剧情"
+        },
+        "cell": 35,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/白马关-关道一·前往白马关-关道二/步骤000"
+        }
+      }
+    ],
+    "1027": [
+      {
+        "when": {
+          "flag": "进度·白马关-关道四·吕虔剧情"
+        },
+        "cell": 224,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/白马关-关道四·吕虔剧情/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·白马关-关道四·吕虔剧情"
+        },
+        "cell": 256,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/白马关-关道四·吕虔剧情/步骤000"
+        }
+      }
+    ],
+    "1280": [
+      {
+        "when": {
+          "flag": "进度·荆州-主街·刘表剧情"
+        },
+        "cell": 60,
+        "passage": "blocked",
+        "trigger": {
+          "on": "bump",
+          "target": "主线/荆州-主街·前往荆州-州府/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·大地图·郭汜剧情·其二"
+        },
+        "cell": 60,
+        "passage": "blocked",
+        "trigger": {
+          "on": "bump",
+          "target": "主线/荆州-主街·刘备剧情/步骤000"
+        }
+      }
+    ],
+    "1536": [
+      {
+        "when": {
+          "flag": "进度·冀州-主街·袁绍剧情"
+        },
+        "cell": 47,
+        "passage": "blocked",
+        "trigger": {
+          "on": "bump",
+          "target": "主线/冀州-主街·前往冀州-袁府/步骤000"
+        }
+      }
+    ],
+    "2307": [
+      {
+        "when": {
+          "flag": "进度·夷陵村-村长家·进度标记"
+        },
+        "cell": 339,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/困龙谷-谷道四·妖兽剧情/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·夷陵村-村长家·进度标记"
+        },
+        "cell": 340,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/困龙谷-谷道四·妖兽剧情/步骤000"
+        }
+      }
+    ],
+    "2560": [
+      {
+        "when": {
+          "flag": "进度·隆中村-村口·刘备剧情"
+        },
+        "cell": 84,
+        "passage": "blocked",
+        "trigger": {
+          "on": "bump",
+          "target": "主线/隆中村-村口·前往隆中村-草庐/步骤000"
+        }
+      }
+    ],
+    "2816": [
+      {
+        "when": {
+          "flag": "进度·新野-主街·刘备剧情"
+        },
+        "cell": 83,
+        "passage": "blocked",
+        "trigger": {
+          "on": "bump",
+          "target": "主线/新野-主街·刘备剧情/步骤000"
+        }
+      }
+    ],
+    "3330": [
+      {
+        "when": {
+          "flag": "进度·荆州-主街·刘备剧情"
+        },
+        "cell": 34,
+        "passage": "blocked",
+        "trigger": {
+          "on": "bump",
+          "target": "主线/荆州围城-山道3·曹昂剧情/步骤000"
+        }
+      }
+    ],
+    "3584": [
+      {
+        "when": {
+          "flag": "进度·剧情"
+        },
+        "cell": 658,
+        "passage": "open"
+      },
+      {
+        "when": {
+          "flag": "进度·荆州大殿-大殿·剧情"
+        },
+        "cell": 1449,
+        "passage": "open"
+      },
+      {
+        "when": {
+          "flag": "进度·荆州大殿-大殿·剧情·其二"
+        },
+        "cell": 1406,
+        "passage": "open"
+      },
+      {
+        "when": {
+          "flag": "进度·荆州大殿-大殿·剧情·其三"
+        },
+        "cell": 628,
+        "passage": "open"
+      },
+      {
+        "when": {
+          "flag": "进度·剧情·其二"
+        },
+        "cell": 1259,
+        "passage": "blocked",
+        "trigger": {
+          "on": "bump",
+          "target": "主线/荆州大殿-大殿·李傕剧情/步骤000"
+        }
+      }
+    ],
+    "3843": [
+      {
+        "when": {
+          "flag": "进度·隆中村-村口·刘备剧情·其二"
+        },
+        "cell": 19,
+        "passage": "blocked",
+        "trigger": {
+          "on": "bump",
+          "target": "主线/迷幻穴-洞窟4·妖兽剧情/步骤000"
+        }
+      }
+    ],
+    "4097": [
+      {
+        "when": {
+          "flag": "进度·荆州大殿-大殿·李傕剧情"
+        },
+        "cell": 715,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/吕布营地-营地二·吕布剧情/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·荆州大殿-大殿·李傕剧情"
+        },
+        "cell": 716,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/吕布营地-营地二·吕布剧情/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·荆州大殿-大殿·李傕剧情"
+        },
+        "cell": 717,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/吕布营地-营地二·吕布剧情/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·荆州大殿-大殿·李傕剧情"
+        },
+        "cell": 718,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/吕布营地-营地二·吕布剧情/步骤000"
+        }
+      }
+    ],
+    "4354": [
+      {
+        "when": {
+          "flag": "进度·隆中村-草庐·孔明剧情"
+        },
+        "cell": 610,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/博望坡-山道三·曹仁剧情/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·隆中村-草庐·孔明剧情"
+        },
+        "cell": 611,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/博望坡-山道三·曹仁剧情/步骤000"
+        }
+      }
+    ],
+    "4608": [
+      {
+        "when": {
+          "flag": "进度·柴桑-主街·孙权剧情"
+        },
+        "cell": 60,
+        "passage": "blocked",
+        "trigger": {
+          "on": "bump",
+          "target": "主线/柴桑-主街·孙权剧情/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·柴桑-主街·孙权剧情·其二·其二"
+        },
+        "cell": 60,
+        "passage": "blocked",
+        "trigger": {
+          "on": "bump",
+          "target": "主线/柴桑-主街·孙权剧情·其二/步骤000"
+        }
+      }
+    ],
+    "5120": [
+      {
+        "when": {
+          "flag": "进度·江夏水寨-水寨三·黄忠剧情"
+        },
+        "cell": 3,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/襄阳-主街·前往江夏水寨-水寨四/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·江夏水寨-水寨三·黄忠剧情"
+        },
+        "cell": 4,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/襄阳-主街·前往江夏水寨-水寨四/步骤000"
+        }
+      }
+    ],
+    "5632": [
+      {
+        "when": {
+          "flag": "进度·左慈洞府-石门·音效"
+        },
+        "cell": 206,
+        "passage": "open"
+      },
+      {
+        "when": {
+          "flag": "进度·左慈洞府-石门·音效"
+        },
+        "cell": 207,
+        "passage": "open"
+      },
+      {
+        "when": {
+          "flag": "进度·左慈洞府-石门·音效"
+        },
+        "cell": 238,
+        "passage": "open"
+      },
+      {
+        "when": {
+          "flag": "进度·左慈洞府-石门·音效"
+        },
+        "cell": 239,
+        "passage": "open"
+      }
+    ],
+    "5633": [
+      {
+        "when": {
+          "flag": "进度·左慈洞府-内府·音效"
+        },
+        "cell": 483,
+        "passage": "open"
+      },
+      {
+        "when": {
+          "flag": "进度·左慈洞府-内府·音效"
+        },
+        "cell": 484,
+        "passage": "open"
+      },
+      {
+        "when": {
+          "flag": "进度·左慈洞府-内府·音效"
+        },
+        "cell": 515,
+        "passage": "open"
+      },
+      {
+        "when": {
+          "flag": "进度·左慈洞府-内府·音效"
+        },
+        "cell": 516,
+        "passage": "open"
+      },
+      {
+        "when": {
+          "flag": "进度·左慈洞府-内府·音效"
+        },
+        "cell": 711,
+        "passage": "open"
+      },
+      {
+        "when": true,
+        "cell": 300,
+        "passage": "open"
+      },
+      {
+        "when": true,
+        "cell": 399,
+        "passage": "blocked"
+      },
+      {
+        "when": true,
+        "cell": 312,
+        "passage": "open"
+      },
+      {
+        "when": true,
+        "cell": 411,
+        "passage": "blocked"
+      },
+      {
+        "when": {
+          "flag": "进度·左慈洞府-内府·音效·其二"
+        },
+        "cell": 300,
+        "passage": "blocked"
+      },
+      {
+        "when": {
+          "flag": "进度·左慈洞府-内府·音效·其二"
+        },
+        "cell": 399,
+        "passage": "open"
+      },
+      {
+        "when": {
+          "flag": "进度·左慈洞府-内府·音效·其三"
+        },
+        "cell": 312,
+        "passage": "blocked"
+      },
+      {
+        "when": {
+          "flag": "进度·左慈洞府-内府·音效·其三"
+        },
+        "cell": 411,
+        "passage": "open"
+      },
+      {
+        "when": {
+          "flag": "进度·柴桑-主街·孙权剧情·其二"
+        },
+        "cell": 317,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/左慈洞府-内府·左慈剧情/步骤000"
+        }
+      }
+    ],
+    "5635": [
+      {
+        "when": {
+          "flag": "进度·左慈洞府-石门·音效"
+        },
+        "cell": 539,
+        "passage": "open"
+      }
+    ],
+    "5890": [
+      {
+        "when": {
+          "flag": "进度·长沙-王氏宅·进度标记"
+        },
+        "cell": 1199,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/夷陵洞窟-洞窟三·阿勇剧情/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·长沙-王氏宅·进度标记"
+        },
+        "cell": 1247,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/夷陵洞窟-洞窟三·阿勇剧情/步骤000"
+        }
+      }
+    ],
+    "6912": [
+      {
+        "when": {
+          "flag": "进度·汉中-主街·华佗剧情"
+        },
+        "cell": 99,
+        "passage": "blocked",
+        "trigger": {
+          "on": "bump",
+          "target": "主线/汉中-主街·华佗剧情/步骤000"
+        }
+      }
+    ],
+    "6913": [
+      {
+        "when": true,
+        "cell": 55,
+        "passage": "conditional"
+      }
+    ],
+    "7424": [
+      {
+        "when": {
+          "flag": "进度·马腾墓-墓道一·战魂剧情"
+        },
+        "cell": 7,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/马腾墓-墓道一·前往马腾墓-墓道二/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·马腾墓-墓道一·战魂剧情"
+        },
+        "cell": 8,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/马腾墓-墓道一·前往马腾墓-墓道二/步骤000"
+        }
+      }
+    ],
+    "7425": [
+      {
+        "when": {
+          "flag": "进度·涪水-民居二·进度标记"
+        },
+        "cell": 4,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/马腾墓-墓道二·马岱剧情/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·涪水-民居二·进度标记"
+        },
+        "cell": 5,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/马腾墓-墓道二·马岱剧情/步骤000"
+        }
+      }
+    ],
+    "7427": [
+      {
+        "when": {
+          "flag": "进度·马腾墓-墓道四·进度标记"
+        },
+        "cell": 227,
+        "passage": "conditional"
+      }
+    ],
+    "7428": [
+      {
+        "when": {
+          "flag": "进度·马腾墓-墓道五·进度标记"
+        },
+        "cell": 1046,
+        "passage": "conditional"
+      }
+    ],
+    "7938": [
+      {
+        "when": {
+          "flag": "进度·梦幻花谷-谷道三·孔明剧情"
+        },
+        "cell": 19,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/梦幻花谷-谷道三·前往梦幻花谷-谷道四/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·梦幻花谷-谷道三·孔明剧情"
+        },
+        "cell": 20,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/梦幻花谷-谷道三·前往梦幻花谷-谷道四/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·梦幻花谷-谷道三·孔明剧情"
+        },
+        "cell": 21,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/梦幻花谷-谷道三·前往梦幻花谷-谷道四/步骤000"
+        }
+      }
+    ],
+    "8455": [
+      {
+        "when": {
+          "flag": "进度·天水山道-山道8·战斗"
+        },
+        "cell": 30,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/天水山道-山道8·前往天水山道-山道9/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·天水山道-山道8·战斗"
+        },
+        "cell": 40,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/天水山道-山道8·前往天水山道-山道9/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·天水山道-山道8·战斗"
+        },
+        "cell": 50,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/天水山道-山道8·前往天水山道-山道9/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·天水山道-山道8·战斗"
+        },
+        "cell": 60,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/天水山道-山道8·前往天水山道-山道9/步骤000"
+        }
+      }
+    ],
+    "8960": [
+      {
+        "when": {
+          "flag": "进度·天水后续异变·其二"
+        },
+        "cell": 2,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/天水-主街·司马懿剧情/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·天水后续异变·其二"
+        },
+        "cell": 3,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/天水-主街·司马懿剧情/步骤000"
+        }
+      }
+    ],
+    "9472": [
+      {
+        "when": {
+          "flag": "进度·四机关后战斗与钥匙"
+        },
+        "cell": 163,
+        "passage": "blocked",
+        "trigger": {
+          "on": "bump",
+          "target": "主线/街亭-村落·马钧剧情/步骤000"
+        }
+      }
+    ],
+    "9990": [
+      {
+        "when": {
+          "flag": "进度·安定-民居二·对话推进"
+        },
+        "cell": 223,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/王朗伏击-谷道7·姜维剧情/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·安定-民居二·对话推进"
+        },
+        "cell": 239,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/王朗伏击-谷道7·姜维剧情/步骤000"
+        }
+      }
+    ],
+    "10241": [
+      {
+        "when": {
+          "flag": "进度·四机关迷宫-机关室一·音效"
+        },
+        "cell": 86,
+        "passage": "conditional"
+      }
+    ],
+    "10242": [
+      {
+        "when": {
+          "flag": "进度·四机关迷宫-机关室二·音效"
+        },
+        "cell": 36,
+        "passage": "conditional"
+      }
+    ],
+    "10244": [
+      {
+        "when": {
+          "flag": "进度·四机关迷宫-机关室一·音效"
+        },
+        "cell": 44,
+        "passage": "open"
+      },
+      {
+        "when": {
+          "flag": "进度·四机关迷宫-机关室二·音效"
+        },
+        "cell": 54,
+        "passage": "open"
+      },
+      {
+        "when": {
+          "flag": "进度·四机关迷宫-机关室五·音效"
+        },
+        "cell": 64,
+        "passage": "open"
+      },
+      {
+        "when": {
+          "flag": "进度·四机关迷宫-机关室四·音效"
+        },
+        "cell": 74,
+        "passage": "open"
+      },
+      {
+        "when": {
+          "flag": "进度·四机关后战斗与钥匙·其二"
+        },
+        "cell": 4,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/四机关后战斗与钥匙/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·四机关后战斗与钥匙·其二"
+        },
+        "cell": 5,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/四机关后战斗与钥匙/步骤000"
+        }
+      }
+    ],
+    "10245": [
+      {
+        "when": {
+          "flag": "进度·四机关迷宫-机关室四·音效"
+        },
+        "cell": 76,
+        "passage": "conditional"
+      }
+    ],
+    "10248": [
+      {
+        "when": {
+          "flag": "进度·四机关迷宫-机关室五·音效"
+        },
+        "cell": 76,
+        "passage": "conditional"
+      }
+    ],
+    "10752": [
+      {
+        "when": {
+          "flag": "进度·循环通道相遇"
+        },
+        "cell": 49,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/洛阳-城门外·前往洛阳-城门外/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·循环通道相遇"
+        },
+        "cell": 59,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/洛阳-城门外·前往洛阳-城门外/步骤000"
+        }
+      },
+      {
+        "when": {
+          "flag": "进度·循环通道相遇"
+        },
+        "cell": 69,
+        "passage": "open",
+        "trigger": {
+          "on": "step",
+          "target": "主线/洛阳-城门外·前往洛阳-城门外/步骤000"
+        }
+      }
+    ]
+  }
+}

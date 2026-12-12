@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "format": "rgba8",
+  "pixels": "assets/overlays/sprites.rgba",
+  "bindings": "assets/overlays/sprites.roles",
+  "frames": {
+    "door": {
+      "size": [
+        32,
+        40
+      ],
+      "parts": [
+        {
+          "width": 32,
+          "height": 39,
+          "offset": 0,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "exit": {
+      "size": [
+        32,
+        32
+      ],
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 1248,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,127 @@
+{
+  "schema": 2,
+  "frame_rate": 60,
+  "fm_clock": 7670454,
+  "pcm_parameters": "pcm-parameters.json",
+  "tracks": [
+    {
+      "command": 0,
+      "file": "0000.json",
+      "frames": 3248,
+      "loop_frame": 3,
+      "writes": 5424
+    },
+    {
+      "command": 1,
+      "file": "0001.json",
+      "frames": 3407,
+      "loop_frame": 3,
+      "writes": 8471
+    },
+    {
+      "command": 2,
+      "file": "0002.json",
+      "frames": 2024,
+      "loop_frame": 322,
+      "writes": 4468
+    },
+    {
+      "command": 3,
+      "file": "0003.json",
+      "frames": 2234,
+      "loop_frame": 21,
+      "writes": 2656
+    },
+    {
+      "command": 4,
+      "file": "0004.json",
+      "frames": 3115,
+      "loop_frame": 15,
+      "writes": 6139
+    },
+    {
+      "command": 5,
+      "file": "0005.json",
+      "frames": 859,
+      "loop_frame": 98,
+      "writes": 2072
+    },
+    {
+      "command": 6,
+      "file": "0006.json",
+      "frames": 2992,
+      "loop_frame": 999,
+      "writes": 8282
+    },
+    {
+      "command": 7,
+      "file": "0007.json",
+      "frames": 1306,
+      "loop_frame": 89,
+      "writes": 2144
+    },
+    {
+      "command": 8,
+      "file": "0008.json",
+      "frames": 3890,
+      "loop_frame": 236,
+      "writes": 10556
+    },
+    {
+      "command": 9,
+      "file": "0009.json",
+      "frames": 1565,
+      "loop_frame": 15,
+      "writes": 3059
+    },
+    {
+      "command": 10,
+      "file": "000A.json",
+      "frames": 2319,
+      "loop_frame": 243,
+      "writes": 4950
+    },
+    {
+      "command": 11,
+      "file": "000B.json",
+      "frames": 293,
+      "loop_frame": 253,
+      "writes": 405
+    },
+    {
+      "command": 12,
+      "file": "000C.json",
+      "frames": 1505,
+      "loop_frame": 11,
+      "writes": 3488
+    },
+    {
+      "command": 13,
+      "file": "000D.json",
+      "frames": 6997,
+      "loop_frame": 3076,
+      "writes": 11955
+    },
+    {
+      "command": 14,
+      "file": "000E.json",
+      "frames": 3802,
+      "loop_frame": 958,
+      "writes": 4650
+    },
+    {
+      "command": 15,
+      "file": "000F.json",
+      "frames": 1802,
+      "loop_frame": 30,
+      "writes": 2955
+    },
+    {
+      "command": 19,
+      "file": "0013.json",
+      "frames": 2409,
+      "loop_frame": 928,
+      "writes": 5706
+    }
+  ]
+}

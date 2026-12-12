@@ -1,0 +1,7710 @@
+{
+  "schema": 1,
+  "items": [
+    {
+      "id": 1,
+      "name": "铜仙丹",
+      "description": "HP恢复50",
+      "type": "medicine",
+      "price": 15,
+      "sell_price": 7,
+      "use": {
+        "kind": "restore",
+        "all_targets": false,
+        "battle": true,
+        "hp": 50
+      },
+      "name_glyphs": [
+        38108,
+        20185,
+        20025,
+        12288
+      ],
+      "description_glyphs": [
+        72,
+        80,
+        24674,
+        22797,
+        53,
+        48
+      ]
+    },
+    {
+      "id": 2,
+      "name": "银仙丹",
+      "description": "HP恢复100",
+      "type": "medicine",
+      "price": 250,
+      "sell_price": 125,
+      "use": {
+        "kind": "restore",
+        "all_targets": false,
+        "battle": true,
+        "hp": 100
+      },
+      "name_glyphs": [
+        38134,
+        20185,
+        20025,
+        12288
+      ],
+      "description_glyphs": [
+        72,
+        80,
+        24674,
+        22797,
+        49,
+        48,
+        48
+      ]
+    },
+    {
+      "id": 3,
+      "name": "金仙丹",
+      "description": "HP恢复300",
+      "type": "medicine",
+      "price": 700,
+      "sell_price": 350,
+      "use": {
+        "kind": "restore",
+        "all_targets": false,
+        "battle": true,
+        "hp": 300
+      },
+      "name_glyphs": [
+        37329,
+        20185,
+        20025,
+        12288
+      ],
+      "description_glyphs": [
+        72,
+        80,
+        24674,
+        22797,
+        51,
+        48,
+        48
+      ]
+    },
+    {
+      "id": 4,
+      "name": "九转丹",
+      "description": "HP恢复到MAX",
+      "type": "medicine",
+      "price": 2000,
+      "sell_price": 1000,
+      "use": {
+        "kind": "restore",
+        "all_targets": false,
+        "battle": true,
+        "full_hp": true
+      },
+      "name_glyphs": [
+        20061,
+        36716,
+        20025,
+        12288
+      ],
+      "description_glyphs": [
+        72,
+        80,
+        24674,
+        22797,
+        21040,
+        77,
+        65,
+        88
+      ]
+    },
+    {
+      "id": 5,
+      "name": "气还丹",
+      "description": "MP恢复40",
+      "type": "medicine",
+      "price": 500,
+      "sell_price": 250,
+      "use": {
+        "kind": "restore",
+        "all_targets": false,
+        "battle": true,
+        "mp": 40
+      },
+      "name_glyphs": [
+        27668,
+        36824,
+        20025,
+        12288
+      ],
+      "description_glyphs": [
+        77,
+        80,
+        24674,
+        22797,
+        52,
+        48
+      ]
+    },
+    {
+      "id": 6,
+      "name": "天山灵芝",
+      "description": "MP恢复80",
+      "type": "medicine",
+      "price": 1300,
+      "sell_price": 650,
+      "use": {
+        "kind": "restore",
+        "all_targets": false,
+        "battle": true,
+        "mp": 80
+      },
+      "name_glyphs": [
+        22825,
+        23665,
+        28789,
+        33437
+      ],
+      "description_glyphs": [
+        77,
+        80,
+        24674,
+        22797,
+        56,
+        48
+      ]
+    },
+    {
+      "id": 7,
+      "name": "赤蟾胆",
+      "description": "MP恢复100",
+      "type": "medicine",
+      "price": 3200,
+      "sell_price": 1600,
+      "use": {
+        "kind": "restore",
+        "all_targets": false,
+        "battle": true,
+        "mp": 100
+      },
+      "name_glyphs": [
+        36196,
+        34814,
+        32966,
+        12288
+      ],
+      "description_glyphs": [
+        77,
+        80,
+        24674,
+        22797,
+        49,
+        48,
+        48
+      ]
+    },
+    {
+      "id": 8,
+      "name": "神农药引",
+      "description": "MP恢复到MAX",
+      "type": "medicine",
+      "price": 5000,
+      "sell_price": 2500,
+      "use": {
+        "kind": "restore",
+        "all_targets": false,
+        "battle": true,
+        "full_mp": true
+      },
+      "name_glyphs": [
+        31070,
+        20892,
+        33647,
+        24341
+      ],
+      "description_glyphs": [
+        77,
+        80,
+        24674,
+        22797,
+        21040,
+        77,
+        65,
+        88
+      ]
+    },
+    {
+      "id": 9,
+      "name": "华佗神丹",
+      "description": "HP、MP恢复100",
+      "type": "medicine",
+      "price": 1500,
+      "sell_price": 750,
+      "use": {
+        "kind": "restore",
+        "all_targets": false,
+        "battle": true,
+        "hp": 100,
+        "mp": 100
+      },
+      "name_glyphs": [
+        21326,
+        20311,
+        31070,
+        20025
+      ],
+      "description_glyphs": [
+        72,
+        80,
+        12289,
+        77,
+        80,
+        24674,
+        22797,
+        49,
+        48,
+        48
+      ]
+    },
+    {
+      "id": 10,
+      "name": "转生金丹",
+      "description": "HP、MP恢复300",
+      "type": "medicine",
+      "price": 4000,
+      "sell_price": 2000,
+      "use": {
+        "kind": "restore",
+        "all_targets": false,
+        "battle": true,
+        "hp": 300,
+        "mp": 300
+      },
+      "name_glyphs": [
+        36716,
+        29983,
+        37329,
+        20025
+      ],
+      "description_glyphs": [
+        72,
+        80,
+        12289,
+        77,
+        80,
+        24674,
+        22797,
+        51,
+        48,
+        48
+      ]
+    },
+    {
+      "id": 11,
+      "name": "瑶池仙桃",
+      "description": "HP、MP恢复到MAX",
+      "type": "medicine",
+      "price": 25000,
+      "sell_price": 12500,
+      "use": {
+        "kind": "restore",
+        "all_targets": false,
+        "battle": true,
+        "full_hp": true,
+        "full_mp": true
+      },
+      "name_glyphs": [
+        29814,
+        27744,
+        20185,
+        26691
+      ],
+      "description_glyphs": [
+        72,
+        80,
+        12289,
+        77,
+        80,
+        24674,
+        22797,
+        21040,
+        77,
+        65,
+        88
+      ]
+    },
+    {
+      "id": 12,
+      "name": "回生药",
+      "description": "复活",
+      "type": "tool",
+      "price": 600,
+      "sell_price": 300,
+      "use": {
+        "kind": "skill",
+        "skill": 12
+      },
+      "name_glyphs": [
+        22238,
+        29983,
+        33647,
+        12288
+      ],
+      "description_glyphs": [
+        22797,
+        27963
+      ]
+    },
+    {
+      "id": 13,
+      "name": "凤凰羽",
+      "description": "复活、HP MAX",
+      "type": "tool",
+      "price": 3000,
+      "sell_price": 1500,
+      "use": {
+        "kind": "skill",
+        "skill": 13
+      },
+      "name_glyphs": [
+        20964,
+        20976,
+        32701,
+        12288
+      ],
+      "description_glyphs": [
+        22797,
+        27963,
+        12289,
+        72,
+        80,
+        32,
+        77,
+        65,
+        88
+      ]
+    },
+    {
+      "id": 14,
+      "name": "不老神丹",
+      "description": "复活、HP、MPMAX",
+      "type": "tool",
+      "price": 40000,
+      "sell_price": 20000,
+      "use": {
+        "kind": "revive_full",
+        "skill": 13
+      },
+      "name_glyphs": [
+        19981,
+        32769,
+        31070,
+        20025
+      ],
+      "description_glyphs": [
+        22797,
+        27963,
+        12289,
+        72,
+        80,
+        12289,
+        77,
+        80,
+        77,
+        65,
+        88
+      ]
+    },
+    {
+      "id": 15,
+      "name": "去毒草",
+      "description": "解毒",
+      "type": "tool",
+      "price": 5,
+      "sell_price": 2,
+      "use": {
+        "kind": "skill",
+        "skill": 7
+      },
+      "name_glyphs": [
+        21435,
+        27602,
+        33609,
+        12288
+      ],
+      "description_glyphs": [
+        35299,
+        27602
+      ]
+    },
+    {
+      "id": 16,
+      "name": "提神丸",
+      "description": "解睡眠",
+      "type": "tool",
+      "price": 70,
+      "sell_price": 35,
+      "use": {
+        "kind": "skill",
+        "skill": 6
+      },
+      "name_glyphs": [
+        25552,
+        31070,
+        20024,
+        12288
+      ],
+      "description_glyphs": [
+        35299,
+        30561,
+        30496
+      ]
+    },
+    {
+      "id": 17,
+      "name": "心眼符",
+      "description": "解盲",
+      "type": "tool",
+      "price": 20,
+      "sell_price": 10,
+      "use": {
+        "kind": "skill",
+        "skill": 8
+      },
+      "name_glyphs": [
+        24515,
+        30524,
+        31526,
+        12288
+      ],
+      "description_glyphs": [
+        35299,
+        30450
+      ]
+    },
+    {
+      "id": 18,
+      "name": "定神符",
+      "description": "解混乱",
+      "type": "tool",
+      "price": 150,
+      "sell_price": 75,
+      "use": {
+        "kind": "skill",
+        "skill": 9
+      },
+      "name_glyphs": [
+        23450,
+        31070,
+        31526,
+        12288
+      ],
+      "description_glyphs": [
+        35299,
+        28151,
+        20081
+      ]
+    },
+    {
+      "id": 19,
+      "name": "润喉糖",
+      "description": "解哑",
+      "type": "tool",
+      "price": 100,
+      "sell_price": 50,
+      "use": {
+        "kind": "skill",
+        "skill": 10
+      },
+      "name_glyphs": [
+        28070,
+        21897,
+        31958,
+        12288
+      ],
+      "description_glyphs": [
+        35299,
+        21713
+      ]
+    },
+    {
+      "id": 20,
+      "name": "驱邪符",
+      "description": "解异常",
+      "type": "tool",
+      "price": 1000,
+      "sell_price": 500,
+      "use": {
+        "kind": "skill",
+        "skill": 11
+      },
+      "name_glyphs": [
+        39537,
+        37034,
+        31526,
+        12288
+      ],
+      "description_glyphs": [
+        35299,
+        24322,
+        24120
+      ]
+    },
+    {
+      "id": 21,
+      "name": "冬眠石",
+      "description": "敌方睡眠",
+      "type": "tool",
+      "price": 300,
+      "sell_price": 150,
+      "use": {
+        "kind": "skill",
+        "skill": 28
+      },
+      "name_glyphs": [
+        20908,
+        30496,
+        30707,
+        12288
+      ],
+      "description_glyphs": [
+        25932,
+        26041,
+        30561,
+        30496
+      ]
+    },
+    {
+      "id": 23,
+      "name": "勾魂幡",
+      "description": "即死",
+      "type": "tool",
+      "price": 1500,
+      "sell_price": 750,
+      "use": {
+        "kind": "skill",
+        "skill": 20
+      },
+      "name_glyphs": [
+        21246,
+        39746,
+        24161,
+        12288
+      ],
+      "description_glyphs": [
+        21363,
+        27515
+      ]
+    },
+    {
+      "id": 25,
+      "name": "哑音符",
+      "description": "哑",
+      "type": "tool",
+      "price": 380,
+      "sell_price": 190,
+      "use": {
+        "kind": "skill",
+        "skill": 26
+      },
+      "name_glyphs": [
+        21713,
+        38899,
+        31526,
+        12288
+      ],
+      "description_glyphs": [
+        21713
+      ]
+    },
+    {
+      "id": 26,
+      "name": "爆炎符",
+      "description": "火计",
+      "type": "tool",
+      "price": 200,
+      "sell_price": 100,
+      "use": {
+        "kind": "skill",
+        "skill": 32
+      },
+      "name_glyphs": [
+        29190,
+        28814,
+        31526,
+        12288
+      ],
+      "description_glyphs": [
+        28779,
+        35745
+      ]
+    },
+    {
+      "id": 27,
+      "name": "九天雷动",
+      "description": "雷计",
+      "type": "tool",
+      "price": 2900,
+      "sell_price": 1450,
+      "use": {
+        "kind": "skill",
+        "skill": 39
+      },
+      "name_glyphs": [
+        20061,
+        22825,
+        38647,
+        21160
+      ],
+      "description_glyphs": [
+        38647,
+        35745
+      ]
+    },
+    {
+      "id": 28,
+      "name": "火神书",
+      "description": "火计",
+      "type": "tool",
+      "price": 15000,
+      "sell_price": 7500,
+      "use": {
+        "kind": "skill",
+        "skill": 35
+      },
+      "name_glyphs": [
+        28779,
+        31070,
+        20070,
+        12288
+      ],
+      "description_glyphs": [
+        28779,
+        35745
+      ]
+    },
+    {
+      "id": 29,
+      "name": "炎杀符",
+      "description": "火计",
+      "type": "tool",
+      "price": 2000,
+      "sell_price": 1000,
+      "use": {
+        "kind": "skill",
+        "skill": 33
+      },
+      "name_glyphs": [
+        28814,
+        26432,
+        31526,
+        12288
+      ],
+      "description_glyphs": [
+        28779,
+        35745
+      ]
+    },
+    {
+      "id": 30,
+      "name": "十方冰尘",
+      "description": "水计",
+      "type": "tool",
+      "price": 6700,
+      "sell_price": 3350,
+      "use": {
+        "kind": "skill",
+        "skill": 50
+      },
+      "name_glyphs": [
+        21313,
+        26041,
+        20912,
+        23576
+      ],
+      "description_glyphs": [
+        27700,
+        35745
+      ]
+    },
+    {
+      "id": 31,
+      "name": "地动符",
+      "description": "土计",
+      "type": "tool",
+      "price": 8600,
+      "sell_price": 4300,
+      "use": {
+        "kind": "skill",
+        "skill": 44
+      },
+      "name_glyphs": [
+        22320,
+        21160,
+        31526,
+        12288
+      ],
+      "description_glyphs": [
+        22303,
+        35745
+      ]
+    },
+    {
+      "id": 32,
+      "name": "踪风符",
+      "description": "风计",
+      "type": "tool",
+      "price": 5800,
+      "sell_price": 2900,
+      "use": {
+        "kind": "skill",
+        "skill": 59
+      },
+      "name_glyphs": [
+        36394,
+        39118,
+        31526,
+        12288
+      ],
+      "description_glyphs": [
+        39118,
+        35745
+      ]
+    },
+    {
+      "id": 33,
+      "name": "武神香灰",
+      "description": "战斗中攻击力升20%",
+      "type": "tool",
+      "price": 1500,
+      "sell_price": 750,
+      "use": {
+        "kind": "skill",
+        "skill": 18
+      },
+      "name_glyphs": [
+        27494,
+        31070,
+        39321,
+        28784
+      ],
+      "description_glyphs": [
+        25112,
+        26007,
+        20013,
+        25915,
+        20987,
+        21147,
+        21319,
+        50,
+        48,
+        37
+      ]
+    },
+    {
+      "id": 34,
+      "name": "玄武甲鳞",
+      "description": "战斗中防御力升20%",
+      "type": "tool",
+      "price": 1000,
+      "sell_price": 500,
+      "use": {
+        "kind": "skill",
+        "skill": 16
+      },
+      "name_glyphs": [
+        29572,
+        27494,
+        30002,
+        40158
+      ],
+      "description_glyphs": [
+        25112,
+        26007,
+        20013,
+        38450,
+        24481,
+        21147,
+        21319,
+        50,
+        48,
+        37
+      ]
+    },
+    {
+      "id": 35,
+      "name": "神行甲马",
+      "description": "战斗中加速",
+      "type": "tool",
+      "price": 750,
+      "sell_price": 375,
+      "use": {
+        "kind": "skill",
+        "skill": 23
+      },
+      "name_glyphs": [
+        31070,
+        34892,
+        30002,
+        39532
+      ],
+      "description_glyphs": [
+        25112,
+        26007,
+        20013,
+        21152,
+        36895
+      ]
+    },
+    {
+      "id": 36,
+      "name": "神助符",
+      "description": "战斗中所有能力提升",
+      "type": "tool",
+      "price": 3600,
+      "sell_price": 1800,
+      "name_glyphs": [
+        31070,
+        21161,
+        31526,
+        12288
+      ],
+      "description_glyphs": [
+        25112,
+        26007,
+        20013,
+        25152,
+        26377,
+        33021,
+        21147,
+        25552,
+        21319
+      ]
+    },
+    {
+      "id": 38,
+      "name": "九龙兵法",
+      "description": "战斗中攻击力上升",
+      "type": "tool",
+      "price": 2000,
+      "sell_price": 1000,
+      "name_glyphs": [
+        20061,
+        40857,
+        20853,
+        27861
+      ],
+      "description_glyphs": [
+        25112,
+        26007,
+        20013,
+        25915,
+        20987,
+        21147,
+        19978,
+        21319
+      ]
+    },
+    {
+      "id": 47,
+      "name": "血神果",
+      "description": "HP上限增加",
+      "type": "medicine",
+      "price": 2,
+      "sell_price": 1,
+      "use": {
+        "kind": "increase_maximum",
+        "max_hp": 50
+      },
+      "name_glyphs": [
+        34880,
+        31070,
+        26524,
+        12288
+      ],
+      "description_glyphs": [
+        72,
+        80,
+        19978,
+        38480,
+        22686,
+        21152
+      ]
+    },
+    {
+      "id": 48,
+      "name": "聚魂丹",
+      "description": "MP上限增加",
+      "type": "medicine",
+      "price": 60,
+      "sell_price": 30,
+      "use": {
+        "kind": "increase_maximum",
+        "max_mp": 20
+      },
+      "name_glyphs": [
+        32858,
+        39746,
+        20025,
+        12288
+      ],
+      "description_glyphs": [
+        77,
+        80,
+        19978,
+        38480,
+        22686,
+        21152
+      ]
+    },
+    {
+      "id": 49,
+      "name": "木剑",
+      "description": "",
+      "type": "sword",
+      "price": 70,
+      "sell_price": 35,
+      "attack": 11,
+      "defense": 0,
+      "intelligence": 2,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 5,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        26408,
+        21073,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 50,
+      "name": "青铜剑",
+      "description": "",
+      "type": "sword",
+      "price": 250,
+      "sell_price": 125,
+      "attack": 20,
+      "defense": 0,
+      "intelligence": 3,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 5,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38738,
+        38108,
+        21073,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 51,
+      "name": "双刃剑",
+      "description": "",
+      "type": "sword",
+      "price": 700,
+      "sell_price": 350,
+      "attack": 26,
+      "defense": 0,
+      "intelligence": 4,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 5,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        21452,
+        20995,
+        21073,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 52,
+      "name": "玄铁剑",
+      "description": "",
+      "type": "sword",
+      "price": 1200,
+      "sell_price": 600,
+      "attack": 41,
+      "defense": 0,
+      "intelligence": 6,
+      "speed": 1,
+      "hit_rate": 100,
+      "critical_rate": 10,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        29572,
+        38081,
+        21073,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 53,
+      "name": "赤龙剑",
+      "description": "",
+      "type": "sword",
+      "price": 1650,
+      "sell_price": 825,
+      "attack": 52,
+      "defense": 0,
+      "intelligence": 8,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        36196,
+        40857,
+        21073,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 54,
+      "name": "诛仙剑",
+      "description": "",
+      "type": "sword",
+      "price": 2080,
+      "sell_price": 1040,
+      "attack": 60,
+      "defense": 0,
+      "intelligence": 9,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        35803,
+        20185,
+        21073,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 55,
+      "name": "闪电剑",
+      "description": "",
+      "type": "sword",
+      "price": 2500,
+      "sell_price": 1250,
+      "attack": 72,
+      "defense": 0,
+      "intelligence": 11,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 5,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38378,
+        30005,
+        21073,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 56,
+      "name": "雨桐剑",
+      "description": "",
+      "type": "sword",
+      "price": 3100,
+      "sell_price": 1550,
+      "attack": 78,
+      "defense": 0,
+      "intelligence": 12,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38632,
+        26704,
+        21073,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 57,
+      "name": "干将",
+      "description": "",
+      "type": "sword",
+      "price": 4000,
+      "sell_price": 2000,
+      "attack": 93,
+      "defense": 0,
+      "intelligence": 14,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 10,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        24178,
+        23558,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 58,
+      "name": "龙咬剑",
+      "description": "",
+      "type": "sword",
+      "price": 4900,
+      "sell_price": 2450,
+      "attack": 105,
+      "defense": 0,
+      "intelligence": 16,
+      "speed": 3,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        40857,
+        21676,
+        21073,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 59,
+      "name": "逆刃",
+      "description": "",
+      "type": "sword",
+      "price": 5000,
+      "sell_price": 2500,
+      "attack": 113,
+      "defense": 0,
+      "intelligence": 17,
+      "speed": 5,
+      "hit_rate": 100,
+      "critical_rate": 10,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        36870,
+        20995,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 60,
+      "name": "轩辕古剑",
+      "description": "",
+      "type": "sword",
+      "price": 5500,
+      "sell_price": 2750,
+      "attack": 127,
+      "defense": 0,
+      "intelligence": 19,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 20,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        36713,
+        36757,
+        21476,
+        21073
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 61,
+      "name": "莫邪",
+      "description": "",
+      "type": "sword",
+      "price": 6600,
+      "sell_price": 3300,
+      "attack": 138,
+      "defense": 0,
+      "intelligence": 21,
+      "speed": 6,
+      "hit_rate": 100,
+      "critical_rate": 5,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        33707,
+        37034,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 62,
+      "name": "破灭剑",
+      "description": "",
+      "type": "sword",
+      "price": 7000,
+      "sell_price": 3500,
+      "attack": 149,
+      "defense": 0,
+      "intelligence": 22,
+      "speed": 0,
+      "hit_rate": 95,
+      "critical_rate": 5,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        30772,
+        28781,
+        21073,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 63,
+      "name": "鱼肠剑",
+      "description": "",
+      "type": "sword",
+      "price": 7300,
+      "sell_price": 3650,
+      "attack": 161,
+      "defense": 0,
+      "intelligence": 24,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 10,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        40060,
+        32928,
+        21073,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 64,
+      "name": "倚天剑",
+      "description": "",
+      "type": "sword",
+      "price": 9200,
+      "sell_price": 4600,
+      "attack": 170,
+      "defense": 0,
+      "intelligence": 26,
+      "speed": 4,
+      "hit_rate": 90,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        20506,
+        22825,
+        21073,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 65,
+      "name": "曦光剑",
+      "description": "",
+      "type": "sword",
+      "price": 11500,
+      "sell_price": 5750,
+      "attack": 184,
+      "defense": 0,
+      "intelligence": 28,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 10,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        26342,
+        20809,
+        21073,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 66,
+      "name": "影舞",
+      "description": "",
+      "type": "sword",
+      "price": 15300,
+      "sell_price": 7650,
+      "attack": 192,
+      "defense": 0,
+      "intelligence": 29,
+      "speed": 5,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        24433,
+        33310,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 67,
+      "name": "草雉",
+      "description": "",
+      "type": "sword",
+      "price": 19800,
+      "sell_price": 9900,
+      "attack": 201,
+      "defense": 0,
+      "intelligence": 30,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 20,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        33609,
+        38601,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 68,
+      "name": "诸刃剑",
+      "description": "",
+      "type": "sword",
+      "price": 21000,
+      "sell_price": 10500,
+      "attack": 212,
+      "defense": 0,
+      "intelligence": 32,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        35832,
+        20995,
+        21073,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 69,
+      "name": "伏雷剑",
+      "description": "",
+      "type": "sword",
+      "price": 23000,
+      "sell_price": 11500,
+      "attack": 230,
+      "defense": 0,
+      "intelligence": 34,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        20239,
+        38647,
+        21073,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 70,
+      "name": "村雨",
+      "description": "",
+      "type": "sword",
+      "price": 24300,
+      "sell_price": 12150,
+      "attack": 245,
+      "defense": 0,
+      "intelligence": 37,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 20,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        26449,
+        38632,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 71,
+      "name": "黄泉",
+      "description": "",
+      "type": "sword",
+      "price": 27200,
+      "sell_price": 13600,
+      "attack": 260,
+      "defense": 0,
+      "intelligence": 39,
+      "speed": 0,
+      "hit_rate": 90,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        40644,
+        27849,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 72,
+      "name": "青虹剑",
+      "description": "",
+      "type": "sword",
+      "price": 29700,
+      "sell_price": 14850,
+      "attack": 276,
+      "defense": 0,
+      "intelligence": 41,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38738,
+        34425,
+        21073,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 73,
+      "name": "正宗",
+      "description": "",
+      "type": "sword",
+      "price": 31000,
+      "sell_price": 15500,
+      "attack": 300,
+      "defense": 0,
+      "intelligence": 45,
+      "speed": 10,
+      "hit_rate": 100,
+      "critical_rate": 30,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        27491,
+        23447,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 81,
+      "name": "木弓",
+      "description": "",
+      "type": "bow",
+      "price": 200,
+      "sell_price": 100,
+      "attack": 11,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 10,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        26408,
+        24339,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 82,
+      "name": "猎户之弓",
+      "description": "",
+      "type": "bow",
+      "price": 630,
+      "sell_price": 315,
+      "attack": 20,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        29454,
+        25143,
+        20043,
+        24339
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 83,
+      "name": "铁弓",
+      "description": "",
+      "type": "bow",
+      "price": 1000,
+      "sell_price": 500,
+      "attack": 35,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38081,
+        24339,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 84,
+      "name": "十字弓",
+      "description": "",
+      "type": "bow",
+      "price": 1400,
+      "sell_price": 700,
+      "attack": 48,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 20,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        21313,
+        23383,
+        24339,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 85,
+      "name": "快手弓",
+      "description": "",
+      "type": "bow",
+      "price": 2300,
+      "sell_price": 1150,
+      "attack": 61,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        24555,
+        25163,
+        24339,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 86,
+      "name": "半月弓",
+      "description": "",
+      "type": "bow",
+      "price": 2720,
+      "sell_price": 1360,
+      "attack": 77,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        21322,
+        26376,
+        24339,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 87,
+      "name": "火焰弓",
+      "description": "",
+      "type": "bow",
+      "price": 3300,
+      "sell_price": 1650,
+      "attack": 90,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        28779,
+        28976,
+        24339,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 88,
+      "name": "雷神弓",
+      "description": "",
+      "type": "bow",
+      "price": 3900,
+      "sell_price": 1950,
+      "attack": 104,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38647,
+        31070,
+        24339,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 89,
+      "name": "千斤巨弓",
+      "description": "",
+      "type": "bow",
+      "price": 4500,
+      "sell_price": 2250,
+      "attack": 116,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 35,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        21315,
+        26020,
+        24040,
+        24339
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 90,
+      "name": "疾风",
+      "description": "",
+      "type": "bow",
+      "price": 4900,
+      "sell_price": 2450,
+      "attack": 125,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 25,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        30142,
+        39118,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 91,
+      "name": "穿心弓",
+      "description": "",
+      "type": "bow",
+      "price": 5120,
+      "sell_price": 2560,
+      "attack": 136,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        31359,
+        24515,
+        24339,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 92,
+      "name": "黑龙",
+      "description": "",
+      "type": "bow",
+      "price": 6200,
+      "sell_price": 3100,
+      "attack": 151,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        40657,
+        40857,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 93,
+      "name": "贯杀弓",
+      "description": "",
+      "type": "bow",
+      "price": 7100,
+      "sell_price": 3550,
+      "attack": 164,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 20,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        36143,
+        26432,
+        24339,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 94,
+      "name": "仰蛇弓",
+      "description": "",
+      "type": "bow",
+      "price": 8200,
+      "sell_price": 4100,
+      "attack": 171,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        20208,
+        34503,
+        24339,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 95,
+      "name": "破风弓",
+      "description": "",
+      "type": "bow",
+      "price": 8900,
+      "sell_price": 4450,
+      "attack": 184,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        30772,
+        39118,
+        24339,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 96,
+      "name": "鬼号",
+      "description": "",
+      "type": "bow",
+      "price": 9700,
+      "sell_price": 4850,
+      "attack": 201,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 20,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        39740,
+        21495,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 97,
+      "name": "祭血弓",
+      "description": "",
+      "type": "bow",
+      "price": 12000,
+      "sell_price": 6000,
+      "attack": 206,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        31085,
+        34880,
+        24339,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 98,
+      "name": "咒灭",
+      "description": "",
+      "type": "bow",
+      "price": 13400,
+      "sell_price": 6700,
+      "attack": 215,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        21650,
+        28781,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 99,
+      "name": "激毒弓",
+      "description": "",
+      "type": "bow",
+      "price": 17200,
+      "sell_price": 8600,
+      "attack": 230,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        28608,
+        27602,
+        24339,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 100,
+      "name": "穿天弓",
+      "description": "",
+      "type": "bow",
+      "price": 21700,
+      "sell_price": 10850,
+      "attack": 243,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 25,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        31359,
+        22825,
+        24339,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 101,
+      "name": "养由弓",
+      "description": "",
+      "type": "bow",
+      "price": 25900,
+      "sell_price": 12950,
+      "attack": 256,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 25,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        20859,
+        30001,
+        24339,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 102,
+      "name": "光矢",
+      "description": "",
+      "type": "bow",
+      "price": 28300,
+      "sell_price": 14150,
+      "attack": 268,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 20,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        20809,
+        30690,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 103,
+      "name": "射月",
+      "description": "",
+      "type": "bow",
+      "price": 28000,
+      "sell_price": 14000,
+      "attack": 282,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 25,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        23556,
+        26376,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 104,
+      "name": "李广弓",
+      "description": "",
+      "type": "bow",
+      "price": 29000,
+      "sell_price": 14500,
+      "attack": 290,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 20,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        26446,
+        24191,
+        24339,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 105,
+      "name": "连弩",
+      "description": "",
+      "type": "bow",
+      "price": 32000,
+      "sell_price": 16000,
+      "attack": 300,
+      "defense": 0,
+      "intelligence": 10,
+      "speed": 8,
+      "hit_rate": 100,
+      "critical_rate": 35,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        36830,
+        24361,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 113,
+      "name": "铜刀",
+      "description": "",
+      "type": "blade",
+      "price": 390,
+      "sell_price": 195,
+      "attack": 16,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 10,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38108,
+        20992,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 114,
+      "name": "白银刀",
+      "description": "",
+      "type": "blade",
+      "price": 980,
+      "sell_price": 490,
+      "attack": 31,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 10,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        30333,
+        38134,
+        20992,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 115,
+      "name": "圆月刀",
+      "description": "",
+      "type": "blade",
+      "price": 1300,
+      "sell_price": 650,
+      "attack": 46,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 5,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        22278,
+        26376,
+        20992,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 116,
+      "name": "铁刀",
+      "description": "",
+      "type": "blade",
+      "price": 2130,
+      "sell_price": 1065,
+      "attack": 55,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 10,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38081,
+        20992,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 117,
+      "name": "烈焰刀",
+      "description": "",
+      "type": "blade",
+      "price": 2900,
+      "sell_price": 1450,
+      "attack": 62,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 10,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        28872,
+        28976,
+        20992,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 118,
+      "name": "钢铁刀",
+      "description": "",
+      "type": "blade",
+      "price": 3400,
+      "sell_price": 1700,
+      "attack": 70,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 10,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38050,
+        38081,
+        20992,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 119,
+      "name": "幻龙刀",
+      "description": "",
+      "type": "blade",
+      "price": 3800,
+      "sell_price": 1900,
+      "attack": 88,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 5,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        24187,
+        40857,
+        20992,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 120,
+      "name": "蝉翼刀",
+      "description": "",
+      "type": "blade",
+      "price": 4300,
+      "sell_price": 2150,
+      "attack": 104,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 10,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        34633,
+        32764,
+        20992,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 121,
+      "name": "沉月",
+      "description": "",
+      "type": "blade",
+      "price": 5200,
+      "sell_price": 2600,
+      "attack": 110,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        27785,
+        26376,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 122,
+      "name": "空杀之刀",
+      "description": "",
+      "type": "blade",
+      "price": 5900,
+      "sell_price": 2950,
+      "attack": 126,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 20,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        31354,
+        26432,
+        20043,
+        20992
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 123,
+      "name": "勾镰",
+      "description": "",
+      "type": "blade",
+      "price": 6700,
+      "sell_price": 3350,
+      "attack": 142,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 90,
+      "critical_rate": 25,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        21246,
+        38256,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 124,
+      "name": "居合刀",
+      "description": "",
+      "type": "blade",
+      "price": 7900,
+      "sell_price": 3950,
+      "attack": 165,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 10,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        23621,
+        21512,
+        20992,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 125,
+      "name": "怒龙刀",
+      "description": "",
+      "type": "blade",
+      "price": 8300,
+      "sell_price": 4150,
+      "attack": 167,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 90,
+      "critical_rate": 10,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        24594,
+        40857,
+        20992,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 126,
+      "name": "白狼刀",
+      "description": "",
+      "type": "blade",
+      "price": 8600,
+      "sell_price": 4300,
+      "attack": 170,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 90,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        30333,
+        29436,
+        20992,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 127,
+      "name": "白虎",
+      "description": "",
+      "type": "blade",
+      "price": 9400,
+      "sell_price": 4700,
+      "attack": 186,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 10,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        30333,
+        34382,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 128,
+      "name": "屠龙刀",
+      "description": "",
+      "type": "blade",
+      "price": 13000,
+      "sell_price": 6500,
+      "attack": 195,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 10,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        23648,
+        40857,
+        20992,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 129,
+      "name": "破地刀",
+      "description": "",
+      "type": "blade",
+      "price": 16200,
+      "sell_price": 8100,
+      "attack": 210,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        30772,
+        22320,
+        20992,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 130,
+      "name": "饥血",
+      "description": "",
+      "type": "blade",
+      "price": 18500,
+      "sell_price": 9250,
+      "attack": 217,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 10,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        39269,
+        34880,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 131,
+      "name": "飞刃刀",
+      "description": "",
+      "type": "blade",
+      "price": 20400,
+      "sell_price": 10200,
+      "attack": 229,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 90,
+      "critical_rate": 20,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        39134,
+        20995,
+        20992,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 132,
+      "name": "偃月刀",
+      "description": "",
+      "type": "blade",
+      "price": 24200,
+      "sell_price": 12100,
+      "attack": 248,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        20547,
+        26376,
+        20992,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 133,
+      "name": "七星刀",
+      "description": "",
+      "type": "blade",
+      "price": 25100,
+      "sell_price": 12550,
+      "attack": 254,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 10,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        19971,
+        26143,
+        20992,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 134,
+      "name": "幽萦",
+      "description": "",
+      "type": "blade",
+      "price": 27000,
+      "sell_price": 13500,
+      "attack": 269,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 85,
+      "critical_rate": 35,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        24189,
+        33830,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 135,
+      "name": "古锭",
+      "description": "",
+      "type": "blade",
+      "price": 29000,
+      "sell_price": 14500,
+      "attack": 275,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        21476,
+        38189,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 136,
+      "name": "乌沉刀",
+      "description": "",
+      "type": "blade",
+      "price": 31100,
+      "sell_price": 15550,
+      "attack": 290,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 20,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        20044,
+        27785,
+        20992,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 137,
+      "name": "鸦藤",
+      "description": "",
+      "type": "blade",
+      "price": 33000,
+      "sell_price": 16500,
+      "attack": 310,
+      "defense": 0,
+      "intelligence": 10,
+      "speed": 10,
+      "hit_rate": 100,
+      "critical_rate": 30,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        40486,
+        34276,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 145,
+      "name": "木枪",
+      "description": "",
+      "type": "spear",
+      "price": 530,
+      "sell_price": 265,
+      "attack": 11,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 5,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        26408,
+        26538,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 146,
+      "name": "铁枪",
+      "description": "",
+      "type": "spear",
+      "price": 1100,
+      "sell_price": 550,
+      "attack": 24,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 5,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38081,
+        26538,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 147,
+      "name": "长戟",
+      "description": "",
+      "type": "spear",
+      "price": 1200,
+      "sell_price": 600,
+      "attack": 34,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 5,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38271,
+        25119,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 148,
+      "name": "冰枪",
+      "description": "",
+      "type": "spear",
+      "price": 1700,
+      "sell_price": 850,
+      "attack": 51,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        20912,
+        26538,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 149,
+      "name": "三截枪",
+      "description": "",
+      "type": "spear",
+      "price": 2280,
+      "sell_price": 1140,
+      "attack": 65,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 5,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        19977,
+        25130,
+        26538,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 150,
+      "name": "闪爆戟",
+      "description": "",
+      "type": "spear",
+      "price": 2950,
+      "sell_price": 1475,
+      "attack": 77,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38378,
+        29190,
+        25119,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 151,
+      "name": "劈风",
+      "description": "",
+      "type": "spear",
+      "price": 3500,
+      "sell_price": 1750,
+      "attack": 90,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        21128,
+        39118,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 152,
+      "name": "魔风枪",
+      "description": "",
+      "type": "spear",
+      "price": 4300,
+      "sell_price": 2150,
+      "attack": 103,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 95,
+      "critical_rate": 20,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        39764,
+        39118,
+        26538,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 153,
+      "name": "真空枪",
+      "description": "",
+      "type": "spear",
+      "price": 4900,
+      "sell_price": 2450,
+      "attack": 116,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 10,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        30495,
+        31354,
+        26538,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 154,
+      "name": "点钢枪",
+      "description": "",
+      "type": "spear",
+      "price": 5500,
+      "sell_price": 2750,
+      "attack": 128,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 5,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        28857,
+        38050,
+        26538,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 155,
+      "name": "吸魂矛",
+      "description": "",
+      "type": "spear",
+      "price": 6000,
+      "sell_price": 3000,
+      "attack": 140,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 10,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        21560,
+        39746,
+        30683,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 156,
+      "name": "黑影枪",
+      "description": "",
+      "type": "spear",
+      "price": 7000,
+      "sell_price": 3500,
+      "attack": 154,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 5,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        40657,
+        24433,
+        26538,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 157,
+      "name": "灭影枪",
+      "description": "",
+      "type": "spear",
+      "price": 8700,
+      "sell_price": 4350,
+      "attack": 173,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 95,
+      "critical_rate": 30,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        28781,
+        24433,
+        26538,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 158,
+      "name": "血雨",
+      "description": "",
+      "type": "spear",
+      "price": 9200,
+      "sell_price": 4600,
+      "attack": 176,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 20,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        34880,
+        38632,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 159,
+      "name": "双龙枪",
+      "description": "",
+      "type": "spear",
+      "price": 10300,
+      "sell_price": 5150,
+      "attack": 185,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        21452,
+        40857,
+        26538,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 160,
+      "name": "落首",
+      "description": "",
+      "type": "spear",
+      "price": 12300,
+      "sell_price": 6150,
+      "attack": 199,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        33853,
+        39318,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 161,
+      "name": "纹浪戟",
+      "description": "",
+      "type": "spear",
+      "price": 13000,
+      "sell_price": 6500,
+      "attack": 215,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 25,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        32441,
+        28010,
+        25119,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 162,
+      "name": "蛇戟",
+      "description": "",
+      "type": "spear",
+      "price": 15000,
+      "sell_price": 7500,
+      "attack": 219,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 20,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        34503,
+        25119,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 163,
+      "name": "古文枪",
+      "description": "",
+      "type": "spear",
+      "price": 17000,
+      "sell_price": 8500,
+      "attack": 231,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 20,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        21476,
+        25991,
+        26538,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 164,
+      "name": "闪灭枪",
+      "description": "",
+      "type": "spear",
+      "price": 18300,
+      "sell_price": 9150,
+      "attack": 246,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 20,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38378,
+        28781,
+        26538,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 165,
+      "name": "黑龙枪",
+      "description": "",
+      "type": "spear",
+      "price": 21000,
+      "sell_price": 10500,
+      "attack": 253,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 15,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        40657,
+        40857,
+        26538,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 166,
+      "name": "雀风",
+      "description": "",
+      "type": "spear",
+      "price": 24000,
+      "sell_price": 12000,
+      "attack": 275,
+      "defense": 0,
+      "intelligence": 6,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 20,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38592,
+        39118,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 167,
+      "name": "丈八蛇矛",
+      "description": "",
+      "type": "spear",
+      "price": 29000,
+      "sell_price": 14500,
+      "attack": 294,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 95,
+      "critical_rate": 30,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        19976,
+        20843,
+        34503,
+        30683
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 168,
+      "name": "战天画戟",
+      "description": "",
+      "type": "spear",
+      "price": 30900,
+      "sell_price": 15450,
+      "attack": 297,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 100,
+      "critical_rate": 20,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        25112,
+        22825,
+        30011,
+        25119
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 169,
+      "name": "苍穹",
+      "description": "",
+      "type": "spear",
+      "price": 33000,
+      "sell_price": 16500,
+      "attack": 310,
+      "defense": 0,
+      "intelligence": 11,
+      "speed": 8,
+      "hit_rate": 100,
+      "critical_rate": 35,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        33485,
+        31353,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 177,
+      "name": "皮盾",
+      "description": "",
+      "type": "shield",
+      "price": 50,
+      "sell_price": 25,
+      "attack": 0,
+      "defense": 3,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        30382,
+        30462,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 178,
+      "name": "青铜盾",
+      "description": "",
+      "type": "shield",
+      "price": 370,
+      "sell_price": 185,
+      "attack": 0,
+      "defense": 6,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38738,
+        38108,
+        30462,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 179,
+      "name": "铁盾",
+      "description": "",
+      "type": "shield",
+      "price": 600,
+      "sell_price": 300,
+      "attack": 0,
+      "defense": 14,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38081,
+        30462,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 180,
+      "name": "圆盾",
+      "description": "",
+      "type": "shield",
+      "price": 1130,
+      "sell_price": 565,
+      "attack": 0,
+      "defense": 19,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        22278,
+        30462,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 181,
+      "name": "钢盾",
+      "description": "",
+      "type": "shield",
+      "price": 1960,
+      "sell_price": 980,
+      "attack": 0,
+      "defense": 23,
+      "intelligence": 0,
+      "speed": -3,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38050,
+        30462,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 182,
+      "name": "大地之盾",
+      "description": "",
+      "type": "shield",
+      "price": 2480,
+      "sell_price": 1240,
+      "attack": 0,
+      "defense": 25,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        22823,
+        22320,
+        20043,
+        30462
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 183,
+      "name": "炎之盾",
+      "description": "",
+      "type": "shield",
+      "price": 3000,
+      "sell_price": 1500,
+      "attack": 0,
+      "defense": 29,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        28814,
+        20043,
+        30462,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 184,
+      "name": "力之盾",
+      "description": "",
+      "type": "shield",
+      "price": 3740,
+      "sell_price": 1870,
+      "attack": 0,
+      "defense": 32,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        21147,
+        20043,
+        30462,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 185,
+      "name": "银盾",
+      "description": "",
+      "type": "shield",
+      "price": 4290,
+      "sell_price": 2145,
+      "attack": 0,
+      "defense": 35,
+      "intelligence": 3,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38134,
+        30462,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 186,
+      "name": "镜盾",
+      "description": "",
+      "type": "shield",
+      "price": 4900,
+      "sell_price": 2450,
+      "attack": 0,
+      "defense": 36,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38236,
+        30462,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 187,
+      "name": "影盾",
+      "description": "",
+      "type": "shield",
+      "price": 5500,
+      "sell_price": 2750,
+      "attack": 0,
+      "defense": 39,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        24433,
+        30462,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 188,
+      "name": "咒缚之盾",
+      "description": "",
+      "type": "shield",
+      "price": 6000,
+      "sell_price": 3000,
+      "attack": 0,
+      "defense": 41,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        21650,
+        32538,
+        20043,
+        30462
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 189,
+      "name": "水晶盾",
+      "description": "",
+      "type": "shield",
+      "price": 6830,
+      "sell_price": 3415,
+      "attack": 0,
+      "defense": 44,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        27700,
+        26230,
+        30462,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 190,
+      "name": "水月盾",
+      "description": "",
+      "type": "shield",
+      "price": 7500,
+      "sell_price": 3750,
+      "attack": 0,
+      "defense": 49,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        27700,
+        26376,
+        30462,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 191,
+      "name": "龟甲轮",
+      "description": "",
+      "type": "shield",
+      "price": 8100,
+      "sell_price": 4050,
+      "attack": 0,
+      "defense": 50,
+      "intelligence": 4,
+      "speed": 4,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        40863,
+        30002,
+        36718,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 192,
+      "name": "雷神盾",
+      "description": "",
+      "type": "shield",
+      "price": 9300,
+      "sell_price": 4650,
+      "attack": 0,
+      "defense": 53,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38647,
+        31070,
+        30462,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 193,
+      "name": "龙鳞盾",
+      "description": "",
+      "type": "shield",
+      "price": 10000,
+      "sell_price": 5000,
+      "attack": 0,
+      "defense": 56,
+      "intelligence": 0,
+      "speed": 6,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        40857,
+        40158,
+        30462,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 194,
+      "name": "钻石盾",
+      "description": "",
+      "type": "shield",
+      "price": 12200,
+      "sell_price": 6100,
+      "attack": 0,
+      "defense": 59,
+      "intelligence": 6,
+      "speed": 2,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38075,
+        30707,
+        30462,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 195,
+      "name": "青藤盾",
+      "description": "",
+      "type": "shield",
+      "price": 14520,
+      "sell_price": 7260,
+      "attack": 0,
+      "defense": 63,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38738,
+        34276,
+        30462,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 196,
+      "name": "怒龙盾",
+      "description": "",
+      "type": "shield",
+      "price": 17300,
+      "sell_price": 8650,
+      "attack": 0,
+      "defense": 68,
+      "intelligence": 2,
+      "speed": 5,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        24594,
+        40857,
+        30462,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 197,
+      "name": "诅印盾",
+      "description": "",
+      "type": "shield",
+      "price": 19000,
+      "sell_price": 9500,
+      "attack": 0,
+      "defense": 70,
+      "intelligence": 6,
+      "speed": 5,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        35781,
+        21360,
+        30462,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 198,
+      "name": "晶冰盾",
+      "description": "",
+      "type": "shield",
+      "price": 20120,
+      "sell_price": 10060,
+      "attack": 0,
+      "defense": 73,
+      "intelligence": 7,
+      "speed": 7,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        26230,
+        20912,
+        30462,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 199,
+      "name": "黑暗盾",
+      "description": "",
+      "type": "shield",
+      "price": 22000,
+      "sell_price": 11000,
+      "attack": 0,
+      "defense": 77,
+      "intelligence": 6,
+      "speed": 6,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        40657,
+        26263,
+        30462,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 200,
+      "name": "伏龙盾",
+      "description": "",
+      "type": "shield",
+      "price": 24000,
+      "sell_price": 12000,
+      "attack": 0,
+      "defense": 80,
+      "intelligence": 10,
+      "speed": 10,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        20239,
+        40857,
+        30462,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 201,
+      "name": "武神盾",
+      "description": "",
+      "type": "shield",
+      "price": 30000,
+      "sell_price": 15000,
+      "attack": 0,
+      "defense": 84,
+      "intelligence": 10,
+      "speed": 10,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        27494,
+        31070,
+        30462,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 202,
+      "name": "皮手套",
+      "description": "",
+      "type": "shield",
+      "price": 70,
+      "sell_price": 35,
+      "attack": 0,
+      "defense": 2,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        30382,
+        25163,
+        22871,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 203,
+      "name": "铁腕轮",
+      "description": "",
+      "type": "shield",
+      "price": 260,
+      "sell_price": 130,
+      "attack": 0,
+      "defense": 5,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38081,
+        33109,
+        36718,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 204,
+      "name": "白银护手",
+      "description": "",
+      "type": "shield",
+      "price": 580,
+      "sell_price": 290,
+      "attack": 0,
+      "defense": 9,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        30333,
+        38134,
+        25252,
+        25163
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 205,
+      "name": "环刺手环",
+      "description": "",
+      "type": "shield",
+      "price": 700,
+      "sell_price": 350,
+      "attack": 0,
+      "defense": 11,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        29615,
+        21050,
+        25163,
+        29615
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 206,
+      "name": "驱魔手环",
+      "description": "",
+      "type": "shield",
+      "price": 1020,
+      "sell_price": 510,
+      "attack": 0,
+      "defense": 14,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        39537,
+        39764,
+        25163,
+        29615
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 207,
+      "name": "菁玉手环",
+      "description": "",
+      "type": "shield",
+      "price": 1450,
+      "sell_price": 725,
+      "attack": 0,
+      "defense": 18,
+      "intelligence": 2,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        33729,
+        29577,
+        25163,
+        29615
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 208,
+      "name": "赤炎手套",
+      "description": "",
+      "type": "shield",
+      "price": 1900,
+      "sell_price": 950,
+      "attack": 0,
+      "defense": 17,
+      "intelligence": 4,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        36196,
+        28814,
+        25163,
+        22871
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 209,
+      "name": "结晶手环",
+      "description": "",
+      "type": "shield",
+      "price": 2100,
+      "sell_price": 1050,
+      "attack": 0,
+      "defense": 20,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        32467,
+        26230,
+        25163,
+        29615
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 210,
+      "name": "千斤手环",
+      "description": "",
+      "type": "shield",
+      "price": 2700,
+      "sell_price": 1350,
+      "attack": 0,
+      "defense": 22,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        21315,
+        26020,
+        25163,
+        29615
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 211,
+      "name": "战国护手",
+      "description": "",
+      "type": "shield",
+      "price": 3300,
+      "sell_price": 1650,
+      "attack": 0,
+      "defense": 25,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        25112,
+        22269,
+        25252,
+        25163
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 212,
+      "name": "闪热手套",
+      "description": "",
+      "type": "shield",
+      "price": 3900,
+      "sell_price": 1950,
+      "attack": 0,
+      "defense": 27,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38378,
+        28909,
+        25163,
+        22871
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 213,
+      "name": "流星手环",
+      "description": "",
+      "type": "shield",
+      "price": 4300,
+      "sell_price": 2150,
+      "attack": 0,
+      "defense": 29,
+      "intelligence": 0,
+      "speed": 4,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        27969,
+        26143,
+        25163,
+        29615
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 214,
+      "name": "疾风手环",
+      "description": "",
+      "type": "shield",
+      "price": 5100,
+      "sell_price": 2550,
+      "attack": 0,
+      "defense": 32,
+      "intelligence": 0,
+      "speed": 6,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        30142,
+        39118,
+        25163,
+        29615
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 215,
+      "name": "镶钻护手",
+      "description": "",
+      "type": "shield",
+      "price": 60000,
+      "sell_price": 30000,
+      "attack": 0,
+      "defense": 1,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38262,
+        38075,
+        25252,
+        25163
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 216,
+      "name": "蚩尤腕轮",
+      "description": "",
+      "type": "shield",
+      "price": 6300,
+      "sell_price": 3150,
+      "attack": 0,
+      "defense": 37,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        34473,
+        23588,
+        33109,
+        36718
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 217,
+      "name": "影舞手环",
+      "description": "",
+      "type": "shield",
+      "price": 7400,
+      "sell_price": 3700,
+      "attack": 0,
+      "defense": 40,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        24433,
+        33310,
+        25163,
+        29615
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 218,
+      "name": "祝福手环",
+      "description": "",
+      "type": "shield",
+      "price": 8500,
+      "sell_price": 4250,
+      "attack": 0,
+      "defense": 44,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        31069,
+        31119,
+        25163,
+        29615
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 219,
+      "name": "爆气拳套",
+      "description": "",
+      "type": "shield",
+      "price": 9800,
+      "sell_price": 4900,
+      "attack": 0,
+      "defense": 48,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        29190,
+        27668,
+        25331,
+        22871
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 220,
+      "name": "大地护手",
+      "description": "",
+      "type": "shield",
+      "price": 11340,
+      "sell_price": 5670,
+      "attack": 0,
+      "defense": 50,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        22823,
+        22320,
+        25252,
+        25163
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 221,
+      "name": "诅咒手环",
+      "description": "",
+      "type": "shield",
+      "price": 8000,
+      "sell_price": 4000,
+      "attack": 0,
+      "defense": 55,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        35781,
+        21650,
+        25163,
+        29615
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 222,
+      "name": "青龙腕轮",
+      "description": "",
+      "type": "shield",
+      "price": 12000,
+      "sell_price": 6000,
+      "attack": 0,
+      "defense": 57,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38738,
+        40857,
+        33109,
+        36718
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 223,
+      "name": "朱雀腕轮",
+      "description": "",
+      "type": "shield",
+      "price": 10000,
+      "sell_price": 5000,
+      "attack": 0,
+      "defense": 59,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        26417,
+        38592,
+        33109,
+        36718
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 224,
+      "name": "力士护手",
+      "description": "",
+      "type": "shield",
+      "price": 13400,
+      "sell_price": 6700,
+      "attack": 0,
+      "defense": 62,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        21147,
+        22763,
+        25252,
+        25163
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 225,
+      "name": "龙牙护腕",
+      "description": "",
+      "type": "shield",
+      "price": 14900,
+      "sell_price": 7450,
+      "attack": 0,
+      "defense": 65,
+      "intelligence": 10,
+      "speed": 10,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        40857,
+        29273,
+        25252,
+        33109
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 226,
+      "name": "战神护手",
+      "description": "",
+      "type": "shield",
+      "price": 16000,
+      "sell_price": 8000,
+      "attack": 0,
+      "defense": 66,
+      "intelligence": 10,
+      "speed": 10,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        25112,
+        31070,
+        25252,
+        25163
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 241,
+      "name": "皮帽",
+      "description": "",
+      "type": "helmet",
+      "price": 50,
+      "sell_price": 25,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 7,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        30382,
+        24125,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 242,
+      "name": "头巾",
+      "description": "",
+      "type": "helmet",
+      "price": 150,
+      "sell_price": 75,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 11,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        22836,
+        24062,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 243,
+      "name": "羽帽",
+      "description": "",
+      "type": "helmet",
+      "price": 300,
+      "sell_price": 150,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 12,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        32701,
+        24125,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 244,
+      "name": "皮盔",
+      "description": "",
+      "type": "helmet",
+      "price": 500,
+      "sell_price": 250,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 14,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        30382,
+        30420,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 245,
+      "name": "银头带",
+      "description": "",
+      "type": "helmet",
+      "price": 800,
+      "sell_price": 400,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 16,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38134,
+        22836,
+        24102,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 246,
+      "name": "青铜盔",
+      "description": "",
+      "type": "helmet",
+      "price": 1000,
+      "sell_price": 500,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 19,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38738,
+        38108,
+        30420,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 247,
+      "name": "铁盔",
+      "description": "",
+      "type": "helmet",
+      "price": 1300,
+      "sell_price": 650,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 23,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38081,
+        30420,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 248,
+      "name": "兽甲之盔",
+      "description": "",
+      "type": "helmet",
+      "price": 1500,
+      "sell_price": 750,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 24,
+      "intelligence": 0,
+      "speed": 2,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        20861,
+        30002,
+        20043,
+        30420
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 249,
+      "name": "战灵之环",
+      "description": "",
+      "type": "helmet",
+      "price": 1800,
+      "sell_price": 900,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 22,
+      "intelligence": 2,
+      "speed": 2,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        25112,
+        28789,
+        20043,
+        29615
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 250,
+      "name": "火炎巾",
+      "description": "",
+      "type": "helmet",
+      "price": 2050,
+      "sell_price": 1025,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 25,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        28779,
+        28814,
+        24062,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 251,
+      "name": "精钢头盔",
+      "description": "",
+      "type": "helmet",
+      "price": 2500,
+      "sell_price": 1250,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 29,
+      "intelligence": 4,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        31934,
+        38050,
+        22836,
+        30420
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 252,
+      "name": "诅印盔",
+      "description": "",
+      "type": "helmet",
+      "price": 2800,
+      "sell_price": 1400,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 34,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        35781,
+        21360,
+        30420,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 253,
+      "name": "兽灵盔",
+      "description": "",
+      "type": "helmet",
+      "price": 3000,
+      "sell_price": 1500,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 38,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        20861,
+        28789,
+        30420,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 254,
+      "name": "咒护帽",
+      "description": "",
+      "type": "helmet",
+      "price": 3500,
+      "sell_price": 1750,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 36,
+      "intelligence": 6,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        21650,
+        25252,
+        24125,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 255,
+      "name": "般若帽",
+      "description": "",
+      "type": "helmet",
+      "price": 4000,
+      "sell_price": 2000,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 44,
+      "intelligence": 3,
+      "speed": 5,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        33324,
+        33509,
+        24125,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 256,
+      "name": "日轮盔",
+      "description": "",
+      "type": "helmet",
+      "price": 4800,
+      "sell_price": 2400,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 47,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        26085,
+        36718,
+        30420,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 257,
+      "name": "星风盔",
+      "description": "",
+      "type": "helmet",
+      "price": 5600,
+      "sell_price": 2800,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 50,
+      "intelligence": 3,
+      "speed": 7,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        26143,
+        39118,
+        30420,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 258,
+      "name": "龙鳞盔",
+      "description": "",
+      "type": "helmet",
+      "price": 6500,
+      "sell_price": 3250,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 54,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        40857,
+        40158,
+        30420,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 259,
+      "name": "星石环",
+      "description": "",
+      "type": "helmet",
+      "price": 7000,
+      "sell_price": 3500,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 59,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        26143,
+        30707,
+        29615,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 260,
+      "name": "英雄盔",
+      "description": "",
+      "type": "helmet",
+      "price": 7400,
+      "sell_price": 3700,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 55,
+      "intelligence": 4,
+      "speed": 8,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        33521,
+        38596,
+        30420,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 261,
+      "name": "魔性头巾",
+      "description": "",
+      "type": "helmet",
+      "price": 8500,
+      "sell_price": 4250,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 62,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        39764,
+        24615,
+        22836,
+        24062
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 262,
+      "name": "真龙之盔",
+      "description": "",
+      "type": "helmet",
+      "price": 9000,
+      "sell_price": 4500,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 67,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        30495,
+        40857,
+        20043,
+        30420
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 263,
+      "name": "镜之盔",
+      "description": "",
+      "type": "helmet",
+      "price": 9800,
+      "sell_price": 4900,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 70,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38236,
+        20043,
+        30420,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 264,
+      "name": "天空头盔",
+      "description": "",
+      "type": "helmet",
+      "price": 11150,
+      "sell_price": 5575,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 68,
+      "intelligence": 1,
+      "speed": 10,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        22825,
+        31354,
+        22836,
+        30420
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 265,
+      "name": "神护头巾",
+      "description": "",
+      "type": "helmet",
+      "price": 12500,
+      "sell_price": 6250,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 72,
+      "intelligence": 6,
+      "speed": 9,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        31070,
+        25252,
+        22836,
+        24062
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 266,
+      "name": "逆邪之盔",
+      "description": "",
+      "type": "helmet",
+      "price": 14000,
+      "sell_price": 7000,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 78,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        36870,
+        37034,
+        20043,
+        30420
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 267,
+      "name": "金月之盔",
+      "description": "",
+      "type": "helmet",
+      "price": 15300,
+      "sell_price": 7650,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 83,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        37329,
+        26376,
+        20043,
+        30420
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 268,
+      "name": "青岚之巾",
+      "description": "",
+      "type": "helmet",
+      "price": 16800,
+      "sell_price": 8400,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 86,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38738,
+        23706,
+        20043,
+        24062
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 269,
+      "name": "帝首之盔",
+      "description": "",
+      "type": "helmet",
+      "price": 18400,
+      "sell_price": 9200,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 90,
+      "intelligence": 10,
+      "speed": 10,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        24093,
+        39318,
+        20043,
+        30420
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 270,
+      "name": "天魔邪盔",
+      "description": "",
+      "type": "helmet",
+      "price": 24000,
+      "sell_price": 12000,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 94,
+      "intelligence": 7,
+      "speed": 7,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        22825,
+        39764,
+        37034,
+        30420
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 289,
+      "name": "布衣",
+      "description": "",
+      "type": "armor",
+      "price": 50,
+      "sell_price": 25,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 11,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        24067,
+        34915,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 290,
+      "name": "长袍",
+      "description": "",
+      "type": "armor",
+      "price": 290,
+      "sell_price": 145,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 13,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38271,
+        34957,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 291,
+      "name": "皮护身",
+      "description": "",
+      "type": "armor",
+      "price": 550,
+      "sell_price": 275,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 17,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        30382,
+        25252,
+        36523,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 292,
+      "name": "青铜铠",
+      "description": "",
+      "type": "armor",
+      "price": 790,
+      "sell_price": 395,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 20,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38738,
+        38108,
+        38112,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 293,
+      "name": "钢铁胄铠",
+      "description": "",
+      "type": "armor",
+      "price": 1200,
+      "sell_price": 600,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 24,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38050,
+        38081,
+        32964,
+        38112
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 294,
+      "name": "白银之铠",
+      "description": "",
+      "type": "armor",
+      "price": 1700,
+      "sell_price": 850,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 28,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        30333,
+        38134,
+        20043,
+        38112
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 295,
+      "name": "锁链甲",
+      "description": "",
+      "type": "armor",
+      "price": 2500,
+      "sell_price": 1250,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 32,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38145,
+        38142,
+        30002,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 296,
+      "name": "龙鳞甲",
+      "description": "",
+      "type": "armor",
+      "price": 2300,
+      "sell_price": 1150,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 37,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        40857,
+        40158,
+        30002,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 297,
+      "name": "智光铠",
+      "description": "",
+      "type": "armor",
+      "price": 2700,
+      "sell_price": 1350,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 43,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        26234,
+        20809,
+        38112,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 298,
+      "name": "咒护甲",
+      "description": "",
+      "type": "armor",
+      "price": 3400,
+      "sell_price": 1700,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 41,
+      "intelligence": 4,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        21650,
+        25252,
+        30002,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 299,
+      "name": "结晶之铠",
+      "description": "",
+      "type": "armor",
+      "price": 4300,
+      "sell_price": 2150,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 52,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        32467,
+        26230,
+        20043,
+        38112
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 300,
+      "name": "玄武",
+      "description": "",
+      "type": "armor",
+      "price": 5300,
+      "sell_price": 2650,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 56,
+      "intelligence": 0,
+      "speed": 5,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        29572,
+        27494,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 301,
+      "name": "凤羽袍",
+      "description": "",
+      "type": "armor",
+      "price": 6100,
+      "sell_price": 3050,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 54,
+      "intelligence": 5,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        20964,
+        32701,
+        34957,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 302,
+      "name": "迅雷胄甲",
+      "description": "",
+      "type": "armor",
+      "price": 6800,
+      "sell_price": 3400,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 62,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        36805,
+        38647,
+        32964,
+        30002
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 303,
+      "name": "丝缎服",
+      "description": "",
+      "type": "armor",
+      "price": 20000,
+      "sell_price": 10000,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 24,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        19997,
+        32526,
+        26381,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 304,
+      "name": "战天神衣",
+      "description": "",
+      "type": "armor",
+      "price": 7500,
+      "sell_price": 3750,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 68,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        25112,
+        22825,
+        31070,
+        34915
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 305,
+      "name": "沉重铠甲",
+      "description": "",
+      "type": "armor",
+      "price": 8300,
+      "sell_price": 4150,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 78,
+      "intelligence": 0,
+      "speed": -4,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        27785,
+        37325,
+        38112,
+        30002
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 306,
+      "name": "伏羲神甲",
+      "description": "",
+      "type": "armor",
+      "price": 9500,
+      "sell_price": 4750,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 82,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        20239,
+        32690,
+        31070,
+        30002
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 307,
+      "name": "金质甲",
+      "description": "",
+      "type": "armor",
+      "price": 17000,
+      "sell_price": 8500,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 85,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        37329,
+        36136,
+        30002,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 308,
+      "name": "钻石甲",
+      "description": "",
+      "type": "armor",
+      "price": 14000,
+      "sell_price": 7000,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 90,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38075,
+        30707,
+        30002,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 309,
+      "name": "蚩尤战袍",
+      "description": "",
+      "type": "armor",
+      "price": 11750,
+      "sell_price": 5875,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 96,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        34473,
+        23588,
+        25112,
+        34957
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 310,
+      "name": "旭日之铠",
+      "description": "",
+      "type": "armor",
+      "price": 14000,
+      "sell_price": 7000,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 101,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        26093,
+        26085,
+        20043,
+        38112
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 311,
+      "name": "天龙胄铠",
+      "description": "",
+      "type": "armor",
+      "price": 17600,
+      "sell_price": 8800,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 107,
+      "intelligence": 0,
+      "speed": 7,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        22825,
+        40857,
+        32964,
+        38112
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 312,
+      "name": "伏龙甲",
+      "description": "",
+      "type": "armor",
+      "price": 19000,
+      "sell_price": 9500,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 112,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        20239,
+        40857,
+        30002,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 313,
+      "name": "金镂衣",
+      "description": "",
+      "type": "armor",
+      "price": 21000,
+      "sell_price": 10500,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 119,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        37329,
+        38210,
+        34915,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 314,
+      "name": "藤胄",
+      "description": "",
+      "type": "armor",
+      "price": 25000,
+      "sell_price": 12500,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 126,
+      "intelligence": 0,
+      "speed": 10,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        34276,
+        32964,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 315,
+      "name": "刀刺甲",
+      "description": "",
+      "type": "armor",
+      "price": 29000,
+      "sell_price": 14500,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 132,
+      "intelligence": 10,
+      "speed": 10,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        20992,
+        21050,
+        30002,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 316,
+      "name": "骷髅胄甲",
+      "description": "",
+      "type": "armor",
+      "price": 32000,
+      "sell_price": 16000,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 140,
+      "intelligence": 8,
+      "speed": 10,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        39607,
+        39621,
+        32964,
+        30002
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 317,
+      "name": "神护衣",
+      "description": "",
+      "type": "armor",
+      "price": 34000,
+      "sell_price": 17000,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 146,
+      "intelligence": 10,
+      "speed": 7,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        31070,
+        25252,
+        34915,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 318,
+      "name": "真君甲胄",
+      "description": "",
+      "type": "armor",
+      "price": 37200,
+      "sell_price": 18600,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 151,
+      "intelligence": 10,
+      "speed": 10,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        30495,
+        21531,
+        30002,
+        32964
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 337,
+      "name": "老马",
+      "description": "精神力上升",
+      "type": "accessory",
+      "price": 6000,
+      "sell_price": 3000,
+      "attack": 0,
+      "defense": 0,
+      "intelligence": 10,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        32769,
+        39532,
+        12288,
+        12288
+      ],
+      "description_glyphs": [
+        31934,
+        31070,
+        21147,
+        19978,
+        21319
+      ]
+    },
+    {
+      "id": 338,
+      "name": "祝融神驹",
+      "description": "火计损伤减半",
+      "type": "accessory",
+      "price": 15000,
+      "sell_price": 7500,
+      "passive": {
+        "id": "fire_half",
+        "percent": 50
+      },
+      "attack": 0,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        31069,
+        34701,
+        31070,
+        39545
+      ],
+      "description_glyphs": [
+        28779,
+        35745,
+        25439,
+        20260,
+        20943,
+        21322
+      ]
+    },
+    {
+      "id": 339,
+      "name": "撼威神驹",
+      "description": "攻击力+10",
+      "type": "accessory",
+      "price": 4000,
+      "sell_price": 2000,
+      "attack": 10,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        25788,
+        23041,
+        31070,
+        39545
+      ],
+      "description_glyphs": [
+        25915,
+        20987,
+        21147,
+        43,
+        49,
+        48
+      ]
+    },
+    {
+      "id": 340,
+      "name": "赤兔马",
+      "description": "速度上升",
+      "type": "accessory",
+      "price": 3000,
+      "sell_price": 1500,
+      "attack": 0,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 20,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        36196,
+        20820,
+        39532,
+        12288
+      ],
+      "description_glyphs": [
+        36895,
+        24230,
+        19978,
+        21319
+      ]
+    },
+    {
+      "id": 341,
+      "name": "龟纹驹",
+      "description": "防御力+10",
+      "type": "accessory",
+      "price": 7500,
+      "sell_price": 3750,
+      "attack": 0,
+      "defense": 10,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        40863,
+        32441,
+        39545,
+        12288
+      ],
+      "description_glyphs": [
+        38450,
+        24481,
+        21147,
+        43,
+        49,
+        48
+      ]
+    },
+    {
+      "id": 342,
+      "name": "龙鳞驹",
+      "description": "防御力+20",
+      "type": "accessory",
+      "price": 19000,
+      "sell_price": 9500,
+      "attack": 0,
+      "defense": 20,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        40857,
+        40158,
+        39545,
+        12288
+      ],
+      "description_glyphs": [
+        38450,
+        24481,
+        21147,
+        43,
+        50,
+        48
+      ]
+    },
+    {
+      "id": 343,
+      "name": "雪花驹",
+      "description": "水计损伤减半",
+      "type": "accessory",
+      "price": 15000,
+      "sell_price": 7500,
+      "passive": {
+        "id": "ice_half",
+        "percent": 50
+      },
+      "attack": 0,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38634,
+        33457,
+        39545,
+        12288
+      ],
+      "description_glyphs": [
+        27700,
+        35745,
+        25439,
+        20260,
+        20943,
+        21322
+      ]
+    },
+    {
+      "id": 344,
+      "name": "电光快马",
+      "description": "雷计损伤减半",
+      "type": "accessory",
+      "price": 15000,
+      "sell_price": 7500,
+      "passive": {
+        "id": "thunder_half",
+        "percent": 50
+      },
+      "attack": 0,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        30005,
+        20809,
+        24555,
+        39532
+      ],
+      "description_glyphs": [
+        38647,
+        35745,
+        25439,
+        20260,
+        20943,
+        21322
+      ]
+    },
+    {
+      "id": 345,
+      "name": "震地驹",
+      "description": "石计损伤减半",
+      "type": "accessory",
+      "price": 15000,
+      "sell_price": 7500,
+      "passive": {
+        "id": "earth_half",
+        "percent": 50
+      },
+      "attack": 0,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        38663,
+        22320,
+        39545,
+        12288
+      ],
+      "description_glyphs": [
+        30707,
+        35745,
+        25439,
+        20260,
+        20943,
+        21322
+      ]
+    },
+    {
+      "id": 347,
+      "name": "暗冥神马",
+      "description": "防止敌人暗杀",
+      "type": "accessory",
+      "price": 9000,
+      "sell_price": 4500,
+      "passive": {
+        "id": "immune_assassination",
+        "percent": 100
+      },
+      "attack": 0,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        26263,
+        20901,
+        31070,
+        39532
+      ],
+      "description_glyphs": [
+        38450,
+        27490,
+        25932,
+        20154,
+        26263,
+        26432
+      ]
+    },
+    {
+      "id": 348,
+      "name": "的卢快马",
+      "description": "时间加速",
+      "type": "accessory",
+      "price": 7000,
+      "sell_price": 3500,
+      "attack": 0,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 15,
+      "name_glyphs": [
+        30340,
+        21346,
+        24555,
+        39532
+      ],
+      "description_glyphs": [
+        26102,
+        38388,
+        21152,
+        36895
+      ]
+    },
+    {
+      "id": 349,
+      "name": "麒麟",
+      "description": "异常状态防止",
+      "type": "accessory",
+      "price": 20000,
+      "sell_price": 10000,
+      "passive": {
+        "id": "immune_common5",
+        "percent": 100
+      },
+      "attack": 0,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        40594,
+        40607,
+        12288,
+        12288
+      ],
+      "description_glyphs": [
+        24322,
+        24120,
+        29366,
+        24577,
+        38450,
+        27490
+      ]
+    },
+    {
+      "id": 350,
+      "name": "疾风快马",
+      "description": "风计损伤减半",
+      "type": "accessory",
+      "price": 15000,
+      "sell_price": 7500,
+      "passive": {
+        "id": "wind_half",
+        "percent": 50
+      },
+      "attack": 0,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        30142,
+        39118,
+        24555,
+        39532
+      ],
+      "description_glyphs": [
+        39118,
+        35745,
+        25439,
+        20260,
+        20943,
+        21322
+      ]
+    },
+    {
+      "id": 351,
+      "name": "岚舞神驹",
+      "description": "防止混乱",
+      "type": "accessory",
+      "price": 4000,
+      "sell_price": 2000,
+      "passive": {
+        "id": "immune_confusion",
+        "percent": 100
+      },
+      "attack": 0,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        23706,
+        33310,
+        31070,
+        39545
+      ],
+      "description_glyphs": [
+        38450,
+        27490,
+        28151,
+        20081
+      ]
+    },
+    {
+      "id": 352,
+      "name": "龙吟马",
+      "description": "防止催眠",
+      "type": "accessory",
+      "price": 4000,
+      "sell_price": 2000,
+      "passive": {
+        "id": "immune_sleep",
+        "percent": 100
+      },
+      "attack": 0,
+      "defense": 0,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "name_glyphs": [
+        40857,
+        21535,
+        39532,
+        12288
+      ],
+      "description_glyphs": [
+        38450,
+        27490,
+        20652,
+        30496
+      ]
+    },
+    {
+      "id": 369,
+      "name": "铁脊盾",
+      "description": "物理伤害减免 5%",
+      "type": "shield",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 25,
+      "intelligence": 0,
+      "speed": -1,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "physical",
+        "percent": 5
+      },
+      "name_glyphs": [
+        38081,
+        33034,
+        30462,
+        12288
+      ],
+      "description_glyphs": [
+        29289,
+        29702,
+        20260,
+        23475,
+        20943,
+        20813,
+        32,
+        53,
+        37
+      ]
+    },
+    {
+      "id": 370,
+      "name": "炎纹护腕",
+      "description": "火计伤害减免 10%",
+      "type": "shield",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 30,
+      "intelligence": 3,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "fire",
+        "percent": 10
+      },
+      "name_glyphs": [
+        28814,
+        32441,
+        25252,
+        33109
+      ],
+      "description_glyphs": [
+        28779,
+        35745,
+        20260,
+        23475,
+        20943,
+        20813,
+        32,
+        49,
+        48,
+        37
+      ]
+    },
+    {
+      "id": 371,
+      "name": "砾岩盾",
+      "description": "石计伤害减免 10%",
+      "type": "shield",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 31,
+      "intelligence": 0,
+      "speed": -2,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "earth",
+        "percent": 10
+      },
+      "name_glyphs": [
+        30782,
+        23721,
+        30462,
+        12288
+      ],
+      "description_glyphs": [
+        30707,
+        35745,
+        20260,
+        23475,
+        20943,
+        20813,
+        32,
+        49,
+        48,
+        37
+      ]
+    },
+    {
+      "id": 372,
+      "name": "风行腕轮",
+      "description": "风计伤害减免 10%",
+      "type": "shield",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 34,
+      "intelligence": 0,
+      "speed": 5,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "wind",
+        "percent": 10
+      },
+      "name_glyphs": [
+        39118,
+        34892,
+        33109,
+        36718
+      ],
+      "description_glyphs": [
+        39118,
+        35745,
+        20260,
+        23475,
+        20943,
+        20813,
+        32,
+        49,
+        48,
+        37
+      ]
+    },
+    {
+      "id": 373,
+      "name": "雷灵盾",
+      "description": "雷计伤害减免 10%",
+      "type": "shield",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 58,
+      "intelligence": 3,
+      "speed": 2,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "thunder",
+        "percent": 10
+      },
+      "name_glyphs": [
+        38647,
+        28789,
+        30462,
+        12288
+      ],
+      "description_glyphs": [
+        38647,
+        35745,
+        20260,
+        23475,
+        20943,
+        20813,
+        32,
+        49,
+        48,
+        37
+      ]
+    },
+    {
+      "id": 374,
+      "name": "避寒护手",
+      "description": "冰（水）计伤害减免 10%",
+      "type": "shield",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 49,
+      "intelligence": 0,
+      "speed": 1,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "ice",
+        "percent": 10
+      },
+      "name_glyphs": [
+        36991,
+        23506,
+        25252,
+        25163
+      ],
+      "description_glyphs": [
+        20912,
+        65288,
+        27700,
+        65289,
+        35745,
+        20260,
+        23475,
+        20943,
+        20813,
+        32,
+        49,
+        48,
+        37
+      ]
+    },
+    {
+      "id": 375,
+      "name": "玄铁壁盾",
+      "description": "物理伤害减免 5%",
+      "type": "shield",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 58,
+      "intelligence": 0,
+      "speed": -3,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "physical",
+        "percent": 5
+      },
+      "name_glyphs": [
+        29572,
+        38081,
+        22721,
+        30462
+      ],
+      "description_glyphs": [
+        29289,
+        29702,
+        20260,
+        23475,
+        20943,
+        20813,
+        32,
+        53,
+        37
+      ]
+    },
+    {
+      "id": 376,
+      "name": "法守手环",
+      "description": "全部直接伤害计策减免 5%",
+      "type": "shield",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 59,
+      "intelligence": 5,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "spell",
+        "percent": 5
+      },
+      "name_glyphs": [
+        27861,
+        23432,
+        25163,
+        29615
+      ],
+      "description_glyphs": [
+        20840,
+        37096,
+        30452,
+        25509,
+        20260,
+        23475,
+        35745,
+        31574,
+        20943,
+        20813,
+        32,
+        53,
+        37
+      ]
+    },
+    {
+      "id": 377,
+      "name": "镇岳护手",
+      "description": "低血量临危减伤 10%",
+      "type": "shield",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 61,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "critical",
+        "percent": 10
+      },
+      "name_glyphs": [
+        38215,
+        23731,
+        25252,
+        25163
+      ],
+      "description_glyphs": [
+        20302,
+        34880,
+        37327,
+        20020,
+        21361,
+        20943,
+        20260,
+        32,
+        49,
+        48,
+        37
+      ]
+    },
+    {
+      "id": 378,
+      "name": "武神玄盾",
+      "description": "物理伤害减免 5%",
+      "type": "shield",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 80,
+      "intelligence": 8,
+      "speed": 7,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "physical",
+        "percent": 5
+      },
+      "name_glyphs": [
+        27494,
+        31070,
+        29572,
+        30462
+      ],
+      "description_glyphs": [
+        29289,
+        29702,
+        20260,
+        23475,
+        20943,
+        20813,
+        32,
+        53,
+        37
+      ]
+    },
+    {
+      "id": 379,
+      "name": "铁心盔",
+      "description": "低血量临危减伤 10%",
+      "type": "helmet",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 25,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "critical",
+        "percent": 10
+      },
+      "name_glyphs": [
+        38081,
+        24515,
+        30420,
+        12288
+      ],
+      "description_glyphs": [
+        20302,
+        34880,
+        37327,
+        20020,
+        21361,
+        20943,
+        20260,
+        32,
+        49,
+        48,
+        37
+      ]
+    },
+    {
+      "id": 380,
+      "name": "火御巾",
+      "description": "火计伤害减免 10%",
+      "type": "helmet",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 26,
+      "intelligence": 2,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "fire",
+        "percent": 10
+      },
+      "name_glyphs": [
+        28779,
+        24481,
+        24062,
+        12288
+      ],
+      "description_glyphs": [
+        28779,
+        35745,
+        20260,
+        23475,
+        20943,
+        20813,
+        32,
+        49,
+        48,
+        37
+      ]
+    },
+    {
+      "id": 381,
+      "name": "镇心冠",
+      "description": "免疫混乱 完全免疫",
+      "type": "helmet",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 53,
+      "intelligence": 5,
+      "speed": 1,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "immune_confusion",
+        "percent": 100,
+        "inherited_horse": 351
+      },
+      "name_glyphs": [
+        38215,
+        24515,
+        20896,
+        12288
+      ],
+      "description_glyphs": [
+        20813,
+        30123,
+        28151,
+        20081,
+        32,
+        23436,
+        20840,
+        20813,
+        30123
+      ]
+    },
+    {
+      "id": 382,
+      "name": "雷光盔",
+      "description": "雷计伤害减免 10%",
+      "type": "helmet",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 50,
+      "intelligence": 3,
+      "speed": 6,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "thunder",
+        "percent": 10
+      },
+      "name_glyphs": [
+        38647,
+        20809,
+        30420,
+        12288
+      ],
+      "description_glyphs": [
+        38647,
+        35745,
+        20260,
+        23475,
+        20943,
+        20813,
+        32,
+        49,
+        48,
+        37
+      ]
+    },
+    {
+      "id": 383,
+      "name": "醒神盔",
+      "description": "免疫睡眠 完全免疫",
+      "type": "helmet",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 62,
+      "intelligence": 2,
+      "speed": 2,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "immune_sleep",
+        "percent": 100,
+        "inherited_horse": 352
+      },
+      "name_glyphs": [
+        37266,
+        31070,
+        30420,
+        12288
+      ],
+      "description_glyphs": [
+        20813,
+        30123,
+        30561,
+        30496,
+        32,
+        23436,
+        20840,
+        20813,
+        30123
+      ]
+    },
+    {
+      "id": 384,
+      "name": "磐石盔",
+      "description": "石计伤害减免 10%",
+      "type": "helmet",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 66,
+      "intelligence": 0,
+      "speed": -2,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "earth",
+        "percent": 10
+      },
+      "name_glyphs": [
+        30928,
+        30707,
+        30420,
+        12288
+      ],
+      "description_glyphs": [
+        30707,
+        35745,
+        20260,
+        23475,
+        20943,
+        20813,
+        32,
+        49,
+        48,
+        37
+      ]
+    },
+    {
+      "id": 385,
+      "name": "山岚法冠",
+      "description": "风计伤害减免 10%",
+      "type": "helmet",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 68,
+      "intelligence": 6,
+      "speed": 9,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "wind",
+        "percent": 10
+      },
+      "name_glyphs": [
+        23665,
+        23706,
+        27861,
+        20896
+      ],
+      "description_glyphs": [
+        39118,
+        35745,
+        20260,
+        23475,
+        20943,
+        20813,
+        32,
+        49,
+        48,
+        37
+      ]
+    },
+    {
+      "id": 386,
+      "name": "金刚战盔",
+      "description": "物理伤害减免 5%",
+      "type": "helmet",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 86,
+      "intelligence": 7,
+      "speed": 6,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "physical",
+        "percent": 5
+      },
+      "name_glyphs": [
+        37329,
+        21018,
+        25112,
+        30420
+      ],
+      "description_glyphs": [
+        29289,
+        29702,
+        20260,
+        23475,
+        20943,
+        20813,
+        32,
+        53,
+        37
+      ]
+    },
+    {
+      "id": 387,
+      "name": "五气冠",
+      "description": "五属性直接伤害计策减免 5%",
+      "type": "helmet",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 77,
+      "intelligence": 8,
+      "speed": 7,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "elements",
+        "percent": 5
+      },
+      "name_glyphs": [
+        20116,
+        27668,
+        20896,
+        12288
+      ],
+      "description_glyphs": [
+        20116,
+        23646,
+        24615,
+        30452,
+        25509,
+        20260,
+        23475,
+        35745,
+        31574,
+        20943,
+        20813,
+        32,
+        53,
+        37
+      ]
+    },
+    {
+      "id": 388,
+      "name": "玄命盔",
+      "description": "免疫暗杀类即死 完全免疫",
+      "type": "helmet",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 84,
+      "intelligence": 4,
+      "speed": 2,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "immune_assassination",
+        "percent": 100,
+        "inherited_horse": 347
+      },
+      "name_glyphs": [
+        29572,
+        21629,
+        30420,
+        12288
+      ],
+      "description_glyphs": [
+        20813,
+        30123,
+        26263,
+        26432,
+        31867,
+        21363,
+        27515,
+        32,
+        23436,
+        20840,
+        20813,
+        30123
+      ]
+    },
+    {
+      "id": 389,
+      "name": "鳞纹护甲",
+      "description": "物理伤害减免 5%",
+      "type": "armor",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 41,
+      "intelligence": 0,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "physical",
+        "percent": 5
+      },
+      "name_glyphs": [
+        40158,
+        32441,
+        25252,
+        30002
+      ],
+      "description_glyphs": [
+        29289,
+        29702,
+        20260,
+        23475,
+        20943,
+        20813,
+        32,
+        53,
+        37
+      ]
+    },
+    {
+      "id": 390,
+      "name": "赤羽战袍",
+      "description": "火计伤害减免 10%",
+      "type": "armor",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 54,
+      "intelligence": 5,
+      "speed": 1,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "fire",
+        "percent": 10
+      },
+      "name_glyphs": [
+        36196,
+        32701,
+        25112,
+        34957
+      ],
+      "description_glyphs": [
+        28779,
+        35745,
+        20260,
+        23475,
+        20943,
+        20813,
+        32,
+        49,
+        48,
+        37
+      ]
+    },
+    {
+      "id": 391,
+      "name": "寒玉袍",
+      "description": "冰（水）计伤害减免 10%",
+      "type": "armor",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 43,
+      "intelligence": 5,
+      "speed": 2,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "ice",
+        "percent": 10
+      },
+      "name_glyphs": [
+        23506,
+        29577,
+        34957,
+        12288
+      ],
+      "description_glyphs": [
+        20912,
+        65288,
+        27700,
+        65289,
+        35745,
+        20260,
+        23475,
+        20943,
+        20813,
+        32,
+        49,
+        48,
+        37
+      ]
+    },
+    {
+      "id": 392,
+      "name": "雷霆甲",
+      "description": "雷计伤害减免 10%",
+      "type": "armor",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 64,
+      "intelligence": 2,
+      "speed": 0,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "thunder",
+        "percent": 10
+      },
+      "name_glyphs": [
+        38647,
+        38662,
+        30002,
+        12288
+      ],
+      "description_glyphs": [
+        38647,
+        35745,
+        20260,
+        23475,
+        20943,
+        20813,
+        32,
+        49,
+        48,
+        37
+      ]
+    },
+    {
+      "id": 393,
+      "name": "风纹甲",
+      "description": "风计伤害减免 10%",
+      "type": "armor",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 58,
+      "intelligence": 0,
+      "speed": 6,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "wind",
+        "percent": 10
+      },
+      "name_glyphs": [
+        39118,
+        32441,
+        30002,
+        12288
+      ],
+      "description_glyphs": [
+        39118,
+        35745,
+        20260,
+        23475,
+        20943,
+        20813,
+        32,
+        49,
+        48,
+        37
+      ]
+    },
+    {
+      "id": 394,
+      "name": "镇岳重甲",
+      "description": "石计伤害减免 10%",
+      "type": "armor",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 73,
+      "intelligence": 0,
+      "speed": -3,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "earth",
+        "percent": 10
+      },
+      "name_glyphs": [
+        38215,
+        23731,
+        37325,
+        30002
+      ],
+      "description_glyphs": [
+        30707,
+        35745,
+        20260,
+        23475,
+        20943,
+        20813,
+        32,
+        49,
+        48,
+        37
+      ]
+    },
+    {
+      "id": 395,
+      "name": "玄武重铠",
+      "description": "物理伤害减免 5%",
+      "type": "armor",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 108,
+      "intelligence": 0,
+      "speed": -4,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "physical",
+        "percent": 5
+      },
+      "name_glyphs": [
+        29572,
+        27494,
+        37325,
+        38112
+      ],
+      "description_glyphs": [
+        29289,
+        29702,
+        20260,
+        23475,
+        20943,
+        20813,
+        32,
+        53,
+        37
+      ]
+    },
+    {
+      "id": 396,
+      "name": "五行法衣",
+      "description": "五属性直接伤害计策减免 5%",
+      "type": "armor",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 139,
+      "intelligence": 8,
+      "speed": 6,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "elements",
+        "percent": 5
+      },
+      "name_glyphs": [
+        20116,
+        34892,
+        27861,
+        34915
+      ],
+      "description_glyphs": [
+        20116,
+        23646,
+        24615,
+        30452,
+        25509,
+        20260,
+        23475,
+        35745,
+        31574,
+        20943,
+        20813,
+        32,
+        53,
+        37
+      ]
+    },
+    {
+      "id": 397,
+      "name": "龙鳞护衣",
+      "description": "全部直接伤害减免 3%",
+      "type": "armor",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 126,
+      "intelligence": 3,
+      "speed": 6,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "all",
+        "percent": 3
+      },
+      "name_glyphs": [
+        40857,
+        40158,
+        25252,
+        34915
+      ],
+      "description_glyphs": [
+        20840,
+        37096,
+        30452,
+        25509,
+        20260,
+        23475,
+        20943,
+        20813,
+        32,
+        51,
+        37
+      ]
+    },
+    {
+      "id": 398,
+      "name": "荆棘战甲",
+      "description": "物理受伤反弹 5%",
+      "type": "armor",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 128,
+      "intelligence": 8,
+      "speed": 8,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "reflect",
+        "percent": 5
+      },
+      "name_glyphs": [
+        33606,
+        26840,
+        25112,
+        30002
+      ],
+      "description_glyphs": [
+        29289,
+        29702,
+        21463,
+        20260,
+        21453,
+        24377,
+        32,
+        53,
+        37
+      ]
+    },
+    {
+      "id": 399,
+      "name": "神武玄盾",
+      "description": "物理伤害减免 5%",
+      "type": "shield",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 88,
+      "intelligence": 10,
+      "speed": 10,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "physical",
+        "percent": 5
+      },
+      "name_glyphs": [
+        31070,
+        27494,
+        29572,
+        30462
+      ],
+      "description_glyphs": [
+        29289,
+        29702,
+        20260,
+        23475,
+        20943,
+        20813,
+        32,
+        53,
+        37
+      ]
+    },
+    {
+      "id": 400,
+      "name": "镇邪神腕",
+      "description": "免疫五种常见异常 完全免疫",
+      "type": "shield",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 68,
+      "intelligence": 10,
+      "speed": 8,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "immune_common5",
+        "percent": 100,
+        "inherited_horse": 349
+      },
+      "name_glyphs": [
+        38215,
+        37034,
+        31070,
+        33109
+      ],
+      "description_glyphs": [
+        20813,
+        30123,
+        20116,
+        31181,
+        24120,
+        35265,
+        24322,
+        24120,
+        32,
+        23436,
+        20840,
+        20813,
+        30123
+      ]
+    },
+    {
+      "id": 401,
+      "name": "苍雷龙盾",
+      "description": "雷计伤害减半 50%",
+      "type": "shield",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 85,
+      "intelligence": 8,
+      "speed": 9,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "thunder_half",
+        "percent": 50,
+        "inherited_horse": 344
+      },
+      "name_glyphs": [
+        33485,
+        38647,
+        40857,
+        30462
+      ],
+      "description_glyphs": [
+        38647,
+        35745,
+        20260,
+        23475,
+        20943,
+        21322,
+        32,
+        53,
+        48,
+        37
+      ]
+    },
+    {
+      "id": 402,
+      "name": "荆棘龙腕",
+      "description": "物理受伤反弹 5%",
+      "type": "shield",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 76,
+      "intelligence": 9,
+      "speed": 10,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "reflect",
+        "percent": 5
+      },
+      "name_glyphs": [
+        33606,
+        26840,
+        40857,
+        33109
+      ],
+      "description_glyphs": [
+        29289,
+        29702,
+        21463,
+        20260,
+        21453,
+        24377,
+        32,
+        53,
+        37
+      ]
+    },
+    {
+      "id": 403,
+      "name": "太极天冠",
+      "description": "免疫五种常见异常 完全免疫",
+      "type": "helmet",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 96,
+      "intelligence": 11,
+      "speed": 10,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "immune_common5",
+        "percent": 100,
+        "inherited_horse": 349
+      },
+      "name_glyphs": [
+        22826,
+        26497,
+        22825,
+        20896
+      ],
+      "description_glyphs": [
+        20813,
+        30123,
+        20116,
+        31181,
+        24120,
+        35265,
+        24322,
+        24120,
+        32,
+        23436,
+        20840,
+        20813,
+        30123
+      ]
+    },
+    {
+      "id": 404,
+      "name": "金刚神盔",
+      "description": "物理伤害减免 5%",
+      "type": "helmet",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 98,
+      "intelligence": 8,
+      "speed": 8,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "physical",
+        "percent": 5
+      },
+      "name_glyphs": [
+        37329,
+        21018,
+        31070,
+        30420
+      ],
+      "description_glyphs": [
+        29289,
+        29702,
+        20260,
+        23475,
+        20943,
+        20813,
+        32,
+        53,
+        37
+      ]
+    },
+    {
+      "id": 405,
+      "name": "天雷神冠",
+      "description": "雷计伤害减免 10%",
+      "type": "helmet",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 90,
+      "intelligence": 8,
+      "speed": 10,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "thunder",
+        "percent": 10
+      },
+      "name_glyphs": [
+        22825,
+        38647,
+        31070,
+        20896
+      ],
+      "description_glyphs": [
+        38647,
+        35745,
+        20260,
+        23475,
+        20943,
+        20813,
+        32,
+        49,
+        48,
+        37
+      ]
+    },
+    {
+      "id": 406,
+      "name": "镇魂天冠",
+      "description": "免疫睡眠及混乱 完全免疫",
+      "type": "helmet",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 88,
+      "intelligence": 13,
+      "speed": 10,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "immune_sleep_confusion",
+        "percent": 100
+      },
+      "name_glyphs": [
+        38215,
+        39746,
+        22825,
+        20896
+      ],
+      "description_glyphs": [
+        20813,
+        30123,
+        30561,
+        30496,
+        21450,
+        28151,
+        20081,
+        32,
+        23436,
+        20840,
+        20813,
+        30123
+      ]
+    },
+    {
+      "id": 407,
+      "name": "真龙圣甲",
+      "description": "全部直接伤害减免 3%",
+      "type": "armor",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 152,
+      "intelligence": 10,
+      "speed": 10,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "all",
+        "percent": 3
+      },
+      "name_glyphs": [
+        30495,
+        40857,
+        22307,
+        30002
+      ],
+      "description_glyphs": [
+        20840,
+        37096,
+        30452,
+        25509,
+        20260,
+        23475,
+        20943,
+        20813,
+        32,
+        51,
+        37
+      ]
+    },
+    {
+      "id": 408,
+      "name": "玄武神铠",
+      "description": "石计伤害减半 50%",
+      "type": "armor",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 150,
+      "intelligence": 10,
+      "speed": 7,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "earth_half",
+        "percent": 50,
+        "inherited_horse": 345
+      },
+      "name_glyphs": [
+        29572,
+        27494,
+        31070,
+        38112
+      ],
+      "description_glyphs": [
+        30707,
+        35745,
+        20260,
+        23475,
+        20943,
+        21322,
+        32,
+        53,
+        48,
+        37
+      ]
+    },
+    {
+      "id": 409,
+      "name": "天凤法衣",
+      "description": "火计伤害减半 50%",
+      "type": "armor",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 149,
+      "intelligence": 13,
+      "speed": 10,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "fire_half",
+        "percent": 50,
+        "inherited_horse": 338
+      },
+      "name_glyphs": [
+        22825,
+        20964,
+        27861,
+        34915
+      ],
+      "description_glyphs": [
+        28779,
+        35745,
+        20260,
+        23475,
+        20943,
+        21322,
+        32,
+        53,
+        48,
+        37
+      ]
+    },
+    {
+      "id": 410,
+      "name": "荆棘龙铠",
+      "description": "物理受伤反弹 5%",
+      "type": "armor",
+      "price": 0,
+      "sell_price": null,
+      "attack": 0,
+      "defense": 0,
+      "max_hp": 151,
+      "intelligence": 10,
+      "speed": 10,
+      "hit_rate": 0,
+      "critical_rate": 0,
+      "atb_rate_percent": 0,
+      "passive": {
+        "id": "reflect",
+        "percent": 5
+      },
+      "name_glyphs": [
+        33606,
+        26840,
+        40857,
+        38112
+      ],
+      "description_glyphs": [
+        29289,
+        29702,
+        21463,
+        20260,
+        21453,
+        24377,
+        32,
+        53,
+        37
+      ]
+    }
+  ]
+}

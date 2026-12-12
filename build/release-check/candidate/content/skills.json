@@ -1,0 +1,1501 @@
+{
+  "schema": 1,
+  "skills": [
+    {
+      "id": 1,
+      "name": "铜仙计",
+      "description": "恢复我方一人HP",
+      "category": "field_heal",
+      "mp_cost": 5,
+      "all_targets": false,
+      "operation": "heal_hp",
+      "learnable": true,
+      "power": 50,
+      "name_glyphs": [
+        38108,
+        20185,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        24674,
+        22797,
+        25105,
+        26041,
+        19968,
+        20154,
+        72,
+        80
+      ]
+    },
+    {
+      "id": 2,
+      "name": "银仙计",
+      "description": "恢复我方一人HP",
+      "category": "field_heal",
+      "mp_cost": 10,
+      "all_targets": false,
+      "operation": "heal_hp",
+      "learnable": true,
+      "power": 120,
+      "name_glyphs": [
+        38134,
+        20185,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        24674,
+        22797,
+        25105,
+        26041,
+        19968,
+        20154,
+        72,
+        80
+      ]
+    },
+    {
+      "id": 3,
+      "name": "金仙计",
+      "description": "恢复我方一人HP",
+      "category": "field_heal",
+      "mp_cost": 19,
+      "all_targets": false,
+      "operation": "heal_hp",
+      "learnable": true,
+      "power": 300,
+      "name_glyphs": [
+        37329,
+        20185,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        24674,
+        22797,
+        25105,
+        26041,
+        19968,
+        20154,
+        72,
+        80
+      ]
+    },
+    {
+      "id": 4,
+      "name": "诸复计",
+      "description": "恢复我方全体HP",
+      "category": "field_heal",
+      "mp_cost": 29,
+      "all_targets": true,
+      "operation": "heal_hp",
+      "learnable": true,
+      "power": 150,
+      "name_glyphs": [
+        35832,
+        22797,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        24674,
+        22797,
+        25105,
+        26041,
+        20840,
+        20307,
+        72,
+        80
+      ]
+    },
+    {
+      "id": 5,
+      "name": "华佗计",
+      "description": "恢复我方全体HP",
+      "category": "field_heal",
+      "mp_cost": 36,
+      "all_targets": true,
+      "operation": "heal_hp",
+      "learnable": true,
+      "power": 250,
+      "name_glyphs": [
+        21326,
+        20311,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        24674,
+        22797,
+        25105,
+        26041,
+        20840,
+        20307,
+        72,
+        80
+      ]
+    },
+    {
+      "id": 6,
+      "name": "清神计",
+      "description": "解睡眠",
+      "category": "support",
+      "mp_cost": 6,
+      "all_targets": false,
+      "operation": "cure_status",
+      "learnable": true,
+      "cured_status": "sleep",
+      "name_glyphs": [
+        28165,
+        31070,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        35299,
+        30561,
+        30496
+      ]
+    },
+    {
+      "id": 7,
+      "name": "毒消计",
+      "description": "解毒",
+      "category": "support",
+      "mp_cost": 4,
+      "all_targets": false,
+      "operation": "cure_status",
+      "learnable": true,
+      "cured_status": "poison",
+      "name_glyphs": [
+        27602,
+        28040,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        35299,
+        27602
+      ]
+    },
+    {
+      "id": 8,
+      "name": "光明计",
+      "description": "解盲",
+      "category": "support",
+      "mp_cost": 9,
+      "all_targets": false,
+      "operation": "cure_status",
+      "learnable": true,
+      "cured_status": "blind",
+      "name_glyphs": [
+        20809,
+        26126,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        35299,
+        30450
+      ]
+    },
+    {
+      "id": 9,
+      "name": "定心计",
+      "description": "解混乱",
+      "category": "support",
+      "mp_cost": 10,
+      "all_targets": false,
+      "operation": "cure_status",
+      "learnable": true,
+      "cured_status": "confusion",
+      "name_glyphs": [
+        23450,
+        24515,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        35299,
+        28151,
+        20081
+      ]
+    },
+    {
+      "id": 10,
+      "name": "音复计",
+      "description": "解哑",
+      "category": "support",
+      "mp_cost": 8,
+      "all_targets": false,
+      "operation": "cure_status",
+      "learnable": true,
+      "cured_status": "silence",
+      "name_glyphs": [
+        38899,
+        22797,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        35299,
+        21713
+      ]
+    },
+    {
+      "id": 11,
+      "name": "驱邪计",
+      "description": "解异常",
+      "category": "support",
+      "mp_cost": 15,
+      "all_targets": false,
+      "operation": "cure_status",
+      "learnable": true,
+      "name_glyphs": [
+        39537,
+        37034,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        35299,
+        24322,
+        24120
+      ]
+    },
+    {
+      "id": 12,
+      "name": "尸还计",
+      "description": "复活，HP少许回复",
+      "category": "support",
+      "mp_cost": 25,
+      "all_targets": false,
+      "operation": "revive",
+      "learnable": true,
+      "name_glyphs": [
+        23608,
+        36824,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        22797,
+        27963,
+        65292,
+        72,
+        80,
+        23569,
+        35768,
+        22238,
+        22797
+      ]
+    },
+    {
+      "id": 13,
+      "name": "回生计",
+      "description": "复活，HP全数回复",
+      "category": "support",
+      "mp_cost": 45,
+      "all_targets": false,
+      "operation": "revive",
+      "learnable": true,
+      "full_revival": true,
+      "name_glyphs": [
+        22238,
+        29983,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        22797,
+        27963,
+        65292,
+        72,
+        80,
+        20840,
+        25968,
+        22238,
+        22797
+      ]
+    },
+    {
+      "id": 14,
+      "name": "夺魂计",
+      "description": "吸取敌方HP",
+      "category": "support",
+      "mp_cost": 25,
+      "all_targets": false,
+      "operation": "drain_hp",
+      "learnable": true,
+      "name_glyphs": [
+        22842,
+        39746,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        21560,
+        21462,
+        25932,
+        26041,
+        72,
+        80
+      ]
+    },
+    {
+      "id": 15,
+      "name": "夺气计",
+      "description": "吸取敌方MP",
+      "category": "support",
+      "mp_cost": 1,
+      "all_targets": false,
+      "operation": "drain_mp",
+      "learnable": true,
+      "name_glyphs": [
+        22842,
+        27668,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        21560,
+        21462,
+        25932,
+        26041,
+        77,
+        80
+      ]
+    },
+    {
+      "id": 16,
+      "name": "铜壁计",
+      "description": "增加我方一人防御力",
+      "category": "support",
+      "mp_cost": 20,
+      "all_targets": false,
+      "operation": "timed_modifier",
+      "learnable": true,
+      "modifier": "defense_boost",
+      "name_glyphs": [
+        38108,
+        22721,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        22686,
+        21152,
+        25105,
+        26041,
+        19968,
+        20154,
+        38450,
+        24481,
+        21147
+      ]
+    },
+    {
+      "id": 17,
+      "name": "卸甲计",
+      "description": "降低敌方一人防御力",
+      "category": "support",
+      "mp_cost": 9,
+      "all_targets": false,
+      "operation": "timed_modifier",
+      "learnable": true,
+      "modifier": "defense_weaken",
+      "name_glyphs": [
+        21368,
+        30002,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        38477,
+        20302,
+        25932,
+        26041,
+        19968,
+        20154,
+        38450,
+        24481,
+        21147
+      ]
+    },
+    {
+      "id": 18,
+      "name": "激力计",
+      "description": "增加我方一人攻击力",
+      "category": "support",
+      "mp_cost": 38,
+      "all_targets": false,
+      "operation": "timed_modifier",
+      "learnable": true,
+      "modifier": "attack_boost",
+      "name_glyphs": [
+        28608,
+        21147,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        22686,
+        21152,
+        25105,
+        26041,
+        19968,
+        20154,
+        25915,
+        20987,
+        21147
+      ]
+    },
+    {
+      "id": 19,
+      "name": "迷魂计",
+      "description": "降低敌方一人攻击力",
+      "category": "support",
+      "mp_cost": 20,
+      "all_targets": false,
+      "operation": "timed_modifier",
+      "learnable": true,
+      "modifier": "attack_weaken",
+      "name_glyphs": [
+        36855,
+        39746,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        38477,
+        20302,
+        25932,
+        26041,
+        19968,
+        20154,
+        25915,
+        20987,
+        21147
+      ]
+    },
+    {
+      "id": 20,
+      "name": "暗杀计",
+      "description": "暗杀敌方",
+      "category": "support",
+      "mp_cost": 28,
+      "all_targets": false,
+      "operation": "instant_ko",
+      "learnable": true,
+      "name_glyphs": [
+        26263,
+        26432,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        26263,
+        26432,
+        25932,
+        26041
+      ]
+    },
+    {
+      "id": 21,
+      "name": "飞砂计",
+      "description": "使敌全体眼盲",
+      "category": "support",
+      "mp_cost": 5,
+      "all_targets": true,
+      "operation": "status_blind",
+      "learnable": true,
+      "name_glyphs": [
+        39134,
+        30722,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        20351,
+        25932,
+        20840,
+        20307,
+        30524,
+        30450
+      ]
+    },
+    {
+      "id": 22,
+      "name": "迷心计",
+      "description": "使敌全体混乱",
+      "category": "support",
+      "mp_cost": 11,
+      "all_targets": true,
+      "operation": "status_confusion",
+      "learnable": true,
+      "name_glyphs": [
+        36855,
+        24515,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        20351,
+        25932,
+        20840,
+        20307,
+        28151,
+        20081
+      ]
+    },
+    {
+      "id": 23,
+      "name": "神行计",
+      "description": "我方一人加速",
+      "category": "support",
+      "mp_cost": 15,
+      "all_targets": false,
+      "operation": "timed_modifier",
+      "learnable": true,
+      "modifier": "haste",
+      "name_glyphs": [
+        31070,
+        34892,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        25105,
+        26041,
+        19968,
+        20154,
+        21152,
+        36895
+      ]
+    },
+    {
+      "id": 24,
+      "name": "龟步计",
+      "description": "敌方一人迟缓",
+      "category": "support",
+      "mp_cost": 12,
+      "all_targets": false,
+      "operation": "timed_modifier",
+      "learnable": true,
+      "modifier": "slow",
+      "name_glyphs": [
+        40863,
+        27493,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        25932,
+        26041,
+        19968,
+        20154,
+        36831,
+        32531
+      ]
+    },
+    {
+      "id": 25,
+      "name": "毒沼计",
+      "description": "使敌全体中毒",
+      "category": "support",
+      "mp_cost": 12,
+      "all_targets": true,
+      "operation": "status_poison",
+      "learnable": true,
+      "name_glyphs": [
+        27602,
+        27836,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        20351,
+        25932,
+        20840,
+        20307,
+        20013,
+        27602
+      ]
+    },
+    {
+      "id": 26,
+      "name": "哑音计",
+      "description": "使敌全体无法施法",
+      "category": "support",
+      "mp_cost": 10,
+      "all_targets": true,
+      "operation": "status_silence",
+      "learnable": true,
+      "name_glyphs": [
+        21713,
+        38899,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        20351,
+        25932,
+        20840,
+        20307,
+        26080,
+        27861,
+        26045,
+        27861
+      ]
+    },
+    {
+      "id": 27,
+      "name": "烟遁计",
+      "description": "撤退",
+      "category": "support",
+      "mp_cost": 5,
+      "all_targets": true,
+      "operation": "smoke_escape",
+      "learnable": true,
+      "name_glyphs": [
+        28895,
+        36929,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        25764,
+        36864
+      ]
+    },
+    {
+      "id": 28,
+      "name": "虚疲计",
+      "description": "使敌全体睡眠",
+      "category": "support",
+      "mp_cost": 14,
+      "all_targets": true,
+      "operation": "status_sleep",
+      "learnable": true,
+      "name_glyphs": [
+        34394,
+        30130,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        20351,
+        25932,
+        20840,
+        20307,
+        30561,
+        30496
+      ]
+    },
+    {
+      "id": 29,
+      "name": "侦敌计",
+      "description": "观察敌人",
+      "category": "support",
+      "mp_cost": 2,
+      "all_targets": false,
+      "operation": "inspect_enemy",
+      "learnable": true,
+      "name_glyphs": [
+        20390,
+        25932,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        35266,
+        23519,
+        25932,
+        20154
+      ]
+    },
+    {
+      "id": 30,
+      "name": "灼热计",
+      "description": "火计",
+      "category": "attack",
+      "mp_cost": 4,
+      "all_targets": false,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 13,
+      "element": "fire",
+      "name_glyphs": [
+        28796,
+        28909,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        28779,
+        35745
+      ]
+    },
+    {
+      "id": 32,
+      "name": "爆炎计",
+      "description": "火计",
+      "category": "attack",
+      "mp_cost": 35,
+      "all_targets": false,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 140,
+      "element": "fire",
+      "name_glyphs": [
+        29190,
+        28814,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        28779,
+        35745
+      ]
+    },
+    {
+      "id": 33,
+      "name": "昧火计",
+      "description": "火计",
+      "category": "attack",
+      "mp_cost": 13,
+      "all_targets": true,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 58,
+      "element": "fire",
+      "name_glyphs": [
+        26151,
+        28779,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        28779,
+        35745
+      ]
+    },
+    {
+      "id": 35,
+      "name": "天火计",
+      "description": "火计",
+      "category": "attack",
+      "mp_cost": 42,
+      "all_targets": true,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 235,
+      "element": "fire",
+      "name_glyphs": [
+        22825,
+        28779,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        28779,
+        35745
+      ]
+    },
+    {
+      "id": 36,
+      "name": "落雷计",
+      "description": "雷计",
+      "category": "attack",
+      "mp_cost": 7,
+      "all_targets": false,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 23,
+      "element": "thunder",
+      "name_glyphs": [
+        33853,
+        38647,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        38647,
+        35745
+      ]
+    },
+    {
+      "id": 38,
+      "name": "闪雷计",
+      "description": "雷计",
+      "category": "attack",
+      "mp_cost": 38,
+      "all_targets": false,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 178,
+      "element": "thunder",
+      "name_glyphs": [
+        38378,
+        38647,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        38647,
+        35745
+      ]
+    },
+    {
+      "id": 39,
+      "name": "暗雷计",
+      "description": "雷计",
+      "category": "attack",
+      "mp_cost": 14,
+      "all_targets": true,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 88,
+      "element": "thunder",
+      "name_glyphs": [
+        26263,
+        38647,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        38647,
+        35745
+      ]
+    },
+    {
+      "id": 41,
+      "name": "天雷计",
+      "description": "雷计",
+      "category": "attack",
+      "mp_cost": 40,
+      "all_targets": true,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 220,
+      "element": "thunder",
+      "name_glyphs": [
+        22825,
+        38647,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        38647,
+        35745
+      ]
+    },
+    {
+      "id": 42,
+      "name": "晶石计",
+      "description": "石计",
+      "category": "attack",
+      "mp_cost": 10,
+      "all_targets": false,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 40,
+      "element": "earth",
+      "name_glyphs": [
+        26230,
+        30707,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        30707,
+        35745
+      ]
+    },
+    {
+      "id": 44,
+      "name": "激石计",
+      "description": "石计",
+      "category": "attack",
+      "mp_cost": 35,
+      "all_targets": false,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 152,
+      "element": "earth",
+      "name_glyphs": [
+        28608,
+        30707,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        30707,
+        35745
+      ]
+    },
+    {
+      "id": 45,
+      "name": "地动计",
+      "description": "石计",
+      "category": "attack",
+      "mp_cost": 18,
+      "all_targets": true,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 75,
+      "element": "earth",
+      "name_glyphs": [
+        22320,
+        21160,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        30707,
+        35745
+      ]
+    },
+    {
+      "id": 47,
+      "name": "天崩计",
+      "description": "石计",
+      "category": "attack",
+      "mp_cost": 43,
+      "all_targets": true,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 288,
+      "element": "earth",
+      "name_glyphs": [
+        22825,
+        23849,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        30707,
+        35745
+      ]
+    },
+    {
+      "id": 48,
+      "name": "陨冰计",
+      "description": "水计",
+      "category": "attack",
+      "mp_cost": 3,
+      "all_targets": false,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 9,
+      "element": "wind",
+      "name_glyphs": [
+        38504,
+        20912,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        27700,
+        35745
+      ]
+    },
+    {
+      "id": 50,
+      "name": "封冰计",
+      "description": "水计",
+      "category": "attack",
+      "mp_cost": 30,
+      "all_targets": false,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 120,
+      "element": "wind",
+      "name_glyphs": [
+        23553,
+        20912,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        27700,
+        35745
+      ]
+    },
+    {
+      "id": 51,
+      "name": "冰杀计",
+      "description": "水计",
+      "category": "attack",
+      "mp_cost": 11,
+      "all_targets": true,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 45,
+      "element": "wind",
+      "name_glyphs": [
+        20912,
+        26432,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        27700,
+        35745
+      ]
+    },
+    {
+      "id": 53,
+      "name": "霜杀计",
+      "description": "水计",
+      "category": "attack",
+      "mp_cost": 35,
+      "all_targets": true,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 214,
+      "element": "wind",
+      "name_glyphs": [
+        38684,
+        26432,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        27700,
+        35745
+      ]
+    },
+    {
+      "id": 54,
+      "name": "叶刃计",
+      "description": "风计",
+      "category": "attack",
+      "mp_cost": 5,
+      "all_targets": false,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 17,
+      "element": "ice",
+      "name_glyphs": [
+        21494,
+        20995,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        39118,
+        35745
+      ]
+    },
+    {
+      "id": 56,
+      "name": "叶杀计",
+      "description": "风计",
+      "category": "attack",
+      "mp_cost": 24,
+      "all_targets": false,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 93,
+      "element": "ice",
+      "name_glyphs": [
+        21494,
+        26432,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        39118,
+        35745
+      ]
+    },
+    {
+      "id": 57,
+      "name": "风刃计",
+      "description": "风计",
+      "category": "attack",
+      "mp_cost": 11,
+      "all_targets": true,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 50,
+      "element": "ice",
+      "name_glyphs": [
+        39118,
+        20995,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        39118,
+        35745
+      ]
+    },
+    {
+      "id": 59,
+      "name": "风涛计",
+      "description": "风计",
+      "category": "attack",
+      "mp_cost": 39,
+      "all_targets": true,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 183,
+      "element": "ice",
+      "name_glyphs": [
+        39118,
+        28059,
+        35745,
+        12288
+      ],
+      "description_glyphs": [
+        39118,
+        35745
+      ]
+    },
+    {
+      "id": 65,
+      "name": "龙王",
+      "description": "",
+      "category": "attack",
+      "mp_cost": 54,
+      "all_targets": true,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 450,
+      "element": "none",
+      "name_glyphs": [
+        40857,
+        29579,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 66,
+      "name": "冥鬼",
+      "description": "",
+      "category": "attack",
+      "mp_cost": 35,
+      "all_targets": true,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 230,
+      "element": "none",
+      "name_glyphs": [
+        20901,
+        39740,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 67,
+      "name": "真红炎神",
+      "description": "",
+      "category": "attack",
+      "mp_cost": 60,
+      "all_targets": true,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 500,
+      "element": "fire",
+      "name_glyphs": [
+        30495,
+        32418,
+        28814,
+        31070
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 68,
+      "name": "呼雷子",
+      "description": "",
+      "category": "attack",
+      "mp_cost": 29,
+      "all_targets": true,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 200,
+      "element": "thunder",
+      "name_glyphs": [
+        21628,
+        38647,
+        23376,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 69,
+      "name": "翔炎凤",
+      "description": "",
+      "category": "attack",
+      "mp_cost": 52,
+      "all_targets": true,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 400,
+      "element": "fire",
+      "name_glyphs": [
+        32724,
+        28814,
+        20964,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 70,
+      "name": "金刚罗汉",
+      "description": "",
+      "category": "attack",
+      "mp_cost": 38,
+      "all_targets": true,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 300,
+      "element": "earth",
+      "name_glyphs": [
+        37329,
+        21018,
+        32599,
+        27721
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 71,
+      "name": "风姬",
+      "description": "",
+      "category": "attack",
+      "mp_cost": 23,
+      "all_targets": true,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 150,
+      "element": "ice",
+      "name_glyphs": [
+        39118,
+        23020,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 72,
+      "name": "冰之女王",
+      "description": "",
+      "category": "attack",
+      "mp_cost": 26,
+      "all_targets": true,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 180,
+      "element": "wind",
+      "name_glyphs": [
+        20912,
+        20043,
+        22899,
+        29579
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 73,
+      "name": "玄蛇",
+      "description": "",
+      "category": "attack",
+      "mp_cost": 20,
+      "all_targets": true,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 138,
+      "element": "wind",
+      "name_glyphs": [
+        29572,
+        34503,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 74,
+      "name": "剑奴",
+      "description": "",
+      "category": "attack",
+      "mp_cost": 48,
+      "all_targets": true,
+      "operation": "elemental_damage",
+      "learnable": true,
+      "power": 380,
+      "element": "none",
+      "name_glyphs": [
+        21073,
+        22900,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 79,
+      "name": "劈地斩",
+      "description": "",
+      "category": "special",
+      "mp_cost": 0,
+      "all_targets": false,
+      "operation": "elemental_damage",
+      "learnable": false,
+      "power": 35,
+      "element": "none",
+      "name_glyphs": [
+        21128,
+        22320,
+        26025,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 80,
+      "name": "居合斩",
+      "description": "",
+      "category": "special",
+      "mp_cost": 0,
+      "all_targets": true,
+      "operation": "elemental_damage",
+      "learnable": false,
+      "power": 180,
+      "element": "none",
+      "name_glyphs": [
+        23621,
+        21512,
+        26025,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 81,
+      "name": "斗气波",
+      "description": "",
+      "category": "special",
+      "mp_cost": 0,
+      "all_targets": false,
+      "operation": "elemental_damage",
+      "learnable": false,
+      "power": 70,
+      "element": "none",
+      "name_glyphs": [
+        26007,
+        27668,
+        27874,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 82,
+      "name": "炎龙矢",
+      "description": "",
+      "category": "special",
+      "mp_cost": 0,
+      "all_targets": false,
+      "operation": "elemental_damage",
+      "learnable": false,
+      "power": 72,
+      "element": "none",
+      "name_glyphs": [
+        28814,
+        40857,
+        30690,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 83,
+      "name": "斗气狂岚",
+      "description": "",
+      "category": "special",
+      "mp_cost": 0,
+      "all_targets": true,
+      "operation": "elemental_damage",
+      "learnable": false,
+      "power": 220,
+      "element": "none",
+      "name_glyphs": [
+        26007,
+        27668,
+        29378,
+        23706
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 84,
+      "name": "瞬杀",
+      "description": "",
+      "category": "special",
+      "mp_cost": 0,
+      "all_targets": false,
+      "operation": "elemental_damage",
+      "learnable": false,
+      "power": 130,
+      "element": "none",
+      "name_glyphs": [
+        30636,
+        26432,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 85,
+      "name": "怒炎",
+      "description": "",
+      "category": "special",
+      "mp_cost": 0,
+      "all_targets": false,
+      "operation": "elemental_damage",
+      "learnable": false,
+      "power": 250,
+      "element": "none",
+      "name_glyphs": [
+        24594,
+        28814,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    },
+    {
+      "id": 86,
+      "name": "岩击",
+      "description": "",
+      "category": "special",
+      "mp_cost": 0,
+      "all_targets": false,
+      "operation": "elemental_damage",
+      "learnable": false,
+      "power": 200,
+      "element": "none",
+      "name_glyphs": [
+        23721,
+        20987,
+        12288,
+        12288
+      ],
+      "description_glyphs": []
+    }
+  ]
+}

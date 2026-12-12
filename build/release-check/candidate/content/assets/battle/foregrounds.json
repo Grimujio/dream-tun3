@@ -1,0 +1,760 @@
+{
+  "schema": 1,
+  "format": "rgba8",
+  "pixels": "assets/battle/foregrounds.rgba",
+  "bindings": "assets/battle/foregrounds.roles",
+  "frames": {
+    "skill_25/overlay": {
+      "size": [
+        256,
+        96
+      ],
+      "parts": [
+        {
+          "width": 256,
+          "height": 96,
+          "offset": 0,
+          "x": 0,
+          "y": 48,
+          "priority": false
+        }
+      ]
+    },
+    "skill_29/colon": {
+      "size": [
+        8,
+        16
+      ],
+      "parts": [
+        {
+          "width": 8,
+          "height": 16,
+          "offset": 24576,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_29/digit_0": {
+      "size": [
+        8,
+        16
+      ],
+      "parts": [
+        {
+          "width": 8,
+          "height": 16,
+          "offset": 24704,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_29/digit_1": {
+      "size": [
+        8,
+        16
+      ],
+      "parts": [
+        {
+          "width": 8,
+          "height": 16,
+          "offset": 24832,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_29/digit_2": {
+      "size": [
+        8,
+        16
+      ],
+      "parts": [
+        {
+          "width": 8,
+          "height": 16,
+          "offset": 24960,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_29/digit_3": {
+      "size": [
+        8,
+        16
+      ],
+      "parts": [
+        {
+          "width": 8,
+          "height": 16,
+          "offset": 25088,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_29/digit_4": {
+      "size": [
+        8,
+        16
+      ],
+      "parts": [
+        {
+          "width": 8,
+          "height": 16,
+          "offset": 25216,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_29/digit_5": {
+      "size": [
+        8,
+        16
+      ],
+      "parts": [
+        {
+          "width": 8,
+          "height": 16,
+          "offset": 25344,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_29/digit_6": {
+      "size": [
+        8,
+        16
+      ],
+      "parts": [
+        {
+          "width": 8,
+          "height": 16,
+          "offset": 25472,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_29/digit_7": {
+      "size": [
+        8,
+        16
+      ],
+      "parts": [
+        {
+          "width": 8,
+          "height": 16,
+          "offset": 25600,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_29/digit_8": {
+      "size": [
+        8,
+        16
+      ],
+      "parts": [
+        {
+          "width": 8,
+          "height": 16,
+          "offset": 25728,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_29/digit_9": {
+      "size": [
+        8,
+        16
+      ],
+      "parts": [
+        {
+          "width": 8,
+          "height": 16,
+          "offset": 25856,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_29/digit_unknown": {
+      "size": [
+        8,
+        16
+      ],
+      "parts": [
+        {
+          "width": 8,
+          "height": 16,
+          "offset": 25984,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_65/curtain": {
+      "size": [
+        176,
+        128
+      ],
+      "parts": [
+        {
+          "width": 176,
+          "height": 125,
+          "offset": 26112,
+          "x": 296,
+          "y": 9,
+          "priority": true
+        }
+      ]
+    },
+    "skill_65/scene_0": {
+      "size": [
+        240,
+        120
+      ],
+      "parts": [
+        {
+          "width": 108,
+          "height": 57,
+          "offset": 48112,
+          "x": 74,
+          "y": 79,
+          "priority": true
+        }
+      ]
+    },
+    "skill_65/scene_1": {
+      "size": [
+        240,
+        120
+      ],
+      "parts": [
+        {
+          "width": 124,
+          "height": 71,
+          "offset": 54268,
+          "x": 66,
+          "y": 65,
+          "priority": true
+        }
+      ]
+    },
+    "skill_65/scene_2": {
+      "size": [
+        240,
+        120
+      ],
+      "parts": [
+        {
+          "width": 136,
+          "height": 87,
+          "offset": 63072,
+          "x": 60,
+          "y": 49,
+          "priority": true
+        }
+      ]
+    },
+    "skill_65/scene_3": {
+      "size": [
+        240,
+        120
+      ],
+      "parts": [
+        {
+          "width": 196,
+          "height": 112,
+          "offset": 74904,
+          "x": 30,
+          "y": 24,
+          "priority": true
+        }
+      ]
+    },
+    "skill_65/scene_4": {
+      "size": [
+        240,
+        120
+      ],
+      "parts": [
+        {
+          "width": 232,
+          "height": 119,
+          "offset": 96856,
+          "x": 12,
+          "y": 17,
+          "priority": true
+        }
+      ]
+    },
+    "skill_66/portrait": {
+      "size": [
+        64,
+        112
+      ],
+      "parts": [
+        {
+          "width": 62,
+          "height": 111,
+          "offset": 124464,
+          "x": 185,
+          "y": 17,
+          "priority": false
+        }
+      ]
+    },
+    "skill_67/reveal": {
+      "size": [
+        256,
+        144
+      ],
+      "parts": [
+        {
+          "width": 256,
+          "height": 144,
+          "offset": 131346,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_67/solid": {
+      "size": [
+        8,
+        8
+      ],
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 168210,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_67/veil": {
+      "size": [
+        192,
+        144
+      ],
+      "parts": [
+        {
+          "width": 192,
+          "height": 144,
+          "offset": 168274,
+          "x": 32,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_68/middle": {
+      "size": [
+        256,
+        8
+      ],
+      "parts": [
+        {
+          "width": 256,
+          "height": 1,
+          "offset": 195922,
+          "x": 0,
+          "y": 72,
+          "priority": true
+        }
+      ]
+    },
+    "skill_68/solid": {
+      "size": [
+        8,
+        8
+      ],
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 196178,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_68/field": {
+      "size": [
+        512,
+        144
+      ],
+      "parts": [
+        {
+          "width": 512,
+          "height": 144,
+          "offset": 196242,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "skill_69/portrait": {
+      "size": [
+        256,
+        144
+      ],
+      "parts": [
+        {
+          "width": 256,
+          "height": 144,
+          "offset": 269970,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_69/row_33": {
+      "size": [
+        8,
+        8
+      ],
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 306834,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_69/row_34": {
+      "size": [
+        8,
+        8
+      ],
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 306898,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_69/row_35": {
+      "size": [
+        8,
+        8
+      ],
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 306962,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_69/row_36": {
+      "size": [
+        8,
+        8
+      ],
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 307026,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_69/row_37": {
+      "size": [
+        8,
+        8
+      ],
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 307090,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_69/row_38": {
+      "size": [
+        8,
+        8
+      ],
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 307154,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_69/row_39": {
+      "size": [
+        8,
+        8
+      ],
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 307218,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_69/row_40": {
+      "size": [
+        8,
+        8
+      ],
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 307282,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_69/row_41": {
+      "size": [
+        8,
+        8
+      ],
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 307346,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_69/row_42": {
+      "size": [
+        8,
+        8
+      ],
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 307410,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_69/row_43": {
+      "size": [
+        8,
+        8
+      ],
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 307474,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_69/row_44": {
+      "size": [
+        8,
+        8
+      ],
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 307538,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_69/row_45": {
+      "size": [
+        8,
+        8
+      ],
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 307602,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_69/row_46": {
+      "size": [
+        8,
+        8
+      ],
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 307666,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_69/row_47": {
+      "size": [
+        8,
+        8
+      ],
+      "parts": [
+        {
+          "width": 8,
+          "height": 8,
+          "offset": 307730,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_70/portrait": {
+      "size": [
+        136,
+        96
+      ],
+      "parts": [
+        {
+          "width": 133,
+          "height": 94,
+          "offset": 307794,
+          "x": 379,
+          "y": 2,
+          "priority": true
+        }
+      ]
+    },
+    "skill_71/portrait": {
+      "size": [
+        88,
+        104
+      ],
+      "parts": [
+        {
+          "width": 88,
+          "height": 104,
+          "offset": 320296,
+          "x": 416,
+          "y": 8,
+          "priority": true
+        }
+      ]
+    },
+    "skill_72/portrait": {
+      "size": [
+        64,
+        64
+      ],
+      "parts": [
+        {
+          "width": 64,
+          "height": 64,
+          "offset": 329448,
+          "x": 0,
+          "y": 0,
+          "priority": true
+        }
+      ]
+    },
+    "skill_73/portrait": {
+      "size": [
+        120,
+        104
+      ],
+      "parts": [
+        {
+          "width": 116,
+          "height": 101,
+          "offset": 333544,
+          "x": 259,
+          "y": 19,
+          "priority": false
+        }
+      ]
+    },
+    "skill_74/portrait": {
+      "size": [
+        128,
+        112
+      ],
+      "parts": [
+        {
+          "width": 125,
+          "height": 110,
+          "offset": 345260,
+          "x": 387,
+          "y": 10,
+          "priority": false
+        }
+      ]
+    }
+  }
+}

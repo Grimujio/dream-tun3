@@ -1,0 +1,261 @@
+{
+  "schema": 3,
+  "party_formation": {
+    "front_x": 176,
+    "rear_offset": 8,
+    "column_step": 12,
+    "first_y": 32,
+    "row_step": 24
+  },
+  "accuracy": {
+    "level_bands": [
+      {
+        "level_up_to": 10,
+        "party_hit_percent": 100,
+        "enemy_hit_percent": 95
+      },
+      {
+        "level_up_to": 20,
+        "party_hit_percent": 100,
+        "enemy_hit_percent": 95
+      },
+      {
+        "level_up_to": 30,
+        "party_hit_percent": 100,
+        "enemy_hit_percent": 90
+      },
+      {
+        "level_up_to": 40,
+        "party_hit_percent": 100,
+        "enemy_hit_percent": 90
+      },
+      {
+        "level_up_to": 50,
+        "party_hit_percent": 100,
+        "enemy_hit_percent": 85
+      },
+      {
+        "level_up_to": 60,
+        "party_hit_percent": 100,
+        "enemy_hit_percent": 85
+      },
+      {
+        "level_up_to": 70,
+        "party_hit_percent": 100,
+        "enemy_hit_percent": 80
+      },
+      {
+        "level_up_to": 80,
+        "party_hit_percent": 100,
+        "enemy_hit_percent": 80
+      },
+      {
+        "level_up_to": 90,
+        "party_hit_percent": 100,
+        "enemy_hit_percent": 75
+      },
+      {
+        "level_up_to": 100,
+        "party_hit_percent": 100,
+        "enemy_hit_percent": 75
+      }
+    ]
+  },
+  "atb": {
+    "base_rate": 0.048,
+    "speed_exponent": 0.24,
+    "max_rate": 0.4,
+    "haste_rate_percent": 150,
+    "slow_rate_percent": 50,
+    "enemy_action_reset": {
+      "edge_restart_bound": 32,
+      "bands": [
+        {
+          "level_up_to": 10,
+          "low_restart_bound": 5,
+          "high_restart_bound": 8
+        },
+        {
+          "level_up_to": 20,
+          "low_restart_bound": 8,
+          "high_restart_bound": 11
+        },
+        {
+          "level_up_to": 30,
+          "low_restart_bound": 11,
+          "high_restart_bound": 14
+        },
+        {
+          "level_up_to": 40,
+          "low_restart_bound": 14,
+          "high_restart_bound": 17
+        },
+        {
+          "level_up_to": 50,
+          "low_restart_bound": 17,
+          "high_restart_bound": 20
+        },
+        {
+          "level_up_to": 60,
+          "low_restart_bound": 20,
+          "high_restart_bound": 23
+        },
+        {
+          "level_up_to": 70,
+          "low_restart_bound": 23,
+          "high_restart_bound": 26
+        },
+        {
+          "level_up_to": 80,
+          "low_restart_bound": 26,
+          "high_restart_bound": 29
+        },
+        {
+          "level_up_to": 90,
+          "low_restart_bound": 29,
+          "high_restart_bound": 32
+        },
+        {
+          "level_up_to": 99,
+          "low_restart_bound": 32,
+          "high_restart_bound": 32
+        },
+        {
+          "level_up_to": 270,
+          "low_restart_bound": 32,
+          "high_restart_bound": 32
+        }
+      ]
+    }
+  },
+  "element_matchup": {
+    "physical_defense_change_percent": 20,
+    "spell_damage_change_percent": 30,
+    "resisted": [
+      {
+        "attacker": "earth",
+        "defender": "earth"
+      },
+      {
+        "attacker": "fire",
+        "defender": "fire"
+      },
+      {
+        "attacker": "ice",
+        "defender": "ice"
+      },
+      {
+        "attacker": "thunder",
+        "defender": "thunder"
+      },
+      {
+        "attacker": "wind",
+        "defender": "wind"
+      }
+    ],
+    "weak": [
+      {
+        "attacker": "earth",
+        "defender": "ice"
+      },
+      {
+        "attacker": "fire",
+        "defender": "ice"
+      },
+      {
+        "attacker": "fire",
+        "defender": "thunder"
+      },
+      {
+        "attacker": "fire",
+        "defender": "wind"
+      },
+      {
+        "attacker": "ice",
+        "defender": "earth"
+      },
+      {
+        "attacker": "ice",
+        "defender": "fire"
+      },
+      {
+        "attacker": "thunder",
+        "defender": "fire"
+      },
+      {
+        "attacker": "thunder",
+        "defender": "wind"
+      },
+      {
+        "attacker": "wind",
+        "defender": "fire"
+      },
+      {
+        "attacker": "wind",
+        "defender": "thunder"
+      }
+    ]
+  },
+  "recovery": {
+    "level_bands": [
+      {
+        "level_up_to": 10,
+        "divisor": 20
+      },
+      {
+        "level_up_to": 20,
+        "divisor": 25
+      },
+      {
+        "level_up_to": 30,
+        "divisor": 30
+      },
+      {
+        "level_up_to": 40,
+        "divisor": 35
+      },
+      {
+        "level_up_to": 50,
+        "divisor": 40
+      },
+      {
+        "level_up_to": 60,
+        "divisor": 45
+      },
+      {
+        "level_up_to": 70,
+        "divisor": 50
+      },
+      {
+        "level_up_to": 80,
+        "divisor": 55
+      },
+      {
+        "level_up_to": 90,
+        "divisor": 60
+      },
+      {
+        "level_up_to": 100,
+        "divisor": 65
+      }
+    ]
+  },
+  "effect_chance": {
+    "base_percent": 50,
+    "band_step_percent": 5,
+    "penalty_step_percent": 5,
+    "min_percent": 5,
+    "max_percent": 100
+  },
+  "poison_damage": {
+    "minimum": 3,
+    "maximum": 20
+  },
+  "status_frames": {
+    "sleep": 532,
+    "blind": 534,
+    "poison": 535,
+    "confusion": 538,
+    "silence": 541
+  }
+}

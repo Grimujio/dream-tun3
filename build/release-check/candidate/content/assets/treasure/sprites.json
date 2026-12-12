@@ -1,0 +1,40 @@
+{
+  "schema": 1,
+  "format": "rgba8",
+  "pixels": "assets/treasure/sprites.rgba",
+  "bindings": "assets/treasure/sprites.roles",
+  "frames": {
+    "closed": {
+      "size": [
+        32,
+        32
+      ],
+      "parts": [
+        {
+          "width": 25,
+          "height": 32,
+          "offset": 0,
+          "x": 3,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    },
+    "open": {
+      "size": [
+        32,
+        32
+      ],
+      "parts": [
+        {
+          "width": 25,
+          "height": 32,
+          "offset": 800,
+          "x": 3,
+          "y": -4,
+          "priority": false
+        }
+      ]
+    }
+  }
+}

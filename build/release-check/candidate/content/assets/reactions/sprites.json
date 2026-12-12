@@ -1,0 +1,168 @@
+{
+  "schema": 1,
+  "format": "rgba8",
+  "pixels": "assets/reactions/sprites.rgba",
+  "bindings": "assets/reactions/sprites.roles",
+  "frames": {
+    "0": {
+      "size": [
+        16,
+        8
+      ],
+      "parts": [
+        {
+          "width": 15,
+          "height": 8,
+          "offset": 0,
+          "x": 14,
+          "y": -15,
+          "priority": true
+        }
+      ]
+    },
+    "1": {
+      "size": [
+        32,
+        16
+      ],
+      "parts": [
+        {
+          "width": 25,
+          "height": 14,
+          "offset": 120,
+          "x": 9,
+          "y": -22,
+          "priority": true
+        }
+      ]
+    },
+    "2": {
+      "size": [
+        32,
+        16
+      ],
+      "parts": [
+        {
+          "width": 32,
+          "height": 16,
+          "offset": 470,
+          "x": 5,
+          "y": -31,
+          "priority": true
+        }
+      ]
+    },
+    "3": {
+      "size": [
+        16,
+        16
+      ],
+      "parts": [
+        {
+          "width": 9,
+          "height": 8,
+          "offset": 982,
+          "x": 3,
+          "y": -15,
+          "priority": true
+        }
+      ]
+    },
+    "4": {
+      "size": [
+        16,
+        16
+      ],
+      "parts": [
+        {
+          "width": 14,
+          "height": 13,
+          "offset": 1054,
+          "x": -3,
+          "y": -20,
+          "priority": true
+        }
+      ]
+    },
+    "5": {
+      "size": [
+        16,
+        16
+      ],
+      "parts": [
+        {
+          "width": 9,
+          "height": 8,
+          "offset": 1236,
+          "x": 20,
+          "y": -15,
+          "priority": true
+        }
+      ]
+    },
+    "6": {
+      "size": [
+        16,
+        16
+      ],
+      "parts": [
+        {
+          "width": 14,
+          "height": 13,
+          "offset": 1308,
+          "x": 21,
+          "y": -20,
+          "priority": true
+        }
+      ]
+    },
+    "7": {
+      "size": [
+        16,
+        8
+      ],
+      "parts": [
+        {
+          "width": 5,
+          "height": 7,
+          "offset": 1490,
+          "x": 6,
+          "y": -8,
+          "priority": true
+        }
+      ]
+    },
+    "8": {
+      "size": [
+        16,
+        16
+      ],
+      "parts": [
+        {
+          "width": 7,
+          "height": 9,
+          "offset": 1525,
+          "x": 5,
+          "y": -7,
+          "priority": true
+        }
+      ]
+    },
+    "9": {
+      "size": [
+        16,
+        16
+      ],
+      "parts": [
+        {
+          "width": 9,
+          "height": 14,
+          "offset": 1588,
+          "x": 4,
+          "y": -6,
+          "priority": true
+        }
+      ]
+    }
+  }
+}

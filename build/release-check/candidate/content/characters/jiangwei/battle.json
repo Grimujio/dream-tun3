@@ -1,0 +1,537 @@
+{
+  "schema": 1,
+  "format": "rgba8",
+  "pixels": "characters/jiangwei/battle.rgba",
+  "frames": {
+    "32768": {
+      "parts": [
+        {
+          "width": 96,
+          "height": 64,
+          "offset": 0,
+          "x": -40,
+          "y": -13,
+          "priority": false
+        }
+      ],
+      "name": "idle"
+    },
+    "32769": {
+      "parts": [
+        {
+          "width": 96,
+          "height": 64,
+          "offset": 6144,
+          "x": -40,
+          "y": -13,
+          "priority": false
+        }
+      ],
+      "name": "guard"
+    },
+    "32770": {
+      "parts": [
+        {
+          "width": 96,
+          "height": 64,
+          "offset": 12288,
+          "x": -40,
+          "y": -13,
+          "priority": false
+        }
+      ],
+      "name": "chant-closed"
+    },
+    "32771": {
+      "parts": [
+        {
+          "width": 96,
+          "height": 64,
+          "offset": 18432,
+          "x": -40,
+          "y": -13,
+          "priority": false
+        }
+      ],
+      "name": "chant-open"
+    },
+    "32772": {
+      "parts": [
+        {
+          "width": 96,
+          "height": 64,
+          "offset": 24576,
+          "x": -40,
+          "y": -13,
+          "priority": false
+        }
+      ],
+      "name": "cast_walk_b"
+    },
+    "32773": {
+      "parts": [
+        {
+          "width": 96,
+          "height": 64,
+          "offset": 30720,
+          "x": -40,
+          "y": -13,
+          "priority": false
+        }
+      ],
+      "name": "cast_walk_c"
+    },
+    "32774": {
+      "parts": [
+        {
+          "width": 96,
+          "height": 64,
+          "offset": 36864,
+          "x": -40,
+          "y": -13,
+          "priority": false
+        }
+      ],
+      "name": "retreat_a"
+    },
+    "32775": {
+      "parts": [
+        {
+          "width": 96,
+          "height": 64,
+          "offset": 43008,
+          "x": -40,
+          "y": -13,
+          "priority": false
+        }
+      ],
+      "name": "retreat_b"
+    },
+    "32776": {
+      "parts": [
+        {
+          "width": 96,
+          "height": 64,
+          "offset": 49152,
+          "x": -40,
+          "y": -13,
+          "priority": false
+        }
+      ],
+      "name": "retreat_c"
+    },
+    "32777": {
+      "parts": [
+        {
+          "width": 96,
+          "height": 64,
+          "offset": 55296,
+          "x": -40,
+          "y": -13,
+          "priority": false
+        }
+      ],
+      "name": "windup"
+    },
+    "32778": {
+      "parts": [
+        {
+          "width": 96,
+          "height": 64,
+          "offset": 61440,
+          "x": -40,
+          "y": -13,
+          "priority": false
+        }
+      ],
+      "name": "sweep"
+    },
+    "32779": {
+      "parts": [
+        {
+          "width": 96,
+          "height": 64,
+          "offset": 67584,
+          "x": -40,
+          "y": -13,
+          "priority": false
+        }
+      ],
+      "name": "low_sweep"
+    },
+    "32780": {
+      "parts": [
+        {
+          "width": 96,
+          "height": 64,
+          "offset": 73728,
+          "x": -40,
+          "y": -13,
+          "priority": false
+        }
+      ],
+      "name": "rising_cut"
+    },
+    "32781": {
+      "parts": [
+        {
+          "width": 96,
+          "height": 64,
+          "offset": 79872,
+          "x": -40,
+          "y": -13,
+          "priority": false
+        }
+      ],
+      "name": "recover"
+    },
+    "32782": {
+      "parts": [
+        {
+          "width": 96,
+          "height": 64,
+          "offset": 86016,
+          "x": -40,
+          "y": -13,
+          "priority": false
+        }
+      ],
+      "name": "hurt_a"
+    },
+    "32783": {
+      "parts": [
+        {
+          "width": 96,
+          "height": 64,
+          "offset": 92160,
+          "x": -40,
+          "y": -13,
+          "priority": false
+        }
+      ],
+      "name": "hurt_b"
+    },
+    "32784": {
+      "parts": [
+        {
+          "width": 96,
+          "height": 64,
+          "offset": 98304,
+          "x": -40,
+          "y": -13,
+          "priority": false
+        }
+      ],
+      "name": "ko"
+    },
+    "32785": {
+      "parts": [
+        {
+          "width": 96,
+          "height": 64,
+          "offset": 104448,
+          "x": -40,
+          "y": -13,
+          "priority": false
+        }
+      ],
+      "name": "victory_b"
+    },
+    "32786": {
+      "parts": [
+        {
+          "width": 80,
+          "height": 80,
+          "offset": 110592,
+          "x": -40,
+          "y": -13,
+          "priority": false
+        }
+      ],
+      "name": "impact-01"
+    },
+    "32787": {
+      "parts": [
+        {
+          "width": 80,
+          "height": 80,
+          "offset": 116992,
+          "x": -40,
+          "y": -13,
+          "priority": false
+        }
+      ],
+      "name": "impact-02"
+    },
+    "32788": {
+      "parts": [
+        {
+          "width": 80,
+          "height": 80,
+          "offset": 123392,
+          "x": -40,
+          "y": -13,
+          "priority": false
+        }
+      ],
+      "name": "impact-03"
+    }
+  },
+  "clips": {
+    "idle": {
+      "frames": [
+        [
+          32768,
+          36
+        ]
+      ],
+      "signals": [],
+      "loop": true,
+      "terminal": 249,
+      "blink_from": -1
+    },
+    "attack": {
+      "frames": [
+        [
+          32768,
+          12
+        ],
+        [
+          32777,
+          10
+        ],
+        [
+          32778,
+          3
+        ],
+        [
+          32779,
+          4
+        ],
+        [
+          32780,
+          8
+        ],
+        [
+          32781,
+          6
+        ],
+        [
+          32768,
+          12
+        ]
+      ],
+      "signals": [
+        4,
+        5
+      ],
+      "loop": false,
+      "terminal": 249,
+      "blink_from": -1,
+      "signal_frames": {
+        "sound": "low_sweep",
+        "damage": "rising_cut"
+      }
+    },
+    "charged": {
+      "frames": [
+        [
+          32768,
+          8
+        ],
+        [
+          32777,
+          23
+        ],
+        [
+          32778,
+          3
+        ],
+        [
+          32779,
+          4
+        ],
+        [
+          32780,
+          8
+        ],
+        [
+          32781,
+          6
+        ],
+        [
+          32768,
+          12
+        ]
+      ],
+      "signals": [],
+      "loop": false,
+      "terminal": 249,
+      "blink_from": -1
+    },
+    "retreat": {
+      "frames": [
+        [
+          32774,
+          3
+        ],
+        [
+          32775,
+          3
+        ],
+        [
+          32774,
+          3
+        ],
+        [
+          32776,
+          3
+        ]
+      ],
+      "signals": [],
+      "loop": true,
+      "terminal": 249,
+      "blink_from": -1
+    },
+    "cast_walk": {
+      "frames": [
+        [
+          32768,
+          3
+        ],
+        [
+          32772,
+          3
+        ],
+        [
+          32768,
+          3
+        ],
+        [
+          32773,
+          3
+        ]
+      ],
+      "signals": [],
+      "loop": true,
+      "terminal": 249,
+      "blink_from": -1
+    },
+    "cast": {
+      "frames": [
+        [
+          32770,
+          5
+        ],
+        [
+          32771,
+          5
+        ]
+      ],
+      "signals": [],
+      "loop": true,
+      "terminal": 249,
+      "blink_from": -1
+    },
+    "standing": {
+      "frames": [
+        [
+          32784,
+          1
+        ]
+      ],
+      "signals": [],
+      "loop": false,
+      "terminal": 249,
+      "blink_from": -1
+    },
+    "hurt": {
+      "frames": [
+        [
+          32782,
+          3
+        ],
+        [
+          32783,
+          3
+        ]
+      ],
+      "signals": [],
+      "loop": true,
+      "terminal": 249,
+      "blink_from": -1
+    },
+    "ko": {
+      "frames": [
+        [
+          32784,
+          255
+        ]
+      ],
+      "signals": [],
+      "loop": true,
+      "terminal": 249,
+      "blink_from": -1
+    },
+    "guard": {
+      "frames": [
+        [
+          32769,
+          36
+        ]
+      ],
+      "signals": [],
+      "loop": true,
+      "terminal": 249,
+      "blink_from": -1
+    },
+    "victory": {
+      "frames": [
+        [
+          32768,
+          8
+        ],
+        [
+          32785,
+          16
+        ]
+      ],
+      "signals": [],
+      "loop": true,
+      "terminal": 249,
+      "blink_from": -1
+    },
+    "attack_sound": 79
+  },
+  "hit": {
+    "x": 16,
+    "y": 20,
+    "animation": {
+      "frames": [
+        [
+          32786,
+          4
+        ],
+        [
+          32787,
+          4
+        ],
+        [
+          32788,
+          4
+        ]
+      ],
+      "signals": [
+        3
+      ],
+      "loop": false,
+      "terminal": 249
+    }
+  },
+  "effect_frames": {
+    "inspection": [
+      32768,
+      32768
+    ]
+  }
+}

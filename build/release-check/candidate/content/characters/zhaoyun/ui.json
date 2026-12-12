@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "format": "rgba8",
+  "pixels": "characters/zhaoyun/ui.rgba",
+  "frames": {
+    "menu": {
+      "parts": [
+        {
+          "width": 40,
+          "height": 40,
+          "offset": 0,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "record": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 1600,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "shop_first": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 2624,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    },
+    "shop_second": {
+      "parts": [
+        {
+          "width": 32,
+          "height": 32,
+          "offset": 3648,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
+    }
+  }
+}
