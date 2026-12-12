@@ -18,6 +18,7 @@ from event_operations import compile_condition,event_edges
 from story_schema import FADE_SCOPES
 from event_rewards import validate_rewards
 from map_progress import compile_map_progress, compile_progress_flags
+from story_chapters import load_chapters
 
 
 class MainlineCompilerTests(unittest.TestCase):
@@ -99,6 +100,19 @@ class MainlineCompilerTests(unittest.TestCase):
         del files['assets/scenes/0000_0042/scene']
         with self.assertRaisesRegex(ValueError, r'taodong\.json/.+missing scene 0/66'):
             builder.compile_story_project(self.root, files, copy.deepcopy(self.documents), 'taodong')
+
+    def test_plot_chapters_keep_public_event_and_dialogue_ids(self):
+        project = load_chapters(self.root)
+        for chapter, event, dialogue in (
+            ('xuzhou-chezou', '徐州-主街·曹操剧情·其三', '对白047'),
+            ('jiangwei', '大地图·姜维剧情', '对白255'),
+        ):
+            with self.subTest(chapter=chapter):
+                path = f'story/chapters/{chapter}.json'
+                self.assertEqual(project.location('主线', 'events', event), path)
+                self.assertEqual(project.location('主线', 'dialogues', dialogue), path)
+                self.assertIn(f'主线/{event}/步骤000', self.baseline['nodes'])
+                self.assertIn(f'主线/dialogues/{dialogue}', self.baseline['dialogues'])
 
     def test_named_graph_and_roles_have_no_binding_table(self):
         graph=self.baseline

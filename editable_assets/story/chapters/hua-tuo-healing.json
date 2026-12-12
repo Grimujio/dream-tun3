@@ -1,0 +1,2060 @@
+{
+  "schema": 2,
+  "chapter": "hua-tuo-healing",
+  "package": "主线",
+  "events": {
+    "大地图·曹仁剧情": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "曹袁交界/酒馆/场景一"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "remember_formation"
+        },
+        {
+          "name": "步骤004",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                352,
+                224
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "孔明"
+              },
+              "at": [
+                352,
+                192
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                384,
+                192
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                384,
+                256
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "character": "赵云"
+              },
+              "at": [
+                416,
+                192
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "at": [
+                448,
+                192
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {
+                "character": "黄忠"
+              },
+              "at": [
+                416,
+                224
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴7",
+              "reference": {
+                "character": "马超"
+              },
+              "at": [
+                416,
+                256
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "客人",
+              "reference": {
+                "npc": "面罩武将立绘"
+              },
+              "at": [
+                128,
+                192
+              ],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "场景人物1",
+              "reference": {
+                "npc": "铠甲士兵立绘"
+              },
+              "at": [
+                128,
+                224
+              ],
+              "facing": "east",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤005",
+          "op": "music",
+          "track": "music_000"
+        },
+        {
+          "name": "步骤006",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤007",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                7,
+                7
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                7,
+                6
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                8,
+                6
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                8,
+                8
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                9,
+                6
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                10,
+                6
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                9,
+                7
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴7",
+              "at": [
+                9,
+                8
+              ],
+              "facing": "west"
+            }
+          ]
+        },
+        {
+          "name": "步骤008",
+          "op": "dialogue",
+          "dialogue": "对白229"
+        },
+        {
+          "name": "步骤009",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤010",
+          "op": "wait",
+          "ticks": 1
+        },
+        {
+          "name": "步骤011",
+          "op": "battle",
+          "party_source": "backup",
+          "battle": "战斗·夏侯惇曹仁"
+        },
+        {
+          "name": "步骤012",
+          "op": "music",
+          "track": "music_000"
+        },
+        {
+          "name": "步骤013",
+          "op": "remove_actor",
+          "actor": "领队"
+        },
+        {
+          "name": "步骤014",
+          "op": "remove_actor",
+          "actor": "场景人物1"
+        },
+        {
+          "name": "步骤015",
+          "op": "set_hidden_party",
+          "hidden_roles": [
+            "同伴8"
+          ]
+        },
+        {
+          "name": "步骤016",
+          "op": "scene_sequence",
+          "enabled": true,
+          "phase": 0
+        },
+        {
+          "name": "步骤017",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤018",
+          "op": "dialogue",
+          "dialogue": "对白230"
+        },
+        {
+          "name": "步骤019",
+          "op": "remove_actor",
+          "actor": "客人"
+        },
+        {
+          "name": "步骤020",
+          "op": "set_hidden_party",
+          "hidden_roles": []
+        },
+        {
+          "name": "步骤021",
+          "op": "dialogue",
+          "dialogue": "对白231"
+        },
+        {
+          "name": "步骤022",
+          "op": "scene_sequence",
+          "enabled": true,
+          "phase": 1
+        },
+        {
+          "name": "步骤023",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤024",
+          "op": "set_pose",
+          "actor": "同伴2",
+          "facing": "south"
+        },
+        {
+          "name": "步骤025",
+          "op": "set_pose",
+          "actor": "同伴3",
+          "facing": "south"
+        },
+        {
+          "name": "步骤026",
+          "op": "set_pose",
+          "actor": "同伴4",
+          "facing": "north"
+        },
+        {
+          "name": "步骤027",
+          "op": "reaction",
+          "actors": [
+            "同伴2",
+            "同伴3",
+            "同伴4",
+            "同伴5",
+            "同伴6",
+            "同伴7"
+          ],
+          "effect": "pulse"
+        },
+        {
+          "name": "步骤028",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴2",
+              "at": [
+                208,
+                224
+              ],
+              "facing": "east"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                224,
+                198
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                224,
+                248
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                256,
+                198
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                288,
+                198
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                272,
+                224
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴7",
+              "at": [
+                256,
+                248
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "name": "步骤029",
+          "op": "dialogue",
+          "dialogue": "对白232"
+        },
+        {
+          "name": "步骤030",
+          "op": "scene_sequence",
+          "enabled": true,
+          "phase": 30
+        },
+        {
+          "name": "步骤031",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤032",
+          "op": "fade_settings",
+          "interval": 8,
+          "scope": "all"
+        },
+        {
+          "name": "步骤033",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤034",
+          "op": "scene_sequence",
+          "enabled": false,
+          "phase": 0
+        },
+        {
+          "name": "步骤035",
+          "op": "prepare_scene",
+          "map": "汉中/华佗医馆/场景一"
+        },
+        {
+          "name": "步骤036",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤037",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                192,
+                96
+              ],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "孔明"
+              },
+              "at": [
+                192,
+                128
+              ],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                224,
+                160
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "赵云"
+              },
+              "at": [
+                192,
+                160
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "at": [
+                192,
+                192
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "character": "黄忠"
+              },
+              "at": [
+                160,
+                96
+              ],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {
+                "character": "马超"
+              },
+              "at": [
+                160,
+                128
+              ],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "场景人物1",
+              "reference": {
+                "npc": "羽盔武将立绘"
+              },
+              "at": [
+                160,
+                288
+              ],
+              "facing": "north",
+              "conversation": "交谈_华佗孔明呀你采到_efb8a6837a"
+            }
+          ]
+        },
+        {
+          "name": "步骤038",
+          "op": "remove_actor",
+          "actor": "同伴7"
+        },
+        {
+          "name": "步骤039",
+          "op": "pan_camera",
+          "speed": 4,
+          "position": [
+            2,
+            1
+          ],
+          "asynchronous": false,
+          "policy": "retarget"
+        },
+        {
+          "name": "步骤040",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤041",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤042",
+          "op": "dialogue",
+          "dialogue": "对白233"
+        },
+        {
+          "name": "步骤043",
+          "op": "set_walk_speed",
+          "speed": 1
+        },
+        {
+          "name": "步骤044",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "场景人物1",
+              "at": [
+                160,
+                192
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "name": "步骤045",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "场景人物1",
+              "at": [
+                256,
+                192
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "name": "步骤046",
+          "op": "move",
+          "space": "pixel",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "场景人物1",
+              "at": [
+                256,
+                96
+              ],
+              "facing": "west"
+            }
+          ]
+        },
+        {
+          "name": "步骤047",
+          "op": "set_walk_speed",
+          "speed": 2
+        },
+        {
+          "name": "步骤048",
+          "op": "dialogue",
+          "dialogue": "对白234"
+        },
+        {
+          "name": "步骤049",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                6,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                6,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                6,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                6,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                6,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                6,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                6,
+                4
+              ],
+              "facing": "south"
+            }
+          ]
+        },
+        {
+          "name": "步骤050",
+          "op": "restore_party"
+        },
+        {
+          "name": "步骤051",
+          "op": "assemble_formation",
+          "members": [
+            "孔明",
+            "关羽",
+            "张飞",
+            "赵云",
+            "黄忠",
+            "马超",
+            "魏延",
+            null
+          ],
+          "retain": []
+        },
+        {
+          "name": "步骤052",
+          "op": "set_progress",
+          "flag": "进度·大地图·曹仁剧情"
+        },
+        {
+          "name": "步骤053",
+          "op": "fade_settings",
+          "interval": 2,
+          "scope": "all"
+        },
+        {
+          "name": "步骤054",
+          "op": "end"
+        }
+      ]
+    },
+    "大地图·孔明剧情": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "dialogue",
+          "dialogue": "对白249"
+        },
+        {
+          "name": "步骤001",
+          "op": "step_actor",
+          "direction": "south",
+          "actor": "领队"
+        },
+        {
+          "name": "步骤002",
+          "op": "end"
+        }
+      ]
+    },
+    "汉中-主街·华佗剧情": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤002",
+          "op": "prepare_scene",
+          "map": "汉中/华佗医馆/场景一"
+        },
+        {
+          "name": "步骤003",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤005",
+          "op": "walk_leader",
+          "position": [
+            6,
+            5
+          ],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {
+          "name": "步骤006",
+          "op": "remember_formation"
+        },
+        {
+          "name": "步骤007",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "孔明"
+              },
+              "at": [
+                192,
+                160
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                192,
+                160
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                192,
+                160
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "赵云"
+              },
+              "at": [
+                192,
+                160
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "character": "黄忠"
+              },
+              "at": [
+                192,
+                160
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {
+                "character": "马超"
+              },
+              "at": [
+                192,
+                160
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "at": [
+                224,
+                160
+              ],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤008",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                6,
+                4
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                4,
+                5
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                5,
+                5
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                6,
+                5
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                7,
+                5
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                8,
+                5
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                9,
+                5
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "name": "步骤009",
+          "op": "set_pose",
+          "actor": "场景人物1",
+          "facing": "south"
+        },
+        {
+          "name": "步骤010",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤011",
+          "op": "dialogue",
+          "dialogue": "对白237"
+        },
+        {
+          "name": "步骤012",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                6,
+                4
+              ],
+              "facing": "east"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                6,
+                5
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                7,
+                5
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                8,
+                5
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                8,
+                4
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                8,
+                3
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                9,
+                3
+              ],
+              "facing": "west"
+            }
+          ]
+        },
+        {
+          "name": "步骤013",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤014",
+          "op": "field_wave",
+          "mode": "grow"
+        },
+        {
+          "name": "步骤015",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤016",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤017",
+          "op": "restore_party"
+        },
+        {
+          "name": "步骤018",
+          "op": "prepare_scene",
+          "map": "意识世界/境界1/场景一"
+        },
+        {
+          "name": "步骤019",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤020",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤021",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤022",
+          "op": "field_wave",
+          "mode": "shrink"
+        },
+        {
+          "name": "步骤023",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤024",
+          "op": "field_wave",
+          "mode": "off"
+        },
+        {
+          "name": "步骤025",
+          "op": "clear_progress",
+          "flag": "进度·汉中-主街·华佗剧情"
+        },
+        {
+          "name": "步骤026",
+          "op": "end"
+        }
+      ]
+    },
+    "梦幻花谷-谷道三·孔明剧情": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "梦幻花谷/谷道四/场景一"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "walk_leader",
+          "position": [
+            5,
+            3
+          ],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {
+          "name": "步骤005",
+          "op": "set_pose",
+          "actor": "领队",
+          "facing": "west"
+        },
+        {
+          "name": "步骤006",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤007",
+          "op": "dialogue",
+          "dialogue": "对白235"
+        },
+        {
+          "name": "步骤008",
+          "op": "building_command",
+          "building": "表现物件·梦幻花谷-谷道四·4_3",
+          "part": "object_87",
+          "action": "toggle",
+          "await": false
+        },
+        {
+          "name": "步骤009",
+          "op": "treasure",
+          "reward": "战利品·梦幻花"
+        },
+        {
+          "name": "步骤010",
+          "op": "dialogue",
+          "dialogue": "对白236"
+        },
+        {
+          "name": "步骤011",
+          "op": "set_progress",
+          "flag": "进度·梦幻花谷-谷道三·孔明剧情"
+        },
+        {
+          "name": "步骤012",
+          "op": "set_progress",
+          "flag": "进度·汉中-主街·华佗剧情"
+        },
+        {
+          "name": "步骤013",
+          "op": "end"
+        }
+      ]
+    },
+    "意识世界-境界7·妖兽剧情": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "意识世界/境界3/场景一"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "remember_formation"
+        },
+        {
+          "name": "步骤004",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "场景人物1",
+              "reference": {
+                "npc": "刘备立绘"
+              },
+              "at": [
+                160,
+                64
+              ],
+              "facing": "south",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤005",
+          "op": "building_command",
+          "building": "表现物件·意识世界-境界3·4_2",
+          "part": "object_88",
+          "action": "toggle",
+          "await": false
+        },
+        {
+          "name": "步骤006",
+          "op": "music",
+          "track": "music_000"
+        },
+        {
+          "name": "步骤007",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤008",
+          "op": "walk_leader",
+          "position": [
+            4,
+            4
+          ],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {
+          "name": "步骤009",
+          "op": "pan_camera",
+          "speed": 2,
+          "position": [
+            0,
+            0
+          ],
+          "asynchronous": true,
+          "policy": "retarget"
+        },
+        {
+          "name": "步骤010",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "孔明"
+              },
+              "at": [
+                128,
+                128
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                128,
+                128
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                128,
+                128
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "赵云"
+              },
+              "at": [
+                128,
+                128
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "character": "黄忠"
+              },
+              "at": [
+                128,
+                128
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {
+                "character": "马超"
+              },
+              "at": [
+                128,
+                128
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "at": [
+                160,
+                128
+              ],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤011",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                4,
+                4
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                3,
+                4
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                5,
+                4
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                3,
+                5
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                4,
+                5
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                5,
+                5
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                6,
+                5
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "name": "步骤012",
+          "op": "dialogue",
+          "dialogue": "对白238"
+        },
+        {
+          "name": "步骤013",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤014",
+          "op": "wait",
+          "ticks": 1
+        },
+        {
+          "name": "步骤014A_救援编队",
+          "op": "assemble_formation",
+          "members": [
+            "关羽",
+            "张飞",
+            "孔明",
+            "赵云",
+            "黄忠",
+            "马超",
+            "魏延",
+            null
+          ],
+          "retain": []
+        },
+        {
+          "name": "步骤015",
+          "op": "battle",
+          "party_source": "party",
+          "battle": "战斗·龙王"
+        },
+        {
+          "name": "步骤016",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤017",
+          "op": "dialogue",
+          "dialogue": "对白239"
+        },
+        {
+          "name": "步骤018",
+          "op": "building_command",
+          "building": "表现物件·意识世界-境界3·4_2",
+          "part": "object_88",
+          "action": "toggle",
+          "await": false
+        },
+        {
+          "name": "步骤019",
+          "op": "select_party_tactic",
+          "reward": "战利品·龙王"
+        },
+        {
+          "name": "步骤020",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤021",
+          "op": "field_wave",
+          "mode": "grow"
+        },
+        {
+          "name": "步骤022",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤023",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤024",
+          "op": "prepare_scene",
+          "map": "汉中/华佗医馆/场景二"
+        },
+        {
+          "name": "步骤025",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤026",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "孔明"
+              },
+              "at": [
+                192,
+                128
+              ],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                192,
+                160
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                224,
+                160
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "赵云"
+              },
+              "at": [
+                256,
+                160
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "character": "黄忠"
+              },
+              "at": [
+                256,
+                128
+              ],
+              "facing": "west",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {
+                "character": "马超"
+              },
+              "at": [
+                256,
+                96
+              ],
+              "facing": "west",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴7",
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                224,
+                96
+              ],
+              "facing": "south",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "at": [
+                256,
+                96
+              ],
+              "facing": "south",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤027",
+          "op": "building_command",
+          "building": "表现物件·汉中-华佗医馆·7_2",
+          "part": "object_85",
+          "action": "toggle",
+          "await": false
+        },
+        {
+          "name": "步骤028",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤029",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤030",
+          "op": "field_wave",
+          "mode": "shrink"
+        },
+        {
+          "name": "步骤031",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤032",
+          "op": "field_wave",
+          "mode": "off"
+        },
+        {
+          "name": "步骤033",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤034",
+          "op": "dialogue",
+          "dialogue": "对白240"
+        },
+        {
+          "name": "步骤035",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                6,
+                5
+              ],
+              "facing": "east"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                7,
+                5
+              ],
+              "facing": "east"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                8,
+                5
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                8,
+                5
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                8,
+                5
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                8,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴7",
+              "at": [
+                8,
+                3
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                9,
+                3
+              ],
+              "facing": "south"
+            }
+          ]
+        },
+        {
+          "name": "步骤036",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                8,
+                5
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                8,
+                5
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                8,
+                5
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                8,
+                5
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                8,
+                5
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                8,
+                5
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴7",
+              "at": [
+                8,
+                5
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                9,
+                5
+              ],
+              "facing": "south"
+            }
+          ]
+        },
+        {
+          "name": "步骤037",
+          "op": "restore_party"
+        },
+        {
+          "name": "步骤038",
+          "op": "assemble_formation",
+          "members": [
+            "刘备",
+            "关羽",
+            "张飞",
+            "孔明",
+            "赵云",
+            "黄忠",
+            "马超",
+            "魏延"
+          ],
+          "retain": []
+        },
+        {
+          "name": "步骤039",
+          "op": "set_progress",
+          "flag": "进度·意识世界-境界7·妖兽剧情"
+        },
+        {
+          "name": "步骤040",
+          "op": "increment_conversation",
+          "group": "交谈_华佗孔明呀你采到_efb8a6837a"
+        },
+        {
+          "name": "步骤041",
+          "op": "increment_conversation",
+          "group": "交谈_听说刘备所中的毒_7c4ab99475"
+        },
+        {
+          "name": "步骤042",
+          "op": "end"
+        }
+      ]
+    }
+  },
+  "dialogues": {
+    "对白229": {
+      "segments": [
+        {
+          "speaker": "曹仁",
+          "end_action": "next",
+          "text": "曹仁：你们终于到这里了！\n就到此为止吧，前面等着你们的，是漫长的黄泉路！"
+        },
+        {
+          "speaker": "夏侯惇",
+          "end_action": "close",
+          "text": "夏侯惇：博望坡之耻，今日要你刘备数倍奉还。\n即使赔上了我的性命，也要阻止你杀害丞相的举动。"
+        }
+      ]
+    },
+    "对白230": {
+      "segments": [
+        {
+          "speaker": "夏侯惇",
+          "end_action": "close",
+          "text": "夏侯惇：··丞相··我··不能再保护··你了··\n跟随··在你·身旁··我从来··就·没有·后悔·过···"
+        }
+      ]
+    },
+    "对白231": {
+      "segments": [
+        {
+          "speaker": "曹仁",
+          "end_action": "close",
+          "text": "曹仁：呀···竟然···\n可恶···"
+        }
+      ]
+    },
+    "对白232": {
+      "segments": [
+        {
+          "speaker": "孔明",
+          "end_action": "next",
+          "text": "孔明：！！"
+        },
+        {
+          "speaker": "张飞",
+          "end_action": "next",
+          "text": "张飞：大哥！！"
+        },
+        {
+          "speaker": "刘备",
+          "end_action": "next",
+          "text": "刘备：·····～"
+        },
+        {
+          "speaker": "曹仁",
+          "end_action": "close",
+          "text": "曹仁：哈哈～···哈··哈··\n这·剑抹了··剧毒·哈哈·这毒·毒无人能解··\n哈哈～刘备··你就一直··昏迷至死吧···\n哈哈哈哈～哈···哈····"
+        }
+      ]
+    },
+    "对白233": {
+      "segments": [
+        {
+          "speaker": "张飞",
+          "end_action": "next",
+          "text": "张飞：大哥！··大哥你醒醒呀！\n大哥！！"
+        },
+        {
+          "speaker": "孔明",
+          "end_action": "close",
+          "text": "孔明：··没有用的！\n··可恶！！"
+        }
+      ]
+    },
+    "对白234": {
+      "segments": [
+        {
+          "speaker": "华佗",
+          "end_action": "next",
+          "text": "华佗：还是没起色吗？"
+        },
+        {
+          "speaker": "孔明",
+          "end_action": "next",
+          "text": "孔明：嗯···"
+        },
+        {
+          "end_action": "next",
+          "text": "伤倒是无碍，但是所中的毒，却是叫人伤透脑筋！\n无论怎么试，就是去除不了剑上的毒性···"
+        },
+        {
+          "speaker": "孔明",
+          "end_action": "next",
+          "text": "孔明：那该如何是好呢？"
+        },
+        {
+          "speaker": "华佗",
+          "end_action": "next",
+          "text": "华佗：除非刘大人能凭过人的意志，自动醒来，否则···\n否则再这样下去，刘大人性命恐怕···"
+        },
+        {
+          "speaker": "孔明",
+          "end_action": "next",
+          "text": "孔明：···可恶！难道要我束手无策的看着主公这样死去吗？\n可恶！！"
+        },
+        {
+          "speaker": "华佗",
+          "end_action": "next",
+          "text": "华佗：办法倒是还有一个！\n在[[ink]]东南方[[ink]]的[[ink]]百灵山[[ink]]中，开着一种[[ink]]梦幻花[[ink]]。\n据说，这种梦幻花，能使人进入他人的意识中，是个神奇的宝物。\n有了它，或许可唤醒刘大人。\n不过，此花每二十年才盛开一次···"
+        },
+        {
+          "speaker": "孔明",
+          "end_action": "close",
+          "text": "孔明：只要有一丝希望，我就绝对不放弃！\n这就前往[[ink]]东南方[[ink]]的[[ink]]百灵山[[ink]]，取得[[ink]]梦幻花[[ink]]！"
+        }
+      ]
+    },
+    "对白249": {
+      "segments": [
+        {
+          "speaker": "孔明",
+          "end_action": "close",
+          "text": "孔明：当务之急是取回梦幻花，以解主公之毒，\n切勿在此耽搁！"
+        }
+      ]
+    },
+    "对白237": {
+      "segments": [
+        {
+          "speaker": "华佗",
+          "end_action": "next",
+          "text": "华佗：这不就是··梦幻花吗！\n想不到这二十年开一次的奇花，竟让你们所遇上···\n这真是天意呀！"
+        },
+        {
+          "speaker": "孔明",
+          "end_action": "next",
+          "text": "孔明：这梦幻花要如何救醒主公呢？"
+        },
+        {
+          "speaker": "华佗",
+          "end_action": "next",
+          "text": "华佗：这梦幻花可使人进入他人的意识中！"
+        },
+        {
+          "speaker": "孔明",
+          "end_action": "next",
+          "text": "孔明：事不宜迟，现在就唤醒主公吧！"
+        },
+        {
+          "speaker": "华佗",
+          "end_action": "close",
+          "text": "华佗：我知道了！"
+        }
+      ]
+    },
+    "对白235": {
+      "segments": [
+        {
+          "speaker": "孔明",
+          "end_action": "close",
+          "text": "孔明：这···这一定就是梦幻花吧！\n主公他有救了！"
+        }
+      ]
+    },
+    "对白236": {
+      "segments": [
+        {
+          "speaker": "孔明",
+          "end_action": "close",
+          "text": "孔明：得尽快赶回汉中，唤醒昏睡中的主公！"
+        }
+      ]
+    },
+    "对白238": {
+      "segments": [
+        {
+          "speaker": "妖兽",
+          "end_action": "next",
+          "text": "妖兽：你们是谁，怎么闯入了我的世界中？"
+        },
+        {
+          "speaker": "关羽",
+          "end_action": "next",
+          "text": "关羽：～大哥！！\n你这妖怪，快放走我大哥！"
+        },
+        {
+          "speaker": "妖兽",
+          "end_action": "close",
+          "text": "妖兽：那可不行，这可是我的猎物。呵呵～不要急，现在，就轮到你们来当我的猎物了！"
+        }
+      ]
+    },
+    "对白239": {
+      "segments": [
+        {
+          "speaker": "妖兽",
+          "end_action": "close",
+          "text": "妖兽：叽··叽··我终于败了吗？哈哈哈～看来这乱世，就要平定了。"
+        }
+      ]
+    },
+    "对白240": {
+      "segments": [
+        {
+          "speaker": "刘备",
+          "end_action": "next",
+          "text": "刘备：你们还好吧，孔明先生？"
+        },
+        {
+          "speaker": "孔明",
+          "end_action": "next",
+          "text": "孔明：主公··！\n真高兴你又渡过了这一劫呀！"
+        },
+        {
+          "speaker": "华佗",
+          "end_action": "next",
+          "text": "华佗：哈哈哈～看到了病人再度恢复健康，我真是太开心了。\n也就是如此吧，才让我乐此不疲的救人！"
+        },
+        {
+          "speaker": "刘备",
+          "end_action": "next",
+          "text": "刘备：谢谢你们大家！\n先生，曹操那边如何了？"
+        },
+        {
+          "speaker": "孔明",
+          "end_action": "next",
+          "text": "孔明：曹操目前就在北方的继安村中，看来，决战的时刻到了。"
+        },
+        {
+          "speaker": "刘备",
+          "end_action": "close",
+          "text": "刘备：嗯！是该告一段落了！\n这就出发，讨伐曹操！"
+        }
+      ]
+    }
+  }
+}

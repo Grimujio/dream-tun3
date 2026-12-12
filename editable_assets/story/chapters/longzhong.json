@@ -1,0 +1,1593 @@
+{
+  "schema": 2,
+  "chapter": "longzhong",
+  "package": "主线",
+  "events": {
+    "困龙谷-谷道四·妖兽剧情": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "困龙谷/谷底/场景一"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "remember_formation"
+        },
+        {
+          "name": "步骤004",
+          "op": "building_command",
+          "building": "表现物件·困龙谷-谷底·7_4",
+          "part": "object_57",
+          "action": "toggle",
+          "await": false
+        },
+        {
+          "name": "步骤005",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                64,
+                64
+              ],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                96,
+                32
+              ],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                96,
+                0
+              ],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "赵云"
+              },
+              "at": [
+                224,
+                256
+              ],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤006",
+          "op": "pan_camera",
+          "speed": 4,
+          "position": [
+            0,
+            3
+          ],
+          "asynchronous": false,
+          "policy": "retarget"
+        },
+        {
+          "name": "步骤007",
+          "op": "music",
+          "track": "music_000"
+        },
+        {
+          "name": "步骤008",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤009",
+          "op": "dialogue",
+          "dialogue": "对白082"
+        },
+        {
+          "name": "步骤010",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                2,
+                7
+              ],
+              "facing": "east"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                3,
+                6
+              ],
+              "facing": "east"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                3,
+                5
+              ],
+              "facing": "east"
+            }
+          ]
+        },
+        {
+          "name": "步骤011",
+          "op": "dialogue",
+          "dialogue": "对白083"
+        },
+        {
+          "name": "步骤012",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                2,
+                6
+              ],
+              "facing": "east"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "east"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                3,
+                6
+              ],
+              "facing": "east"
+            }
+          ]
+        },
+        {
+          "name": "步骤013",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                6,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                8,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                7,
+                6
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "name": "步骤014",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤015",
+          "op": "wait",
+          "ticks": 1
+        },
+        {
+          "name": "步骤016",
+          "op": "battle",
+          "party_source": "backup",
+          "battle": "战斗·玄蛇"
+        },
+        {
+          "name": "步骤017",
+          "op": "building_command",
+          "building": "表现物件·困龙谷-谷底·7_4",
+          "part": "object_57",
+          "action": "toggle",
+          "await": false
+        },
+        {
+          "name": "步骤018",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤019",
+          "op": "select_party_tactic",
+          "reward": "战利品·玄蛇"
+        },
+        {
+          "name": "步骤020",
+          "op": "set_pose",
+          "actor": "领队",
+          "facing": "north"
+        },
+        {
+          "name": "步骤021",
+          "op": "set_pose",
+          "actor": "同伴2",
+          "facing": "north"
+        },
+        {
+          "name": "步骤022",
+          "op": "set_pose",
+          "actor": "同伴3",
+          "facing": "north"
+        },
+        {
+          "name": "步骤023",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤024",
+          "op": "set_walk_speed",
+          "speed": 1
+        },
+        {
+          "name": "步骤025",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                6,
+                7
+              ],
+              "facing": "east"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                8,
+                6
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                7,
+                6
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                7,
+                7
+              ],
+              "facing": "west"
+            }
+          ]
+        },
+        {
+          "name": "步骤026",
+          "op": "dialogue",
+          "dialogue": "对白084"
+        },
+        {
+          "name": "步骤027",
+          "op": "set_walk_speed",
+          "speed": 2
+        },
+        {
+          "name": "步骤028",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                7,
+                7
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                7,
+                7
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                7,
+                7
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                7,
+                7
+              ],
+              "facing": "south"
+            }
+          ]
+        },
+        {
+          "name": "步骤029",
+          "op": "restore_party"
+        },
+        {
+          "name": "步骤030",
+          "op": "recruit_character",
+          "character": "赵云",
+          "inherit_leader": false
+        },
+        {
+          "name": "步骤031",
+          "op": "clear_progress",
+          "flag": "进度·夷陵村-村长家·进度标记"
+        },
+        {
+          "name": "步骤032",
+          "op": "increment_conversation",
+          "group": "交谈_往东走通过困龙谷_2c35d78031"
+        },
+        {
+          "name": "步骤033",
+          "op": "increment_conversation",
+          "group": "交谈_前几天也来了一个_54b5dafd91"
+        },
+        {
+          "name": "步骤034",
+          "op": "increment_conversation",
+          "group": "交谈_最近西方洞窟中来_7242c5f3bd"
+        },
+        {
+          "name": "步骤035",
+          "op": "increment_conversation",
+          "group": "交谈_呜小花小顺子呜我_2c365ddc07"
+        },
+        {
+          "name": "步骤036",
+          "op": "increment_conversation",
+          "group": "交谈_村长是外地来的客_ecea8fc723"
+        },
+        {
+          "name": "步骤037",
+          "op": "end"
+        }
+      ]
+    },
+    "隆中村-草庐·孔明剧情": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "新野/野外/场景二"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                224,
+                96
+              ],
+              "facing": "south",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                192,
+                128
+              ],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                256,
+                128
+              ],
+              "facing": "west",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "孔明"
+              },
+              "at": [
+                224,
+                192
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "character": "赵云"
+              },
+              "at": [
+                256,
+                160
+              ],
+              "facing": "west",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "at": [
+                288,
+                160
+              ],
+              "facing": "west",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_settings",
+          "interval": 8,
+          "scope": "all"
+        },
+        {
+          "name": "步骤005",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤006",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤007",
+          "op": "fade_settings",
+          "interval": 2,
+          "scope": "all"
+        },
+        {
+          "name": "步骤008",
+          "op": "dialogue",
+          "dialogue": "对白137"
+        },
+        {
+          "name": "步骤009",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴5",
+              "at": [
+                8,
+                6
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                9,
+                6
+              ],
+              "facing": "west"
+            }
+          ]
+        },
+        {
+          "name": "步骤010",
+          "op": "set_pose",
+          "actor": "同伴4",
+          "facing": "east"
+        },
+        {
+          "name": "步骤011",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤012",
+          "op": "dialogue",
+          "dialogue": "对白138"
+        },
+        {
+          "name": "步骤013",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴5",
+              "at": [
+                8,
+                10
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                9,
+                10
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "name": "步骤014",
+          "op": "remove_actor",
+          "actor": "同伴5"
+        },
+        {
+          "name": "步骤014_魏延离场",
+          "op": "remove_actor",
+          "actor": "同伴9"
+        },
+        {
+          "name": "步骤015",
+          "op": "set_pose",
+          "actor": "同伴4",
+          "facing": "north"
+        },
+        {
+          "name": "步骤016",
+          "op": "set_pose",
+          "actor": "同伴3",
+          "facing": "south"
+        },
+        {
+          "name": "步骤017",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤018",
+          "op": "dialogue",
+          "dialogue": "对白139"
+        },
+        {
+          "name": "步骤019",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴3",
+              "at": [
+                8,
+                10
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                7,
+                10
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "name": "步骤020",
+          "op": "remove_actor",
+          "actor": "同伴3"
+        },
+        {
+          "name": "步骤021",
+          "op": "remove_actor",
+          "actor": "同伴4"
+        },
+        {
+          "name": "步骤022",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                7,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                7,
+                4
+              ],
+              "facing": "south"
+            }
+          ]
+        },
+        {
+          "name": "步骤023",
+          "op": "remove_actor",
+          "actor": "同伴2"
+        },
+        {
+          "name": "步骤024",
+          "op": "assemble_formation",
+          "members": [
+            "刘备",
+            "关羽",
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "retain": []
+        },
+        {
+          "name": "步骤025",
+          "op": "set_npc_visibility",
+          "map": "隆中村/草庐",
+          "visible": []
+        },
+        {
+          "name": "步骤026",
+          "op": "increment_conversation",
+          "group": "交谈_司马徽自从认识了_e8797a1254"
+        },
+        {
+          "name": "步骤027",
+          "op": "set_progress",
+          "flag": "进度·隆中村-草庐·孔明剧情"
+        },
+        {
+          "name": "步骤028",
+          "op": "end"
+        }
+      ]
+    },
+    "隆中村-村口·刘备剧情": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤002",
+          "op": "prepare_scene",
+          "map": "隆中村/草庐/场景一"
+        },
+        {
+          "name": "步骤003",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤005",
+          "op": "walk_leader",
+          "position": [
+            4,
+            7
+          ],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {
+          "name": "步骤006",
+          "op": "remember_formation"
+        },
+        {
+          "name": "步骤007",
+          "op": "remember_formation"
+        },
+        {
+          "name": "步骤008",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                128,
+                224
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                128,
+                224
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                128,
+                224
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "赵云"
+              },
+              "at": [
+                128,
+                224
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "at": [
+                128,
+                224
+              ],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤009",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                3,
+                7
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                4,
+                7
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                5,
+                7
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                6,
+                7
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "name": "步骤010",
+          "op": "set_pose",
+          "actor": "场景人物1",
+          "facing": "south"
+        },
+        {
+          "name": "步骤011",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤012",
+          "op": "dialogue",
+          "dialogue": "对白134"
+        },
+        {
+          "name": "步骤013",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                4,
+                7
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                4,
+                7
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                4,
+                7
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                4,
+                7
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                4,
+                7
+              ],
+              "facing": "south"
+            }
+          ]
+        },
+        {
+          "name": "步骤014",
+          "op": "remove_actor",
+          "actor": "同伴2"
+        },
+        {
+          "name": "步骤015",
+          "op": "remove_actor",
+          "actor": "同伴3"
+        },
+        {
+          "name": "步骤016",
+          "op": "remove_actor",
+          "actor": "同伴4"
+        },
+        {
+          "name": "步骤016_魏延离场",
+          "op": "remove_actor",
+          "actor": "同伴9"
+        },
+        {
+          "name": "步骤017",
+          "op": "restore_party"
+        },
+        {
+          "name": "步骤018",
+          "op": "set_progress",
+          "flag": "进度·隆中村-村口·刘备剧情"
+        },
+        {
+          "name": "步骤019",
+          "op": "set_progress",
+          "flag": "进度·隆中村-村口·刘备剧情·其二"
+        },
+        {
+          "name": "步骤020",
+          "op": "end"
+        }
+      ]
+    },
+    "迷幻穴-洞窟2·剧情": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_settings",
+          "interval": 8,
+          "scope": "sprite_palette"
+        },
+        {
+          "name": "步骤001",
+          "op": "fade_white"
+        },
+        {
+          "name": "步骤002",
+          "op": "fade_from_white"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_settings",
+          "interval": 2,
+          "scope": "all"
+        },
+        {
+          "name": "步骤004",
+          "op": "restore_health"
+        },
+        {
+          "name": "步骤005",
+          "op": "dialogue",
+          "dialogue": "对白164"
+        },
+        {
+          "name": "步骤006",
+          "op": "end"
+        }
+      ]
+    },
+    "迷幻穴-洞窟4·妖兽剧情": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "迷幻穴/风姬祭坛/场景一"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "building_command",
+          "building": "表现物件·迷幻穴-风姬祭坛·4_4",
+          "part": "object_62",
+          "action": "toggle",
+          "await": false
+        },
+        {
+          "name": "步骤004",
+          "op": "music",
+          "track": "music_000"
+        },
+        {
+          "name": "步骤005",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤006",
+          "op": "walk_leader",
+          "position": [
+            4,
+            6
+          ],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {
+          "name": "步骤007",
+          "op": "pan_camera",
+          "speed": 2,
+          "position": [
+            0,
+            1
+          ],
+          "asynchronous": true,
+          "policy": "retarget"
+        },
+        {
+          "name": "步骤008",
+          "op": "remember_formation"
+        },
+        {
+          "name": "步骤009",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                128,
+                192
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                128,
+                192
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                128,
+                192
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "赵云"
+              },
+              "at": [
+                128,
+                192
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "at": [
+                128,
+                192
+              ],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤010",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                5,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                3,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                6,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                7,
+                6
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "name": "步骤011",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤012",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤013",
+          "op": "wait",
+          "ticks": 1
+        },
+        {
+          "name": "步骤014",
+          "op": "battle",
+          "party_source": "backup",
+          "battle": "战斗·风姬"
+        },
+        {
+          "name": "步骤015",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤016",
+          "op": "dialogue",
+          "dialogue": "对白136"
+        },
+        {
+          "name": "步骤017",
+          "op": "building_command",
+          "building": "表现物件·迷幻穴-风姬祭坛·4_4",
+          "part": "object_62",
+          "action": "toggle",
+          "await": false
+        },
+        {
+          "name": "步骤018",
+          "op": "select_party_tactic",
+          "reward": "战利品·风姬"
+        },
+        {
+          "name": "步骤019",
+          "op": "pan_camera",
+          "speed": 2,
+          "position": [
+            0,
+            3
+          ],
+          "asynchronous": true,
+          "policy": "retarget"
+        },
+        {
+          "name": "步骤020",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "south"
+            }
+          ]
+        },
+        {
+          "name": "步骤021",
+          "op": "remove_actor",
+          "actor": "同伴2"
+        },
+        {
+          "name": "步骤022",
+          "op": "remove_actor",
+          "actor": "同伴3"
+        },
+        {
+          "name": "步骤023",
+          "op": "remove_actor",
+          "actor": "同伴4"
+        },
+        {
+          "name": "步骤023_魏延离场",
+          "op": "remove_actor",
+          "actor": "同伴9"
+        },
+        {
+          "name": "步骤024",
+          "op": "restore_party"
+        },
+        {
+          "name": "步骤025",
+          "op": "clear_progress",
+          "flag": "进度·隆中村-村口·刘备剧情·其二"
+        },
+        {
+          "name": "步骤026",
+          "op": "increment_conversation",
+          "group": "交谈_孔明北方迷幻穴中_adc7dce439"
+        },
+        {
+          "name": "步骤027",
+          "op": "end"
+        }
+      ]
+    },
+    "剧情·其二": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_settings",
+          "interval": 8,
+          "scope": "sprite_palette"
+        },
+        {
+          "name": "步骤001",
+          "op": "fade_white"
+        },
+        {
+          "name": "步骤002",
+          "op": "fade_from_white"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_settings",
+          "interval": 2,
+          "scope": "all"
+        },
+        {
+          "name": "步骤004",
+          "op": "restore_health"
+        },
+        {
+          "name": "步骤005",
+          "op": "dialogue",
+          "dialogue": "对白164"
+        },
+        {
+          "name": "步骤006",
+          "op": "end"
+        }
+      ]
+    }
+  },
+  "dialogues": {
+    "对白082": {
+      "segments": [
+        {
+          "speaker": "妖兽",
+          "end_action": "next",
+          "text": "妖兽：叽～！！"
+        },
+        {
+          "speaker": "赵云",
+          "end_action": "next",
+          "text": "赵云：可恶的妖兽，你还蛮顽强的嘛～\n大战了两昼夜，体力也近耗尽···"
+        },
+        {
+          "speaker": "妖兽",
+          "end_action": "close",
+          "text": "妖兽：叽～叽～"
+        }
+      ]
+    },
+    "对白083": {
+      "segments": [
+        {
+          "speaker": "刘备",
+          "end_action": "next",
+          "text": "刘备：呀！！这便是妖兽吗？"
+        },
+        {
+          "speaker": "张飞",
+          "end_action": "next",
+          "text": "张飞：看到这么强的对手，全身的血液都因为兴奋而沸腾了起来。"
+        },
+        {
+          "speaker": "关羽",
+          "end_action": "close",
+          "text": "关羽：那人看来气力已将耗尽，必须赶往支援。"
+        }
+      ]
+    },
+    "对白084": {
+      "segments": [
+        {
+          "speaker": "赵云",
+          "end_action": "next",
+          "text": "赵云：感谢几位大哥相救，若无几位相助，想必现在仍陷苦战之中。"
+        },
+        {
+          "speaker": "刘备",
+          "end_action": "next",
+          "text": "刘备：我等乃刘备、关羽、张飞三兄弟，不知仁兄如何称呼？"
+        },
+        {
+          "speaker": "赵云",
+          "end_action": "next",
+          "text": "赵云：我乃赵云。\n你就是玄德公？久仰大名··\n今天我这条命为刘将军所救，今后愿追随将军，还报这救命之恩。"
+        },
+        {
+          "speaker": "刘备",
+          "end_action": "next",
+          "text": "刘备：收复天下，最需如你这般的人才。\n有了你的加入，我等势必如虎添翼！"
+        },
+        {
+          "speaker": "赵云",
+          "end_action": "close",
+          "text": "赵云：多谢刘将军！"
+        }
+      ]
+    },
+    "对白137": {
+      "segments": [
+        {
+          "speaker": "孔明",
+          "end_action": "next",
+          "text": "孔明：如今，曹操大军往荆州西侧进攻，而以我军力而言，正面的冲突是没有意义的。"
+        },
+        {
+          "speaker": "刘备",
+          "end_action": "next",
+          "text": "刘备：那该如何是好呢！"
+        },
+        {
+          "speaker": "孔明",
+          "end_action": "next",
+          "text": "孔明：博望坡地形险恶，就因地形险恶，最适合在此处迎战曹军。\n虽然我方有以寡击众之势，但若施以奇袭之术，情形就不同了。\n主公，就由您和云长，迎战曹军先锋，随后曹军主力必会被主公所引。\n这时，就是我施计策破曹军之时。\n而就在曹军溃散之际，必会向后方遁逃，此时就由我与翼德，截住后方曹军。\n而另外，子龙，你过来！"
+        },
+        {
+          "speaker": "赵云",
+          "end_action": "close",
+          "text": "赵云：是的。"
+        }
+      ]
+    },
+    "对白138": {
+      "segments": [
+        {
+          "speaker": "孔明",
+          "end_action": "next",
+          "text": "孔明：如此如此·····"
+        },
+        {
+          "speaker": "赵云",
+          "end_action": "close",
+          "text": "赵云：哈哈～我了解了，我这就行动。"
+        }
+      ]
+    },
+    "对白139": {
+      "segments": [
+        {
+          "speaker": "张飞",
+          "end_action": "next",
+          "text": "张飞：究竟什么事这么神秘？"
+        },
+        {
+          "speaker": "孔明",
+          "end_action": "next",
+          "text": "孔明：到时候，你便会知道。"
+        },
+        {
+          "speaker": "张飞",
+          "end_action": "next",
+          "text": "张飞：咱们为什么要听你这小伙子的话，要是你猜错的话，那咱们不就全都完了！"
+        },
+        {
+          "speaker": "刘备",
+          "end_action": "next",
+          "text": "刘备：张飞！"
+        },
+        {
+          "speaker": "孔明",
+          "end_action": "next",
+          "text": "孔明：哈哈～没有关系。\n若此次作战失利，亮愿以项上人头赔罪！\n翼德，你呢？"
+        },
+        {
+          "speaker": "张飞",
+          "end_action": "next",
+          "text": "张飞：俺···真要如你猜测的话，俺····\n俺就把头让你当椅子坐！"
+        },
+        {
+          "speaker": "孔明",
+          "end_action": "next",
+          "text": "孔明：好！就这么决定！\n曹军就快到了，主公，我们就依计策，分头行动吧！"
+        },
+        {
+          "speaker": "刘备",
+          "end_action": "next",
+          "text": "刘备：好！预祝这次战事顺利！"
+        },
+        {
+          "speaker": "孔明",
+          "end_action": "close",
+          "text": "孔明：哈哈～主公不用担心！\n主公，告辞了！"
+        }
+      ]
+    },
+    "对白134": {
+      "segments": [
+        {
+          "speaker": "刘备",
+          "end_action": "next",
+          "text": "刘备：是卧龙先生吗？在下刘备···"
+        },
+        {
+          "speaker": "孔明",
+          "end_action": "next",
+          "text": "孔明：是刘将军呀！真是幸会、幸会～\n还要将军跑这趟，真是不好意思。\n我心已如止水，只怕负了将军对我的期望。"
+        },
+        {
+          "speaker": "刘备",
+          "end_action": "next",
+          "text": "刘备：先生切勿这么说！\n当今天下战火四起，民不聊生，我的理想，就是结束这个乱世。\n百姓能再回安乐的生活，而要完成这个理想，实需先生的帮助！"
+        },
+        {
+          "speaker": "孔明",
+          "end_action": "next",
+          "text": "孔明：哈哈哈～将军伟大的理想，实在让我敬佩。\n只是我，再没有兴趣管这俗世的纷争···"
+        },
+        {
+          "speaker": "刘备",
+          "end_action": "next",
+          "text": "刘备：·····\n我已决定了，若得不到先生的帮助，我刘备就在这隆中等一辈子。\n要收复这天下，若无先生帮助，定不能成。\n而丧失了理想，我还有什么理由活在这世上。"
+        },
+        {
+          "speaker": "孔明",
+          "end_action": "next",
+          "text": "孔明：·····\n看来将军心意已决！\n北方[[ink]]迷幻穴[[ink]]中的妖兽骚扰隆中已久···\n若将军除之，或许能让我回心转意。"
+        },
+        {
+          "speaker": "刘备",
+          "end_action": "close",
+          "text": "刘备：好的，我这就出发，除掉妖兽。"
+        }
+      ]
+    },
+    "对白164": {
+      "segments": [
+        {
+          "end_action": "close",
+          "text": "全员HP和MP完全回复。"
+        }
+      ]
+    },
+    "对白136": {
+      "segments": [
+        {
+          "speaker": "妖兽",
+          "end_action": "next",
+          "text": "妖兽：哈哈哈～这真是天命啊！"
+        },
+        {
+          "speaker": "刘备",
+          "end_action": "next",
+          "text": "刘备：这···"
+        },
+        {
+          "speaker": "妖兽",
+          "end_action": "close",
+          "text": "妖兽：哈哈～就让我跟着你，帮助你完成理想吧～"
+        }
+      ]
+    }
+  }
+}

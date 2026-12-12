@@ -1,0 +1,1351 @@
+{
+  "schema": 2,
+  "chapter": "machao-madai",
+  "package": "主线",
+  "events": {
+    "大地图·马超剧情": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "曹袁交界/酒馆/场景一"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤004",
+          "op": "pan_camera",
+          "speed": 2,
+          "position": [
+            1,
+            0
+          ],
+          "asynchronous": false,
+          "policy": "retarget"
+        },
+        {
+          "name": "步骤005",
+          "op": "dialogue",
+          "dialogue": "对白218"
+        },
+        {
+          "name": "步骤006",
+          "op": "pan_camera",
+          "speed": 2,
+          "position": [
+            1,
+            3
+          ],
+          "asynchronous": false,
+          "policy": "retarget"
+        },
+        {
+          "name": "步骤007",
+          "op": "set_conversation",
+          "group": "交谈_马超在以前是个孝_08338461ea",
+          "stage": "after_1"
+        },
+        {
+          "name": "步骤008",
+          "op": "end"
+        }
+      ]
+    },
+    "大地图·马超剧情·其二": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "曹袁交界/关隘三/场景一"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "remember_formation"
+        },
+        {
+          "name": "步骤004",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                160,
+                352
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                128,
+                352
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                192,
+                352
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "孔明"
+              },
+              "at": [
+                128,
+                384
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "character": "赵云"
+              },
+              "at": [
+                160,
+                384
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {
+                "character": "黄忠"
+              },
+              "at": [
+                192,
+                384
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴7",
+              "reference": {
+                "character": "马超"
+              },
+              "at": [
+                160,
+                192
+              ],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "at": [
+                224,
+                352
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "客人",
+              "reference": {
+                "npc": "铠甲士兵立绘"
+              },
+              "at": [
+                192,
+                192
+              ],
+              "facing": "west",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤005",
+          "op": "remove_actor",
+          "actor": "场景人物1"
+        },
+        {
+          "name": "步骤006",
+          "op": "music",
+          "track": "music_000"
+        },
+        {
+          "name": "步骤007",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤008",
+          "op": "dialogue",
+          "dialogue": "对白224"
+        },
+        {
+          "name": "步骤009",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                4,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                6,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                4,
+                9
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                5,
+                9
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                6,
+                9
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "name": "步骤010",
+          "op": "set_pose",
+          "actor": "同伴7",
+          "facing": "south"
+        },
+        {
+          "name": "步骤011",
+          "op": "reaction",
+          "actors": [
+            "同伴7"
+          ],
+          "effect": "pulse"
+        },
+        {
+          "name": "步骤012",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤013",
+          "op": "dialogue",
+          "dialogue": "对白225"
+        },
+        {
+          "name": "步骤014",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤015",
+          "op": "wait",
+          "ticks": 1
+        },
+        {
+          "name": "步骤016",
+          "op": "battle",
+          "party_source": "backup",
+          "battle": "战斗·马超·其二"
+        },
+        {
+          "name": "步骤017",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤018",
+          "op": "dialogue",
+          "dialogue": "对白226"
+        },
+        {
+          "name": "步骤019",
+          "op": "set_pose",
+          "actor": "同伴7",
+          "facing": "east"
+        },
+        {
+          "name": "步骤020",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤021",
+          "op": "reaction",
+          "actors": [
+            "同伴7"
+          ],
+          "effect": "pulse"
+        },
+        {
+          "name": "步骤022",
+          "op": "dialogue",
+          "dialogue": "对白227"
+        },
+        {
+          "name": "步骤023",
+          "op": "set_pose",
+          "actor": "同伴7",
+          "facing": "south"
+        },
+        {
+          "name": "步骤024",
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "name": "步骤025",
+          "op": "dialogue",
+          "dialogue": "对白228"
+        },
+        {
+          "name": "步骤026",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴7",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "name": "步骤027",
+          "op": "remove_actor",
+          "actor": "同伴2"
+        },
+        {
+          "name": "步骤028",
+          "op": "remove_actor",
+          "actor": "同伴3"
+        },
+        {
+          "name": "步骤029",
+          "op": "remove_actor",
+          "actor": "同伴4"
+        },
+        {
+          "name": "步骤030",
+          "op": "remove_actor",
+          "actor": "同伴5"
+        },
+        {
+          "name": "步骤031",
+          "op": "remove_actor",
+          "actor": "同伴6"
+        },
+        {
+          "name": "步骤032",
+          "op": "remove_actor",
+          "actor": "同伴7"
+        },
+        {
+          "name": "步骤033",
+          "op": "walk_leader",
+          "position": [
+            5,
+            4
+          ],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {
+          "name": "步骤034",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤035",
+          "op": "restore_party"
+        },
+        {
+          "name": "步骤036",
+          "op": "recruit_character",
+          "character": "马超",
+          "inherit_leader": false
+        },
+        {
+          "name": "步骤037",
+          "op": "prepare_scene",
+          "map": "绵竹关/关下村/场景一"
+        },
+        {
+          "name": "步骤038",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤039",
+          "op": "request_map_music"
+        },
+        {
+          "name": "步骤040",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤041",
+          "op": "set_progress",
+          "flag": "进度·大地图·马超剧情·其二"
+        },
+        {
+          "name": "步骤042",
+          "op": "increment_conversation",
+          "group": "交谈_你认识马超吗他以_3dc0736abf"
+        },
+        {
+          "name": "步骤043",
+          "op": "increment_conversation",
+          "group": "交谈_马超在以前是个孝_08338461ea"
+        },
+        {
+          "name": "步骤044",
+          "op": "end"
+        }
+      ]
+    },
+    "马腾墓-墓道一·战魂剧情": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "马腾墓/墓道二/场景一"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "music",
+          "track": "music_000"
+        },
+        {
+          "name": "步骤004",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤005",
+          "op": "walk_leader",
+          "position": [
+            4,
+            6
+          ],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {
+          "name": "步骤006",
+          "op": "remember_formation"
+        },
+        {
+          "name": "步骤007",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                128,
+                192
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                128,
+                192
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                128,
+                192
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "孔明"
+              },
+              "at": [
+                128,
+                192
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "character": "赵云"
+              },
+              "at": [
+                128,
+                192
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {
+                "character": "黄忠"
+              },
+              "at": [
+                128,
+                192
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "at": [
+                160,
+                192
+              ],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤008",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                5,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                3,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                6,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                2,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                7,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                8,
+                6
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "name": "步骤009",
+          "op": "dialogue",
+          "dialogue": "对白219"
+        },
+        {
+          "name": "步骤010",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤011",
+          "op": "wait",
+          "ticks": 1
+        },
+        {
+          "name": "步骤012",
+          "op": "battle",
+          "party_source": "backup",
+          "battle": "战斗·战魂"
+        },
+        {
+          "name": "步骤013",
+          "op": "building_command",
+          "building": "表现物件·马腾墓-墓道二·4_4",
+          "part": "object_86",
+          "action": "toggle",
+          "await": false
+        },
+        {
+          "name": "步骤014",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤015",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                5,
+                6
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "name": "步骤016",
+          "op": "restore_party"
+        },
+        {
+          "name": "步骤017",
+          "op": "set_progress",
+          "flag": "进度·马腾墓-墓道一·战魂剧情"
+        },
+        {
+          "name": "步骤018",
+          "op": "end"
+        }
+      ]
+    },
+    "马腾墓-墓道二·马岱剧情": {
+      "steps": [
+        {
+          "name": "步骤000",
+          "op": "fade_out"
+        },
+        {
+          "name": "步骤001",
+          "op": "prepare_scene",
+          "map": "马腾墓/墓道三/场景一"
+        },
+        {
+          "name": "步骤002",
+          "op": "commit_scene"
+        },
+        {
+          "name": "步骤003",
+          "op": "remember_formation"
+        },
+        {
+          "name": "步骤004",
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                128,
+                288
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "孔明"
+              },
+              "at": [
+                160,
+                288
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                128,
+                320
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                160,
+                320
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "character": "赵云"
+              },
+              "at": [
+                128,
+                352
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {
+                "character": "黄忠"
+              },
+              "at": [
+                160,
+                352
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "at": [
+                192,
+                352
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴7",
+              "reference": {
+                "npc": "老者立绘"
+              },
+              "at": [
+                128,
+                96
+              ],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "name": "步骤005",
+          "op": "pan_camera",
+          "speed": 4,
+          "position": [
+            0,
+            1
+          ],
+          "asynchronous": false,
+          "policy": "retarget"
+        },
+        {
+          "name": "步骤006",
+          "op": "fade_in"
+        },
+        {
+          "name": "步骤007",
+          "op": "dialogue",
+          "dialogue": "对白220"
+        },
+        {
+          "name": "步骤008",
+          "op": "reaction",
+          "actors": [
+            "同伴7"
+          ],
+          "effect": "pulse"
+        },
+        {
+          "name": "步骤009",
+          "op": "dialogue",
+          "dialogue": "对白221"
+        },
+        {
+          "name": "步骤010",
+          "op": "set_pose",
+          "actor": "同伴7",
+          "facing": "south"
+        },
+        {
+          "name": "步骤011",
+          "op": "dialogue",
+          "dialogue": "对白222"
+        },
+        {
+          "name": "步骤012",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                4,
+                4
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                5,
+                4
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                4,
+                5
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                5,
+                5
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                5,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                6,
+                6
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "name": "步骤013",
+          "op": "dialogue",
+          "dialogue": "对白223"
+        },
+        {
+          "name": "步骤014",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴7",
+              "at": [
+                3,
+                7
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                4,
+                7
+              ],
+              "facing": "south"
+            }
+          ]
+        },
+        {
+          "name": "步骤015",
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                4,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                4,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                4,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                4,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                4,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                4,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴7",
+              "at": [
+                4,
+                9
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                5,
+                9
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "name": "步骤016",
+          "op": "restore_party"
+        },
+        {
+          "name": "步骤017",
+          "op": "clear_progress",
+          "flag": "进度·涪水-民居二·进度标记"
+        },
+        {
+          "name": "步骤018",
+          "op": "set_progress",
+          "flag": "进度·马腾墓-墓道二·马岱剧情"
+        },
+        {
+          "name": "步骤019",
+          "op": "increment_conversation",
+          "group": "交谈_马超在以前是个孝_08338461ea"
+        },
+        {
+          "name": "步骤020",
+          "op": "end"
+        }
+      ]
+    }
+  },
+  "dialogues": {
+    "对白218": {
+      "segments": [
+        {
+          "speaker": "马超",
+          "end_action": "close",
+          "text": "马超：哼～是你们！\n现在的我，或许打不过你们！\n但是，只要有我固守住这绵竹关，你们也无法奈我何吧！\n哈哈哈～"
+        }
+      ]
+    },
+    "对白224": {
+      "segments": [
+        {
+          "speaker": "马超",
+          "end_action": "next",
+          "text": "马超：马岱，你还是护着刘备吗？\n你难道还不知道，他就是我们杀父的仇人吗？"
+        },
+        {
+          "speaker": "马岱",
+          "end_action": "close",
+          "text": "马岱：大哥，从一开始，你就错了··"
+        }
+      ]
+    },
+    "对白225": {
+      "segments": [
+        {
+          "speaker": "马超",
+          "end_action": "next",
+          "text": "马超：···！！\n马岱··你！！\n你把我引诱出来，便是要让刘备来对付我！"
+        },
+        {
+          "speaker": "马岱",
+          "end_action": "next",
+          "text": "马岱：不！大哥，我没有这么做！"
+        },
+        {
+          "speaker": "马超",
+          "end_action": "close",
+          "text": "马超：不要叫我大哥，你若是马家人，便不会这般帮助杀父的仇人！\n你们，就通通带着我爹的怨恨，下地狱去吧！"
+        }
+      ]
+    },
+    "对白226": {
+      "segments": [
+        {
+          "speaker": "马超",
+          "end_action": "next",
+          "text": "马超：还是败了吗···\n要杀、要剐，都随你们吧～\n只是，即使我化成厉鬼，也要报这杀父之仇！"
+        },
+        {
+          "speaker": "马岱",
+          "end_action": "close",
+          "text": "马岱：慢着，大哥！！\n在你看完这个之后，若你还如此认为，我便把性命交于你！"
+        }
+      ]
+    },
+    "对白227": {
+      "segments": [
+        {
+          "speaker": "马超",
+          "end_action": "next",
+          "text": "马超：·····\n这不是··曹操的·匕首吗！！"
+        },
+        {
+          "speaker": "马岱",
+          "end_action": "next",
+          "text": "马岱：这是在爹墓中发现的，大哥···"
+        },
+        {
+          "speaker": "马超",
+          "end_action": "next",
+          "text": "马超：不要说了····\n看来··我真的···"
+        },
+        {
+          "speaker": "刘备",
+          "end_action": "close",
+          "text": "刘备：孟起，毕竟，曹操才是我们共同的敌人。\n让我们一同来完成你父亲的心愿吧！"
+        }
+      ]
+    },
+    "对白228": {
+      "segments": [
+        {
+          "speaker": "马超",
+          "end_action": "close",
+          "text": "马超：·····\n谢谢主公····"
+        }
+      ]
+    },
+    "对白219": {
+      "segments": [
+        {
+          "speaker": "战魂",
+          "end_action": "close",
+          "text": "战魂：冤呀～还我的命来～\n好苦呀～谁能救～救我～\n你们～呵～呵～也一起来～陪我们吧～"
+        }
+      ]
+    },
+    "对白220": {
+      "segments": [
+        {
+          "speaker": "马岱",
+          "end_action": "close",
+          "text": "马岱：···爹···有一段时间没来看您了吧！\n只是··大哥他··实在是太顽固了··"
+        }
+      ]
+    },
+    "对白221": {
+      "segments": [
+        {
+          "speaker": "马岱",
+          "end_action": "close",
+          "text": "马岱：···！！\n这···这凶器是曹操的····\n··我想··一切我都清楚了～"
+        }
+      ]
+    },
+    "对白222": {
+      "segments": [
+        {
+          "speaker": "马岱",
+          "end_action": "close",
+          "text": "马岱：··谁！！"
+        }
+      ]
+    },
+    "对白223": {
+      "segments": [
+        {
+          "speaker": "刘备",
+          "end_action": "next",
+          "text": "刘备：在下刘备，想必你就是马将军吧！"
+        },
+        {
+          "speaker": "马岱",
+          "end_action": "next",
+          "text": "马岱：原来是刘豫州，让您跑到这种地方，真是不好意思···\n你们来此找我，一定是为了大哥的事吧！"
+        },
+        {
+          "speaker": "刘备",
+          "end_action": "next",
+          "text": "刘备：是的！"
+        },
+        {
+          "speaker": "马岱",
+          "end_action": "next",
+          "text": "马岱：知道大哥为何这么恨您入骨吗？"
+        },
+        {
+          "speaker": "刘备",
+          "end_action": "next",
+          "text": "刘备：这正是我想知道的。"
+        },
+        {
+          "speaker": "马岱",
+          "end_action": "next",
+          "text": "马岱：我爹本来是镇守西凉的汉室诸侯···\n后来曹操挟天子以令诸侯，将我爹召进许都，我爹便一直策划着行刺曹操的行动。\n就在曹操逃至汉中后，爹认为机不可失，便欲行刺曹操，谁知···\n谁知行踪败露，爹也因此惨死，而曹操更把父亲的死，推至刘豫州身上。爹欲行动时，都没告诉我及大哥··但是，还是被我发现了···"
+        },
+        {
+          "speaker": "刘备",
+          "end_action": "next",
+          "text": "刘备：所以，曹操也就可以成功地拉拢你兄长？"
+        },
+        {
+          "speaker": "马岱",
+          "end_action": "close",
+          "text": "马岱：嗯！\n如今，我已查明了真相，一定可以说服大哥。\n刘豫州，我先走一步了。"
+        }
+      ]
+    }
+  }
+}
