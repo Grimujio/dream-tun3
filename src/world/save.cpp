@@ -197,7 +197,7 @@ void WorldSession::restoreField(const Json& value) {
         }
     }
     visibleSceneObjects.clear();
-    gold = uint32_t(optionalNumber("gold", 0xffffffff, 0));
+    gold = optionalNumber("gold", std::numeric_limits<GoldBalance>::max(), 0);
     if(value.contains("visible_scene_objects")) {
         const auto& visible = value.at("visible_scene_objects");
         if(!visible.is_array()) throw std::runtime_error("Invalid saved scene objects");

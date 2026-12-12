@@ -1,11 +1,15 @@
 #pragma once
 #include "tt/rules/combat.hpp"
 #include "tt/core/content.hpp"
+#include <limits>
 #include <memory>
 #include <map>
 #include <string>
 
 namespace tt {
+using GoldBalance = uint64_t;
+constexpr GoldBalance goldHeadroom(GoldBalance balance) { return std::numeric_limits<GoldBalance>::max() - balance; }
+
 struct ItemStack {uint16_t id=0;uint8_t quantity=0;};
 struct ItemAmount {
     unsigned item = 0, quantity = 0;
@@ -129,7 +133,8 @@ public:
     unsigned sellCapacity(InventoryEntryReference entry) const;
     InventoryResult removeForSale(InventoryEntryReference entry,unsigned quantity);
     // Costs are removed before checking room for products. Failure changes nothing.
-    InventoryResult transact(const std::vector<ItemAmount>& costs,const std::vector<ItemAmount>& products,int64_t goldChange,uint32_t& gold);
+    InventoryResult transact(const std::vector<ItemAmount>& costs, const std::vector<ItemAmount>& products,
+                             int64_t goldChange, GoldBalance& gold);
     std::optional<ItemReservation> reserve(unsigned slot);
     void release(ItemReservation reservation);
     void spend(ItemReservation reservation);

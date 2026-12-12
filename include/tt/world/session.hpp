@@ -209,7 +209,8 @@ private:
     WorldDialogue dialogue;
     unsigned battleDisplay = 0;
     uint16_t mapId = 0, visualId = 0, interactionCell = 0;
-    uint32_t frame = 0, gold = 0;
+    uint32_t frame = 0;
+    GoldBalance gold = 0;
     std::set<std::string> visibleSceneObjects;
     // Scene staging controls who is presented; roster membership does not imply visibility.
     std::set<std::string> presentedPartyRoles;

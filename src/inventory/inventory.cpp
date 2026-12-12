@@ -213,11 +213,20 @@ InventoryResult Inventory::removeForSale(InventoryEntryReference reference,unsig
     ++bagGeneration;
     return InventoryResult::Success;
 }
-InventoryResult Inventory::transact(const std::vector<ItemAmount>& costs,const std::vector<ItemAmount>& products,int64_t goldChange,uint32_t& gold){
+InventoryResult Inventory::transact(const std::vector<ItemAmount>& costs, const std::vector<ItemAmount>& products,
+                                    int64_t goldChange, GoldBalance& gold) {
     if(!reservations.empty())return InventoryResult::Reserved;
-    if(gold>9999999u)return InventoryResult::GoldLimit;
-    if(goldChange < -int64_t(gold))return InventoryResult::InsufficientGold;
-    if(goldChange > int64_t(9999999u-gold))return InventoryResult::GoldLimit;
+    auto balance = gold;
+    if(goldChange < 0) {
+        // Negating INT64_MIN directly would overflow.
+        const auto debit = uint64_t(-(goldChange + 1)) + 1;
+        if(debit > balance) return InventoryResult::InsufficientGold;
+        balance -= debit;
+    } else {
+        const auto credit = uint64_t(goldChange);
+        if(credit > goldHeadroom(balance)) return InventoryResult::GoldLimit;
+        balance += credit;
+    }
     std::map<unsigned,uint64_t> removed,added;
     auto collect=[&](const std::vector<ItemAmount>& entries,std::map<unsigned,uint64_t>& totals){
         for(const auto& entry:entries){
@@ -253,7 +262,10 @@ InventoryResult Inventory::transact(const std::vector<ItemAmount>& costs,const s
         }
         if(remaining)return InventoryResult::Full;
     }
-    bag=candidate;gold=uint32_t(int64_t(gold)+goldChange);++bagGeneration;return InventoryResult::Success;
+    bag = candidate;
+    gold = balance;
+    ++bagGeneration;
+    return InventoryResult::Success;
 }
 std::optional<ItemReservation> Inventory::reserve(unsigned slot){
     if(slot>=bag.size()||!bag[slot].id||!bag[slot].quantity||!nextReservation)return std::nullopt;

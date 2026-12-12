@@ -34,7 +34,7 @@ public:
     }
     void currency(int x, int y) { plane.map(shop.currency, 1, 2, column(x), row(y)); }
     void minus(int x, int y) { plane.map(plane.menu.minus, 1, 2, column(x), row(y)); }
-    void number(unsigned value,unsigned digits,int right,int y){
+    void number(uint64_t value, unsigned digits, int right, int y) {
         plane.number(value,digits,column(right),row(y),numberBank);
     }
     void itemIcon(unsigned encodedType,int x,int y){
@@ -125,7 +125,7 @@ std::vector<uint32_t> InterfaceView::shop(const ShopPresentation& presentation)c
         view.caption(Caption::Total,56,128);
         view.number(price,5,184,80);
         view.number(state.quantity,2,192,104);
-        view.number(price*state.quantity,7,184,128);
+        view.number(uint64_t(price) * state.quantity, 7, 184, 128);
         view.currency(192,80);
         view.currency(192,128);
     }

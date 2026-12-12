@@ -26,7 +26,7 @@ RewardClaimResult WorldSession::claimReward(const Reward& reward,CharacterId cha
         *empty=uint8_t(id);
         break;}
     case RewardKind::Cash:
-        if(candidateGold>9999999u||reward.amount>9999999u-candidateGold)return RewardClaimResult::GoldLimit;
+        if(reward.amount > goldHeadroom(candidateGold)) return RewardClaimResult::GoldLimit;
         candidateGold+=reward.amount;
         break;
     case RewardKind::Key:

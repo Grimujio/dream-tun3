@@ -61,10 +61,12 @@ public:
     const std::vector<CraftRecipe>& recipes() const {return crafting;}
     std::vector<unsigned> selectableMaterials(const Inventory& inventory,const PartyRoster* party=nullptr,unsigned first=0) const;
     const CraftRecipe* recipeForPair(unsigned first,unsigned second) const;
-    InventoryResult craftPair(unsigned first,unsigned second,Inventory& inventory,uint32_t& gold,PartyRoster* party=nullptr) const;
+    InventoryResult craftPair(unsigned first, unsigned second, Inventory& inventory, GoldBalance& gold,
+                              PartyRoster* party = nullptr) const;
     const std::vector<unsigned>& shopShelf(const std::string& id) const;
     const ShopLabels& labels() const { return text; }
-    InventoryResult craft(const std::string& recipe,Inventory& inventory,uint32_t& gold,PartyRoster* party=nullptr) const;
+    InventoryResult craft(const std::string& recipe, Inventory& inventory, GoldBalance& gold,
+                          PartyRoster* party = nullptr) const;
     unsigned materialQuantity(unsigned item,const Inventory& inventory,const PartyRoster* party=nullptr,unsigned other=0) const;
     std::vector<ItemAmount> roll(const std::vector<unsigned>& defeated,uint32_t& random) const;
     std::vector<ItemAmount> awardFirstWins(const std::vector<unsigned>& defeated,LootProgress& progress) const;

@@ -20,10 +20,11 @@ namespace {
 using namespace tt;
 struct InventoryFixture {
     static void tap(WorldSession& world,InputAction key){world.step();world.step(key);}
-    static unsigned cash(const WorldSession& world){return world.observe().at("gold");}
+    static uint64_t cash(const WorldSession& world) { return world.observe().at("gold"); }
     static Json stock(const WorldSession& world){return world.observe().at("inventory");}
     static std::unique_ptr<WorldSession> session(const Content& content,
-        const std::vector<std::array<unsigned,3>>& stacks={},unsigned gold=100,bool full=false){
+                                                 const std::vector<std::array<unsigned, 3>>& stacks = {},
+                                                 uint64_t gold = 100, bool full = false) {
         auto world=test::stableNewGameSession(content);
         auto checkpoint=test::bagFixture(world->checkpoint(),stacks);
         checkpoint.at("field")["gold"]=gold;
@@ -64,6 +65,41 @@ struct InventoryFixture {
         visit(772,19,{1,12,15,16,337,50,114,146,147,178,179,203,242,243,290,291});
     }
     static void shop(const Content& content){
+        {
+            auto world = session(content, { { 0, 49, 1 } }, 9999999);
+            merchant(*world);
+            tap(*world, InputAction::East);
+            tap(*world, InputAction::Confirm);
+            const auto price = world->fieldInteraction().shopPrice();
+            check(price > 0, "Equipment sale fixture needs a positive price");
+            tap(*world, InputAction::Confirm);
+            tap(*world, InputAction::East);
+            tap(*world, InputAction::Confirm);
+            check(world->bagEntry(0).empty() && cash(*world) == 9999999 + price,
+                  "Equipment sale at the former gold cap did not credit the full price");
+        }
+        {
+            auto world = session(content, { { 0, 49, 2 } }, UINT64_MAX);
+            const auto price = world->merchantPrice(49, true).value();
+            auto checkpoint = world->checkpoint();
+            checkpoint["field"]["gold"] = UINT64_MAX - price;
+            world = WorldSession::fromCheckpoint(content, checkpoint);
+            const auto entry = world->merchantSaleEntry(0);
+            check(world->sellToMerchant(entry, 2) == InventoryResult::GoldLimit && world->bagEntry(0).quantity == 2 &&
+                      cash(*world) == UINT64_MAX - price,
+                  "An overflowing sale removed equipment or changed the balance");
+            check(world->sellToMerchant(entry, 1) == InventoryResult::Success && world->bagEntry(0).quantity == 1 &&
+                      cash(*world) == UINT64_MAX,
+                  "Sale up to the last representable coin failed");
+            check(world->claimReward({ RewardKind::Cash, 0, 1 }, 1, false) == RewardClaimResult::GoldLimit &&
+                      cash(*world) == UINT64_MAX,
+                  "Overflowing cash reward changed the balance");
+            const auto cost = world->merchantPrice(1, false).value();
+            check(world->merchantPurchaseCapacity(1, true) == 99 &&
+                      world->buyFromMerchant("shop_000", 1, 1) == InventoryResult::Success &&
+                      cash(*world) == UINT64_MAX - cost,
+                  "A large balance blocked spending or lost high bits");
+        }
         for(unsigned slot:{127u,128u,253u}){
             std::vector<std::array<unsigned,3>> stacks={{slot,1,3}};
             if(slot>=128)stacks.push_back({slot&127,2,7});
@@ -111,7 +147,7 @@ struct InventoryFixture {
             }
         }
         for(bool stale:{false,true}){
-            auto fixture=session(content,{{0,1,1},{1,2,1}},stale?100:9999999);
+            auto fixture = session(content, { { 0, 1, 1 }, { 1, 2, 1 } }, stale ? 100 : UINT64_MAX);
             auto& world=*fixture;
             merchant(world);
             tap(world,InputAction::East);tap(world,InputAction::Confirm);tap(world,InputAction::Confirm);tap(world,InputAction::East);
@@ -321,7 +357,10 @@ struct InventoryFixture {
 int main(int argc,char** argv){try{
     check(argc==3,"Expected compiled content and isolated-output");const auto source=tt::fs::u8path(argv[1]),output=tt::fs::u8path(argv[2]);
     tt::Content content(source);
-    tt::CombatRules rules(content.combatCatalog());tt::Inventory inventory(content);using R=tt::InventoryResult;uint32_t gold=100;
+    tt::CombatRules rules(content.combatCatalog());
+    tt::Inventory inventory(content);
+    using R = tt::InventoryResult;
+    uint64_t gold = 100;
     const tt::Inventory secondInventory(content),candidate(inventory);
     check(inventory.itemDefinition(1)&&inventory.itemDefinition(1)==secondInventory.itemDefinition(1)&&
           inventory.itemDefinition(1)==candidate.itemDefinition(1),"Inventory catalog was decoded again");
@@ -376,8 +415,12 @@ int main(int argc,char** argv){try{
     unchanged([&]{return inventory.transact({},{{0,1}},0,gold);},R::InvalidItem);
     unchanged([&]{return inventory.transact({},{{1,0}},0,gold);},R::InvalidQuantity);
     unchanged([&]{return inventory.transact({},{{1,std::numeric_limits<unsigned>::max()},{1,2}},0,gold);},R::InvalidQuantity);
-    unchanged([&]{return inventory.transact({},{{1,1}},std::numeric_limits<int64_t>::max(),gold);},R::GoldLimit);
-    unchanged([&]{return inventory.transact({},{{1,1}},std::numeric_limits<int64_t>::min(),gold);},R::InsufficientGold);
+    unchanged([&] { return inventory.transact({}, { { 1, 1 } }, INT64_MIN, gold); }, R::InsufficientGold);
+    check(inventory.transact({}, {}, INT64_MAX, gold) == R::Success && gold == uint64_t(INT64_MAX) + 75,
+          "Large transaction credit crossed the signed boundary incorrectly");
+    unchanged([&] { return inventory.transact({}, { { 1, 1 } }, INT64_MAX, gold); }, R::GoldLimit);
+    check(inventory.transact({}, {}, INT64_MIN, gold) == R::Success && gold == 74,
+          "Largest transaction debit was not exact");
     fillInventorySlots(inventory,1,99);
     unchanged([&]{return inventory.transact({},{{2,1}},0,gold);},R::Full);
     check(inventory.transact({{1,99}},{{2,99}},0,gold)==R::Success,"Consumed materials did not free space");

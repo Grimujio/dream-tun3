@@ -232,6 +232,10 @@ int main(int argc, char** argv) {
         };
         const auto menuLow = interfaceView.menu(menuParty(false));
         const auto menuHigh = interfaceView.menu(menuParty(true));
+        auto wealthyMenu = menuParty(true);
+        wealthyMenu.gold = UINT64_MAX;
+        require(!sameRegion(menuHigh, interfaceView.menu(wealthyMenu), 56, 184, 112, 200),
+                "Menu gold was truncated to its low 32 bits");
         // Panel content is offset by Viewport::left (32) inside the 320px frame.
         require(sameRegion(menuLow, menuHigh, 56, 16, 88, 160), "Packed menu numbers overwrote the root menu labels");
         require(!sameRegion(menuLow, menuHigh, 232, 32, 272, 96), "High-level menu values were not rendered");
@@ -281,6 +285,10 @@ int main(int argc, char** argv) {
         };
         const auto shopLow = interfaceView.shop(shopView(false));
         const auto shopHigh = interfaceView.shop(shopView(true));
+        auto wealthyShop = shopView(true);
+        wealthyShop.gold = UINT64_MAX;
+        require(!sameRegion(shopHigh, interfaceView.shop(wealthyShop), 208, 16, 264, 32),
+                "Shop gold was truncated to its low 32 bits");
         require(sameRegion(shopLow, shopHigh, 56, 16, 104, 32), "Packed shop numbers overwrote the shop captions");
         require(!sameRegion(shopLow, shopHigh, 208, 16, 264, 32), "Long shop gold was not rendered");
         require(sameRegion(shopLow, shopHigh, 208, 24, 214, 32), "Packed shop gold painted a white background");

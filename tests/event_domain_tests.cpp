@@ -507,7 +507,9 @@ struct EventFixture {
         w.commitParty(party.snapshot());
     }
     static void nextPlaythrough(const Content& content) {
-        auto session = test::stableNewGameSession(content);
+        auto funded = test::stableNewGameCheckpoint(content);
+        funded.at("field")["gold"] = UINT64_MAX;
+        auto session = WorldSession::fromCheckpoint(content, funded);
         auto& world = *session;
         auto party = world.party();
         for(CharacterId id : { 2u, 3u }) party.recruit(id);
@@ -933,7 +935,7 @@ int main(int argc, char** argv) {
                 price = row.at("price").get<unsigned>();
                 break;
             }
-        const auto gold = world->observe().at("gold").get<unsigned>();
+        const auto gold = world->observe().at("gold").get<uint64_t>();
         tap(tt::InputAction::Confirm);
         tap(tt::InputAction::Confirm);
         tap(tt::InputAction::East);
@@ -945,10 +947,12 @@ int main(int argc, char** argv) {
         check(world->interaction().kind == tt::WorldInteractionKind::None && Access::ready(*world),
               "Shop exit did not release its event");
         for(const auto* operation : { "reward", "treasure" }) {
-            world = tt::test::stableNewGameSession(content);
+            auto checkpoint = tt::test::stableNewGameCheckpoint(content);
+            checkpoint.at("field")["gold"] = UINT32_MAX;
+            world = tt::WorldSession::fromCheckpoint(content, checkpoint);
             auto input = tt::Json{ { "op", operation }, { "reward", { { "kind", "cash" }, { "amount", 1000 } } } };
             if(std::string(operation) == "reward") input["from_backup"] = false;
-            const auto old = world->observe().at("gold").get<unsigned>();
+            const auto old = world->observe().at("gold").get<uint64_t>();
             Access::action(*world, input);
             check(world->observe().at("gold") == old + 1000, "Reward action changed its declared cash amount");
             check(world->fieldInteraction().treasureState().collectWorldTreasure ==

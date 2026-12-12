@@ -18,7 +18,8 @@ struct ShopActor {
 };
 struct ShopPresentation {
     ShopState state;
-    uint32_t gold=0,frame=0;
+    GoldBalance gold = 0;
+    uint32_t frame = 0;
     std::vector<ShopItemRow> rows;
     unsigned selected=0,price=0,selectedQuantity=0;
     std::optional<ItemDefinition> selectedDefinition;

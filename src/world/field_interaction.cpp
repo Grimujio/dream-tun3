@@ -171,7 +171,7 @@ std::optional<unsigned> WorldSession::merchantPrice(unsigned item,bool selling) 
 unsigned WorldSession::merchantPurchaseCapacity(unsigned item,bool checkFunds) const {
     const auto capacity=inventory.buyCapacity(item);
     const auto price=merchantPrice(item,false).value_or(0);
-    return checkFunds&&price?std::min(capacity,gold/price):capacity;
+    return checkFunds && price ? unsigned(std::min<uint64_t>(capacity, gold / price)) : capacity;
 }
 
 unsigned WorldSession::merchantSaleCapacity(InventoryEntryReference entry) const {

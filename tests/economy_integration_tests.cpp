@@ -18,7 +18,7 @@ struct EconomyFixture {
     inline static std::vector<uint32_t> lastLootImage;
     static Json stock(const WorldSession& w){return w.observe().at("inventory");}
     static Json lootState(const WorldSession& w){return w.observe().at("loot");}
-    static uint32_t gold(const WorldSession& w){return w.observe().at("gold");}
+    static uint64_t gold(const WorldSession& w) { return w.observe().at("gold"); }
     static Inventory inventory(const Content& content,const WorldSession& w){
         Inventory result(content);result.restore(stock(w));return result;
     }
@@ -54,8 +54,9 @@ struct EconomyFixture {
         check(w.executeEventAction(tt::test::event({ { "op", "shop" }, { "shop", "shop_000" } }), next),
               "Missing merchant action");
     }
-    static std::unique_ptr<WorldSession> session(const Content& content,uint32_t cash=100,
-        const std::vector<std::array<unsigned,3>>& stacks={},bool full=false){
+    static std::unique_ptr<WorldSession> session(const Content& content, uint64_t cash = 100,
+                                                 const std::vector<std::array<unsigned, 3>>& stacks = {},
+                                                 bool full = false) {
         auto world=test::stableNewGameSession(content);
         auto checkpoint=test::bagFixture(world->checkpoint(),stacks);
         if(full){
@@ -303,7 +304,8 @@ int main(int argc,char** argv){try{
             }
             check(supplied,"Could not establish an authored material drop scenario");
         }
-        auto funded=playable->checkpoint();funded.at("field")["gold"]=10000;
+        auto funded = playable->checkpoint();
+        funded.at("field")["gold"] = UINT64_MAX;
         playable=tt::WorldSession::fromCheckpoint(production,funded);
         const auto stock=A::stock(*playable);const auto cash=A::gold(*playable);
         const auto iron=std::find_if(catalog.recipes().begin(),catalog.recipes().end(),[](const auto& recipe){return recipe.id=="V4-369";});
@@ -352,7 +354,12 @@ int main(int argc,char** argv){try{
             }
         }
         for(auto& enemy:enemiesDoc.at("enemies")){
-            enemy["hp"]=1;enemy["attack"]=1000;enemy["defense"]=0;enemy["level"]=1;enemy["intelligence"]=0;enemy["gold_reward"]=0;
+            enemy["hp"] = 1;
+            enemy["attack"] = 1000;
+            enemy["defense"] = 0;
+            enemy["level"] = 1;
+            enemy["intelligence"] = 0;
+            enemy["gold_reward"] = 25;
             enemy["hit_rate"]=100;enemy["critical_rate"]=0;
             enemy["ai"]={{"attack",100},{"wait",0},{"escape",0},{"cast",0}};
             const auto id=enemy.at("id").get<unsigned>();
@@ -373,7 +380,8 @@ int main(int argc,char** argv){try{
         throw std::runtime_error(std::string("Isolated content bundle: ")+error.what());
     }
     tt::Content content(root);const auto& economy=content.economy();uint32_t random=0;
-    tt::Inventory fallback(content);uint32_t fallbackGold=0;
+    tt::Inventory fallback(content);
+    uint64_t fallbackGold = 0;
     check(fallback.transact({},{{1,1},{2,1}},0,fallbackGold)==tt::InventoryResult::Success,"Fallback materials unavailable");
     check(economy.craftPair(1,2,fallback,fallbackGold)==tt::InventoryResult::Success&&
         fallback.quantity(1)==0&&fallback.quantity(2)==0&&fallback.quantity(12)==2,"Fallback recovery medicine transaction failed");
@@ -393,16 +401,19 @@ int main(int argc,char** argv){try{
     const auto defeated=A::finishBattle(content,world,tt::BattlePhase::Victory);
     check(A::quantity(*world,177)==defeated&&!world->fieldInteraction().active(),"Victory did not deliver per-enemy rewards through battle settlement");
     check(A::loot(content,*world).firstWins.count(1)==1&&A::quantity(*world,2)==1,"First victory did not commit its one-time reward");
-    // Construct an over-limit save to exercise the existing victory cap rule.
-    world=A::session(content,UINT32_MAX-9);
-    auto rejectedGold=A::gold(*world);auto oldTransfer=A::inventory(content,*world);
-    check(oldTransfer.transact({},{{177,1}},0,rejectedGold)==tt::InventoryResult::GoldLimit,
-        "Former loot transfer did not reproduce the gold-limit rejection");
-    world->saveFile(output/"overcap-gold-save.json");
-    auto overcap=tt::WorldSession::fromSave(content,output/"overcap-gold-save.json");
-    const auto overcapDefeated=A::finishBattle(content,overcap,tt::BattlePhase::Victory);
-    check(A::gold(*overcap)==9999999u&&A::quantity(*overcap,177)==overcapDefeated&&A::loot(content,*overcap).pending.empty(),
-        "Persisted over-limit gold blocked or lost battle loot");
+    for(const uint64_t startingGold : { uint64_t(UINT32_MAX), uint64_t(INT64_MAX), UINT64_MAX - 1 }) {
+        auto wealthy = A::session(content, startingGold);
+        const auto count = A::finishBattle(content, wealthy, tt::BattlePhase::Victory);
+        const auto expected = startingGold == UINT64_MAX - 1 ? UINT64_MAX : startingGold + 25 * count;
+        check(A::gold(*wealthy) == expected && A::quantity(*wealthy, 177) == count &&
+                  A::loot(content, *wealthy).pending.empty(),
+              "Victory lost gold or loot at a large balance");
+        A::closeReceipt(*wealthy);
+        wealthy->saveFile(output / "wealthy-save.json");
+        auto loaded = tt::WorldSession::fromSave(content, output / "wealthy-save.json");
+        check(A::gold(*loaded) == expected && A::stock(*loaded) == A::stock(*wealthy),
+              "Large balance or battle loot changed on file round trip");
+    }
     world=A::session(content);A::finishBattle(content,world,tt::BattlePhase::Victory);
     tt::test::writePpm(output/"loot.ppm",A::lastLootImage);
     const auto state=A::lootState(*world),stock=A::stock(*world);A::rejectReplay(*world);
@@ -412,21 +423,28 @@ int main(int argc,char** argv){try{
     check(materials.add(179),"Second fixture material unavailable");
     world=A::changeStock(content,*world,materials);
     const auto stocked=A::stock(*world);
+    const auto beforeForge = A::gold(*world);
+    const auto afterForge = beforeForge - 40;
     A::selectRecipe(*world,economy.recipes().front());tt::test::writePpm(output/"craft-confirm.ppm",world->render());
     check(!world->canSave(),"Shop forge allowed an unstable save");
     A::step(*world,tt::InputAction::South);A::step(*world,tt::InputAction::Confirm);
-        check(A::stock(*world)==stocked&&A::gold(*world)==100,
-              ("Craft cancel charged materials or gold; stage="+std::to_string(unsigned(world->fieldInteraction().shopState().stage))+
-               ", operation="+std::to_string(world->fieldInteraction().shopState().operation)+
-               ", notice="+world->fieldInteraction().shopState().notice+
-               ", gold="+std::to_string(A::gold(*world))).c_str());
+    check(A::stock(*world) == stocked && A::gold(*world) == beforeForge,
+          ("Craft cancel charged materials or gold; stage=" +
+           std::to_string(unsigned(world->fieldInteraction().shopState().stage)) +
+           ", operation=" + std::to_string(world->fieldInteraction().shopState().operation) +
+           ", notice=" + world->fieldInteraction().shopState().notice + ", gold=" + std::to_string(A::gold(*world)))
+              .c_str());
     A::step(*world,tt::InputAction::Confirm);A::step(*world,tt::InputAction::Confirm);
-    check(A::quantity(*world,177)==defeated-1&&A::quantity(*world,179)==0&&A::quantity(*world,178)==1&&A::gold(*world)==60,"Shop forging did not commit recipe");
+    check(A::quantity(*world, 177) == defeated - 1 && A::quantity(*world, 179) == 0 && A::quantity(*world, 178) == 1 &&
+              A::gold(*world) == afterForge,
+          "Shop forging did not commit recipe");
     tt::test::writePpm(output/"craft-success.ppm",world->render());
-    A::step(*world,tt::InputAction::Confirm);check(A::quantity(*world,178)==1&&A::gold(*world)==60,"Receipt confirm repeated crafting");
+    A::step(*world, tt::InputAction::Confirm);
+    check(A::quantity(*world, 178) == 1 && A::gold(*world) == afterForge, "Receipt confirm repeated crafting");
     const auto made=A::stock(*world);
-    check(world->craftAtMerchant(177,179)==tt::InventoryResult::MissingItems&&A::stock(*world)==made&&A::gold(*world)==60,
-        "Missing material craft did not reject atomically");
+    check(world->craftAtMerchant(177, 179) == tt::InventoryResult::MissingItems && A::stock(*world) == made &&
+              A::gold(*world) == afterForge,
+          "Missing material craft did not reject atomically");
     for(unsigned i=0;i<6;++i)A::step(*world,tt::InputAction::Cancel);
     check(!A::ui(*world).active()&&world->canSave(),"Forge did not return to stable field");
     A::equipAuthored(*world,178,1);
@@ -457,7 +475,8 @@ int main(int argc,char** argv){try{
     check(A::ui(*world).shopState().notice=="missing"&&A::stock(*world)==afterDiscard&&
           world->party().encode()==party&&A::gold(*world)==cash,"Forge did not reject removed material atomically");
     {
-        tt::Inventory inventory(content);uint32_t cash=100;
+        tt::Inventory inventory(content);
+        uint64_t cash = 100;
         tt::test::installInventorySlots(inventory,{{0,{177,2}},{1,{179,1}}});
         const auto reservation=inventory.reserve(0);
         check(bool(reservation),"Could not reserve forge material");

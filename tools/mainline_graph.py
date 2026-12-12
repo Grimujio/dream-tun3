@@ -351,7 +351,7 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
     region=catalog.map(scene.map_name).region
     event=number(source['start']['trigger'],65535)
     if str(event) not in graph['entries'].get(str(region),{}):raise ValueError('Mainline opening trigger is not declared')
-    graph['start'].update(map=catalog.map_id(scene.map_name),visual=scene.visual,event=event,gold=number(source['start']['gold'],0xffffffff))
+    graph['start'].update(map=catalog.map_id(scene.map_name),visual=scene.visual,event=event,gold=number(source['start']['gold'],(1<<64)-1))
     graph['system_battle']=resolve('',world['system_battle'])
     for node in graph['nodes'].values():
         for target in event_edges(node):

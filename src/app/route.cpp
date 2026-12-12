@@ -432,12 +432,15 @@ struct Route {
             if(found==catalog.end())throw std::runtime_error("Requested purchase is absent from the actual catalog");
             const auto row=unsigned(found-catalog.begin());
             while(world.fieldInteraction().shopState().row!=row)tap(world.fieldInteraction().shopState().row<row?tt::InputAction::South:tt::InputAction::North);
-            const unsigned before=quantity(item),gold=world.observe().at("gold"),price=world.fieldInteraction().shopPrice();
+            const unsigned before = quantity(item);
+            const auto gold = world.observe().at("gold").get<uint64_t>();
+            const uint64_t price = world.fieldInteraction().shopPrice();
             tap(tt::InputAction::Confirm);
             if(world.fieldInteraction().shopState().stage!=tt::ShopStage::Quantity)throw std::runtime_error("Purchase could not select a quantity");
             for(unsigned i=0;i<amount;++i){tap(tt::InputAction::East);if(world.fieldInteraction().shopState().quantity!=i+1)throw std::runtime_error("Purchase exceeds actual stock or gold capacity");}
             tap(tt::InputAction::Confirm);
-            if(quantity(item)!=before+amount||world.observe().at("gold").get<unsigned>()!=gold-price*amount)throw std::runtime_error("Purchase did not exchange gold for the requested stock");
+            if(quantity(item) != before + amount || world.observe().at("gold").get<uint64_t>() != gold - price * amount)
+                throw std::runtime_error("Purchase did not exchange gold for the requested stock");
         }
         for(unsigned i=0;world.fieldInteraction().active()&&i<5;++i)tap(tt::InputAction::Cancel);
         if(world.fieldInteraction().active())throw std::runtime_error("Shop did not close");
@@ -460,11 +463,12 @@ struct Route {
         const auto found =
             std::find_if(entries.begin(), entries.end(), [item](const auto& entry) { return entry.item == item; });
         if(found == entries.end()) throw std::runtime_error("Requested sale item is not owned");
-        const unsigned before = quantity(item), gold = world.observe().at("gold");
+        const unsigned before = quantity(item);
+        const auto gold = world.observe().at("gold").get<uint64_t>();
         if(world.sellToMerchant(world.merchantSaleEntry(found->slot), amount) != tt::InventoryResult::Success)
             throw std::runtime_error("Merchant rejected the requested sale");
-        const auto price = world.merchantPrice(item, true).value_or(0);
-        if(quantity(item) + amount != before || world.observe().at("gold").get<unsigned>() != gold + price * amount)
+        const uint64_t price = world.merchantPrice(item, true).value_or(0);
+        if(quantity(item) + amount != before || world.observe().at("gold").get<uint64_t>() != gold + price * amount)
             throw std::runtime_error("Sale did not exchange the requested stock for gold");
         closeShop();
     }
@@ -474,10 +478,11 @@ struct Route {
             throw std::runtime_error("Requested NPC did not open a forge");
         const unsigned first = input.at("first"), second = input.at("second"), product = input.at("product"),
                        fee = input.at("fee");
-        const unsigned before = quantity(product), gold = world.observe().at("gold");
+        const unsigned before = quantity(product);
+        const auto gold = world.observe().at("gold").get<uint64_t>();
         if(world.craftAtMerchant(first, second) != tt::InventoryResult::Success)
             throw std::runtime_error("Merchant rejected the requested recipe");
-        if(quantity(product) != before + 1 || world.observe().at("gold").get<unsigned>() != gold - fee)
+        if(quantity(product) != before + 1 || world.observe().at("gold").get<uint64_t>() != gold - fee)
             throw std::runtime_error("Forge did not publish the product and fee");
         closeShop();
     }
@@ -709,8 +714,8 @@ struct Route {
                 if(quantity(instruction.at("item").get<unsigned>()) != instruction.at("quantity").get<unsigned>())
                     throw std::runtime_error("Route item assertion failed");
             } else if(op == "expect_gold") {
-                const auto actual = world.observe().at("gold").get<unsigned>();
-                const auto expected = instruction.at("gold").get<unsigned>();
+                const auto actual = world.observe().at("gold").get<uint64_t>();
+                const auto expected = instruction.at("gold").get<uint64_t>();
                 if(actual != expected)
                     throw std::runtime_error("Route gold assertion failed: expected=" + std::to_string(expected) +
                                              " actual=" + std::to_string(actual));

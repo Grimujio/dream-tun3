@@ -105,7 +105,8 @@ std::vector<unsigned> Economy::selectableMaterials(const Inventory& inventory,co
         if(materialQuantity(item,inventory,party,first))include(item);
     return items;
 }
-InventoryResult Economy::craftPair(unsigned first,unsigned second,Inventory& inventory,uint32_t& gold,PartyRoster* party) const {
+InventoryResult Economy::craftPair(unsigned first, unsigned second, Inventory& inventory, GoldBalance& gold,
+                                   PartyRoster* party) const {
     if(!first||!second)return InventoryResult::InvalidItem;
     if(const auto* recipe=recipeForPair(first,second))return craft(recipe->id,inventory,gold,party);
     if(!inventory.quantity(first)||!inventory.quantity(second))return InventoryResult::MissingItems;
@@ -120,7 +121,8 @@ unsigned Economy::materialQuantity(unsigned item,const Inventory& inventory,cons
     }
     return count+party->equippedMountCount(item);
 }
-InventoryResult Economy::craft(const std::string& identity,Inventory& inventory,uint32_t& gold,PartyRoster* party) const {
+InventoryResult Economy::craft(const std::string& identity, Inventory& inventory, GoldBalance& gold,
+                               PartyRoster* party) const {
     const auto recipe=std::find_if(crafting.begin(),crafting.end(),[&](const auto& candidate){return candidate.id==identity;});
     if(recipe==crafting.end())return InventoryResult::InvalidItem;
     if(!party)return inventory.transact(recipe->materials,{recipe->product},-int64_t(recipe->gold),gold);
@@ -191,7 +193,7 @@ VictoryLootPlan Economy::prepareVictoryLoot(const std::vector<unsigned>& defeate
     return plan;
 }
 std::vector<LootLine> LootProgress::claim(Inventory& inventory){
-    uint32_t transactionGold=0;
+    GoldBalance transactionGold = 0;
     std::vector<LootLine> receipt;std::vector<ItemAmount> remaining;
     for(const auto& item:pending){
         unsigned capacity=0;
@@ -226,7 +228,9 @@ void LootProgress::restore(const Json& value,const Inventory& inventory){
     for(const auto& row:items){
         json_checks::requiredFields(row, { "item", "quantity" });
         const ItemAmount item{unsigned(json_checks::bounded(row.at("item"),65535)),unsigned(json_checks::bounded(row.at("quantity"),0xffffffff))};
-        auto probe=inventory;probe.reset();uint32_t gold=0;
+        auto probe = inventory;
+        probe.reset();
+        GoldBalance gold = 0;
         if(!item.item||!item.quantity||probe.transact({},{{item.item,1}},0,gold)!=InventoryResult::Success)
             throw std::runtime_error("Invalid pending loot item");
         candidate.defer(item);

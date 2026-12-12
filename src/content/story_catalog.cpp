@@ -919,7 +919,7 @@ StoryCatalog::StoryCatalog(const Content& content) {
     startValue.map = uint16_t(number(start.at("map"), "start/map", 65535));
     startValue.visual = uint16_t(number(start.at("visual"), "start/visual", 65535));
     startValue.event = number(start.at("event"), "start/event");
-    startValue.gold = number(start.at("gold"), "start/gold", 9999999);
+    startValue.gold = json_checks::bounded(start.at("gold"), UINT64_MAX);
     for(const auto& member : start.at("members")) startValue.members.push_back(number(member, "start/members"));
     for(const auto& object : start.at("visible_objects"))
         startValue.visibleObjects.push_back(text(object, "start/visible_objects"));

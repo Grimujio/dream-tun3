@@ -298,7 +298,7 @@ struct StoryStart {
     uint16_t map = 0;
     uint16_t visual = 0;
     unsigned event = 0;
-    uint32_t gold = 0;
+    uint64_t gold = 0;
     std::vector<unsigned> members;
     std::vector<std::string> visibleObjects;
 };

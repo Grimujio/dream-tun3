@@ -40,9 +40,9 @@ InventoryResult WorldSession::sellToMerchant(InventoryEntryReference reference, 
     const auto& sellPrice = inventory.items().at(entry->item).sellPrice;
     if(!sellPrice) return InventoryResult::InvalidItem;
     const auto proceeds = uint64_t(*sellPrice) * quantity;
-    if(gold > 9999999u || proceeds > 9999999u - gold) return InventoryResult::GoldLimit;
+    if(proceeds > goldHeadroom(gold)) return InventoryResult::GoldLimit;
     const auto result = inventory.removeForSale(reference, quantity);
-    if(result == InventoryResult::Success) gold += unsigned(proceeds);
+    if(result == InventoryResult::Success) gold += proceeds;
     return result;
 }
 bool WorldSession::restorePartyHealth(unsigned fee) {
@@ -215,8 +215,8 @@ std::vector<CharacterId> WorldSession::activePartyMembers() const {
 }
 void WorldSession::settleBattle(BattleExit exit) {
     const auto reward = combat.settle(roster, &lootProgress, exit);
-    if(combat.runtime().outcome == BattlePhase::Victory)
-        gold = uint32_t(std::min<uint64_t>(9999999u, uint64_t(gold) + reward));
+    // Settlement cannot be declined. Only saturate at the storage boundary.
+    gold += std::min(reward, goldHeadroom(gold));
 }
 void WorldSession::battleStep(const InputFrame& input) {
     combat.prepareLoot(lootProgress);

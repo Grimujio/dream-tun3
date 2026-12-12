@@ -29,7 +29,8 @@ struct MenuActor {
 };
 struct MenuPresentation {
     MenuState state;
-    uint32_t gold=0,frame=0;
+    GoldBalance gold = 0;
+    uint32_t frame = 0;
     std::vector<MenuActor> actors;
     std::vector<InventoryEntryView> bagEntries;
     InventoryEntryView selectedEntry;
