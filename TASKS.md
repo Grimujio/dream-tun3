@@ -70,6 +70,14 @@
   - `python tools/check_md_remnants.py`
   - `python tools/check_format.py --base HEAD`
 
+## 多周目经验调整
+
+### - [ ] `NG-XP-01` 按怪物强度配置二至五周目固定击杀经验
+- **目标**：按各周目 HP、攻击、防御、速度、计策、特性和剧情难度独立定价，特殊剧情敌人保持零奖励。每个周目以正常探索约升 50 级为调平参考。
+- **规则**：删除编队经验池及其分配逻辑。逐只累计击杀经验，只有存活的出战武将均分，不随玩家等级动态调整。保留一周目、金币、掉落、存档和升级曲线。
+- **改动白名单**：`editable_assets/enemies/ngplus.csv`、`tools/combat_compiler.py`、`include/tt/rules/combat.hpp`、`include/tt/rules/combat_catalog.hpp`、`src/content/combat_catalog.cpp`、`src/core/content.cpp`、`src/rules/combat_setup.cpp`、`src/battle/runtime.cpp`、`tests/ngplus_tool_tests.py`、`tests/complete_resource_tool_tests.py`、`tests/battle_session_domain_tests.cpp`、`tests/fixtures/mainline-five-cycle-route.json`、`README.md`、`TASKS.md`、`PROJECT_STATUS.md`，构建与验收产物限 `build/`，本机工具限 `.tools/`。
+- **验收**：`python tools/resource_build.py validate`、`python tools/check_rule_dependencies.py`、`python tools/check_md_remnants.py`、`python tools/check_format.py --base HEAD`、`cmake --build --preset windows-mingw`、`ctest --preset windows-mingw --output-on-failure`、`tunshi_route` 五周目路线、候选包 `tunshi_windows_checks.exe launch`。核对真实编队、不同存活人数、替补零经验与四个周目的经验预算。
+
 ## 发版前工程深化（资产瘦身、热点拆解、内存体检）
 
 ### - [ ] `OPT-02` 场景源资产去重与发行包 `content/` 瘦身

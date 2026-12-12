@@ -1,15 +1,6 @@
 # 当前状态
 
-- **状态**：`[DONE]` `FIX-12`、`FIX-13`、`FIX-14` 已完成并验收。
-- **实际改动**：
-  - `FIX-12`：`Inventory::restoreCarry()` 恢复背包/钥匙并清空 `collected`，`startNextCycle()` 已切换；宝箱在新周目重新关闭。
-  - `FIX-13`：`save_repair_core.cpp` 加入 232 行 `id -> legacy_flag` 历史映射，旧 43-word 位图按标志重排。
-  - `FIX-14`：抽出 `PartyRoster::startNextCycle()` 统一新周目队伍归一化；修复器对 `playthrough >= 2` 补齐全武将、填满编队、HP/MP 全满并清零恢复队列；一周目不动。
-- **验证结果**：
-  - `cmake --build --preset windows-mingw`：通过。
-  - 全量 CTest：28/28 通过。
-  - `save_repair` 回归：通过；真实 `slot11.json` 修复为 148 个置位，江夏 `101/104/105` 打开、`98` 关闭；NG+ 合成档修复后可被 `WorldSession::fromSave` 正常加载。
-  - `python tools/check_md_remnants.py`：通过。
-  - `python tools/check_format.py --base HEAD`：通过。
-- **候选包同步**：`tunshi_game.exe`、`tunshi_save_repair.exe` 已更新；保留候选包内既有存档等附加文件。
-- **未执行范围**：未改地图、图片与 `content/` 资源。
+- **状态**：`[IN_PROGRESS]` `NG-XP-01` 二至五周目按击杀发放固定单怪经验。
+- **范围**：`editable_assets/enemies/ngplus.csv`、`tools/combat_compiler.py`、`include/tt/rules/combat.hpp`、`include/tt/rules/combat_catalog.hpp`、`src/content/combat_catalog.cpp`、`src/core/content.cpp`、`src/rules/combat_setup.cpp`、`src/battle/runtime.cpp`、`tests/ngplus_tool_tests.py`、`tests/complete_resource_tool_tests.py`、`tests/battle_session_domain_tests.cpp`、`tests/fixtures/mainline-five-cycle-route.json`、`README.md`、`TASKS.md`、`PROJECT_STATUS.md`，构建与验收产物限 `build/`，本机工具限 `.tools/`。
+- **计划**：将本任务列为首个待办，按强度重新定价普通怪和 Boss，删除经验池及权重分配，统一按击杀累计。校验正式表、幸存者分配、五周目路线及升级节奏。一周目、金币、掉落、存档与角色成长不变。
+- **验收**：`python tools/resource_build.py validate`、`python tools/check_rule_dependencies.py`、`python tools/check_md_remnants.py`、`python tools/check_format.py --base HEAD`、`cmake --build --preset windows-mingw`、`ctest --preset windows-mingw --output-on-failure`、`tunshi_route` 五周目路线、候选包 `tunshi_windows_checks.exe launch`。
