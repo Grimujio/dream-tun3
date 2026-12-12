@@ -18,7 +18,7 @@
 
 ## 分工与顺序
 
-按正文顺序领取任务，编号保持稳定。先固定画面与时序并接入 SDL3 窗口呈现，再处理缓存、存档和两项直接影响玩家的错误。渲染改造从视口与界面开始，后续再调整颜色、特效、动作和文字。优先解除各层之间的固定尺寸与编码依赖，是否换绘制后端由效果对照和测量结果决定。
+按正文顺序领取任务，编号保持稳定。沿用现有画面与时序基准，先处理缓存、存档和两项直接影响玩家的错误。渲染改造从视口与界面开始，后续再调整颜色、特效、动作和文字。优先解除各层之间的固定尺寸与编码依赖，是否换绘制后端由效果对照和测量结果决定。
 
 | 标记 | 建议分工 | 完成条件 |
 |---|---|---|
@@ -38,24 +38,9 @@
 
 ## 一、锁定现有画面，保护构建与存档
 
-先对已核验的候选包建基准。修复增量编译并冻结已发布宝箱身份之后，再变更资源格式。
+修复增量编译并冻结已发布宝箱身份之后，再变更资源格式。
 
-### - [x] `VIS-01` 建立可复跑的画面与时序对照　·　Codex
-
-- **处理**　以改造前的干净提交和对应资源为基准，记录版本、资源指纹、输入、初始状态、种子、逻辑帧和呈现参数。把既有局部像素断言扩展成可离线比较的场景与动画样例。新增 `tests/fixtures/render/`、`tests/render_equivalence_tests.cpp` 和 `tools/check_render_equivalence.py`。
-- **验收**　按下方渲染验收表逐项生成基准。同一版本重放两次一致，刻意改一个像素或错一帧必须失败，输出首个差异帧、区域与预期/实际图。不得在运行时保留旧渲染器。
-- **分工**　Codex 选取基准版本、固定输入并独立确认可接受差异。Flash 可按清单录入隔离样例、整理帧序和首个差异区域。样例应覆盖标题、加载、游戏场景及菜单从 320 到居中 256 像素的切换，记录逐帧校验值及复跑命令。生成的原图放 `build/tmp/`，版本库只留重放所需的输入、清单和预期结果。
-- **白名单**　`tests/world_view_tests.cpp`、`tests/win32_presentation_tests.cpp`、`tests/battle_interaction_tests.cpp`、`tests/scene_effect_state_tests.cpp`、`tests/scene_reaction_tests.cpp`、`tests/event_domain_tests.cpp`、`tests/world_view_fixture.hpp`、`tests/battle_behavior_probe.hpp`、`tests/fixtures/render/*`、`tests/render_equivalence_tests.cpp`、`tools/check_render_equivalence.py`、`CMakeLists.txt`。
-
-- **[DONE]**　`bed83cee` 运行时代码与正式资源的 1,665 帧已锁定。运行 `ctest --preset windows-mingw -R render_equivalence -V`。旧构建可从 `31b89683` 生成，首次失败无缓存时向比较工具传 `--reference-exe` 指定旧测试程序。加载与焦点沿用 `windows_smoke`。
-
-### - [x] `VIS-09` 接入 SDL3 窗口呈现并复核缩放　·　Codex
-
-- **处理**　固定 SDL3 来源和哈希，静态链接到 Windows 客户端。用 SDL3 纹理与渲染器替换 GDI 呈现，显式传递帧尺寸、行跨度和裁剪区域。保留现有 Win32 消息、音频和手柄行为。
-- **验收**　用 `VIS-01` 原始像素和状态哈希检查地图、战斗、界面和缩放结果，补充不同画幅、留黑、输入映射、重绘和重新创建测试。对比呈现耗时与内存。全量测试和隔离启动通过，同步候选。世界和战斗内部合成仍由 `VIS-08` 等后续任务处理。
-- **白名单**　`CMakeLists.txt`、`src/platform/win32_client_surface.hpp`、`src/platform/sdl_client_surface.hpp`、`src/platform/sdl_client_surface.cpp`、`src/app/windows.cpp`、`src/app/windows_application.hpp`、`tests/windows_smoke.cpp`、`tests/win32_presentation_tests.cpp`、`tests/render_equivalence_tests.cpp`、`tools/package_game.py`、`third_party/SDL3.LICENSE.txt`、`build/release-check/candidate/licenses/SDL3.txt`、`build/release-check/candidate/tunshi_game.exe`、`build/release-check/candidate/package-manifest.json`。
-
-- **[DONE]**　`bea50ecc` 替换窗口呈现，1,665 帧对照、29 项测试、隔离启动与窗口生命周期通过。已同步候选包，场景内部仍由 CPU 合成。
+画面基准按 `VIS-01` 的验收表复跑，命令为 `ctest --preset windows-mingw -R render_equivalence -V`。需要原始渲染器时从 `31b89683` 构建测试程序，传给 `tools/check_render_equivalence.py` 的 `--reference-exe` 参数。首次复跑缺少预期图时由它提供旧帧，禁止用候选画面覆盖基准。加载和焦点另跑 `windows_smoke`。
 
 ### - [ ] `RES-01` 修正资源编译缓存遗漏的地图依赖　·　Flash＋复核
 
@@ -104,10 +89,10 @@
 ### - [ ] `VIS-08` 解除画布尺寸、视口和绘制后端绑定　·　Codex
 
 - **处理**　以显式视口参数定义逻辑画面、裁剪、镜头、混合与输出缩放。清点 320×224 常量、固定缓冲、窗口呈现与 CPU 光栅依赖。允许替换为通过等效验证的实现，无需等高清版。
-- **验收**　按 `VIS-01` 对照。原尺寸和额外视口均验证边缘、透明、遮挡、坐标映射、等比留黑、拉伸、窗口重绘与设备恢复。提交帧耗时及内存对照。不得以采用 GPU 或启动成功代替画面对比。
-- **实施顺序**　从 `windows_application.hpp` 的菜单居中裁取 256 像素开始，追踪 `Win32` 呈现、标题画面、加载、世界合成、战斗、旁白与片尾的实际缓冲尺寸。区分素材原始尺寸、游戏逻辑坐标、行跨度与客户区。先验证同一后端能处理不同视口。若更换绘制后端，另给出逐帧和性能对照，最终只保留一条实现路径。
+- **验收**　按 `VIS-01` 对照。原尺寸和额外视口均验证边缘、透明、遮挡、坐标映射、等比留黑、拉伸、窗口重绘与设备恢复。提交帧耗时及内存对照。重点复测 1305×881 的非整数缩放，核对上传量与像素边界，当前隐藏窗口 D3D11 约 5.10 ms/帧。不得以采用 GPU 或启动成功代替画面对比。
+- **实施顺序**　从 `FrameViewport` 追踪 SDL3 上传前的帧尺寸和行跨度，检查标题画面、加载、世界合成、战斗、旁白与片尾的实际缓冲尺寸。区分素材原始尺寸、游戏逻辑坐标、行跨度与客户区。先验证同一后端能处理不同视口。若更换绘制后端，另给出逐帧和性能对照，最终只保留一条实现路径。
 - **边界**　保持原有镜头与存档坐标含义。验证窗口缩放和菜单切换不会修改世界状态。颜色表里的 320 交由 `VIS-03` 处理。
-- **白名单**　`CMakeLists.txt`、`include/tt/render/*`、`src/render/*`、`include/tt/core/tile_data.hpp`、`src/platform/win32_client_surface.hpp`、`src/app/windows.cpp`、`src/app/windows_application.hpp`、`src/app/title_screen.hpp`、`src/world/credits.cpp`、`src/world/narration.cpp`、`src/world/world_composition.cpp`、`include/tt/world/session.hpp`、`src/scene/camera.cpp`、`include/tt/scene/camera.hpp`、`tests/win32_presentation_tests.cpp`、`tests/world_view_tests.cpp`、`tests/battle_interaction_tests.cpp`、`tests/windows_smoke.cpp`、`tests/scene_camera_tests.cpp`、`src/platform/*.hpp`。
+- **白名单**　`CMakeLists.txt`、`include/tt/render/*`、`src/render/*`、`include/tt/core/tile_data.hpp`、`src/platform/sdl_client_surface.hpp`、`src/platform/sdl_client_surface.cpp`、`src/app/windows.cpp`、`src/app/windows_application.hpp`、`src/app/title_screen.hpp`、`src/world/credits.cpp`、`src/world/narration.cpp`、`src/world/world_composition.cpp`、`include/tt/world/session.hpp`、`src/scene/camera.cpp`、`include/tt/scene/camera.hpp`、`tests/win32_presentation_tests.cpp`、`tests/world_view_tests.cpp`、`tests/battle_interaction_tests.cpp`、`tests/windows_smoke.cpp`、`tests/scene_camera_tests.cpp`、`src/platform/*.hpp`。
 
 ### - [ ] `VIS-02` 解除界面固定瓦片槽与编辑源硬件编码依赖　·　Codex
 
