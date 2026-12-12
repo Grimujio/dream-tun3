@@ -17,7 +17,7 @@ public:
     void reset();
     void begin();
     void beginEnding();
-    void step(uint16_t frame);
+    void step(uint32_t frame);
     std::vector<uint32_t> render() const;
     Json snapshot() const;
     static uint32_t highlight(uint32_t color);

@@ -5,8 +5,8 @@
 #include <algorithm>
 
 namespace tt {
-SpriteBank::SpriteBank(const CharacterResources& resources,const std::string& descriptor)
-    :definition(resources.json(descriptor)){
+SpriteBank::SpriteBank(const CharacterResources& resources, const std::string& descriptor) {
+    const auto definition = resources.json(descriptor);
     if(definition->at("schema")!=1||definition->at("format")!="rgba8"||!definition->at("frames").is_object()||definition->at("frames").empty())
         throw std::runtime_error("Invalid RGBA sprite descriptor");
     const auto read=[&](const std::string& file){
@@ -49,14 +49,14 @@ uint32_t SpriteBank::rgba(const SpritePart& part,unsigned x,unsigned y)const{
     return (channel(3)<<24)|(channel(0)<<16)|(channel(1)<<8)|channel(2);
 }
 uint16_t SpriteBank::binding(const SpritePart& part,unsigned x,unsigned y)const{
-    if(isPureRgba())return 1023;
+    if(isPureRgba()) return SpriteColors::unbound;
     const size_t at=(size_t(part.offset)+y*part.width+x)*2;
     return uint16_t((unsigned(uint8_t(bindings->at(at)))<<8)|uint8_t(bindings->at(at+1)));
 }
-uint32_t SpriteBank::color(const SpritePart& part,unsigned x,unsigned y,const std::vector<uint32_t>& dynamic,int brightness)const{
-    auto value=rgba(part,x,y);const unsigned role=binding(part,x,y)&1023;
-    if(isPureRgba())return gradeRgbBrightness(value&0xffffff,brightness);
-    if(role<dynamic.size())return dynamic[role];
-    return gradeRgbBrightness(value&0xffffff,brightness);
+uint32_t SpriteBank::color(const SpritePart& part, unsigned x, unsigned y, const SpriteColors& dynamic,
+                           int brightness) const {
+    if(!isPureRgba())
+        if(const auto* bound = dynamic.find(binding(part, x, y))) return *bound;
+    return gradeRgbBrightness(rgba(part, x, y) & 0xffffff, brightness);
 }
 }

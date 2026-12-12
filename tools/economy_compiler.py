@@ -248,8 +248,8 @@ def compile_economy(source, files):
         if ('x' in treasure) != ('y' in treasure):
             raise ValueError(f'{at}: a treasure position needs both x and y')
         for axis in ('x', 'y'):
-            if axis in treasure and integer(treasure[axis], 0, 65535, f'{at}/{axis}') == 65280:
-                raise ValueError(f'{at}/{axis}: 65280 is the absent-position marker; omit x and y instead')
+            if axis in treasure:
+                integer(treasure[axis], 0, 65535, f'{at}/{axis}')
         reward = treasure['reward']
         encoded = encode_reward(reward)
         if encoded['kind'] == 'item' and encoded['id'] not in items_by_id:

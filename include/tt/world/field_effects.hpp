@@ -17,10 +17,10 @@ public:
     void setFadeMask(uint8_t mask) { fadeMaskValue = mask; }
     void setFadeRate(uint8_t rate) { fadeRateValue = rate; }
     bool update(uint32_t frame, Palette& live, const Palette& target);
-    void stepWave(int verticalScroll) { fieldWave.step(verticalScroll); }
+    void stepWave(int64_t verticalScroll) { fieldWave.step(verticalScroll); }
     bool stepFalling() { return falling.step(); }
     void stepSequence() { sceneSequence.step(); }
-    void stepPalette(uint16_t frame, const Palette& target, Palette& live) { palettePulse.step(frame, target, live); }
+    void stepPalette(uint32_t frame, const Palette& target, Palette& live) { palettePulse.step(frame, target, live); }
     void beginFlash() { flash.begin(); }
     void setWaveMode(const std::string& mode) { fieldWave.setMode(mode); }
     void startFalling(const std::vector<uint8_t>& delays) { falling.begin(delays); }

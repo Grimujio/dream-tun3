@@ -10,7 +10,6 @@ import sys
 from pathlib import Path
 
 from character_runtime import UNBOUND, Sprites
-from palette import rgb
 from resource_pipeline import read_json
 from sprite_sheets import Images, Probe, manifest
 
@@ -127,7 +126,7 @@ def enemy_images(source, enemies):
     unknown = sorted(set(entries) - set(enemies), key=int)
     if missing or unknown:
         raise ValueError(f'{folder / "manifest.json"}: enemies without an image {missing[:8]}, unknown {unknown[:8]}')
-    images = Images()
+    images = Images(source)
     for identity, entry in entries.items():
         location = f'{folder / "manifest.json"}: enemy {identity}'
         if not isinstance(entry, dict):
@@ -149,8 +148,7 @@ def compile_enemy_art(source, art):
     folder = source / 'graphics' / 'enemies'
     entries = manifest(folder, 'enemy image', 'enemies', 2)['enemies']
     sprites = Sprites('assets/battle/enemy_sprites')
-    images = Images()
-    common = list(art['enemy_palette'])
+    images = Images(source)
     for identity, enemy in art['enemies'].items():
         entry = entries.get(identity)
         if entry is None:
@@ -158,21 +156,12 @@ def compile_enemy_art(source, art):
         location = f'{folder / "manifest.json"}: enemy {identity}'
         sheet = images.sheet(folder, entry.get('file'), location)
         if sheet.mode == 'RGBA':
-            # A hand-drawn picture: one silhouette that still occupies the original frame's sprite slots,
-            # with each pixel bound to the nearest color of this enemy's palette for skill recoloring.
+            # True-colour frames use the shared tint in the renderer.
             if 'x' in entry or 'y' in entry:
                 raise ValueError(f'{location}: an authored picture has no sprite anchor')
             check_authored_frame(identity, enemy, sheet, location)
-            words = [0] * 16
-            words[:len(common)] = common
-            offset = enemy['palette_offset']
-            words[offset:offset + len(enemy['palette'])] = enemy['palette']
-            palette = [None] + [rgb(word) for word in words[1:]]
-
-            def sample(x, y, sheet=sheet, palette=palette):
-                color = sheet.pixels[x, y]
-                index = min(range(1, 16), key=lambda n: sum((color[c] - palette[n][c]) ** 2 for c in range(3)))
-                return color, UNBOUND | (index << 10)
+            def sample(x, y, sheet=sheet):
+                return sheet.pixels[x, y], UNBOUND
 
             parts = [sprites.image(sheet.width, sheet.height, sample,
                                    x=(enemy['width'] - sheet.width) // 2, y=enemy['height'] - sheet.height)]
@@ -185,7 +174,7 @@ def compile_enemy_art(source, art):
 
 
 def compile_battle_effect_art(source, art):
-    images = Images()
+    images = Images(source)
     groups, layers = required_groups(art)
 
     folder = source / 'graphics' / 'battle_effects'
@@ -243,7 +232,7 @@ def validate_battle_art(source, art):
     validate_restore_tables(art)
     for _ in enemy_images(source, art['enemies']):
         pass
-    images = Images()
+    images = Images(source)
     groups, layers = required_groups(art)
     folder = source / 'graphics' / 'battle_effects'
     entries = manifest(folder, 'battle effect', 'groups', 2)['groups']

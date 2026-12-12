@@ -16,9 +16,7 @@ std::vector<uint32_t> BattleView::render(const CombatSetup& setup) const {
     std::vector<uint32_t> pixels(320*224,0);
     priorityBuffer.assign(256*224,false);occupiedBuffer.assign(256*224,false);
     auto& priority=priorityBuffer;auto& occupied=occupiedBuffer;
-    std::vector<uint32_t> dynamicColors(320,0);
-    for(unsigned i = 0; i < 16; ++i) dynamicColors[i] = palette[i];
-    for(unsigned i = 0; i < 64; ++i) dynamicColors[256 + i] = palette[i];
+    const auto dynamicColors = SpriteColors::sheet(palette, 16);
     const uint32_t backdropRgb = palette[0];
     const uint32_t openingRgb = palette[1];
     auto sample = [&](unsigned tile, unsigned x, unsigned y) {
@@ -294,7 +292,7 @@ std::vector<uint32_t> BattleView::render(const CombatSetup& setup) const {
                             // Baked frames carry their palette place as the role; a pure colour picture
                             // takes one shared tint instead of a nearest-colour search.
                             const unsigned binding = images.binding(part, x, y);
-                            if(!images.isPureRgba() && (binding & 1023) < colors.size())
+                            if(colors.find(binding))
                                 value = palette[48 + (binding & 15)];
                             else
                                 value = tintRgb(value, palette[48 + 14], 140);

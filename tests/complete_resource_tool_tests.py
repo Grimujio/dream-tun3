@@ -142,7 +142,7 @@ class CompleteResourceTests(unittest.TestCase):
   for name in ('assets/scenery/sprites','assets/field/sprites','assets/overlays/sprites','assets/reactions/sprites',
                'assets/treasure/sprites','assets/credits/sprites'):
    doc=json.loads(self.files[name+'.json']);pixels=self.files[doc['pixels']];roles=self.files[doc['bindings']]
-   places={((roles[at*2]<<8)|roles[at*2+1])&1023 for at in range(len(pixels)//4) if pixels[at*4+3]}
+   places={((roles[at*2]<<8)|roles[at*2+1]) for at in range(len(pixels)//4) if pixels[at*4+3]}
    self.assertTrue(places,name)
    self.assertFalse([place for place in places if 64<=place<256],name)
 

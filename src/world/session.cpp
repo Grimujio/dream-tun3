@@ -131,6 +131,7 @@ void WorldSession::newGame() {
     field.load(mapId);
     applyProgress();
     targetPalette = WorldView::palette(scene);
+    livePalette = Palette(targetPalette.size());
     livePalette.fill(0);
     requestAudio(MusicId(uint16_t(story.mapMusic(mapId))));
     startEvent(eventEntrance(mapId, start.event));
@@ -184,7 +185,7 @@ std::vector<PlaybackRequest> WorldSession::drainAudio() {
 }
 void WorldSession::beginBattle(BattleSelection selection, BattlePartySource source) {
     restoreNativeCast();
-    const CombatRandom seed(uint16_t(frame % 65536));
+    const auto seed = CombatRandom::fromWorldFrame(frame);
     BattleRequest request{ mapId, selection, {} };
     request.playthrough = playthroughValue;
     if(source == BattlePartySource::Backup) {
@@ -247,6 +248,7 @@ void WorldSession::battleStep(const InputFrame& input) {
     scene = std::move(nextScene);
     terrain = std::move(nextTerrain);
     targetPalette = palette;
+    livePalette = Palette(targetPalette.size());
     livePalette.fill(0);
     overlay.reset();
     camera.resetVerticalOrigin();
@@ -298,7 +300,7 @@ void WorldSession::stepScene(const InputFrame& input) {
     const auto pressed = input.pressed;
     updateCamera();
     updateEffects();
-    effects.stepPalette(uint16_t(frame), targetPalette, livePalette);
+    effects.stepPalette(frame, targetPalette, livePalette);
     if(talking()) dialogueStep(pressed);
     if(storyRuntime.pendingEvent && !storyRuntime.running) startEvent(*storyRuntime.pendingEvent);
     pollEvent();
@@ -361,7 +363,7 @@ void WorldSession::step(InputActions held) {
             }
             break;
         case Flow::Credits:
-            credits.step(uint16_t(frame));
+            credits.step(frame);
             if(!credits.active) {
                 flow = Flow::Field;
                 storyRuntime.ready = true;

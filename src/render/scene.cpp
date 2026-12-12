@@ -34,13 +34,15 @@ void Scene::load(const ResourceBundle& resources, const std::string& directory) 
     const auto paletteCount = word(bytes, 24);
     const auto cellCount = dword(bytes, 28);
     const auto attributeCount = dword(bytes, 32);
-    if(next.width < 1 || next.height < 1 || size_t(next.width) * next.height > 16384 || paletteCount != 64 ||
-       !tileCount || cellCount != size_t(next.width) * next.height * 16 ||
+    if(next.width < 1 || next.height < 1 || size_t(next.width) * next.height > 16384 ||
+       paletteCount < Palette::standardSize || paletteCount % Palette::rowSize ||
+       paletteCount / Palette::rowSize > 256 || !tileCount || cellCount != size_t(next.width) * next.height * 16 ||
        attributeCount != size_t(next.width) * next.height)
         throw invalid("Invalid scene dimensions");
     const size_t expected = 36 + size_t(paletteCount) * 4 + attributeCount + cellCount * 4 + size_t(tileCount) * 64;
     if(raw->size() != expected) throw invalid("Invalid scene lengths");
     size_t at = 36;
+    next.palette = Palette(paletteCount);
     for(unsigned i = 0; i < paletteCount; ++i, at += 4) next.palette[i] = dword(bytes, at) & 0xffffff;
     next.passage.reserve(attributeCount);
     for(size_t index = 0; index < attributeCount; ++index) {
@@ -57,18 +59,21 @@ void Scene::load(const ResourceBundle& resources, const std::string& directory) 
         cell.flipX = (flags & 1) != 0;
         cell.flipY = (flags & 2) != 0;
         cell.foreground = (flags & 4) != 0;
-        if(cell.paletteBank > 3) throw invalid("Invalid scene palette bank");
+        if(cell.paletteBank >= paletteCount / Palette::rowSize) throw invalid("Invalid scene palette bank");
         if(cell.tile != emptyTile && cell.tile >= tileCount) throw invalid("Tile reference out of bounds");
         next.cells.push_back(cell);
     }
     next.tilePixels.assign(bytes + at, bytes + raw->size());
+    if(std::any_of(next.tilePixels.begin(), next.tilePixels.end(),
+                   [](auto color) { return color >= Palette::rowSize; }))
+        throw invalid("Invalid scene colour index");
     *this = std::move(next);
 }
 void Scene::renderInto(std::vector<uint32_t>& out, int cx, int cy, int w, int h, const Palette* paletteOverride,
                        const int16_t* rowOffsets) const {
     if(w < 1 || h < 1 || w > 4096 || h > 4096) throw std::runtime_error("Invalid render dimensions");
-    uint32_t colors[64];
-    for(size_t i = 0; i < 64; ++i) colors[i] = paletteOverride ? (*paletteOverride)[i] : palette[i];
+    const auto& colors = paletteOverride ? *paletteOverride : palette;
+    if(colors.size() < palette.size()) throw std::invalid_argument("Scene colour override is too short");
     out.assign(size_t(w) * h, colors[0]);
     const int cellsWide = width * 4;
     const int mapWidth = width * 32, mapHeight = height * 32;

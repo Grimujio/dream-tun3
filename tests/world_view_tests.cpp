@@ -25,6 +25,27 @@ template <class Operation> void rejects(Operation operation) {
 int main(int argc, char** argv) {
     try {
         check(argc == 2, "Expected current compiled resources");
+        std::array<uint32_t, 96> extended{};
+        extended[79] = 0x123456;
+        const auto sheet = tt::SpriteColors::sheet(extended, 16);
+        const auto fifth = tt::SpriteColors::local(extended, 64, 16);
+        check(sheet.find(16) == nullptr && sheet.find(tt::SpriteColors::unbound) == nullptr &&
+                  sheet.find(tt::SpriteColors::sheetBase + 79) == &extended[79] && fifth.find(15) == &extended[79] &&
+                  !fifth.find(16),
+              "Sprite bindings truncated or crossed colour rows");
+        extended[79] = 0xabcdef;
+        check(*fifth.find(15) == 0xabcdef, "Sprite binding copied stale palette data");
+        rejects([&] { tt::SpriteColors::local(extended, 81, 16); });
+        rejects([&] { tt::SpriteColors::sheet(extended, 97); });
+        tt::Scene tinted;
+        tinted.width = tinted.height = 1;
+        tinted.palette = tt::Palette(80);
+        tinted.palette[79] = 0xabcdef;
+        tinted.tilePixels.assign(64, 15);
+        tinted.cells.assign(16, tt::TileCell{ 0, 4 });
+        check(tinted.render(0, 0, 1, 1).front() == 0xabcdef, "Fifth scene colour row was truncated");
+        tt::Palette shortPalette;
+        rejects([&] { tinted.render(0, 0, 1, 1, &shortPalette); });
         tt::Content content(tt::fs::u8path(argv[1]));
         tt::CombatRules rules(content.combatCatalog());
         tt::WorldView view(content);

@@ -40,8 +40,9 @@ bool FieldEffects::update(uint32_t frame, Palette& live, const Palette& target) 
                 else
                     characterPaletteShift = std::max(0, characterPaletteShift - 1);
             }
-            for(size_t bank = 0; bank < 4; ++bank)
-                if(fadeMaskValue & (1u << bank))
+            if(live.size() != target.size()) throw std::invalid_argument("Mismatched scene palettes");
+            for(size_t bank = 0; bank < live.size() / Palette::rowSize; ++bank)
+                if(fadeMaskValue == 15 || (bank < 8 && (fadeMaskValue & (1u << bank))))
                     for(size_t index = ((task == 0 || task == 2) && bank == 0) ? 1 : 0; index < 16; ++index) {
                         size_t at = bank * 16 + index;
                         uint32_t color = 0;

@@ -206,6 +206,21 @@ class EconomyCompilerTests(unittest.TestCase):
         self.assertEqual(compiled[4]['use']['full_hp'], True)
         self.assertEqual(compiled[11]['use']['full_mp'], True)
 
+    def test_treasure_coordinates_do_not_reserve_65280(self):
+        treasure = copy.deepcopy(self.documents['inventory.json']['treasures']['objects'])
+        taken = {row['cell'] for row in treasure if row['map'] == treasure[0]['map']}
+        free_cell = next(cell for cell in range(65536) if cell not in taken)
+        added = dict(treasure[0], id='isolated-treasure-high-position', cell=free_cell, x=65280, y=65535)
+        slots = json.loads(TREASURE_SLOTS.read_text(encoding='utf-8'))
+        slots['slots'].append({'slot': len(treasure), **{field: added[field] for field in ('id', 'map', 'cell')}})
+        treasure.append(added)
+        result = self.compile(self.valid, treasures_override=treasure, slots_override=slots)
+        self.assertEqual(json.loads(result['inventory.json'])['treasures']['objects'][-1], added)
+        for invalid in (-1, 65536):
+            added['x'] = invalid
+            with self.subTest(x=invalid), self.assertRaisesRegex(ValueError, r'objects/\d+/x'):
+                self.compile(self.valid, treasures_override=treasure, slots_override=slots)
+
     def test_independent_health_and_mana_restoration(self):
         from combat_compiler import validate_restore_use
 

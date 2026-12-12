@@ -144,8 +144,7 @@ void FieldEncounters::load(unsigned map){
         planned.push_back(std::move(actor));
     }
     for(const auto& art : found->second.graphics)
-        if(!art.empty() && !sprites->document().at("frames").contains(art + "/0"))
-            throw std::runtime_error("Field sprite art has no poses");
+        if(!art.empty() && !sprites->hasFrame(art + "/0")) throw std::runtime_error("Field sprite art has no poses");
     actors = std::move(planned);
     arts = found->second.graphics;
     contact = false;

@@ -61,6 +61,7 @@ public:
     };
     CombatRandom();
     explicit CombatRandom(uint32_t seed);
+    static CombatRandom fromWorldFrame(uint32_t frame) { return CombatRandom(frame); }
     uint32_t snapshot() const { return state; }
     void clockStep();
     Attack attack() { return Attack(*this, false); }

@@ -4,7 +4,7 @@ import json
 import struct
 
 
-UNBOUND = 1023
+UNBOUND = 65535
 
 
 def tile_pixel(data, tile, x, y):

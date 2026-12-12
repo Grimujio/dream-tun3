@@ -108,7 +108,6 @@ void WorldView::drawActorList(std::vector<uint32_t>& pixels, const Scene& scene,
     };
     // Earlier declarations win sprite overlap.
     const auto& declared = snapshot.actors;
-    auto& colors = paletteScratch;
     for(size_t index = declared.size(); index-- > 0;) {
         if(mask && !(*mask)[index]) continue;
         const auto& actor = declared[index];
@@ -125,11 +124,8 @@ void WorldView::drawActorList(std::vector<uint32_t>& pixels, const Scene& scene,
             if(pose>=profiles->second.size())throw std::out_of_range("NPC layout pose out of range");
             layout=&profiles->second[pose];
         }
-        colors.clear();
-        const unsigned paletteStart=layout?layout->palette*16:0;
-        const unsigned paletteCount=layout?16:64;
-        for(unsigned index = 0; index < paletteCount; ++index)
-            colors.push_back(options.palette.at(paletteStart + index));
+        const auto colors = SpriteColors::local(options.palette, layout ? layout->palette * 16 : 0,
+                                                layout ? Palette::rowSize : Palette::standardSize);
         for(const auto& part : actorFrame(images, pose).parts) {
             const int left=int(actor.position.x)-options.cameraX+part.x+(layout?layout->x:0);
             const int top=int(actor.position.y)-options.cameraY+part.y+(layout?layout->y:0);

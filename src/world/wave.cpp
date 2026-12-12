@@ -1,10 +1,11 @@
 #include "tt/world/wave.hpp"
 #include "tt/render/palette.hpp"
+#include <limits>
 #include <stdexcept>
 #include "tt/core/validated_json.hpp"
 
 namespace tt {
-void PalettePulse::step(uint16_t frame, const Palette& target, Palette& live) {
+void PalettePulse::step(uint32_t frame, const Palette& target, Palette& live) {
     if(!enabled||(frame&rate))return;
     for(unsigned bank=0;bank<2;++bank)for(unsigned color=1;color<16;++color){
             const unsigned at = bank * 16 + color;
@@ -28,7 +29,7 @@ void WaveEffect::setMode(const std::string& value){
     else if(value=="shrink")mode=WaveMode::Shrinking;
     else throw std::runtime_error("Unknown wave mode: "+value);
 }
-void WaveEffect::step(uint16_t verticalScroll){
+void WaveEffect::step(int64_t verticalScroll) {
     if(!active())return;
     if(mode==WaveMode::Growing){if(amplitude!=30)amplitude+=2;}
     else if(amplitude)amplitude-=2;
@@ -38,9 +39,9 @@ void WaveEffect::step(uint16_t verticalScroll){
 std::array<int16_t, 240> WaveEffect::displacements(const std::array<uint8_t, 91>& quarter) const {
     std::array<int16_t,240> result{};
     if(!active())return result;
-    int vertical=sampledVerticalScroll<32768?int(sampledVerticalScroll):int(sampledVerticalScroll)-65536;
-    while(vertical<0)vertical+=240;
-    unsigned index=((phase+((unsigned(vertical)*2)&65535))&65535)%480;
+    constexpr int verticalPeriod = 240;
+    const auto normalized = (sampledVerticalScroll % verticalPeriod + verticalPeriod) % verticalPeriod;
+    unsigned index = (phase + unsigned(normalized) * 2) % (verticalPeriod * 2);
     for(auto& displacement:result){
         unsigned angle=((index/2)*6)%360;const bool negative=angle>179;
         if(negative)angle-=180;
@@ -57,7 +58,11 @@ void WaveEffect::restore(const Json& state){
     WaveEffect candidate;candidate.setMode(state.at("mode").get<std::string>());
     candidate.amplitude=uint16_t(json_checks::bounded(state.at("amplitude"),30));
     candidate.phase=uint16_t(json_checks::bounded(state.at("phase"),478));
-    candidate.sampledVerticalScroll=uint16_t(json_checks::bounded(state.at("vertical_scroll"),65535));
+    const auto& scroll = state.at("vertical_scroll");
+    if(!scroll.is_number_integer() ||
+       (scroll.is_number_unsigned() && scroll.get<uint64_t>() > uint64_t(std::numeric_limits<int64_t>::max())))
+        throw std::runtime_error("Invalid wave camera offset");
+    candidate.sampledVerticalScroll = scroll.get<int64_t>();
     if((candidate.amplitude&1)||(candidate.phase&1))throw std::runtime_error("Invalid wave state phase");
     *this=candidate;
 }

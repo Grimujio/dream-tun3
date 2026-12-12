@@ -34,6 +34,16 @@ int main(){try{
         check(reaction.step()&&!reaction.active()&&reaction.commands().empty(),"Event did not resume after final frame");
         check(!reaction.step(),"Completed reaction resumed its event again");
     }
+    for(int y : { -2097152, -32769, -32768, 32767, 32768, 65535, 65536, 2097152 }) {
+        tt::SceneReaction drift;
+        drift.begin(tt::ReactionKind::Drift, { { 12, y } });
+        for(int phase = 1; phase <= 32; ++phase) {
+            check(!drift.step(), "Wide-coordinate drift ended before its last frame");
+            check(drift.commands().at(0).at(1) == y + (phase - 1) / 2,
+                  "Drift truncated a signed position or changed its movement interval");
+        }
+        check(drift.step(), "Wide-coordinate drift did not release the next event");
+    }
     tt::SceneReaction reaction;
     reaction.begin(tt::ReactionKind::Drift, { { 0, 100 } });
     reaction.step();

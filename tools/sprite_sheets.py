@@ -1,37 +1,33 @@
-"""Baked indexed images and their compilation into RGBA sprite parts.
-
-A baked image is an indexed PNG that keeps a palette place per pixel. Index 0 is transparent; the
-low six bits of a nonzero index hold 1 + bank * 15 + (color - 1): color `color` of palette row
-`bank` of a live 64-color palette, so the image follows palette changes exactly like the original
-tiles did. The PNG palette only previews the colors. In a full-screen image bit 64 marks a cell
-that draws over sprites (the tile's foreground flag).
-
-A sprite frame entry is `{file, x, y}` plus an optional `priority`: `x`, `y` place the image
-against the sprite origin and the frame publishes the whole image as one sprite part.
-"""
+"""Compile indexed sprite sheets using the authored colour and foreground ranges."""
 from PIL import Image
 
 from character_runtime import UNBOUND
 from resource_pipeline import read_json, safe
 
-COLORS = 15
-BANKS = 4
-# Index bit of a full-screen cell that draws over sprites (the tile's foreground flag).
-OVER = 64
-MAX_INDEX = OVER + BANKS * COLORS
-
-
-def role(index):
-    """The live palette place of a nonzero color index."""
-    place = (index & ~OVER) - 1
-    color, bank = place % COLORS + 1, place // COLORS
-    return color if bank == 0 else 256 + bank * 16 + color
+def color_bindings(document):
+    transparent = document['transparent']
+    if type(transparent) is not int or not 0 <= transparent <= 255:
+        raise ValueError('Invalid transparent sprite index')
+    bindings = {transparent: (UNBOUND, False)}
+    for row in document['rows']:
+        start, bank, first, count = (row[key] for key in ('start', 'bank', 'first', 'count'))
+        foreground = row['foreground']
+        if (not all(type(n) is int for n in (start, bank, first, count)) or
+                not 0 <= bank <= 255 or not 0 <= start < start + count <= 256 or
+                not 0 <= first < first + count <= 16 or type(foreground) is not bool):
+            raise ValueError('Invalid sprite colour binding range')
+        for offset in range(count):
+            if start + offset in bindings:
+                raise ValueError('Overlapping sprite colour bindings')
+            role = (256 + bank * 16 if bank else 0) + first + offset
+            bindings[start + offset] = role, foreground
+    return transparent, bindings
 
 
 class Sheet:
     """One baked image: indexed cells, or an authored RGBA picture."""
 
-    def __init__(self, path):
+    def __init__(self, path, bindings):
         with Image.open(path) as loaded:
             if loaded.format != 'PNG':
                 raise ValueError(f'{path}: expected a PNG image')
@@ -41,8 +37,8 @@ class Sheet:
                 if 'transparency' in loaded.info:
                     raise ValueError(f'{path}: index 0 is the transparent color; drop the PNG transparency chunk')
                 self.indices = loaded.tobytes()
-                if any(index > MAX_INDEX for index in set(self.indices)):
-                    raise ValueError(f'{path}: color index outside the four palette rows')
+                if not set(self.indices).issubset(bindings):
+                    raise ValueError(f'{path}: unmapped sprite colour')
                 palette = (loaded.getpalette() or [])[:256 * 3]
                 palette += [0, 0, 0] * (256 - len(palette) // 3)
                 self.rgba = [tuple(palette[index * 3:index * 3 + 3]) + (255,) for index in range(256)]
@@ -62,7 +58,8 @@ class Sheet:
 class Images:
     """Loads each image once and turns manifest entries into sprite parts."""
 
-    def __init__(self):
+    def __init__(self, source):
+        self.transparent, self.bindings = color_bindings(read_json(source / 'graphics' / 'sprite_colors.json'))
         self.sheets = {}
         self.parts = {}
 
@@ -71,7 +68,7 @@ class Images:
             raise ValueError(f'{location}: missing image file')
         path = safe(folder, filename)
         if path not in self.sheets:
-            self.sheets[path] = Sheet(path)
+            self.sheets[path] = Sheet(path, self.bindings)
         return self.sheets[path]
 
     def indexed(self, folder, filename, location):
@@ -83,7 +80,7 @@ class Images:
     def frame(self, sprites, folder, entry, location, flip_x=False):
         """A sprite frame placed at the entry anchor; optionally the whole image mirrored."""
         sheet = self.indexed(folder, entry.get('file'), location)
-        if any(index & OVER for index in set(sheet.indices)):
+        if any(self.bindings[index][1] for index in set(sheet.indices)):
             raise ValueError(f'{location}: a sprite frame keeps priority in its manifest, not in its pixels')
         priority = entry.get('priority', False)
         if type(priority) is not bool:
@@ -94,9 +91,9 @@ class Images:
         if part is None:
             def sample(x, y, sheet=sheet, width=width):
                 index = sheet.indices[y * width + (width - 1 - x if flip_x else x)]
-                if not index:
+                if index == self.transparent:
                     return (0, 0, 0, 0), UNBOUND
-                return sheet.rgba[index], role(index)
+                return sheet.rgba[index], self.bindings[index][0]
 
             part = sprites.image(width, sheet.height, sample, priority=priority)
             self.parts[key] = part
@@ -116,9 +113,9 @@ class Images:
             raise ValueError(f'{location}: the image anchor must be an [x, y] pair')
         boxes = {}
         for position, index in enumerate(sheet.indices):
-            if index:
+            if index != self.transparent:
                 px, py = position % sheet.width, position // sheet.width
-                box = boxes.setdefault(bool(index & OVER), [px, py, px + 1, py + 1])
+                box = boxes.setdefault(self.bindings[index][1], [px, py, px + 1, py + 1])
                 box[0], box[1] = min(box[0], px), min(box[1], py)
                 box[2], box[3] = max(box[2], px + 1), max(box[3], py + 1)
                 if not crop:
@@ -133,9 +130,9 @@ class Images:
 
             def sample(px, py, sheet=sheet, over=over, left=left, top=top):
                 index = sheet.indices[(top + py) * sheet.width + left + px]
-                if not index or bool(index & OVER) != over:
+                if index == self.transparent or self.bindings[index][1] != over:
                     return (0, 0, 0, 0), UNBOUND
-                return sheet.rgba[index], role(index)
+                return sheet.rgba[index], self.bindings[index][0]
 
             parts.append(sprites.image(right - left, bottom - top, sample, x=x + left, y=y + top, priority=over))
         return {'size': [sheet.width, sheet.height], 'parts': parts}

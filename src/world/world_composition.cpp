@@ -26,10 +26,7 @@ std::vector<uint32_t> WorldSession::render(){
         std::fill(pixels.begin(), pixels.end(), 0xffffff);
         return pixels;
     }
-    // The sprite colour table: rows 0..63 of the live palette, repeated in the 256..319 window that
-    // baked images address by palette bank.
-    std::vector<uint32_t> colors(320, 0);
-    for(size_t i = 0; i < 64; ++i) colors[i] = colors[256 + i] = livePalette[i];
+    const auto colors = SpriteColors::sheet(livePalette, Palette::standardSize);
     auto put = [&](int x, int y, uint32_t value) {
         if(viewport.contains(x, y)) pixels[viewport.offset(x, y)] = value;
     };
@@ -111,7 +108,7 @@ std::vector<uint32_t> WorldSession::render(){
                     for(unsigned px = 0; px < 8; ++px) {
                         unsigned sx = x == 33 ? 7 - px : px, sy = y == height ? 7 - py : py,
                                  value = frameArt.pixel(tile, sx, sy);
-                        if(value) put((x + 3) * 8 + int(px), (top + y) * 8 + int(py), colors[2 * 16 + value]);
+                        if(value) put((x + 3) * 8 + int(px), (top + y) * 8 + int(py), livePalette[2 * 16 + value]);
                     }
             }
         if(!dialogue.opening && !(dialogue.closing && !dialogue.waiting)) {
@@ -128,8 +125,8 @@ std::vector<uint32_t> WorldSession::render(){
                         const unsigned bits = rows[size_t(y)];
                         for(int x = 0; x < 16; ++x)
                             put(32 + int(col) * 16 + x, (top + 1) * 8 + int(row) * 16 + y,
-                                colors[2 * 16 +
-                                       (((bits & (1u << (15 - x))) ? unsigned(dialogue.ink[index]) : 9u) & 15)]);
+                                livePalette[2 * 16 +
+                                            (((bits & (1u << (15 - x))) ? unsigned(dialogue.ink[index]) : 9u) & 15)]);
                     }
                 }
         }
@@ -139,7 +136,7 @@ std::vector<uint32_t> WorldSession::render(){
             for(unsigned y = 0; y < 16; ++y)
                 for(unsigned x = 0; x < 16; ++x) {
                     unsigned tile = (x / 8) * 2 + y / 8, value = choiceArt.pixel(tile, x % 8, y % 8);
-                    if(value) put(cx + int(x), cy + int(y), colors[2 * 16 + value]);
+                    if(value) put(cx + int(x), cy + int(y), livePalette[2 * 16 + value]);
                 }
         }
     }

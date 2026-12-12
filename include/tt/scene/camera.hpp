@@ -14,7 +14,7 @@ public:
     bool moving() const {return scroll.has_value();}
     bool panning() const {return pan.has_value();}
     bool busy() const {return moving()||panning();}
-    uint16_t verticalScroll() const {return uint16_t(pixelY-verticalOrigin);}
+    int64_t verticalScroll() const { return int64_t(pixelY) - verticalOrigin; }
     void reset(int x,int y);
     void resetVerticalOrigin(){verticalOrigin=pixelY;}
     void setSpeed(unsigned speed);

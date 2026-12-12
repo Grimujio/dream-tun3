@@ -39,7 +39,7 @@ def compile_scenery(source, decorations):
     banks = manifest(folder, 'scenery', 'banks', 1)['banks']
     scenery_bank_map(banks)
     sprites = Sprites('assets/scenery/sprites')
-    images = Images()
+    images = Images(source)
     table = []
     for name, bank in banks.items():
         frames = bank['frames']
@@ -76,7 +76,7 @@ def compile_field(source, field):
     folder = source / 'graphics' / 'field'
     arts = manifest(folder, 'field sprite', 'arts', 1)['arts']
     sprites = Sprites('assets/field/sprites')
-    images = Images()
+    images = Images(source)
     for art, entry in arts.items():
         poses = entry['poses']
         if len(poses) != FIELD_POSES:
@@ -98,7 +98,7 @@ def compile_credits(source, credits):
     if set(entries) != wanted or set(credits['cards']) != {f'card-{index}' for index in range(7)}:
         raise ValueError(f'{folder / "manifest.json"}: expected a background, seven cards and the ending image')
     sprites = Sprites('assets/credits/sprites')
-    images = Images()
+    images = Images(source)
     for name, entry in entries.items():
         sprites.frames[name] = images.layer(sprites, folder, entry, f'credits {name}', entry.get('x', 0), entry.get('y', 0))
     credits['sprites'] = sprites.prefix + '.json'
@@ -112,7 +112,7 @@ def compile_single_images(source, folder_name, key, prefix):
     if not entries:
         raise ValueError(f'{folder / "manifest.json"}: no images')
     sprites = Sprites(prefix)
-    images = Images()
+    images = Images(source)
     for name, entry in entries.items():
         sprites.frames[name] = images.layer(sprites, folder, entry, f'{folder_name} {name}', entry.get('x', 0), entry.get('y', 0))
     return sprites.finish()
@@ -130,7 +130,7 @@ def compile_world_art(source, documents):
 
 
 def validate_world_art(source, documents):
-    images = Images()
+    images = Images(source)
     folder = source / 'graphics' / 'scenery'
     banks = manifest(folder, 'scenery', 'banks', 1)['banks']
     scenery_bank_map(banks)

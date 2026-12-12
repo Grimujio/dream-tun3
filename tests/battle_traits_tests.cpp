@@ -2444,51 +2444,96 @@ void weiYanKuangguAndQimou(const tt::Content& content){
     }
 }
 
+void worldFrameSeedsPreserveHighBits() {
+    const auto trace = [](uint32_t frame) {
+        auto random = tt::CombatRandom::fromWorldFrame(frame);
+        std::vector<uint32_t> result{ random.snapshot(), random.presentationPhase() };
+        result.push_back(random.formationChoice(331));
+        auto opening = random.opening();
+        for(unsigned seat = 0; seat < 8; ++seat) result.push_back(opening.index(33));
+        for(unsigned i = 0; i < 16; ++i) {
+            random.clockStep();
+            result.push_back(random.snapshot());
+            result.push_back(random.enemyDecision(100));
+            result.push_back(random.spellTarget(4));
+            auto status = random.statuses();
+            result.push_back(status.index(100));
+            result.push_back(random.effectChancePercent());
+            result.push_back(random.traitChanceIndex(i));
+            result.push_back(random.poisonDamage({ 3, 20 }));
+            result.push_back(random.enemyRecoveryIndex(33));
+            auto attack = random.attack();
+            result.push_back(attack.chancePercent(75));
+            result.push_back(attack.variation());
+            result.push_back(random.presentationPhase());
+        }
+        return result;
+    };
+    for(const uint32_t frame : { 0u, 1u, 65535u, 65536u, 65537u, 0x80000001u }) {
+        const auto sampled = trace(frame);
+        const auto replay = trace(frame);
+        check(sampled == replay && sampled.front() == (frame ? frame : 0x9e3779b9u),
+              "World battle seed was truncated or no longer replays consistently");
+    }
+    for(const uint32_t frame : { 0u, 1u, 65535u }) {
+        const auto early = trace(frame);
+        const auto later = trace(frame + 65536u);
+        check(!std::equal(early.begin() + 2, early.end(), later.begin() + 2),
+              "A full opening and action trace repeated after 65,536 world frames");
+    }
+    const auto early = trace(1);
+    const auto high = trace(0x80000001u);
+    check(!std::equal(early.begin() + 2, early.end(), high.begin() + 2),
+          "The highest world frame bit did not affect the battle sequence");
+}
+
 int main(int argc,char** argv){try{
-    check(argc==2,"Expected compiled content directory");
-    tt::Content content(tt::fs::u8path(argv[1]));
-    productionTraits(content);
-    weiYanKuangguAndQimou(content);
-    lockstepWithoutTraits(content,99);
-    lockstepWithoutTraits(content,5000);
-    structuredSettlementEvents(content);
-    vfx03LiuGuanZhang(content);
-    vfx04ZhaoYunMaChao(content);
-    vfx05ZhugeHuangJiang(content);
-    vfx06EnemyTraitsAndInspect(content);
-    attackModifiers(content);
-    accuracyAndPierce(content);
-    recoveryModifiers(content);
-    fullRestoreItem(content);
-    healingSourcesAndDiscountedTactic(content);
-    woundConsumedByEffectiveTreatment(content);
-    activeTeamDamageAfterTreatment(content);
-    intelligenceBoostsGroupAttackItem(content);
-    tacticMarkExpiresOnMarkedAction(content);
-    elementalAttackExchange(content);
-    atbAndSpecialGaugeTraits(content);
-    enemyTargetAndKillRefund(content);
-    poisonDurationAndEndOfActionRecovery(content);
-    traitSealActsOnTheOpeningHit(content);
-    traitSealExpiryAndRecovery(content);
-    openingStrike(content);
-    characterTraitUnlock(content);
-    enemyThirdTrait(content);
-    counterStrikes(content);
-    guardAndTwoTraits(content);
-    conditionalGuard(content);
-    followUpReplacesDefeatedTarget(content);
-    splashAfterFollowUp(content);
-    splashUsesEachTargetsDefense(content);
-    derivedAttackPower(content);
-    firstLethalHit(content);
-    rendingAttack(content);
-    defenseBonusAndRepeatedTactic(content);
-    postDamageEffects(content);
-    killAndDerivedRewards(content);
-    limitsProbabilityAndState(content);
-    groupedTraitEffects(content);
-    damageStages(content);
-    conditionalDamage(content);
-    std::cout<<"Battle trait architecture checks passed\n";return 0;
+        worldFrameSeedsPreserveHighBits();
+        check(argc == 2, "Expected compiled content directory");
+        tt::Content content(tt::fs::u8path(argv[1]));
+        productionTraits(content);
+        weiYanKuangguAndQimou(content);
+        lockstepWithoutTraits(content, 99);
+        lockstepWithoutTraits(content, 5000);
+        structuredSettlementEvents(content);
+        vfx03LiuGuanZhang(content);
+        vfx04ZhaoYunMaChao(content);
+        vfx05ZhugeHuangJiang(content);
+        vfx06EnemyTraitsAndInspect(content);
+        attackModifiers(content);
+        accuracyAndPierce(content);
+        recoveryModifiers(content);
+        fullRestoreItem(content);
+        healingSourcesAndDiscountedTactic(content);
+        woundConsumedByEffectiveTreatment(content);
+        activeTeamDamageAfterTreatment(content);
+        intelligenceBoostsGroupAttackItem(content);
+        tacticMarkExpiresOnMarkedAction(content);
+        elementalAttackExchange(content);
+        atbAndSpecialGaugeTraits(content);
+        enemyTargetAndKillRefund(content);
+        poisonDurationAndEndOfActionRecovery(content);
+        traitSealActsOnTheOpeningHit(content);
+        traitSealExpiryAndRecovery(content);
+        openingStrike(content);
+        characterTraitUnlock(content);
+        enemyThirdTrait(content);
+        counterStrikes(content);
+        guardAndTwoTraits(content);
+        conditionalGuard(content);
+        followUpReplacesDefeatedTarget(content);
+        splashAfterFollowUp(content);
+        splashUsesEachTargetsDefense(content);
+        derivedAttackPower(content);
+        firstLethalHit(content);
+        rendingAttack(content);
+        defenseBonusAndRepeatedTactic(content);
+        postDamageEffects(content);
+        killAndDerivedRewards(content);
+        limitsProbabilityAndState(content);
+        groupedTraitEffects(content);
+        damageStages(content);
+        conditionalDamage(content);
+        std::cout << "Battle trait architecture checks passed\n";
+        return 0;
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

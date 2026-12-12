@@ -320,12 +320,14 @@ def compile_scene(source, data=None):
         # Preserve them, but validate every block used by the map.
         if tile is not None and (type(tile) is not int or not 0 <= tile <= 2047):
             raise ValueError('Block tile/palette reference out of range')
-        if type(palette) is not int or not 0 <= palette < 4:
+        if type(palette) is not int or not 0 <= palette < 256:
             raise ValueError('Block tile/palette reference out of range')
         blocks.append((tile, palette, part['flip_x'], part['flip_y'], part['foreground']))
     palette = data['palette']
-    if not isinstance(palette, list) or len(palette) != 64:
-        raise ValueError('Scene needs four 16-color palette banks')
+    if not isinstance(palette, list) or not 64 <= len(palette) <= 4096 or len(palette) % 16:
+        raise ValueError('Scene needs 4 to 256 complete 16-color palette banks')
+    if any(cell[1] >= len(palette) // 16 for cell in blocks):
+        raise ValueError('Block palette reference out of range')
     # The source states each color as RGB; the compiled palette stores 0xRRGGBB entries.
     words = [pack(color, f'palette/{index}') for index, color in enumerate(palette)]
     byte_grid(data['layout'], width, height)
@@ -353,7 +355,7 @@ def scene_bundle(scene):
         raise ValueError('Scene grids disagree with their dimensions')
     if any(value > 2 for value in passage):
         raise ValueError('Invalid semantic passage value')
-    if len(palette) != 64 or len(tiles) != scene.tile_count * 64:
+    if not 64 <= len(palette) <= 4096 or len(palette) % 16 or len(tiles) != scene.tile_count * 64:
         raise ValueError('Scene palette or tile bank has an invalid length')
     tile_count = scene.tile_count
     encoded_blocks = []
@@ -361,6 +363,8 @@ def scene_bundle(scene):
         record = bytearray()
         for tile, bank, flip_x, flip_y, foreground in scene.blocks[index * 16:(index + 1) * 16]:
             encoded_tile = 0xFFFF if tile is None else tile
+            if not 0 <= bank < len(palette) // 16:
+                raise ValueError('Scene palette bank out of range')
             if tile is not None and tile >= tile_count:
                 raise ValueError('Tile reference out of range')
             flags = (1 if flip_x else 0) | (2 if flip_y else 0) | (4 if foreground else 0)
@@ -376,7 +380,7 @@ def scene_bundle(scene):
     colors = b''.join(struct.pack('<I', word) for word in palette)
     header = struct.pack('<4sHHHHhhHHBBHHHII', b'TTSC', 2, 36, width, height,
                          scene.camera[0], scene.camera[1],
-                         scene.entry[0], scene.entry[1], scene.facing, scene.pose, tile_count, 64, 0,
+                         scene.entry[0], scene.entry[1], scene.facing, scene.pose, tile_count, len(palette), 0,
                          cell_count, len(passage))
     return header + colors + bytes(passage) + bytes(cells) + bytes(tiles)
 

@@ -23,9 +23,8 @@ Credits::Credits(const Content& content) {
         definedEndingPalette[index] = definitions.at("ending").at("palette").at(index).get<uint32_t>();
     sprites.emplace(*content.characterResources(), definitions.at("sprites").get<std::string>());
     for(const auto& name : cards)
-        if(!sprites->document().at("frames").contains(name)) throw std::runtime_error("Missing credits card image");
-    if(!sprites->document().at("frames").contains(background) ||
-       !sprites->document().at("frames").contains(endingImage))
+        if(!sprites->hasFrame(name)) throw std::runtime_error("Missing credits card image");
+    if(!sprites->hasFrame(background) || !sprites->hasFrame(endingImage))
         throw std::runtime_error("Missing credits image");
 }
 void Credits::reset(){active=terminal=false;phase=0;card=-1;age=steps=0;palette.fill(0);target.fill(0);}
@@ -48,7 +47,7 @@ uint32_t Credits::highlight(uint32_t color) {
     return (red << 16) | (green << 8) | blue;
 }
 uint32_t Credits::approach(uint32_t color, uint32_t goal) { return approachColor(color, goal); }
-void Credits::step(uint16_t frame){
+void Credits::step(uint32_t frame) {
     if(!active||terminal)return;
     if(phase==1||phase==5){
         if(++age&1)return;
@@ -65,9 +64,7 @@ std::vector<uint32_t> Credits::render() const {
     std::vector<uint32_t> pixels(tt::gameFrame.pixels(), 0);
     auto color = [&](unsigned index) { return palette.at(index); };
     std::fill(pixels.begin(),pixels.end(),color(0));
-    // The sprite colour table: the 64 live palette rows, repeated in the 256..319 window that baked
-    // images address by palette bank, so palette highlights and fades reach the art.
-    std::vector<uint32_t> colors(320,0);for(unsigned i=0;i<64;++i)colors[i]=colors[256+i]=color(i);
+    const auto colors = SpriteColors::sheet(palette, palette.size());
     auto draw=[&](const std::string& image){
         for(const auto& part:sprites->frame(image).parts){
             const unsigned width=part.width,height=part.height;

@@ -59,7 +59,6 @@ private:
     mutable std::map<std::string,SpriteBank> characterImages;
     mutable std::unordered_map<unsigned, const SpriteBank*> characterBanks, npcBanks;
     mutable std::unordered_map<const SpriteBank*, std::array<const SpriteFrame*, 17>> actorFrames;
-    mutable std::vector<uint32_t> paletteScratch;
 
     void drawActorList(std::vector<uint32_t>& pixels, const Scene& scene, const SceneActorSnapshot& snapshot,
                        const std::vector<uint8_t>* mask, const WorldViewOptions& options,

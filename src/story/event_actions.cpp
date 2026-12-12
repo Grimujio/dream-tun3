@@ -174,6 +174,11 @@ bool WorldSession::executeEventAction(const EventInstruction& instruction, std::
         terrain = std::move(nextTerrain);
         field = std::move(nextField);
         targetPalette = palette;
+        if(livePalette.size() != targetPalette.size()) {
+            auto resized = targetPalette;
+            std::copy_n(livePalette.begin(), std::min(livePalette.size(), resized.size()), resized.begin());
+            livePalette = std::move(resized);
+        }
         std::fill(livePalette.begin(), livePalette.begin() + 32, 0);
         overlay.reset();
         ++transitions;

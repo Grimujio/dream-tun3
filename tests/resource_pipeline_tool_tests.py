@@ -14,6 +14,35 @@ from resource_codecs import compile_interface_cells, compiled_documents, encode_
 
 
 class PipelineTests(unittest.TestCase):
+    def test_sprite_binding_ranges(self):
+        from sprite_sheets import color_bindings
+        row = dict(start=70, bank=5, first=1, count=15, foreground=False)
+        transparent, colors = color_bindings(dict(transparent=19, rows=[row]))
+        self.assertEqual(transparent, 19)
+        self.assertEqual(colors[70], (256 + 5 * 16 + 1, False))
+        self.assertEqual(colors[84], (256 + 5 * 16 + 15, False))
+        for bad in (dict(start=19), dict(count=16), dict(bank=256), dict(foreground=1)):
+            with self.assertRaises(ValueError):
+                color_bindings(dict(transparent=19, rows=[{**row, **bad}]))
+        with self.assertRaises(ValueError):
+            color_bindings(dict(transparent=19, rows=[row, row]))
+
+    def test_extended_scene_palette(self):
+        from editable_assets import SceneAsset, scene_bundle
+        from struct import unpack_from
+        scene = SceneAsset(1, 1, (0, 0), (0, 0), 0, 0, [0] * 79 + [0xabcdef],
+                           [0], [0], 1, bytes([15] * 64), [(0, 4, False, False, False)] * 16)
+        data = scene_bundle(scene)
+        self.assertEqual(unpack_from('<H', data, 24)[0], 80)
+        self.assertEqual(unpack_from('<I', data, 36 + 79 * 4)[0], 0xabcdef)
+        self.assertEqual(data[36 + 80 * 4 + 1 + 2], 4)
+        scene.palette.pop()
+        with self.assertRaises(ValueError):
+            scene_bundle(scene)
+        scene.palette = [0] * 64
+        with self.assertRaises(ValueError):
+            scene_bundle(scene)
+
     def test_all_tilemap_flags_roundtrip(self):
         for word in range(65536):
             self.assertEqual(encode_cell(decode_cell(word)), word)

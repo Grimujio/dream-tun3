@@ -16,14 +16,8 @@ int coordinate(const Json& value){
     if(!value.is_number_integer()||value < -2097152||value>2097152)throw std::runtime_error("Invalid reaction origin");
     return value.get<int>();
 }
-// Drift wraps only after its first displacement, retaining the authored screen
-// coordinate on its first two frames. It stores no progressively moved copy.
-int driftY(int origin,unsigned phase){
-    const unsigned offset=(phase-1)/2;
-    if(!offset)return origin;
-    const auto value=uint16_t(int64_t(origin)+offset);
-    return value<32768?int(value):int(value)-65536;
-}
+// The authored coordinate is in range for the entire drift.
+int driftY(int origin, unsigned phase) { return origin + int((phase - 1) / 2); }
 }
 ReactionKind reactionKind(const Json& value){
     if(value=="pulse")return ReactionKind::Pulse;

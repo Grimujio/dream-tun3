@@ -1,6 +1,8 @@
 #include "tt/world/decorations.hpp"
 #include "tt/scene/overlay.hpp"
 #include "tt/render/battle_overlays.hpp"
+#include "tt/scene/camera.hpp"
+#include "tt/world/wave.hpp"
 #include <iostream>
 #include <optional>
 #include <stdexcept>
@@ -8,6 +10,64 @@
 namespace {
 void check(bool ok,const char* message){if(!ok)throw std::runtime_error(message);}
 template<class Action>void rejects(Action action){bool failed=false;try{action();}catch(const std::exception&){failed=true;}check(failed,"Invalid effect state accepted");}
+
+void waveCameraAndFrameBoundaries() {
+    std::array<uint8_t, 91> quarter{};
+    for(size_t angle = 0; angle < quarter.size(); ++angle) quarter[angle] = uint8_t(angle);
+    const auto waveAt = [](int64_t scroll) {
+        tt::WaveEffect effect;
+        effect.setMode("grow");
+        for(unsigned i = 0; i < 15; ++i) effect.step(scroll);
+        return effect;
+    };
+    constexpr int period = 240;
+    for(int64_t scroll : { -65537, -65536, -32769, -32768, -1, 0, 32767, 32768, 65535, 65536, 65537 }) {
+        const auto state = waveAt(scroll);
+        const auto wrapped = waveAt((scroll % period + period) % period);
+        check(state.snapshot().at("vertical_scroll") == scroll &&
+                  state.displacements(quarter) == wrapped.displacements(quarter),
+              "Wave alignment discarded the signed camera offset");
+        tt::WaveEffect restored;
+        restored.restore(state.snapshot());
+        check(restored.snapshot() == state.snapshot() &&
+                  restored.displacements(quarter) == state.displacements(quarter),
+              "Restoring a wave changed a wide camera offset");
+    }
+    auto wave = waveAt(65536);
+    const auto original = wave.displacements(quarter);
+    check(original != waveAt(0).displacements(quarter), "Wave offset still wrapped at one 16-bit period");
+    for(unsigned i = 0; i < 240; ++i) wave.step(65536);
+    check(wave.displacements(quarter) == original, "Wave phase no longer loops after 240 frames");
+    wave.setMode("off");
+    const auto paused = wave.snapshot();
+    wave.step(-65536);
+    check(wave.snapshot() == paused, "Paused wave changed phase or sampled the camera");
+    wave.setMode("grow");
+    wave.step(-65536);
+    check(wave.snapshot().at("vertical_scroll") == -65536, "Resumed wave did not sample the signed camera offset");
+
+    tt::SceneCamera camera;
+    auto cameraState = camera.snapshot();
+    cameraState["y"] = 65536;
+    cameraState["vertical_origin"] = -65536;
+    camera.restore(cameraState);
+    check(camera.verticalScroll() == 131072, "Camera truncated its offset before wave sampling");
+    cameraState["y"] = -65536;
+    cameraState["vertical_origin"] = 65536;
+    camera.restore(cameraState);
+    check(camera.verticalScroll() == -131072, "Camera lost the negative direction before wave sampling");
+
+    tt::Palette target{}, low{}, high{};
+    tt::PalettePulse lowClock, highClock;
+    lowClock.setEnabled(true);
+    highClock.setEnabled(true);
+    highClock.step(65535, target, high);
+    check(highClock.snapshot() == lowClock.snapshot() && high == low,
+          "Palette tick fired before the eight-frame boundary");
+    lowClock.step(0, target, low);
+    highClock.step(65536, target, high);
+    check(highClock.snapshot() == lowClock.snapshot() && high == low, "Palette tick changed its eight-frame rhythm");
+}
 
 void battleOverlays(){
     // A small authored presentation fixture isolates queue and icon timing.
@@ -50,20 +110,25 @@ void battleOverlays(){
 
 }
 int main(){try{
-    battleOverlays();
-    tt::SceneSequence sequence;sequence.configure(true,28);
-    check(sequence.commands(0x4c).at(1) == std::array<int, 3>{ 336, 248, 0x52 }, "Sequence initial image changed");
-    sequence.step();
-    check(sequence.commands(0x4c).at(1)[2] == 0x52, "First sample skipped its initial image");
-    sequence.step();
-    check(sequence.commands(0x4c).at(1)[2] == 0x53, "Sequence did not reach its final image");
-    const auto final=sequence.snapshot();sequence.step();check(sequence.snapshot()==final,"Final sequence image did not stop");
-    sequence.configure(true,17);sequence.step();
-    for(int phase=17;phase<=23;++phase){
-        check(sequence.commands(0x4c).at(1) == std::array<int, 3>{ 256 + (phase - 17) * 8, 248, 0x50 },
-              "Sequence moving image changed");
+        waveCameraAndFrameBoundaries();
+        battleOverlays();
+        tt::SceneSequence sequence;
+        sequence.configure(true, 28);
+        check(sequence.commands(0x4c).at(1) == std::array<int, 3>{ 336, 248, 0x52 }, "Sequence initial image changed");
         sequence.step();
-    }
+        check(sequence.commands(0x4c).at(1)[2] == 0x52, "First sample skipped its initial image");
+        sequence.step();
+        check(sequence.commands(0x4c).at(1)[2] == 0x53, "Sequence did not reach its final image");
+        const auto final = sequence.snapshot();
+        sequence.step();
+        check(sequence.snapshot() == final, "Final sequence image did not stop");
+        sequence.configure(true, 17);
+        sequence.step();
+        for(int phase = 17; phase <= 23; ++phase) {
+            check(sequence.commands(0x4c).at(1) == std::array<int, 3>{ 256 + (phase - 17) * 8, 248, 0x50 },
+                  "Sequence moving image changed");
+            sequence.step();
+        }
     check(sequence.commands(0x4c).at(1) == std::array<int, 3>{ 320, 248, 0x52 }, "Sequence transition changed");
     for(bool enabled:{false,true})for(unsigned start=0;start<=30;++start){
         sequence.configure(enabled,start);
