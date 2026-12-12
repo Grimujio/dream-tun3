@@ -1,5 +1,4 @@
 # Local build outputs
-/build/
 /dist/
 /releases/
 /content/
@@ -21,3 +20,20 @@
 *.key
 *.pfx
 *.p12
+
+# Only expose the release package. Save slots, settings and crash reports stay local.
+/build/*
+!/build/release-check/
+/build/release-check/*
+!/build/release-check/candidate/
+/build/release-check/candidate/*
+!/build/release-check/candidate/tunshi_game.exe
+!/build/release-check/candidate/游戏设置.exe
+!/build/release-check/candidate/tunshi_save_repair.exe
+!/build/release-check/candidate/*.dll
+!/build/release-check/candidate/README.md
+!/build/release-check/candidate/package-manifest.json
+!/build/release-check/candidate/licenses/
+!/build/release-check/candidate/content/
+# Packaged PCM samples use the same extension as ignored reference binaries.
+!/build/release-check/candidate/content/assets/pcm/*.bin
