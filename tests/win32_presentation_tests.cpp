@@ -1,8 +1,10 @@
-#include "../src/platform/win32_client_surface.hpp"
+#include "../src/platform/sdl_client_surface.hpp"
 #include "../src/render/interface_ending_overlay.hpp"
 #include <fstream>
 #include <iostream>
 #include <memory>
+#include <stdexcept>
+#include <utility>
 #include "tt/render/interface_view.hpp"
 #include "tt/world/session.hpp"
 
@@ -10,115 +12,145 @@ namespace {
 void require(bool ok, const char* message) {
     if(!ok) throw std::runtime_error(message);
 }
-struct Dib {
-    HDC dc = nullptr;
-    HBITMAP bitmap = nullptr;
-    HGDIOBJ previous = nullptr;
-    uint32_t* pixels = nullptr;
-    Dib(int width, int height) {
-        dc = CreateCompatibleDC(nullptr);
-        BITMAPINFO info{};
-        info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
-        info.bmiHeader.biWidth = width;
-        info.bmiHeader.biHeight = -height;
-        info.bmiHeader.biPlanes = 1;
-        info.bmiHeader.biBitCount = 32;
-        bitmap = CreateDIBSection(dc, &info, DIB_RGB_COLORS, reinterpret_cast<void**>(&pixels), nullptr, 0);
-        require(dc && bitmap, "Cannot allocate test DIB");
-        previous = SelectObject(dc, bitmap);
+struct SdlTarget {
+    SDL_Surface* pixels;
+    SDL_Renderer* renderer;
+
+    SdlTarget(int width, int height)
+        : pixels(SDL_CreateSurface(width, height, SDL_PIXELFORMAT_XRGB8888)),
+          renderer(pixels ? SDL_CreateSoftwareRenderer(pixels) : nullptr) {
+        if(!renderer) {
+            SDL_DestroySurface(pixels);
+            throw std::runtime_error(std::string("Cannot create an SDL software target: ") + SDL_GetError());
+        }
     }
-    ~Dib() {
-        SelectObject(dc, previous);
-        DeleteObject(bitmap);
-        DeleteDC(dc);
+    ~SdlTarget() {
+        SDL_DestroyRenderer(renderer);
+        SDL_DestroySurface(pixels);
+    }
+    SdlTarget(const SdlTarget&) = delete;
+    SdlTarget& operator=(const SdlTarget&) = delete;
+
+    uint32_t at(int x, int y) const {
+        const auto* row = static_cast<const unsigned char*>(pixels->pixels) + y * pixels->pitch;
+        return reinterpret_cast<const uint32_t*>(row)[x] & 0xffffffu;
     }
 };
+
+void present(SdlClientSurface& surface, const std::vector<uint32_t>& frame, FrameViewport viewport) {
+    if(!surface.present(frame, viewport))
+        throw std::runtime_error(std::string("SDL present failed: ") + SDL_GetError());
+}
+
+int sample(int coordinate, int sourceSize, int targetSize) {
+    // The GDI baseline samples the center of each destination pixel.
+    return int((2LL * coordinate + 1) * sourceSize / (2LL * targetSize));
+}
+
+void compare(const SdlTarget& target, const std::vector<uint32_t>& pixels, int sourceStride, int sourceHeight,
+             int sourceLeft, int sourceWidth, int destLeft, int destTop, int destWidth, int destHeight,
+             unsigned& pixelChecks) {
+    for(int y = 0; y < target.pixels->h; ++y)
+        for(int x = 0; x < target.pixels->w; ++x) {
+            uint32_t expected = 0;
+            if(x >= destLeft && x < destLeft + destWidth && y >= destTop && y < destTop + destHeight)
+                expected = pixels[sample(y - destTop, sourceHeight, destHeight) * sourceStride + sourceLeft +
+                                  sample(x - destLeft, sourceWidth, destWidth)];
+            require(target.at(x, y) == expected, "SDL presentation changed a sampled pixel");
+            ++pixelChecks;
+        }
+}
+
+void checkWindowPresentation(unsigned& pixelChecks) {
+    std::vector<uint32_t> frame(320 * 224);
+    for(int y = 0; y < 224; ++y)
+        for(int x = 0; x < 320; ++x) frame[y * 320 + x] = 0x800000u | unsigned(y * 320 + x);
+    for(const auto& size :
+        { std::pair{ 320, 224 }, std::pair{ 640, 448 }, std::pair{ 1280, 896 }, std::pair{ 1280, 860 },
+          std::pair{ 1305, 881 }, std::pair{ 641, 800 }, std::pair{ 200, 100 } }) {
+        const auto [width, height] = size;
+        SdlTarget target(width, height);
+        SdlClientSurface surface;
+        surface.attach(target.renderer);
+        present(surface, frame, FrameViewport{ 320, 224, 320, 320, false });
+        compare(target, frame, 320, 224, 0, 320, 0, 0, width, height, pixelChecks);
+
+        FrameViewport viewport{ 320, 224, 320, 320, false };
+        int x = width / 2, y = height / 2;
+        require(viewport.mapInput(x, y, width, height) && x == (width / 2 * 320) / width &&
+                    y == (height / 2 * 224) / height,
+                "Center click mapped incorrectly");
+        x = 0;
+        y = 0;
+        require(viewport.mapInput(x, y, width, height) && x == 0 && y == 0, "Origin click mapped incorrectly");
+        x = width - 1;
+        y = height - 1;
+        require(viewport.mapInput(x, y, width, height) && x == (width - 1) * 320 / width &&
+                    y == (height - 1) * 224 / height,
+                "Bottom-right click mapped incorrectly");
+        for(const auto& outside :
+            { std::pair{ -1, 0 }, std::pair{ 0, -1 }, std::pair{ width, 0 }, std::pair{ 0, height } }) {
+            x = outside.first;
+            y = outside.second;
+            require(!viewport.mapInput(x, y, width, height), "Click outside the client area was accepted");
+        }
+        x = y = 0;
+        require(!viewport.mapInput(x, y, 0, height) && !viewport.mapInput(x, y, width, 0),
+                "Click in an empty client area was accepted");
+    }
+
+    {
+        SdlTarget target(512, 448);
+        SdlClientSurface surface;
+        surface.attach(target.renderer);
+        present(surface, frame, FrameViewport{ 320, 224, 320, 256, false });
+        compare(target, frame, 320, 224, 32, 256, 0, 0, 512, 448, pixelChecks);
+    }
+
+    {
+        SdlTarget target(800, 448);
+        SdlClientSurface surface;
+        surface.attach(target.renderer);
+        FrameViewport viewport{ 320, 224, 320, 320, true };
+        present(surface, frame, viewport);
+        compare(target, frame, 320, 224, 0, 320, 80, 0, 640, 448, pixelChecks);
+        int x = 77, y = 200;
+        require(!viewport.mapInput(x, y, 800, 448), "A click in the side border reached the game");
+        x = 80;
+        y = 0;
+        require(viewport.mapInput(x, y, 800, 448) && x == 0 && y == 0, "Letterboxed origin mapped incorrectly");
+    }
+
+    SdlTarget first(15, 10), second(17, 11);
+    SdlClientSurface surface;
+    std::vector<uint32_t> padded(9 * 5, 0xff0088u);
+    for(int y = 0; y < 5; ++y)
+        for(int x = 0; x < 7; ++x) padded[y * 9 + x] = 0x800000u | unsigned(y * 32 + x);
+    FrameViewport full{ 7, 5, 9, 7, false }, cropped{ 7, 5, 9, 3, false };
+    auto draw = [&](SdlTarget& target) {
+        surface.attach(target.renderer);
+        present(surface, padded, full);
+        compare(target, padded, 9, 5, 0, 7, 0, 0, target.pixels->w, target.pixels->h, pixelChecks);
+        present(surface, padded, cropped);
+        compare(target, padded, 9, 5, 2, 3, 0, 0, target.pixels->w, target.pixels->h, pixelChecks);
+        // Repaint the whole frame over a different target color after the clip is removed.
+        require(SDL_FillSurfaceRect(target.pixels, nullptr, 0xff00ffu), "Cannot fill SDL test target");
+        present(surface, padded, cropped);
+        compare(target, padded, 9, 5, 2, 3, 0, 0, target.pixels->w, target.pixels->h, pixelChecks);
+        surface.reset();
+    };
+    for(unsigned i = 0; i < 20; ++i) draw(i % 2 ? first : second);
+}
 }
 
 int main(int argc, char** argv) {
     try {
         require(argc == 2, "usage: presentation_tests content");
-        Dib target(1400, 1000), canvas(1280, 860);
-        std::vector<uint32_t> native(320 * 224);
-        for(int y = 0; y < 224; ++y)
-            for(int x = 0; x < 320; ++x) native[y * 320 + x] = 0x010000u | unsigned(y << 8) | unsigned(x % 255 + 1);
-        Win32ClientSurface surface;
         unsigned pixelChecks = 0;
-        const int sizes[][2] = { { 320, 224 }, { 640, 448 }, { 1280, 896 } };
-        for(const auto& size : sizes) {
-            int width = size[0], height = size[1], scale = std::max(1, std::min(width / 320, height / 224));
-            int left = (width - 320 * scale) / 2, top = (height - 224 * scale) / 2;
-            surface.present(target.dc, width, height, canvas.dc, 1280, 860, &native);
-            GdiFlush();
-            for(int y = 0; y < height; ++y)
-                for(int x = 0; x < width; ++x) {
-                    uint32_t expected = 0;
-                    if(x >= left && x < left + 320 * scale && y >= top && y < top + 224 * scale)
-                        expected = native[(y - top) / scale * 320 + (x - left) / scale];
-                    require((target.pixels[y * 1400 + x] & 0xffffff) == expected,
-                            "Native pixels, centering or black borders changed");
-                    ++pixelChecks;
-                }
-        }
-        // The whole client area is drawn at independent horizontal and vertical scales.
-        const int stretched[][2] = { { 1280, 860 }, { 1305, 881 }, { 641, 800 }, { 200, 100 } };
-        const std::vector<uint32_t> solid(320 * 224, 0x010203);
-        for(const auto& [width, height] : stretched) {
-            surface.present(target.dc, width, height, canvas.dc, 1280, 860, &solid);
-            GdiFlush();
-            for(int y = 0; y < height; ++y)
-                for(int x = 0; x < width; ++x) {
-                    require((target.pixels[y * 1400 + x] & 0xffffff) == 0x010203u,
-                            "Frame did not fill the client area");
-                    ++pixelChecks;
-                }
-            int x = width / 2, y = height / 2;
-            require(clientToGame(x, y, width, height) && x >= 159 && x <= 160 && y >= 111 && y <= 112,
-                    "Center click mapped incorrectly");
-            x = 0;
-            y = 0;
-            require(clientToGame(x, y, width, height) && x == 0 && y == 0, "Top left click mapped incorrectly");
-            x = width;
-            y = 0;
-            require(!clientToGame(x, y, width, height), "Click outside the client area was accepted");
-        }
-        // A centered menu plane fills the same client area without its source padding.
-        surface.present(target.dc, 512, 448, canvas.dc, 1280, 860, &native, 256);
-        GdiFlush();
-        for(int y = 0; y < 448; ++y)
-            for(int x = 0; x < 512; ++x) {
-                require((target.pixels[y * 1400 + x] & 0xffffff) == native[(y / 2) * 320 + x / 2 + 32],
-                        "Menu plane did not fill the client area");
-                ++pixelChecks;
-            }
-        // A clipped repaint must only replace the invalid region, with the same
-        // completed frame as a full repaint, including its letterbox pixels.
-        GdiFlush();
-        std::fill(target.pixels, target.pixels + 1400 * 1000, 0xabcdef);
-        IntersectClipRect(target.dc, 20, 30, 140, 150);
-        surface.present(target.dc, 640, 448, canvas.dc, 1280, 860, &native);
-        GdiFlush();
-        for(int y = 0; y < 448; ++y)
-            for(int x = 0; x < 640; ++x) {
-                uint32_t expected = x >= 20 && x < 140 && y >= 30 && y < 150 ? native[y / 2 * 320 + x / 2] : 0xabcdef;
-                require((target.pixels[y * 1400 + x] & 0xffffff) == expected,
-                        "Partial repaint corrupted another region");
-                ++pixelChecks;
-            }
-        SelectClipRgn(target.dc, nullptr);
-        std::fill(canvas.pixels, canvas.pixels + 1280 * 860, 0x2468ac);
-        surface.present(target.dc, 1300, 880, canvas.dc, 1280, 860, nullptr);
-        GdiFlush();
-        require((target.pixels[10 * 1400 + 10] & 0xffffff) == 0x2468ac && (target.pixels[0] & 0xffffff) == 0x2468ac,
-                "Development canvas did not fill the client area");
-        // Reallocation and repeated presents must not leak GDI objects.
-        DWORD handles = GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS);
-        for(unsigned i = 0; i < 200; ++i)
-            surface.present(target.dc, 640 + int(i % 2), 448, canvas.dc, 1280, 860, &native);
-        GdiFlush();
-        require(GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS) == handles,
-                "Back buffer resize leaked GDI objects");
-        surface.present(target.dc, 0, 0, canvas.dc, 1280, 860, &native);
+        checkWindowPresentation(pixelChecks);
+        SdlTarget target(640, 448);
+        SdlClientSurface surface;
+        surface.attach(target.renderer);
         tt::Content content(tt::fs::u8path(argv[1]));
         auto inkPixels = [&](const std::vector<uint32_t>& pixels, int left, int top, int right, int bottom,
                              uint32_t ink) {
@@ -335,14 +367,8 @@ int main(int argc, char** argv) {
             const auto pixels = world.render();
             for(unsigned i = 0; i < 5; ++i)
                 require(world.render() == pixels && world.observe() == before, "Repaint changed game state");
-            surface.present(target.dc, 640, 448, canvas.dc, 1280, 860, &pixels);
-            GdiFlush();
-            for(unsigned y = 0; y < 448; ++y)
-                for(unsigned x = 0; x < 640; ++x) {
-                    require((target.pixels[y * 1400 + x] & 0xffffff) == pixels[(y / 2) * 320 + x / 2],
-                            "Game frame lost pixels at presentation");
-                    ++pixelChecks;
-                }
+            present(surface, pixels, FrameViewport{ 320, 224, 320, 320, false });
+            compare(target, pixels, 320, 224, 0, 320, 0, 0, 640, 448, pixelChecks);
             ++frames;
         };
         for(unsigned i = 0; i < 2400; ++i) {
@@ -358,8 +384,8 @@ int main(int argc, char** argv) {
         world.step(tt::InputActions{});
         world.step(tt::InputAction::Confirm);
         verify();
-        std::cout << pixelChecks << " GDI pixel checks, " << frames
-                  << " game frames; clipped repaint, full-window scaling and GDI resource reuse passed\n";
+        std::cout << pixelChecks << " SDL pixel checks, " << frames
+                  << " game frames; full-frame repaint, clipping, scaling and input mapping passed\n";
     } catch(const std::exception& e) {
         std::cerr << e.what() << '\n';
         return 1;

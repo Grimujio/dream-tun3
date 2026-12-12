@@ -7,7 +7,7 @@
 #include "tt/world/session.hpp"
 #include "tt/world/save_slots.hpp"
 #include "../platform/win32_audio.hpp"
-#include "../platform/win32_client_surface.hpp"
+#include "../platform/sdl_client_surface.hpp"
 #include "../platform/win32_gamepad.hpp"
 #include "../render/interface_ending_overlay.hpp"
 #include "title_screen.hpp"
@@ -21,7 +21,6 @@ class WindowsApplication {
     TitleScreen title;
     std::unique_ptr<tt::WorldSession> world;
     NativeAudioDevice audio;
-    Win32ClientSurface surface;
     tt::FramePacer pacer;
     tt::KeyboardBindings keyboard;
     tt::GamepadBindings gamepadKeys;
@@ -319,7 +318,7 @@ public:
         if(!world && keyboard.titleConfirm(code)) pressKeyAction(KeyAction::Confirm);
     }
     void click(int x, int y, int width, int height) {
-        if(world || requestedStart || !clientToGame(x, y, width, height)) return;
+        if(world || requestedStart || !FrameViewport{ 320, 224, 320, 320, false }.mapInput(x, y, width, height)) return;
         if(title.attracting())
             title.activateMenu();
         else if(title.menuReady() && y >= 132 && y < 166) {
@@ -327,16 +326,15 @@ public:
             start(title.choice == 1);
         }
     }
-    void paint(HWND window, HDC target) {
-        RECT bounds{};
-        GetClientRect(window, &bounds);
+    bool paint(SdlClientSurface& surface) {
         const auto image = render();
         const auto interaction = world && !loading() ? world->interaction().kind : tt::WorldInteractionKind::None;
         // The original menu and shop planes draw a centered 256-pixel image in the 320-pixel frame.
         const bool menuPlane =
             interaction == tt::WorldInteractionKind::Menu || interaction == tt::WorldInteractionKind::Shop;
-        surface.present(target, bounds.right, bounds.bottom, nullptr, 320, 224, &image, menuPlane ? 256 : 320);
+        if(!surface.present(image, FrameViewport{ 320, 224, 320, menuPlane ? 256 : 320, false })) return false;
         if(pendingLoad.valid()) loadBlackPresented = true;
+        return true;
     }
     void focus(bool active) {
         pacer.reset();

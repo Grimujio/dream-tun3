@@ -2,6 +2,7 @@
 #include <windowsx.h>
 #include <shellapi.h>
 #include "windows_application.hpp"
+#include "../platform/sdl_client_surface.hpp"
 #include "../platform/win32_frame_timer.hpp"
 #include "../platform/game_preferences.hpp"
 #include "tt/platform/crash_report.hpp"
@@ -35,33 +36,82 @@ Options options(){
     result.content=tt::fs::absolute(result.content);
     return result;
 }
-WindowsApplication* active=nullptr;
-int exitCode=0;
-LRESULT CALLBACK procedure(HWND window,UINT message,WPARAM wp,LPARAM lp){
-    try{switch(message){
-    case WM_GETMINMAXINFO:{
-        RECT minimum{0,0,320,224};AdjustWindowRect(&minimum,DWORD(GetWindowLongW(window,GWL_STYLE)),FALSE);
-        auto* limits=reinterpret_cast<MINMAXINFO*>(lp);
-        limits->ptMinTrackSize={minimum.right-minimum.left,minimum.bottom-minimum.top};return 0;}
-    case WM_SIZE:InvalidateRect(window,nullptr,FALSE);return 0;
-    case WM_KEYDOWN:if(!(lp&(1L<<30)))active->key(unsigned(wp));InvalidateRect(window,nullptr,FALSE);return 0;
-    case WM_LBUTTONDOWN:{RECT r{};GetClientRect(window,&r);active->click(GET_X_LPARAM(lp),GET_Y_LPARAM(lp),r.right,r.bottom);InvalidateRect(window,nullptr,FALSE);return 0;}
-    case WM_ACTIVATEAPP:active->focus(wp!=0);return 0;
-    case WM_TIMER:{
-        const auto down=[](int code){return (GetAsyncKeyState(code)&0x8000)!=0;};
-        const auto count=active->tick(window,now(),GetForegroundWindow()==window,
-                                      active->bindings().actions(down));
-        if(count||active->loading())InvalidateRect(window,nullptr,FALSE);
-        return 0;}
-    case WM_PAINT:{PAINTSTRUCT paint;HDC dc=BeginPaint(window,&paint);try{active->paint(window,dc);}catch(...){EndPaint(window,&paint);throw;}EndPaint(window,&paint);return 0;}
-    case WM_ERASEBKGND:return 1;
-    case WM_DESTROY:PostQuitMessage(exitCode);return 0;
+WindowsApplication* active = nullptr;
+SdlClientSurface surface;
+int exitCode = 0;
+constexpr WPARAM gameTimer = 1;
+
+struct GameWindow {
+    HWND handle;
+    ~GameWindow() {
+        active = nullptr;
+        surface.reset();
+        if(IsWindow(handle)) DestroyWindow(handle);
     }
+};
+LRESULT CALLBACK procedure(HWND window, UINT message, WPARAM wp, LPARAM lp) {
+    try {
+        switch(message) {
+        case WM_GETMINMAXINFO: {
+            RECT minimum{ 0, 0, 320, 224 };
+            AdjustWindowRect(&minimum, DWORD(GetWindowLongW(window, GWL_STYLE)), FALSE);
+            auto* limits = reinterpret_cast<MINMAXINFO*>(lp);
+            limits->ptMinTrackSize = { minimum.right - minimum.left, minimum.bottom - minimum.top };
+            return 0;
+        }
+        case WM_SIZE: InvalidateRect(window, nullptr, FALSE); return 0;
+        case WM_KEYDOWN:
+            if(active && !(lp & (1L << 30))) active->key(unsigned(wp));
+            InvalidateRect(window, nullptr, FALSE);
+            return 0;
+        case WM_LBUTTONDOWN: {
+            RECT bounds{};
+            GetClientRect(window, &bounds);
+            if(active) active->click(GET_X_LPARAM(lp), GET_Y_LPARAM(lp), bounds.right, bounds.bottom);
+            InvalidateRect(window, nullptr, FALSE);
+            return 0;
+        }
+        case WM_ACTIVATEAPP:
+            if(active) active->focus(wp != 0);
+            return 0;
+        case WM_TIMER: {
+            if(!active || wp != gameTimer) break;
+            const auto down = [](int code) { return (GetAsyncKeyState(code) & 0x8000) != 0; };
+            const auto count =
+                active->tick(window, now(), GetForegroundWindow() == window, active->bindings().actions(down));
+            if(count || active->loading()) InvalidateRect(window, nullptr, FALSE);
+            return 0;
+        }
+        case WM_PAINT: {
+            PAINTSTRUCT paint{};
+            BeginPaint(window, &paint);
+            EndPaint(window, &paint);
+            // Creating a swap chain can synchronously send more window messages.
+            static bool painting = false;
+            if(active && !painting && !IsIconic(window)) {
+                painting = true;
+                active->paint(surface);
+                painting = false;
+            }
+            return 0;
+        }
+        case WM_ERASEBKGND: return 1;
+        case WM_CLOSE:
+            // The SDL wrapper still owns the window subclass during dispatch.
+            active = nullptr;
+            PostQuitMessage(exitCode);
+            return 0;
+        case WM_DESTROY:
+            active = nullptr;
+            PostQuitMessage(exitCode);
+            return 0;
+        }
     } catch(const std::exception& e) {
+        active = nullptr;
         exitCode = 1;
         tt::platform::writeCrashReport(crashDirectory, "window-procedure", 0, nullptr, e.what());
         MessageBoxW(window, wide(e.what()).c_str(), L"吞食天地 III", MB_OK | MB_ICONERROR);
-        DestroyWindow(window);
+        PostQuitMessage(exitCode);
         return 0;
     }
     return DefWindowProcW(window,message,wp,lp);
@@ -77,7 +127,7 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR,int show){
             auto setDpi=reinterpret_cast<BOOL(WINAPI*)(long long)>(entry);dpiAware=entry&&setDpi&&setDpi(-4);
         }
         if(!dpiAware)SetProcessDPIAware();
-        WindowsApplication app(config.content,config.saves,config.load);active=&app;
+        WindowsApplication app(config.content, config.saves, config.load);
         const auto prefs=loadGamePreferences(config.saves/gameSettingsFilename);
         app.setBindings(prefs.bindings);
         app.setGamepadBindings(prefs.gamepad);
@@ -89,11 +139,15 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR,int show){
         constexpr int gameScale=4;
         RECT rect{0,0,320*gameScale,224*gameScale};AdjustWindowRect(&rect,style,FALSE);
         HWND window=CreateWindowW(cls.lpszClassName,L"吞食天地 III",style,CW_USEDEFAULT,CW_USEDEFAULT,rect.right-rect.left,rect.bottom-rect.top,nullptr,nullptr,instance,nullptr);
-        if(!window)throw std::runtime_error("Cannot create game window");
-        ShowWindow(window,show);
+        if(!window) throw std::runtime_error("Cannot create game window");
+        GameWindow lifetime{ window };
+        surface.attach(window);
+        active = &app;
+        ShowWindow(window, show);
         Win32FrameTimer timer;HANDLE wake=timer.handle();MSG message{};bool quit=false;
         while(!quit){const DWORD ready=MsgWaitForMultipleObjects(1,&wake,FALSE,INFINITE,QS_ALLINPUT);
-            if(ready==WAIT_OBJECT_0)SendMessageW(window,WM_TIMER,1,0);
+            if(ready == WAIT_OBJECT_0)
+                SendMessageW(window, WM_TIMER, gameTimer, 0);
             else if(ready!=WAIT_OBJECT_0+1)throw std::runtime_error("Game message wait failed");
             while(PeekMessageW(&message,nullptr,0,0,PM_REMOVE)){if(message.message==WM_QUIT){quit=true;break;}TranslateMessage(&message);DispatchMessageW(&message);}
         }

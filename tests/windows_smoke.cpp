@@ -17,34 +17,23 @@ uint64_t now(){
 }
 
 class Window {
+    SdlClientSurface surface;
+    bool attached = false;
+
 public:
-    HWND handle=CreateWindowExW(0,L"STATIC",L"Tunshi application test",WS_POPUP,
-                                0,0,320,224,nullptr,nullptr,GetModuleHandleW(nullptr),nullptr);
-    Window(){require(handle!=nullptr,"Cannot create test window");}
-    ~Window(){DestroyWindow(handle);}
-    void paint(WindowsApplication& app) const {
-        HDC dc = CreateCompatibleDC(nullptr);
-        BITMAPINFO info{};
-        info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
-        info.bmiHeader.biWidth = 320;
-        info.bmiHeader.biHeight = -224;
-        info.bmiHeader.biPlanes = 1;
-        info.bmiHeader.biBitCount = 32;
-        void* bits = nullptr;
-        HBITMAP bitmap = CreateDIBSection(dc, &info, DIB_RGB_COLORS, &bits, nullptr, 0);
-        require(dc != nullptr && bitmap != nullptr, "Cannot allocate offscreen test DC");
-        HGDIOBJ previous = SelectObject(dc, bitmap);
-        try {
-            app.paint(handle, dc);
-        } catch(...) {
-            SelectObject(dc, previous);
-            DeleteObject(bitmap);
-            DeleteDC(dc);
-            throw;
+    HWND handle = CreateWindowExW(0, L"STATIC", L"Tunshi application test", WS_POPUP, 0, 0, 320, 224, nullptr, nullptr,
+                                  GetModuleHandleW(nullptr), nullptr);
+    Window() { require(handle != nullptr, "Cannot create test window"); }
+    ~Window() {
+        surface.reset();
+        DestroyWindow(handle);
+    }
+    void paint(WindowsApplication& app) {
+        if(!attached) {
+            surface.attach(handle);
+            attached = true;
         }
-        SelectObject(dc, previous);
-        DeleteObject(bitmap);
-        DeleteDC(dc);
+        require(app.paint(surface), "SDL presentation skipped the test frame");
     }
 };
 

@@ -1,4 +1,4 @@
-#include "../src/platform/win32_client_surface.hpp"
+#include "../src/platform/sdl_client_surface.hpp"
 #include "fixtures/render/battle.hpp"
 #include "fixtures/render/menu.hpp"
 #include "fixtures/render/world.hpp"
@@ -16,32 +16,27 @@ void writeFrame(const std::string& name, const std::string& state, int width, in
     if(!std::cout) throw std::runtime_error("Cannot stream frame");
 }
 void windowFrame(const std::string& name, const std::vector<uint32_t>& pixels, int source, int w, int h) {
-    BITMAPINFO info{};
-    info.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
-    info.bmiHeader.biWidth = w;
-    info.bmiHeader.biHeight = -h;
-    info.bmiHeader.biPlanes = 1;
-    info.bmiHeader.biBitCount = 32;
-    void* data = nullptr;
-    HDC dc = CreateCompatibleDC(nullptr);
-    auto bitmap = CreateDIBSection(dc, &info, DIB_RGB_COLORS, &data, nullptr, 0);
-    if(!dc || !bitmap) throw std::runtime_error("Cannot create capture target");
-    auto previous = SelectObject(dc, bitmap);
-    Win32ClientSurface surface;
-    surface.present(dc, w, h, nullptr, 0, 0, &pixels, source);
-    GdiFlush();
+    std::unique_ptr<SDL_Surface, decltype(&SDL_DestroySurface)> target(
+        SDL_CreateSurface(w, h, SDL_PIXELFORMAT_XRGB8888), SDL_DestroySurface);
+    if(!target) throw std::runtime_error(SDL_GetError());
+    std::unique_ptr<SDL_Renderer, decltype(&SDL_DestroyRenderer)> renderer(SDL_CreateSoftwareRenderer(target.get()),
+                                                                           SDL_DestroyRenderer);
+    if(!renderer) throw std::runtime_error(SDL_GetError());
+    SdlClientSurface surface;
+    surface.attach(renderer.get());
+    auto draw = [&]() {
+        if(!surface.present(pixels, { 320, 224, 320, source, false })) throw std::runtime_error("No SDL output");
+    };
+    draw();
     if(name == "sampling") {
         auto start = std::chrono::steady_clock::now();
-        for(int i = 0; i < 100; ++i) surface.present(dc, w, h, nullptr, 0, 0, &pixels, source);
-        GdiFlush();
+        for(int i = 0; i < 100; ++i) draw();
         std::cerr << w << "x" << h << " us/present "
                   << std::chrono::duration<double, std::micro>(std::chrono::steady_clock::now() - start).count() / 100
                   << '\n';
     }
-    writeFrame("window-" + name, std::to_string(source), w, h, static_cast<uint32_t*>(data));
-    SelectObject(dc, previous);
-    DeleteObject(bitmap);
-    DeleteDC(dc);
+    if(target->pitch != w * 4) throw std::runtime_error("Unexpected target pitch");
+    writeFrame("window-" + name, std::to_string(source), w, h, static_cast<uint32_t*>(target->pixels));
 }
 }
 int main(int argc, char** argv) {

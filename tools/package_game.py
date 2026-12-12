@@ -72,6 +72,7 @@ def package(executable, content, destination, runtime_files, revision, runtime_l
     inputs += [(path.absolute(), Path(path.name)) for path in runtime_files]
     inputs += [(path.absolute(), Path("licenses") / path.name) for path in runtime_licenses]
     inputs += [(PROJECT / 'third_party/ymfm/LICENSE', Path('licenses/ymfm.txt')),
+               (PROJECT / 'third_party/SDL3.LICENSE.txt', Path('licenses/SDL3.txt')),
                (PROJECT / 'third_party/json.LICENSE.MIT', Path('licenses/nlohmann-json.txt')),
                (PROJECT / 'third_party/unifont/OFL-1.1.txt', Path('licenses/unifont/OFL-1.1.txt')),
                (PROJECT / 'third_party/unifont/COPYING', Path('licenses/unifont/COPYING')),

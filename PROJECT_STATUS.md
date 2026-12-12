@@ -1,4 +1,5 @@
 # 当前状态
 
-- [DONE] VIS-01 以 bed83cee 运行时代码和正式资源建立 1,665 帧基准，两次回放一致，单像素和相邻帧错位均检出。覆盖代表性序列，其他效果改造前仍须扩展样例。
-- MinGW 全量构建通过，29 项 CTest 均通过（主线路径改为相对路径后复测，资源联接测试在沙箱外重跑）。格式、残留、依赖检查通过。
+- [IN_PROGRESS] VIS-09 接入 SDL3 静态库、窗口与纹理，移除 GDI 呈现，保留原始画面和输入时序。测试以 31b89683 基准为准。
+- **白名单**　`CMakeLists.txt`、`src/platform/win32_client_surface.hpp`、`src/platform/sdl_client_surface.hpp`、`src/platform/sdl_client_surface.cpp`、`src/app/windows.cpp`、`src/app/windows_application.hpp`、`tests/windows_smoke.cpp`、`tests/win32_presentation_tests.cpp`、`tests/render_equivalence_tests.cpp`、`tools/package_game.py`、`third_party/SDL3.LICENSE.txt`、`build/release-check/candidate/licenses/SDL3.txt`、`build/release-check/candidate/tunshi_game.exe`、`build/release-check/candidate/package-manifest.json`。另含 TASKS.md 和 PROJECT_STATUS.md。
+- 验收执行 python tools/check_format.py --base HEAD、依赖与残留检查、cmake --build --preset windows-mingw、ctest --preset windows-mingw --output-on-failure、隔离候选校验及 tunshi_windows_checks.exe launch。
