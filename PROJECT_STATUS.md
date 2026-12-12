@@ -1,6 +1,6 @@
 # 当前状态
 
-- **状态**：`[DONE]` `ATB-03` 敌人源表速度档位改名 `speed_tier`；ATB 读条闭环与源语义清理已完成。
+- **状态**：`[DONE]` 任务队列清理；已完成条目归档到 Git 历史，当前待办只剩 `OPT-02`–`OPT-04`。
 - **实际改动**：
   - `EnemyDefinition` 新增 `actionResetLevel()`：有 NG+ `target_level` 时返回目标等级，否则返回一周目原 `level`。
   - `BattleRuntime::finishAction()` 的敌人行动后 ATB 重置改为使用 `actionResetLevel()`，不再误读一周目等级。
@@ -10,6 +10,9 @@
   - 前序 `ATB-01` 保持完成：敌我共用 `0.048 × max(1, speed)^0.24`，`max_rate = 0.4`，NG+ 速度按 `mob/elite/boss × 周目系数` 编译。
   - `enemies.json` 的 142 个源表速度字段改为 `speed_tier`；编译器先校验档位，再按原字段位置输出最终 `speed`，避免运行时/产物语义残留。
   - 平衡表导出/导入与特性设计校验同步使用 `speed_tier`。
+- **任务队列清理**：
+  - `TASKS.md` 移除已验收的 `NG-03`、`ATB-01`–`ATB-03`、`OPT-01` 详情，只在历史批次摘要中保留编号。
+  - 当前队列从 `OPT-02` 场景瘦身开始，后续为 `OPT-03` 热点拆解与 `OPT-04` Sanitizer/clang-tidy 体检。
 - **数值结果**：
   - 二周目敌人 1 速度 `194`，讨董 Boss `320`；五周目敌人 1 速度 `1377`，讨董 Boss `2269`。
   - 二周目敌人 1 的 ATB 读条速率 `6126`；五周目敌人 1 为 `9805`。
@@ -26,4 +29,4 @@
   - `python tools/check_rule_dependencies.py`：通过。
   - `python tools/check_format.py --base HEAD`：通过。
 - **候选包同步**：`tunshi_game.exe`、`游戏设置.exe`、`tunshi_save_repair.exe`、`content/`、`licenses/`、`README.md` 与 `package-manifest.json` 已覆盖更新；保留候选包内既有存档等附加文件。`content_id = 5bcbc42c950a70042553de1f67b869d097d0996dd95618840b13c400e3861ecf`，`source_id = cb82922ba0408eb5e82882017fa5b69359d6ff4ab9ac1ee24557b03e35dbab84`。
-- **未执行范围**：未运行 `tools/check_project.py` 全总检查。工作区仍包含 `NG-03` / `ATB-01` 起始前的未提交改动，本次未代为提交。
+- **未执行范围**：本次仅清理任务文档，不改源码、资源与候选包；未运行 `tools/check_project.py` 全总检查。

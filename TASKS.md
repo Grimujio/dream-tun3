@@ -1,8 +1,8 @@
-# 开发任务队列：开发效率、资产瘦身、热点拆解与内存体检
+# 开发任务队列：资产瘦身、热点拆解与内存体检
 
 宏观架构目标见 [TARGET_ARCHITECTURE.md](TARGET_ARCHITECTURE.md)，当前现状与最新验证结果见 [PROJECT_STATUS.md](PROJECT_STATUS.md)。
 
-前序全部历史批次均已验收并提交：`ENG`、`SAVE`、`TD`、`NG`、`EQ`、`FIX`（含 `FIX-11`）、`GATE`、`BT`、`TEST`、`MD`、`REF`、`NAM`，以及运行期去 JSON 与 ROM 残留封口的 `CLN-01`–`CLN-06`。完整过程由 Git 保留。
+前序全部历史批次均已验收并提交：`ENG`、`SAVE`、`TD`、`NG`、`EQ`、`FIX`（含 `FIX-11`）、`GATE`、`BT`、`TEST`、`MD`、`REF`、`NAM`、运行期去 JSON 与 ROM 残留封口的 `CLN-01`–`CLN-06`、二周目数值重算的 `NG-03`、ATB 读条闭环的 `ATB-01`–`ATB-03`，以及工程提速清理的 `OPT-01`。完整过程由 Git 保留。
 
 ---
 
@@ -18,120 +18,7 @@
 
 ---
 
-## 二周目数值
-
-### - [x] `NG-03` 重算多周目静态数值表（平均成长 + 金币一致）
-- **背景与问题**：
-  - 旧 `ngplus.csv` 数值未随玩家成长同步：五周目最强 Boss 仅 56,100 血，金币按经验倍率膨胀到 23 万。
-  - 旧表的 story_special 行把必败 Boss 从 2e9 压到 22,860–45,900。
-- **目标**：
-  - 按全队 9 人平均成长曲线缩放 HP/攻/防/智；速度保留原 ATB band；经验池=该级升级所需；金币=一周目值；story_special 保持 2e9。
-  - 讨董四 Boss 保持在张角与袁术之间（0.2/0.4/0.6/0.8 插值）。
-- **改动白名单**：`editable_assets/enemies/ngplus.csv`、`tools/combat_compiler.py`、`src/core/content.cpp`、`src/rules/combat_setup.cpp`、`tests/*`、`build/release-check/candidate/*`、`TASKS.md`、`PROJECT_STATUS.md`。
-- **验收命令**：
-  - `python tools/resource_build.py validate`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "resource_tools|battle_session_domain|battle_interaction|event_domain|content_runtime_contract|party_|scene_motion" --output-on-failure`
-  - 同步候选包并跑 `tunshi_windows_checks.exe launch`
-  - `python tools/check_format.py --base HEAD`
-- **完成摘要（2026-12-12）**：
-  - 生成 4×142 行：属性按全队平均成长比（70→120 HP ×2.27、攻 ×1.99 …），id138 二周目 90,804 / 五周目 253,568。
-  - 经验池=该目标等级升级所需；金币=一周目值（id1 100、id34 800、id126 3,700）。
-  - story_special 保持 2e9/200,000；讨董四 Boss 在张角/袁术之间按 0.2/0.4/0.6/0.8 插值。
-  - 放开 NG+ 编译/运行时数值上限到 0xFFFFFFFF；`prepareFormationRewards` 金币池改为直接用一周目金币权重和，不再按经验池放大。
-  - 验证：资源校验通过；`resource_tools`、`battle_session_domain`、`battle_interaction`、`event_domain`、`content_runtime_contract`、`party_*`、`scene_motion` 全部通过；候选包 `content_id=63223b70…`，隔离启动 `passed: true`。
-
----
-
-## Batch 5：发版前工程深化（提速、瘦身、拆热点、内存体检）
-
-### - [x] `ATB-01` 幂函数读条与敌人速度定位 × 周目系数（用户指定优先于 `OPT-02`）
-- **背景与问题**：
-  - 现行 ATB 是原版 MD 的整数 tick 分档模型：`CombatClock.periods`/`delays` 为 `uint8_t`，按 `rules.json/atb/speed_bands` 查表给周期；速度 ≥ 390 的单位全部落到 period 2（1.1 秒满条），高等级快慢差完全塌缩。
-  - 的卢 `period_reduction=1` 与 haste/slow 的 `±8 tick` 都是绝对 tick 值，等级越高越失衡。
-  - 敌人速度是静态 band 值，不随建议通关等级成长，敌我节奏脱钩。
-- **目标**：
-  - 敌我共用一条静态幂函数：`fillRate = base_rate × max(1, speed) ^ speed_exponent`（默认 `0.048` / `0.24`，锚点 12s → 5s → 2.5s），按 60Hz tick 做定点累加；满条 33 格的显示与特性点数（`drain_atb` / `initial_atb` / `refund_kill_atb` / 敌人行动重置）语义不变。
-  - 的卢与 haste/slow 改为速率乘算（装备 `atb_rate_percent`、状态 `haste_rate_percent` / `slow_rate_percent`）。
-  - 敌人速度 = 建议通关等级下 9 人队伍平均速度 × 定位系数；一周目用 `enemies.json/level` 和源表档位，多周目用 `ngplus.csv/目标等级` 与显式 `mob/elite/boss` × 周目系数，编译期写成静态整数。
-  - 删除 `speed_bands`、`referenceAtbPeriod`、`periods`、`delays`、`period_reduction`，不留双轨。
-- **改动白名单**：`editable_assets/combat/rules.json`、`editable_assets/items/items.json`、`editable_assets/enemies/enemies.json`、`editable_assets/enemies/ngplus.csv`、`editable_assets/enemies/speed_roles.json`、`tools/enemy_speed_anchor.py`、`tools/combat_compiler.py`、`tools/economy_compiler.py`、`tools/balance_csv.py`、`include/tt/rules/*`、`include/tt/inventory/inventory.hpp`、`src/rules/*`、`src/content/combat_catalog.cpp`、`src/inventory/inventory.cpp`、`src/battle/runtime.cpp`、`src/app/route.cpp`、`tests/*`、`build/release-check/candidate/*`、`TASKS.md`、`PROJECT_STATUS.md`。
-- **验收命令**：
-  - `python tools/resource_build.py validate`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw -R "resource_tools|battle_session_domain|battle_interaction|battle_traits|equipment_effect|event_domain|content_runtime_contract|party_|scene_motion|mainline_opening_route" --output-on-failure`
-  - 同步候选包并跑 `tunshi_windows_checks.exe launch`
-  - `python tools/check_format.py --base HEAD`
-- **完成摘要（2026-12-12）**：
-  - 读条改为敌我共用的静态幂函数：`fillRate = 0.048 × max(1, speed) ^ 0.24`，`max_rate = 0.4`（2.5 秒红线），按 60Hz tick 做定点累加（每格 65536 子单位），满条 33 格与 `drain_atb` / `initial_atb` / `refund_kill_atb` / 敌人行动重置的点数语义不变。
-  - 删除 `rules.json/atb/speed_bands`、`referenceAtbPeriod`、`CombatClock::periods`/`delays`、装备 `period_reduction`；的卢改为 `atb_rate_percent = 15`（×1.15），haste/slow 改为 `haste_rate_percent = 150` / `slow_rate_percent = 50`。
-  - 敌人速度 = 对应目标等级下 9 人队伍平均速度 × 定位基准 × 周目系数，钳制 `0.8..2.5`；`speed_roles.json` 使用 `mob 0.85`、`elite 1.10`、`boss 1.40`，二～五周目系数为 `1.00 / 1.20 / 1.45 / 1.75`。删除一刀切 `180 / 220 / 260 / 300` 档位、旧 `/120` 换算和 `NGPLUS_TIER_MINIMUM = 1.0`。
-  - 数值：队伍均速 70 级 228.6、120 级 455.7、170 级 689.8、220 级 926.0、270 级 1162.7；二周目敌人 1 / 讨董 Boss 分别为 `194` / `320`，五周目分别为 `1377` / `2269`，周目内保留 mob/elite/boss 快慢差。
-  - 验证：资源校验通过；构建通过；`tests.ngplus_tool_tests` 19/19 通过；全量 CTest 28/28 通过；`mainline-five-cycle-route.json --require-ending` 通过（18,079 帧）；候选包隔离启动 `passed: true`、`message_loop_verified: true`；增量 clang-format 通过。
-  - 候选包：`content_id = 525d0134745242b66ea9f4a55f8085eaa6d228d29ff01152ae74f79e88c53c3e`，`source_id = 44b195f556eeb2822c350f081479e6d127d0c29d94e0ee10de65c53472a84389`。
-
-### - [x] `ATB-02` NG+ 敌人行动后 ATB 重置按目标等级收口
-- **背景与问题**：
-  - `ATB-01` 已把敌我读条改为幂函数并让 NG+ 速度跟随目标等级，但敌人行动后的 ATB 重置仍读取一周目 `enemy.level`。
-  - NG+ 覆盖只写 `target_level`，不覆盖 `level`；这使敌人行动后的起始格数仍落在低周目档位。
-- **目标**：
-  - 一周目继续使用原 `level`；NG+ 敌人的行动后重置使用 `target_level`。
-  - `enemy_action_reset` 表覆盖到 NG+ 最高目标等级 270，并加入编译期兜底校验。
-- **改动白名单**：`editable_assets/combat/rules.json`、`include/tt/rules/combat_catalog.hpp`、`src/battle/runtime.cpp`、`tools/combat_compiler.py`、`tests/battle_session_domain_tests.cpp`、`build/release-check/candidate/*`、`TASKS.md`、`PROJECT_STATUS.md`。
-- **验收命令**：
-  - `python tools/resource_build.py validate`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
-  - `mainline-five-cycle-route.json --require-ending`
-  - 同步候选包并跑 `tunshi_windows_checks.exe launch`
-  - `python tools/check_format.py --base HEAD`
-- **完成摘要（2026-12-12）**：
-  - `EnemyDefinition::actionResetLevel()` 在有 `target_level` 时返回 NG+ 目标等级，否则返回一周目原等级；行动后重置改为读取该值。
-  - 重置档位表新增 `level_up_to = 270`，低/高起始格都为 `32`，覆盖二～五周目全部目标等级；资源编译校验最后一档不得低于 270。
-  - 回归测试固化：一周目敌人 1 重置等级为 2，二周目为 70，五周目为 220；重置表末档覆盖 270。
-  - 验证：资源校验、构建、全量 CTest 28/28、五周目路由（18,079 帧）、候选包隔离启动和增量 clang-format 均通过。
-  - 候选包：`content_id = 5bcbc42c950a70042553de1f67b869d097d0996dd95618840b13c400e3861ecf`，`source_id = 1af64bb5609065ec5b3f4fae52c229276090b1fa565447f09b8664378e09a37b`。
-
-### - [x] `ATB-03` 敌人源表速度档位改名 `speed_tier`
-- **背景与问题**：
-  - `ATB-01` 之后 `enemies.json/speed` 已不再表示最终速度，而是 `/120` 后的相对档位；字段名仍保留旧语义。
-- **目标**：
-  - 源表字段改名为 `speed_tier`；编译产物继续输出最终速度 `speed`，行为与字节内容不变。
-- **改动白名单**：`editable_assets/enemies/enemies.json`、`tools/combat_compiler.py`、`tools/balance_csv.py`、`tests/battle_trait_design.py`、`tests/ngplus_tool_tests.py`、`build/release-check/candidate/*`、`TASKS.md`、`PROJECT_STATUS.md`。
-- **验收命令**：
-  - `python tools/resource_build.py validate`
-  - 全量 CTest、五周目路由、候选包隔离启动、增量 clang-format。
-- **完成摘要（2026-12-12）**：
-  - 142 行源表字段改为 `speed_tier`；编译器先校验档位，再在保持 JSON 字段顺序的前提下替换为最终 `speed`。
-  - 平衡表导出/导入和特性设计校验同步使用 `speed_tier`。
-  - 验证：资源校验、`tests.ngplus_tool_tests` 19/19、全量 CTest 28/28、五周目候选包路由（18,079 帧）、候选包隔离启动、clang-format 通过。
-  - 编译产物 `content_id` 保持 `5bcbc42c950a70042553de1f67b869d097d0996dd95618840b13c400e3861ecf`；因源表指纹变化，`source_id = cb82922ba0408eb5e82882017fa5b69359d6ff4ab9ac1ee24557b03e35dbab84`。
-
-### - [x] `OPT-01` 增量资源编译、`resource_tools` 提速与工程卫生清理
-- **目标**：将日常增量资源编译压到 `≤ 5 秒`，将 `resource_tools` 单测从 141 秒压到 `≤ 45 秒`（全量 CTest `≤ 90 秒`），并清理两处工程卫生欠账。
-- **前置核对**：
-  - 通读 `tools/resource_build.py`（`--cache` 实现）、`CMakeLists.txt` 中资源构建命令以及 `tests/*tool_tests*.py` 中耗时最长的用例。
-- **具体执行步骤**：
-  1. **确定性增量资源缓存**：强化 `tools/resource_build.py --cache`，对场景（`scene.json`+`tiles.png`）、精灵 PNG 与音频编译按输入内容哈希缓存产物，未改动项直接复用，并在 `CMakeLists.txt` 默认启用构建目录缓存；增加单测断言“命中缓存的增量编译”与“空缓存全量冷编”产出的 `content_id` 逐字节一致。
-  2. **`resource_tools` 测试提速**：定位并拆分 `tests/` 中重复触发全量 642 场景编译的 Python 测试用例——保留 1 处真实全量端到端编译校验，其余校验/失败分支用例改用小型夹具或共享缓存。
-  3. **工程卫生清理**：同步修正 `TARGET_ARCHITECTURE.md` 第 66 行存档版本窗口（`[10, 11]` → `[10, 12]`）；移除与游戏工程无关的 `tools/export_antigravity_conversations.py`。
-- **禁止事项**：
-  - 增量缓存不得引入任何非确定性输出或掩盖静态校验错误（输入任一字节变化必须触发重编与校验）。
-- **改动白名单**：`CMakeLists.txt`、`tools/resource_build.py`、`tools/editable_assets.py`、`tools/export_antigravity_conversations.py`、`TARGET_ARCHITECTURE.md`、`tests/*`、`TASKS.md`、`PROJECT_STATUS.md`。
-- **验收命令**：
-  - 实测增量编译与冷编 `content_id` 完全一致，且二次空改增量编译耗时 `≤ 5 秒`
-  - `python tools/resource_build.py validate`
-  - `python tools/check_md_remnants.py`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`（实测 `resource_tools` `≤ 45 秒`）
-  - `python tools/check_format.py --base HEAD`
-- **完成摘要（2026-12-10）**：
-  - `ResourceCache` 增加按场景/大地图/精灵单元的输入内容哈希缓存，并增加整包 `build.zip` 快速复用；CMake 继续默认使用构建目录缓存，`resource_tools` 通过 `TUNSHI_RESOURCE_CACHE` 复用同一份构建缓存。
-  - 场景图块改为直接抽取索引像素，`scene_bundle` 按块预编码后逐行拼接；空缓存冷编约 17.6 秒，无改动增量编译 `2.93` 秒，冷编/增量 `content_id` 均为 `3a642fc075ab0947a878880174a94fcbb546102a5cbf85c47f5a470edc496d0e`。
-  - `resource_tools` 从 111.7 秒降至 CTest `32.60` 秒；全量 CTest `84.56` 秒。新增 `resource_cache_tool_tests.py` 覆盖命中不重编、单场景变更仅重编该场景与 `content_id` 一致。
-  - `TARGET_ARCHITECTURE.md` 存档窗口已改为 `[10, 12]`，无关脚本 `tools/export_antigravity_conversations.py` 已删除。
-
----
+## 发版前工程深化（资产瘦身、热点拆解、内存体检）
 
 ### - [ ] `OPT-02` 场景源资产去重与发行包 `content/` 瘦身
 - **目标**：消除 `editable_assets/scenes/` 173 MB 中 614 份重复 `tiles.png`，并将发行包 `content/` 从 `131.6 MB` 压到 **`≤ 50 MB`**，同时加快启动加载速度，零视觉与行为漂移。
