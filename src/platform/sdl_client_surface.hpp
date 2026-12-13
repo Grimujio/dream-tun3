@@ -29,7 +29,9 @@ public:
     void reset();
     void handleEvent(const SDL_Event& event);
     bool present(const std::vector<uint32_t>& pixels, FrameViewport view);
-    bool presentLayered(const tt::WorldLayeredFrame& frame);
+    // fit=false stretches the 320x224 frame over the whole output; fit=true
+    // keeps its aspect ratio, centres it and leaves black bars.
+    bool presentLayered(const tt::WorldLayeredFrame& frame, bool fit = false);
     void setOverlayCallback(std::function<void(SDL_Renderer*, int, int)> callback) {
         overlayCallback = std::move(callback);
     }

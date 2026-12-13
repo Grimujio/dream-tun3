@@ -2,6 +2,7 @@
 #include <SDL3/SDL_main.h>
 #include "tt/render/viewport.hpp"
 #include "windows_application.hpp"
+#include "display_mode_button.hpp"
 #include "touch_ui.hpp"
 #include "../platform/sdl_client_surface.hpp"
 #include <chrono>
@@ -76,13 +77,19 @@ int SDL_main(int, char**) {
         std::filesystem::create_directories(saveDir, ec);
 
         WindowsApplication app(contentDir, saveDir);
+        app.setStretchFullscreen(false);
         tt::TouchControls touch;
         TouchUi touchUi;
+        DisplayModeButton displayButton;
+        bool stretchFullscreen = false;
+        int64_t displayButtonFinger = tt::touchNoFinger;
         SdlClientSurface surface;
         surface.createWindow(u8"吞食天地 III", 1280, 720, 320, 224, false);
         touchUi.load(surface.sdlRenderer(), "touch_ui");
-        surface.setOverlayCallback(
-            [&](SDL_Renderer* renderer, int outW, int outH) { touchUi.render(renderer, touch, outW, outH); });
+        surface.setOverlayCallback([&](SDL_Renderer* renderer, int outW, int outH) {
+            touchUi.render(renderer, touch, outW, outH);
+            if(!app.session()) displayButton.render(renderer, outW, outH, stretchFullscreen);
+        });
 
         // The layout follows the safe area of the window, so every init and
         // every size change recomputes it.
@@ -94,6 +101,7 @@ int SDL_main(int, char**) {
                 safe = { 0, 0, windowWidth, windowHeight };
             touch.setViewport(float(windowWidth), float(windowHeight),
                               { float(safe.x), float(safe.y), float(safe.w), float(safe.h) });
+            displayButton.layout(float(windowWidth), float(windowHeight), safe);
         };
         refreshLayout();
 
@@ -113,6 +121,7 @@ int SDL_main(int, char**) {
                 case SDL_EVENT_WINDOW_FOCUS_LOST:
                     active = false;
                     touch.releaseAll();
+                    displayButtonFinger = tt::touchNoFinger;
                     app.focus(false);
                     break;
                 case SDL_EVENT_WILL_ENTER_FOREGROUND:
@@ -132,6 +141,24 @@ int SDL_main(int, char**) {
                     SDL_GetWindowSize(surface.sdlWindow(), &windowWidth, &windowHeight);
                     const float x = event.tfinger.x * float(windowWidth);
                     const float y = event.tfinger.y * float(windowHeight);
+                    // The display toggle owns its finger so the tap never reaches
+                    // the virtual controls.
+                    if(displayButtonFinger != tt::touchNoFinger &&
+                       event.tfinger.fingerID == SDL_FingerID(displayButtonFinger)) {
+                        if(event.type == SDL_EVENT_FINGER_UP) {
+                            if(!app.session() && displayButton.hitTest(x, y)) {
+                                stretchFullscreen = !stretchFullscreen;
+                                app.setStretchFullscreen(stretchFullscreen);
+                            }
+                            displayButtonFinger = tt::touchNoFinger;
+                        } else if(event.type == SDL_EVENT_FINGER_CANCELED)
+                            displayButtonFinger = tt::touchNoFinger;
+                        break;
+                    }
+                    if(event.type == SDL_EVENT_FINGER_DOWN && !app.session() && displayButton.hitTest(x, y)) {
+                        displayButtonFinger = event.tfinger.fingerID;
+                        break;
+                    }
                     if(event.type == SDL_EVENT_FINGER_DOWN)
                         touch.fingerDown(event.tfinger.fingerID, x, y);
                     else if(event.type == SDL_EVENT_FINGER_MOTION)

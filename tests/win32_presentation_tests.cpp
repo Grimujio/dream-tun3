@@ -1,3 +1,4 @@
+#include "../src/app/display_mode_button.hpp"
 #include "../src/platform/sdl_client_surface.hpp"
 #include "../src/render/interface_ending_overlay.hpp"
 #include "../src/render/interface_plane.hpp"
@@ -257,6 +258,39 @@ void checkWindowPresentation(unsigned& pixelChecks) {
         x = 80;
         y = 0;
         require(viewport.mapInput(x, y, 800, 448) && x == 0 && y == 0, "Letterboxed origin mapped incorrectly");
+    }
+
+    {
+        SdlTarget target(800, 448);
+        SdlClientSurface surface;
+        surface.attach(target.renderer);
+        tt::WorldLayeredFrame layered;
+        layered.sceneKey = &layered;
+        layered.mapWidth = layered.mapHeight = 2;
+        layered.palette[0] = 0x123456u;
+        layered.renderMapLayers = [](std::vector<uint32_t>& bg, std::vector<uint32_t>& fg) {
+            bg.assign(4, 0x123456u);
+            fg.assign(4, 0);
+        };
+        require(surface.presentLayered(layered, true), "Layered fit presentation failed");
+        require(target.at(0, 0) == 0, "Layered fit left a side bar unpainted");
+        require(target.at(400, 224) == 0x123456u, "Layered fit did not paint the game area");
+        require(target.at(799, 447) == 0, "Layered fit painted outside the game area");
+        require(surface.presentLayered(layered, false), "Layered stretch presentation failed");
+        require(target.at(0, 0) == 0x123456u, "Layered stretch left a corner black");
+        require(target.at(799, 447) == 0x123456u, "Layered stretch did not cover the output");
+    }
+
+    {
+        SdlTarget target(400, 300);
+        DisplayModeButton button;
+        button.layout(400.0f, 300.0f, SDL_Rect{ 0, 0, 400, 300 });
+        require(button.hitTest(373.0f, 27.0f), "Display button did not cover its centre");
+        require(!button.hitTest(200.0f, 150.0f), "Display button claimed the screen centre");
+        button.render(target.renderer, 400, 300, false);
+        require(SDL_FlushRenderer(target.renderer), "Cannot flush the display button");
+        require(target.at(10, 10) == 0, "Display button painted outside its corner");
+        require(target.at(373, 27) != 0, "Display button did not paint its centre");
     }
 
     SdlTarget first(15, 10), second(17, 11);

@@ -31,6 +31,9 @@ class WindowsApplication {
     tt::BattleDifficulty difficulty = tt::BattleDifficulty::Easy;
     std::vector<tt::PlaybackRequest> pending{ tt::MusicId::Title };
     bool recordsFromTitle = false, suppressConfirm = false, muted = false;
+    // Android starts in height-fitted letterboxing; the desktop client keeps
+    // the historical full-window stretch.
+    bool stretchFullscreenMode = true;
     unsigned slot = 0;
     SDL_Window* currentWindow = nullptr;
     std::future<std::unique_ptr<tt::WorldSession>> preparedWorld;
@@ -288,6 +291,8 @@ public:
     const tt::WorldSession* session() const { return world.get(); }
     const SdlAudioDevice& audioDevice() const { return audio; }
     bool loading() const { return pendingLoad.valid(); }
+    bool stretchFullscreen() const { return stretchFullscreenMode; }
+    void setStretchFullscreen(bool enabled) { stretchFullscreenMode = enabled; }
     std::vector<uint32_t> render(bool windowDetail = false, double renderAlpha = 1.0) {
         if(loading()) return std::vector<uint32_t>(tt::gameFrame.pixels(), 0);
         if(!world) return title.render();
@@ -318,9 +323,9 @@ public:
         // The unassigned space bar still confirms on the title screen.
         if(!world && keyboard.titleConfirm(code)) pressKeyAction(KeyAction::Confirm);
     }
-    static FrameViewport frameViewport(bool menu) {
+    FrameViewport frameViewport(bool menu) const {
         const auto size = tt::gameFrame;
-        return { size.width, size.height, size.width, menu ? tt::menuPlaneWidth : size.width, false };
+        return { size.width, size.height, size.width, menu ? tt::menuPlaneWidth : size.width, !stretchFullscreenMode };
     }
     void click(int x, int y, int width, int height) {
         if(world || requestedStart || !frameViewport(false).mapInput(x, y, width, height)) return;
@@ -333,7 +338,7 @@ public:
     }
     bool paint(SdlClientSurface& surface) {
         if(world && !loading() && world->buildLayeredFrame(layeredFrame, pacer.alpha())) {
-            if(!surface.presentLayered(layeredFrame)) return false;
+            if(!surface.presentLayered(layeredFrame, !stretchFullscreenMode)) return false;
             if(pendingLoad.valid()) loadBlackPresented = true;
             return true;
         }

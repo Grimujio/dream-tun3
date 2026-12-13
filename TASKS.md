@@ -18,7 +18,7 @@
 
 ## 当前待办
 
-暂无待办任务。已完成批次与历史验收记录可通过 `git log -p -- TASKS.md` 查阅。
+- [DONE] `AND-03` 安卓开始界面右上角全屏拉伸切换按键：默认按屏幕高度适配（保持 320:224 比例、左右留黑），按键切换为全屏拉伸；仅安卓端显示，桌面端行为不变。已完成：新增 `DisplayModeButton` 叠加按钮与独立触摸命中，`WindowsApplication` 增加显示模式开关，`presentLayered` 支持等比适配并补充分层渲染测试；Windows 29 项 CTest、格式/规则检查、Android `assembleRelease` 与候选包隔离启动均通过。
 
 ---
 
