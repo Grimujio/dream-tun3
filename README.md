@@ -192,6 +192,22 @@ python tools/check_format.py --base HEAD
 - **掉落**　68 种敌人各有三条普通掉落候选。每个已击败且配置普通掉落的敌人实例只抽一次，无掉落表不消耗随机数。一次抽取最多命中一条，一条可以给多件。45 条首胜奖励按敌人 ID 去重，与普通掉落独立，同一敌人的多个实例和后续周目共享记录。
 - **周目与席位**　第五周目结束后回到标题。双方各四个战斗席位，空席不改变后续成员位置。行动达到 33 时就绪。蓄力达到 33 后可选已解锁且 MP 足够的必杀，施放时清空蓄力、排队和余数。要扩充席位需同步调整编队存档、目标枚举和界面，调整进度上限需同时修改时钟和显示。三个独立存档槽使用内部下标 0 至 2。
 
+## 工程架构
+
+本工程采用单向分层的 C++17 静态库架构，头文件 `include/tt/<模块>/` 与源码 `src/<模块>/` 一一对应。`tunshi_core` 为聚合 `INTERFACE` 库，构建期单向无环（同时由 `tools/check_rule_dependencies.py` 守护）：
+
+| 库 | 源码 | 链接依赖 |
+| --- | --- | --- |
+| `tunshi_base` | `src/core/*`、`src/content/*` | 无（仅标准库） |
+| `tunshi_rules` | `src/rules/*`、`src/characters/*`、`src/inventory/*` | `tunshi_base` |
+| `tunshi_audio` | `src/audio/*` | `tunshi_base`、`PRIVATE tunshi_ymfm` |
+| `tunshi_render` | `src/render/*`、`src/scene/*` | `tunshi_base`、`tunshi_rules` |
+| `tunshi_game` | `src/ui/*`、`src/battle/*`、`src/story/*`、`src/world/*` | `tunshi_base`、`tunshi_rules`、`tunshi_audio`、`tunshi_render` |
+
+- **领域与渲染边界**：`WorldSession` 仅负责场景路由、协调与事务提交，新增独立玩法或界面建立独立领域模块与只读呈现模型。`WorldView`、`BattleRenderer`、`InterfaceView` 只读消费场景与呈现模型，不写回玩法状态、不推进动画、不消耗玩法随机数。同一 `Content` 的只读目录与 `ResourceBundle` 共享缓存。
+- **战斗与剧情约束**：战斗特性由 `battle_traits.json` 驱动，派生行动（追击、反击、连击）在主行动之间排队演出，不递归调用主行动、不消耗 ATB、不重复结算奖励。魏延正式入队后的众人剧情演出需加入 `同伴9`，若其他出场武将均有台词则同步补魏延台词。
+- **存档契约**：存档是进度事实的投影（默认状态 + 已存事实覆盖 + 表现层重建），不写 `migrate()`。字段分四类：必需根事实（`party`、`scene`、`inventory`、`loot`、`campaign`、`field.map/visual`，缺失即拒）、可选进度事实（金币、可见性、阵型记忆、时长等，缺失取默认）、派生表现（镜头、调色板、音乐、特效、动画帧，永不入档）与元数据（版本、内容指纹）。演进只增不改、新增字段必须可选且有安全默认，未知键忽略。
+
 ## 检查与打包
 
 构建完成后运行以下命令。CTest 预设会顺序执行测试，也可以用 `-R <测试名>` 做定向检查。
@@ -224,4 +240,4 @@ python tools/check_project.py --build-dir build/windows-mingw --output build/rel
 
 候选包包含游戏程序、游戏设置工具、`content/`、许可、README 和包清单。运行游戏后由程序创建存档。发行仓的同步、推送和打标签按当次交付要求执行。
 
-工程边界见 [架构](TARGET_ARCHITECTURE.md)，开发安排和实际验证分别见 [任务清单](TASKS.md) 与 [当前状态](PROJECT_STATUS.md)。
+开发安排和实际验证分别见 [任务清单](TASKS.md) 与 [当前状态](PROJECT_STATUS.md)。
