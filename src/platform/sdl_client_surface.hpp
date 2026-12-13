@@ -10,6 +10,8 @@
 struct FrameViewport {
     int width, height, stride, cropWidth;
     bool fit;
+    float subpixelX = 0.0f, subpixelY = 0.0f;
+    int cropHeight = 0;
     SDL_Rect destination(int w, int h) const;
     bool mapInput(int& x, int& y, int w, int h) const;
 };
