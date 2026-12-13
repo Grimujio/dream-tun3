@@ -74,8 +74,6 @@ void SdlClientSurface::recreateRenderer() {
     }
     renderer = SDL_CreateRenderer(window, nullptr);
     check(renderer != nullptr);
-    // Align presentation with display VBlank to prevent scrolling tear/judder when supported.
-    SDL_SetRenderVSync(renderer, 1);
 }
 
 bool SdlClientSurface::recover() {

@@ -1,6 +1,6 @@
 # 当前状态
 
-- [DONE] 已修复滚屏画面抖动与撕裂：`SdlClientSurface::recreateRenderer` 启用 SDL3 垂直同步（`SDL_SetRenderVSync(renderer, 1)`），`src/app/windows.cpp` 过滤键盘自动重复 `WM_KEYDOWN` 触发的多余重绘。`win32_presentation`、`windows_smoke`、`render_equivalence`、`frame_pacer`、`clang-format 20`、依赖/残留检查、候选包 1,338 文件校验及 Windows 隔离启动均通过。
+- [DONE] 已回退导致 120Hz/144Hz 窗口模式卡顿的阻塞式 `SDL_SetRenderVSync(renderer, 1)`，改为保留长按重复按键重绘过滤并在 `src/app/windows.cpp` 的 60Hz tick 后直接呈现（跳过低优先级 `WM_PAINT` 队列延迟）。`win32_presentation`、`windows_smoke`、`render_equivalence`、`frame_pacer`、`clang-format 20`、依赖/残留检查、候选包 1,338 文件校验及 Windows 隔离启动均通过。
 
 - [DONE] 已修复人物连续行走伴随镜头滚屏时的周期性卡顿：`WorldSession::stepScene` 在自由移动输入前先行结算 `remaining == 0` 的网格步进，消除每格（每 16 帧）1 帧全屏停顿。新增 `scene_motion` 连续 64 帧跨格滚屏零停顿回归用例，全量 28/28 组 CTest（含 `render_equivalence` 与 `mainline_opening_route`）、`clang-format 20`、依赖/残留检查、候选包 1,338 文件校验及 Windows 隔离启动均通过。
 

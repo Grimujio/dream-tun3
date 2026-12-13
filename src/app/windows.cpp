@@ -41,6 +41,16 @@ WindowsApplication* active = nullptr;
 SdlClientSurface surface;
 int exitCode = 0;
 constexpr WPARAM gameTimer = 1;
+bool painting = false;
+
+void presentWindow(HWND window) {
+    // Creating a swap chain can synchronously send more window messages.
+    if(active && !painting && !IsIconic(window)) {
+        painting = true;
+        active->paint(surface);
+        painting = false;
+    }
+}
 
 struct GameWindow {
     HWND handle;
@@ -82,20 +92,14 @@ LRESULT CALLBACK procedure(HWND window, UINT message, WPARAM wp, LPARAM lp) {
             const auto down = [](int code) { return (GetAsyncKeyState(code) & 0x8000) != 0; };
             const auto count =
                 active->tick(window, now(), GetForegroundWindow() == window, active->bindings().actions(down));
-            if(count || active->loading()) InvalidateRect(window, nullptr, FALSE);
+            if(count || active->loading()) presentWindow(window);
             return 0;
         }
         case WM_PAINT: {
             PAINTSTRUCT paint{};
             BeginPaint(window, &paint);
             EndPaint(window, &paint);
-            // Creating a swap chain can synchronously send more window messages.
-            static bool painting = false;
-            if(active && !painting && !IsIconic(window)) {
-                painting = true;
-                active->paint(surface);
-                painting = false;
-            }
+            presentWindow(window);
             return 0;
         }
         case WM_ERASEBKGND: return 1;
