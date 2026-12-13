@@ -1,0 +1,106 @@
+import java.security.MessageDigest
+
+plugins {
+    id 'com.android.application'
+}
+
+def repoRoot = rootProject.projectDir.parentFile
+def localSdl3 = new File(repoRoot, 'build/windows-mingw/_deps/sdl3-src')
+def contentSource = new File(repoRoot, 'build/release-check/candidate/content')
+def generatedAssetsDir = layout.buildDirectory.dir('generated/tunshiAssets').get().asFile
+
+tasks.register('prepareAndroidAssets') {
+    inputs.dir(contentSource)
+    outputs.dir(generatedAssetsDir)
+    doLast {
+        if (!contentSource.exists()) {
+            throw new GradleException("Missing compiled content directory: ${contentSource}")
+        }
+        delete(generatedAssetsDir)
+        def targetContent = new File(generatedAssetsDir, 'content')
+        copy {
+            from contentSource
+            into targetContent
+        }
+        def relPaths = []
+        targetContent.eachFileRecurse { f ->
+            if (f.isFile()) {
+                def rel = targetContent.toPath().relativize(f.toPath()).toString().replace('\\', '/')
+                relPaths << rel
+            }
+        }
+        relPaths.sort()
+        def md = MessageDigest.getInstance('SHA-256')
+        relPaths.each { rel ->
+            def f = new File(targetContent, rel)
+            md.update("${rel}:${f.length()}\n".getBytes('UTF-8'))
+        }
+        def stamp = md.digest().collect { String.format('%02x', it) }.join('')
+        def manifest = new File(generatedAssetsDir, 'content_manifest.txt')
+        manifest.withWriter('UTF-8') { w ->
+            w.writeLine(stamp)
+            relPaths.each { w.writeLine(it) }
+        }
+    }
+}
+
+android {
+    namespace 'com.tunshi.game'
+    compileSdk 35
+    ndkVersion '27.2.12479018'
+
+    defaultConfig {
+        applicationId 'com.tunshi.game'
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName '0.1.0'
+
+        ndk {
+            abiFilters 'arm64-v8a', 'armeabi-v7a'
+        }
+        externalNativeBuild {
+            cmake {
+                arguments '-DANDROID_STL=c++_shared', '-DBUILD_TESTING=OFF', '-DTUNSHI_WARNINGS_AS_ERRORS=OFF'
+                if (localSdl3.exists()) {
+                    arguments "-DFETCHCONTENT_SOURCE_DIR_SDL3=${localSdl3.absolutePath.replace('\\', '/')}"
+                }
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    externalNativeBuild {
+        cmake {
+            path file('../../CMakeLists.txt')
+            version '3.22.1'
+        }
+    }
+
+    sourceSets {
+        main {
+            java.srcDirs = ['src/main/java']
+            if (localSdl3.exists()) {
+                java.srcDirs += new File(localSdl3, 'android-project/app/src/main/java')
+            }
+            assets.srcDirs = [generatedAssetsDir]
+        }
+    }
+}
+
+tasks.configureEach { task ->
+    if (task.name == 'preBuild') {
+        task.dependsOn('prepareAndroidAssets')
+    }
+}

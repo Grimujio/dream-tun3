@@ -18,9 +18,7 @@
 
 ## 当前待办
 
-- [x] `SDL-04` **音频输出迁移至纯 SDL3 Audio**：已用 `sdl_audio.hpp`（`SDL_OpenAudioDeviceStream`）替代 `win32_audio.hpp` 并移除 `winmm` 依赖，`windows_smoke` / `keyboard` / `audio` 通过。
-- [x] `SDL-05` **键盘与手柄输入迁移至纯 SDL3**：已用 `SDL_GetKeyboardState` 与 `sdl_gamepad.hpp` 替代 `GetAsyncKeyState` / `win32_gamepad.hpp` / `win32_dinput_gamepad.hpp`，移除 `dinput8`/`dxguid` 与 `WindowsApplication` 的 `<windows.h>`/`HWND` 耦合，`gamepad`/`keyboard`/`windows_smoke`/`win32_presentation` 通过。
-- [ ] `AND-01` **原生安卓支持与 APK 候选包构建**：新增跨平台 SDL3 入口、安卓资源/存档路径、触屏虚拟手柄叠加层与 `android/` Gradle+NDK 工程壳，构建可安装 APK 输出至 `build/release-check/candidate/`。
+暂无待办任务。已完成批次与历史验收记录可通过 `git log -p -- TASKS.md` 查阅。
 
 ---
 

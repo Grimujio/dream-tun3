@@ -66,10 +66,17 @@ void SdlClientSurface::createWindow(const char* title, int width, int height, in
     reset();
     SDL_SetMainReady();
     check(SDL_InitSubSystem(SDL_INIT_VIDEO));
-    SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_OPENGL;
+    SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE;
+#ifdef _WIN32
+    flags |= SDL_WINDOW_OPENGL;
+#elif defined(__ANDROID__)
+    flags |= SDL_WINDOW_FULLSCREEN;
+#endif
     if(hidden) flags |= SDL_WINDOW_HIDDEN;
     window = SDL_CreateWindow(title, width, height, flags);
+#ifdef _WIN32
     if(!window) window = SDL_CreateWindow(title, width, height, flags & ~SDL_WINDOW_OPENGL);
+#endif
     if(!window) {
         const std::string error = SDL_GetError();
         SDL_QuitSubSystem(SDL_INIT_VIDEO);
@@ -78,11 +85,13 @@ void SdlClientSurface::createWindow(const char* title, int width, int height, in
     if(minWidth > 0 && minHeight > 0) SDL_SetWindowMinimumSize(window, minWidth, minHeight);
     recreateRenderer();
 }
+#ifdef _WIN32
 HWND SdlClientSurface::nativeHandle() const {
     if(!window) return nullptr;
     return static_cast<HWND>(
         SDL_GetPointerProperty(SDL_GetWindowProperties(window), SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr));
 }
+#endif
 void SdlClientSurface::recreateRenderer() {
     dropTexture();
     if(renderer) {
@@ -90,10 +99,14 @@ void SdlClientSurface::recreateRenderer() {
         renderer = nullptr;
         SDL_DestroyRenderer(previous);
     }
+#ifdef _WIN32
     // Prefer OpenGL on Windows desktop so VSync tracks the window's active DWM VBlank
     // without DXGI flip-model multi-refresh-rate frame drops; fall back to SDL default.
     renderer = SDL_CreateRenderer(window, "opengl");
     if(!renderer) renderer = SDL_CreateRenderer(window, nullptr);
+#else
+    renderer = SDL_CreateRenderer(window, nullptr);
+#endif
     check(renderer != nullptr);
     vsyncEnabled = SDL_SetRenderVSync(renderer, 1);
 }
@@ -172,6 +185,7 @@ bool SdlClientSurface::present(const std::vector<uint32_t>& pixels, FrameViewpor
             check(SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255));
             check(SDL_RenderClear(renderer));
             check(SDL_RenderTexture(renderer, texture, nullptr, &dst));
+            if(overlayCallback) overlayCallback(renderer, width, height);
             check(SDL_FlushRenderer(renderer));
             check(SDL_RenderPresent(renderer));
             return true;
@@ -220,6 +234,7 @@ bool SdlClientSurface::presentLayered(const tt::WorldLayeredFrame& frame) {
             if(frame.flash) {
                 check(SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255));
                 check(SDL_RenderClear(renderer));
+                if(overlayCallback) overlayCallback(renderer, outW, outH);
                 check(SDL_FlushRenderer(renderer));
                 check(SDL_RenderPresent(renderer));
                 return true;
@@ -317,6 +332,7 @@ bool SdlClientSurface::presentLayered(const tt::WorldLayeredFrame& frame) {
                 const SDL_FRect full{ 0.0f, 0.0f, float(outW), float(outH) };
                 check(SDL_RenderTexture(renderer, uiOverlayTexture, nullptr, &full));
             }
+            if(overlayCallback) overlayCallback(renderer, outW, outH);
             check(SDL_FlushRenderer(renderer));
             check(SDL_RenderPresent(renderer));
             return true;

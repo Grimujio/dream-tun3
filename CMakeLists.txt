@@ -83,7 +83,7 @@ endforeach()
 
 # Third-party targets keep the toolchain default diagnostics; their headers are
 # included as system headers so their warnings never reach the build log.
-set(TUNSHI_THIRD_PARTY_TARGETS tunshi_ymfm)
+set(TUNSHI_THIRD_PARTY_TARGETS tunshi_ymfm tunshi_stb)
 
 find_package(Python3 3.10 REQUIRED COMPONENTS Interpreter)
 set(python_requirements "${CMAKE_CURRENT_SOURCE_DIR}/requirements.txt")
@@ -96,26 +96,28 @@ if(NOT pillow_check EQUAL 0 OR NOT pillow_installed STREQUAL pillow_requirement)
   message(FATAL_ERROR "Resource compilation requires ${pillow_requirement}. Install it with:\n"
     "  \"${Python3_EXECUTABLE}\" -m pip install -r \"${python_requirements}\"")
 endif()
-set(TUNSHI_RESOURCE_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/editable_assets" CACHE PATH "Editable resource input directory")
-set(resource_output "${CMAKE_CURRENT_BINARY_DIR}/resources")
-file(GLOB_RECURSE editable_resource_inputs LIST_DIRECTORIES false CONFIGURE_DEPENDS "${TUNSHI_RESOURCE_SOURCE}/*")
-execute_process(
-  COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/resource_inputs.py"
-  OUTPUT_VARIABLE resource_tools OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
-string(REPLACE "\n" ";" resource_tools "${resource_tools}")
-list(TRANSFORM resource_tools PREPEND "${CMAKE_CURRENT_SOURCE_DIR}/")
-set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${resource_tools})
-set(resource_input_list "${CMAKE_CURRENT_BINARY_DIR}/resource-inputs.txt")
-file(GENERATE OUTPUT "${resource_input_list}" CONTENT "${editable_resource_inputs}\n${resource_tools}\n")
-add_custom_command(OUTPUT "${resource_output}/build-manifest.json"
-  COMMAND "${CMAKE_COMMAND}" -E env "PYTHONUTF8=1"
-          "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/resource_build.py"
-          compile --source "${TUNSHI_RESOURCE_SOURCE}" --output "${resource_output}"
-          --cache "${CMAKE_CURRENT_BINARY_DIR}/resource-cache"
-  DEPENDS "${resource_input_list}" ${editable_resource_inputs} ${resource_tools}
-  COMMENT "Compiling the runtime resource bundle"
-  VERBATIM)
-add_custom_target(tunshi_resources ALL DEPENDS "${resource_output}/build-manifest.json")
+if(NOT ANDROID)
+  set(TUNSHI_RESOURCE_SOURCE "${CMAKE_CURRENT_SOURCE_DIR}/editable_assets" CACHE PATH "Editable resource input directory")
+  set(resource_output "${CMAKE_CURRENT_BINARY_DIR}/resources")
+  file(GLOB_RECURSE editable_resource_inputs LIST_DIRECTORIES false CONFIGURE_DEPENDS "${TUNSHI_RESOURCE_SOURCE}/*")
+  execute_process(
+    COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/resource_inputs.py"
+    OUTPUT_VARIABLE resource_tools OUTPUT_STRIP_TRAILING_WHITESPACE COMMAND_ERROR_IS_FATAL ANY)
+  string(REPLACE "\n" ";" resource_tools "${resource_tools}")
+  list(TRANSFORM resource_tools PREPEND "${CMAKE_CURRENT_SOURCE_DIR}/")
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${resource_tools})
+  set(resource_input_list "${CMAKE_CURRENT_BINARY_DIR}/resource-inputs.txt")
+  file(GENERATE OUTPUT "${resource_input_list}" CONTENT "${editable_resource_inputs}\n${resource_tools}\n")
+  add_custom_command(OUTPUT "${resource_output}/build-manifest.json"
+    COMMAND "${CMAKE_COMMAND}" -E env "PYTHONUTF8=1"
+            "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/resource_build.py"
+            compile --source "${TUNSHI_RESOURCE_SOURCE}" --output "${resource_output}"
+            --cache "${CMAKE_CURRENT_BINARY_DIR}/resource-cache"
+    DEPENDS "${resource_input_list}" ${editable_resource_inputs} ${resource_tools}
+    COMMENT "Compiling the runtime resource bundle"
+    VERBATIM)
+  add_custom_target(tunshi_resources ALL DEPENDS "${resource_output}/build-manifest.json")
+endif()
 
 add_custom_target(tunshi_rule_dependencies
   COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_SOURCE_DIR}/tools/check_rule_dependencies.py"
@@ -131,6 +133,8 @@ add_custom_command(OUTPUT "${event_contract_include}"
 
 add_library(tunshi_ymfm third_party/ymfm/ymfm_opn.cpp third_party/ymfm/ymfm_adpcm.cpp third_party/ymfm/ymfm_ssg.cpp)
 target_include_directories(tunshi_ymfm SYSTEM PUBLIC third_party/ymfm)
+add_library(tunshi_stb STATIC third_party/stb_image_impl.cpp)
+target_include_directories(tunshi_stb SYSTEM PUBLIC third_party)
 
 # The resource layer: static content decoding and the file and save IO it
 # needs. It owns no gameplay rule and depends on nothing of the project.
@@ -288,18 +292,24 @@ target_include_directories(tunshi_game PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/gene
 add_library(tunshi_core INTERFACE)
 target_link_libraries(tunshi_core INTERFACE tunshi_base tunshi_rules tunshi_audio tunshi_render tunshi_game)
 
-add_executable(tunshi_inspect src/app/inspect.cpp)
-target_link_libraries(tunshi_inspect PRIVATE tunshi_core)
+if(NOT ANDROID)
+  add_executable(tunshi_inspect src/app/inspect.cpp)
+  target_link_libraries(tunshi_inspect PRIVATE tunshi_core)
+endif()
 
-if(WIN32)
-  enable_language(RC)
+if(WIN32 OR ANDROID)
   enable_language(C)
   include(FetchContent)
   if(POLICY CMP0135)
     cmake_policy(SET CMP0135 NEW)
   endif()
-  set(SDL_SHARED OFF)
-  set(SDL_STATIC ON)
+  if(ANDROID)
+    set(SDL_SHARED ON)
+    set(SDL_STATIC OFF)
+  else()
+    set(SDL_SHARED OFF)
+    set(SDL_STATIC ON)
+  endif()
   set(SDL_TEST_LIBRARY OFF)
   set(SDL_TESTS OFF)
   set(SDL_EXAMPLES OFF)
@@ -310,7 +320,17 @@ if(WIN32)
   FetchContent_MakeAvailable(SDL3)
   add_library(tunshi_presentation STATIC src/platform/sdl_client_surface.cpp)
   target_include_directories(tunshi_presentation PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
-  target_link_libraries(tunshi_presentation PUBLIC SDL3::SDL3-static)
+  if(ANDROID)
+    target_link_libraries(tunshi_presentation PUBLIC SDL3::SDL3 tunshi_stb)
+    add_library(main SHARED src/app/android.cpp)
+    target_link_libraries(main PRIVATE tunshi_core tunshi_presentation SDL3::SDL3)
+  else()
+    target_link_libraries(tunshi_presentation PUBLIC SDL3::SDL3-static tunshi_stb)
+  endif()
+endif()
+
+if(WIN32)
+  enable_language(RC)
   set(tunshi_game_icon "${CMAKE_CURRENT_SOURCE_DIR}/src/app/tunshi_game.ico")
   # windres cannot open an absolute UTF-8 path embedded in the resource script.
   file(RELATIVE_PATH tunshi_icon_path "${CMAKE_CURRENT_BINARY_DIR}" "${tunshi_game_icon}")
@@ -342,7 +362,7 @@ if(WIN32)
 
   add_executable(tunshi_client WIN32 src/app/windows.cpp "${tunshi_game_version_rc}")
   set_target_properties(tunshi_client PROPERTIES OUTPUT_NAME "tunshi_game")
-  target_link_libraries(tunshi_client PRIVATE tunshi_core tunshi_presentation tunshi_platform tunshi_game_preferences user32 gdi32 gdiplus shell32 shlwapi)
+  target_link_libraries(tunshi_client PRIVATE tunshi_core tunshi_presentation tunshi_platform tunshi_game_preferences user32 gdi32 shell32)
   target_compile_definitions(tunshi_client PRIVATE UNICODE _UNICODE NOMINMAX)
   if(MINGW)
     target_link_options(tunshi_client PRIVATE ${tunshi_static_link} -municode)
@@ -353,7 +373,7 @@ endif()
 include(CTest)
 set(TUNSHI_TEST_CONTENT "${resource_output}" CACHE PATH "Compiled runtime resources used by tests")
 option(TUNSHI_RESOURCE_TOOL_TESTS "Run Python/Pillow authoring and resource compiler checks" OFF)
-if(BUILD_TESTING)
+if(BUILD_TESTING AND NOT ANDROID)
   add_executable(equipment_effect_tests tests/equipment_effect_tests.cpp)
   target_link_libraries(equipment_effect_tests PRIVATE tunshi_core)
   if(MINGW)
@@ -392,7 +412,7 @@ if(BUILD_TESTING)
     add_executable(render_equivalence_tests tests/render_equivalence_tests.cpp)
     target_include_directories(render_equivalence_tests PRIVATE tests)
     target_compile_definitions(render_equivalence_tests PRIVATE UNICODE _UNICODE NOMINMAX)
-    target_link_libraries(render_equivalence_tests PRIVATE tunshi_core tunshi_presentation user32 gdi32 gdiplus shlwapi)
+    target_link_libraries(render_equivalence_tests PRIVATE tunshi_core tunshi_presentation user32 gdi32)
     if(MINGW)
       target_link_options(render_equivalence_tests PRIVATE ${tunshi_static_link})
     endif()
@@ -402,7 +422,7 @@ if(BUILD_TESTING)
       "$<TARGET_FILE:render_equivalence_tests>" "${test_content}")
     add_executable(tunshi_windows_checks tests/windows_smoke.cpp)
     target_compile_definitions(tunshi_windows_checks PRIVATE UNICODE _UNICODE NOMINMAX)
-    target_link_libraries(tunshi_windows_checks PRIVATE tunshi_core tunshi_presentation user32 gdi32 gdiplus shlwapi)
+    target_link_libraries(tunshi_windows_checks PRIVATE tunshi_core tunshi_presentation user32 gdi32)
     if(MINGW)
       target_link_options(tunshi_windows_checks PRIVATE ${tunshi_static_link} -municode)
     endif()
@@ -504,7 +524,7 @@ if(BUILD_TESTING)
 endif()
 if(MINGW)
   target_link_options(tunshi_inspect PRIVATE ${tunshi_static_link})
-  if(BUILD_TESTING)
+  if(BUILD_TESTING AND NOT ANDROID)
     target_link_options(world_view_tests PRIVATE ${tunshi_static_link})
     target_link_options(scene_motion_tests PRIVATE ${tunshi_static_link})
     target_link_options(scene_reaction_tests PRIVATE ${tunshi_static_link})

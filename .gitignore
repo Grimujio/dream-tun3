@@ -28,6 +28,7 @@
 !/build/release-check/candidate/
 /build/release-check/candidate/*
 !/build/release-check/candidate/tunshi_game.exe
+!/build/release-check/candidate/tunshi_game.apk
 !/build/release-check/candidate/游戏设置.exe
 !/build/release-check/candidate/tunshi_save_repair.exe
 !/build/release-check/candidate/*.dll
@@ -37,3 +38,9 @@
 !/build/release-check/candidate/content/
 # Packaged PCM samples use the same extension as ignored reference binaries.
 !/build/release-check/candidate/content/assets/pcm/*.bin
+
+# Android Gradle local build outputs
+/android/.gradle/
+/android/local.properties
+/android/app/build/
+/android/app/.cxx/
