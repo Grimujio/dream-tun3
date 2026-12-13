@@ -36,12 +36,11 @@ public:
                     const WorldViewOptions& options) const;
     std::vector<uint32_t> renderBackground(const Scene& scene,const WorldViewOptions& options) const;
     void renderBackgroundInto(std::vector<uint32_t>& out, const Scene& scene, const WorldViewOptions& options) const;
-    void drawActors(std::vector<uint32_t>& pixels,const Scene& scene,const SceneActors& actors,const WorldViewOptions& options,
-                    std::vector<int>* actorDepth=nullptr) const;
+    void drawActors(std::vector<uint32_t>& pixels, const Scene& scene, const SceneActors& actors,
+                    const WorldViewOptions& options) const;
     // Draw only the actors flagged in the presentation mask.
     void drawActors(std::vector<uint32_t>& pixels, const Scene& scene, const SceneActors& actors,
-                    const std::vector<uint8_t>& mask, const WorldViewOptions& options,
-                    std::vector<int>* actorDepth = nullptr) const;
+                    const std::vector<uint8_t>& mask, const WorldViewOptions& options) const;
     // Emit independent world-space ARGB8888 sprites for native-resolution layered rendering.
     void collectActorSprites(std::vector<LayeredSprite>& out, const SceneActors& actors,
                              const std::vector<uint8_t>* mask, const WorldViewOptions& options,
@@ -56,9 +55,6 @@ private:
     mutable std::map<std::string,SpriteBank> characterImages;
     mutable std::unordered_map<unsigned, const SpriteBank*> characterBanks, npcBanks;
 
-    void drawActorList(std::vector<uint32_t>& pixels, const Scene& scene, const SceneActorSnapshot& snapshot,
-                       const std::vector<uint8_t>* mask, const WorldViewOptions& options,
-                       std::vector<int>* actorDepth) const;
     const SpriteBank& actorBank(const SceneActor& actor) const;
 };
 }

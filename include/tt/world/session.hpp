@@ -161,8 +161,6 @@ public:
 private:
     friend struct EventScenarioObservation;
     std::vector<uint32_t> worldMapPixels;
-    // The actor depth surface of one world frame, reused instead of reallocated.
-    std::vector<int> actorDepthBuffer;
     mutable std::vector<uint8_t> presentationMaskBuffer;
     const Content& content;
     const Economy& economy;

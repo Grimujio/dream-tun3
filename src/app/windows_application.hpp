@@ -251,7 +251,6 @@ class WindowsApplication {
             suppressConfirm = true;
             if(currentWindow) SetWindowTextW(currentWindow, L"吞食天地 III · 无法读取该存档");
         }
-        if(currentWindow) InvalidateRect(currentWindow, nullptr, FALSE);
     }
     void recordIO() {
         collectRecordPreviews();

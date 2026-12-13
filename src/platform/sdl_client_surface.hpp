@@ -39,6 +39,7 @@ private:
     SDL_Texture* mapBgTexture = nullptr;
     SDL_Texture* mapFgTexture = nullptr;
     SDL_Texture* spriteAtlas = nullptr;
+    SDL_Texture* uiOverlayTexture = nullptr;
     const void* cachedSceneKey = nullptr;
     tt::Palette cachedMapPalette{};
     int mapTexW = 0, mapTexH = 0;

@@ -36,10 +36,12 @@ void SdlClientSurface::dropTexture() {
     if(mapBgTexture) SDL_DestroyTexture(mapBgTexture);
     if(mapFgTexture) SDL_DestroyTexture(mapFgTexture);
     if(spriteAtlas) SDL_DestroyTexture(spriteAtlas);
+    if(uiOverlayTexture) SDL_DestroyTexture(uiOverlayTexture);
     texture = nullptr;
     mapBgTexture = nullptr;
     mapFgTexture = nullptr;
     spriteAtlas = nullptr;
+    uiOverlayTexture = nullptr;
     cachedSceneKey = nullptr;
     cachedMapPalette = {};
     mapTexW = mapTexH = atlasW = atlasH = 0;
@@ -215,6 +217,13 @@ bool SdlClientSurface::presentLayered(const tt::WorldLayeredFrame& frame) {
             int outW = 0, outH = 0;
             check(SDL_GetRenderOutputSize(renderer, &outW, &outH));
             if(outW <= 0 || outH <= 0) return false;
+            if(frame.flash) {
+                check(SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255));
+                check(SDL_RenderClear(renderer));
+                check(SDL_FlushRenderer(renderer));
+                check(SDL_RenderPresent(renderer));
+                return true;
+            }
             ensureMapTextures(frame);
             constexpr int packSide = 512;
             if(!spriteAtlas || atlasW != packSide || atlasH != packSide) {
@@ -270,16 +279,44 @@ bool SdlClientSurface::presentLayered(const tt::WorldLayeredFrame& frame) {
             check(SDL_SetRenderDrawColor(renderer, uint8_t((bgRgb >> 16) & 255), uint8_t((bgRgb >> 8) & 255),
                                          uint8_t(bgRgb & 255), 255));
             check(SDL_RenderClear(renderer));
-            const SDL_FRect mapDst{ std::round(float(-frame.cameraX * scaleX)),
-                                    std::round(float(-frame.cameraY * scaleY)),
-                                    std::round(float(frame.mapWidth * scaleX)),
-                                    std::round(float(frame.mapHeight * scaleY)) };
-            check(SDL_RenderTexture(renderer, mapBgTexture, nullptr, &mapDst));
+            auto drawMapLayer = [&](SDL_Texture* layer) {
+                if(frame.waveRows.size() == 224) {
+                    for(int row = 0; row < 224; ++row) {
+                        const float wy = float(frame.cameraY + row);
+                        if(wy < 0.0f || wy >= float(frame.mapHeight)) continue;
+                        const SDL_FRect src{ 0.0f, wy, float(frame.mapWidth), 1.0f };
+                        const float y0 = std::round(float(row) * scaleY);
+                        const float y1 = std::round(float(row + 1) * scaleY);
+                        const SDL_FRect dst{ std::round(float((frame.waveRows[size_t(row)] - frame.cameraX) * scaleX)),
+                                             y0, std::round(float(frame.mapWidth * scaleX)), std::max(1.0f, y1 - y0) };
+                        check(SDL_RenderTexture(renderer, layer, &src, &dst));
+                    }
+                    return;
+                }
+                const SDL_FRect mapDst{ std::round(float(-frame.cameraX * scaleX)),
+                                        std::round(float(-frame.cameraY * scaleY)),
+                                        std::round(float(frame.mapWidth * scaleX)),
+                                        std::round(float(frame.mapHeight * scaleY)) };
+                check(SDL_RenderTexture(renderer, layer, nullptr, &mapDst));
+            };
+            drawMapLayer(mapBgTexture);
             for(const auto& item : packed)
                 if(!item.overForeground) check(SDL_RenderTexture(renderer, spriteAtlas, &item.src, &item.dst));
-            check(SDL_RenderTexture(renderer, mapFgTexture, nullptr, &mapDst));
+            drawMapLayer(mapFgTexture);
             for(const auto& item : packed)
                 if(item.overForeground) check(SDL_RenderTexture(renderer, spriteAtlas, &item.src, &item.dst));
+            if(frame.uiOverlay.size() == 320u * 224u) {
+                if(!uiOverlayTexture) {
+                    uiOverlayTexture =
+                        SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, 320, 224);
+                    check(uiOverlayTexture != nullptr);
+                    check(SDL_SetTextureScaleMode(uiOverlayTexture, SDL_SCALEMODE_NEAREST));
+                    check(SDL_SetTextureBlendMode(uiOverlayTexture, SDL_BLENDMODE_BLEND));
+                }
+                check(SDL_UpdateTexture(uiOverlayTexture, nullptr, frame.uiOverlay.data(), 320 * 4));
+                const SDL_FRect full{ 0.0f, 0.0f, float(outW), float(outH) };
+                check(SDL_RenderTexture(renderer, uiOverlayTexture, nullptr, &full));
+            }
             check(SDL_FlushRenderer(renderer));
             check(SDL_RenderPresent(renderer));
             return true;
