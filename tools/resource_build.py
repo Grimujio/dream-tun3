@@ -661,8 +661,14 @@ def linked(path):
     return stat.S_ISLNK(info.st_mode) or reparse
 
 
+# Raw touch UI art ships as APK assets and is never compiled into the pack, so
+# it must not change the pack identity.
+UNPACKED_SOURCE_DIRECTORIES = ('android',)
+
+
 def input_fingerprints(source):
-    return {path.relative_to(source).as_posix(): digest(path.read_bytes()) for path in tree_files(source)}
+    return {path.relative_to(source).as_posix(): digest(path.read_bytes()) for path in tree_files(source)
+            if path.relative_to(source).parts[0] not in UNPACKED_SOURCE_DIRECTORIES}
 
 
 def build_cache(source, directory, inputs=None):

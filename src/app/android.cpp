@@ -2,7 +2,7 @@
 #include <SDL3/SDL_main.h>
 #include "tt/render/viewport.hpp"
 #include "windows_application.hpp"
-#include "touch_controls.hpp"
+#include "touch_ui.hpp"
 #include "../platform/sdl_client_surface.hpp"
 #include <chrono>
 #include <filesystem>
@@ -19,36 +19,10 @@ uint64_t now() {
             .count());
 }
 
-std::string readAssetBytes(const std::string& assetPath) {
-    SDL_IOStream* io = SDL_IOFromFile(assetPath.c_str(), "rb");
-    if(!io) throw std::runtime_error("Cannot open Android asset: " + assetPath + " (" + SDL_GetError() + ")");
-    const Sint64 size = SDL_GetIOSize(io);
-    std::string data;
-    if(size > 0) {
-        data.resize(size_t(size));
-        size_t offset = 0;
-        while(offset < data.size()) {
-            const size_t n = SDL_ReadIO(io, data.data() + offset, data.size() - offset);
-            if(n == 0) break;
-            offset += n;
-        }
-        data.resize(offset);
-    } else {
-        char chunk[4096];
-        for(;;) {
-            const size_t n = SDL_ReadIO(io, chunk, sizeof(chunk));
-            if(n == 0) break;
-            data.append(chunk, n);
-        }
-    }
-    SDL_CloseIO(io);
-    return data;
-}
-
 tt::fs::path ensureExtractedContent(const tt::fs::path& baseDir) {
     const tt::fs::path contentDir = baseDir / "content";
     const tt::fs::path stampFile = contentDir / ".android_content_stamp";
-    const std::string manifest = readAssetBytes("content_manifest.txt");
+    const std::string manifest = TouchUi::readFile("content_manifest.txt");
     std::istringstream in(manifest);
     std::string stamp;
     if(!std::getline(in, stamp)) throw std::runtime_error("Empty Android content manifest");
@@ -71,7 +45,7 @@ tt::fs::path ensureExtractedContent(const tt::fs::path& baseDir) {
         if(rel.empty()) continue;
         const tt::fs::path target = contentDir / tt::fs::u8path(rel);
         std::filesystem::create_directories(target.parent_path(), ec);
-        const std::string bytes = readAssetBytes("content/" + rel);
+        const std::string bytes = TouchUi::readFile("content/" + rel);
         std::ofstream out(target, std::ios::binary | std::ios::trunc);
         if(!out) throw std::runtime_error("Cannot write extracted asset: " + target.u8string());
         out.write(bytes.data(), std::streamsize(bytes.size()));
@@ -102,20 +76,34 @@ int SDL_main(int, char**) {
         std::filesystem::create_directories(saveDir, ec);
 
         WindowsApplication app(contentDir, saveDir);
-        TouchControls touch;
+        tt::TouchControls touch;
+        TouchUi touchUi;
         SdlClientSurface surface;
         surface.createWindow(u8"吞食天地 III", 1280, 720, 320, 224, false);
+        touchUi.load(surface.sdlRenderer(), "touch_ui");
         surface.setOverlayCallback(
-            [&](SDL_Renderer* renderer, int outW, int outH) { touch.render(renderer, outW, outH); });
+            [&](SDL_Renderer* renderer, int outW, int outH) { touchUi.render(renderer, touch, outW, outH); });
+
+        // The layout follows the safe area of the window, so every init and
+        // every size change recomputes it.
+        const auto refreshLayout = [&] {
+            int windowWidth = 0, windowHeight = 0;
+            SDL_GetWindowSize(surface.sdlWindow(), &windowWidth, &windowHeight);
+            SDL_Rect safe{};
+            if(!SDL_GetWindowSafeArea(surface.sdlWindow(), &safe) || safe.w <= 0 || safe.h <= 0)
+                safe = { 0, 0, windowWidth, windowHeight };
+            touch.setViewport(float(windowWidth), float(windowHeight),
+                              { float(safe.x), float(safe.y), float(safe.w), float(safe.h) });
+        };
+        refreshLayout();
 
         bool quit = false;
         bool active = true;
-        std::vector<tt::KeyAction> pressedTouchKeys;
+        uint64_t previousFrame = now();
         while(!quit) {
             SDL_Event event{};
             while(SDL_PollEvent(&event)) {
                 surface.handleEvent(event);
-                if(touch.handleEvent(event)) continue;
                 switch(event.type) {
                 case SDL_EVENT_QUIT:
                 case SDL_EVENT_TERMINATING:
@@ -124,7 +112,7 @@ int SDL_main(int, char**) {
                 case SDL_EVENT_DID_ENTER_BACKGROUND:
                 case SDL_EVENT_WINDOW_FOCUS_LOST:
                     active = false;
-                    touch.clear();
+                    touch.releaseAll();
                     app.focus(false);
                     break;
                 case SDL_EVENT_WILL_ENTER_FOREGROUND:
@@ -133,6 +121,25 @@ int SDL_main(int, char**) {
                     active = true;
                     app.focus(true);
                     break;
+                case SDL_EVENT_WINDOW_RESIZED:
+                case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+                case SDL_EVENT_WINDOW_SAFE_AREA_CHANGED: refreshLayout(); break;
+                case SDL_EVENT_FINGER_DOWN:
+                case SDL_EVENT_FINGER_MOTION:
+                case SDL_EVENT_FINGER_UP:
+                case SDL_EVENT_FINGER_CANCELED: {
+                    int windowWidth = 0, windowHeight = 0;
+                    SDL_GetWindowSize(surface.sdlWindow(), &windowWidth, &windowHeight);
+                    const float x = event.tfinger.x * float(windowWidth);
+                    const float y = event.tfinger.y * float(windowHeight);
+                    if(event.type == SDL_EVENT_FINGER_DOWN)
+                        touch.fingerDown(event.tfinger.fingerID, x, y);
+                    else if(event.type == SDL_EVENT_FINGER_MOTION)
+                        touch.fingerMove(event.tfinger.fingerID, x, y);
+                    else
+                        touch.fingerUp(event.tfinger.fingerID);
+                    break;
+                }
                 case SDL_EVENT_KEY_DOWN:
                     if(!event.key.repeat && event.key.scancode == SDL_SCANCODE_AC_BACK) {
                         if(const unsigned vk = keyActionToVk(tt::KeyAction::Cancel, app.bindings())) app.key(vk);
@@ -142,19 +149,18 @@ int SDL_main(int, char**) {
                 }
             }
             if(quit) break;
+            const uint64_t frame = now();
+            touch.advance(double(frame - previousFrame) / 1.0e6);
+            previousFrame = frame;
             if(!active) {
-                app.tick(surface.sdlWindow(), now(), false, {});
+                app.tick(surface.sdlWindow(), frame, false, {});
                 SDL_Delay(16);
                 continue;
             }
-            int winW = 0, winH = 0;
-            SDL_GetWindowSize(surface.sdlWindow(), &winW, &winH);
-            pressedTouchKeys.clear();
-            const tt::InputActions touchHeld = touch.sample(winW, winH, pressedTouchKeys);
-            for(const auto action : pressedTouchKeys) {
+            for(const auto action : touch.drainPressed()) {
                 if(const unsigned vk = keyActionToVk(action, app.bindings())) app.key(vk);
             }
-            app.tick(surface.sdlWindow(), now(), true, touchHeld);
+            app.tick(surface.sdlWindow(), frame, true, touch.held());
             app.paint(surface);
             if(!surface.vsync()) SDL_Delay(1);
         }

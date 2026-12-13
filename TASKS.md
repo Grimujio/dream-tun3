@@ -18,7 +18,17 @@
 
 ## 当前待办
 
-暂无待办任务。已完成批次与历史验收记录可通过 `git log -p -- TASKS.md` 查阅。
+### AND-02 安卓虚拟触控按键重构（王者荣耀风格布局 + 多指状态机 + 高清 UI 渲染）
+
+- [ ] 用 `editable_assets/android/` 的 6 张按键素材与 APK 图标素材生成透明背景 PNG，替换旧版 `src/app/touch_controls.hpp`，不保留旧虚拟按键分支。
+- [ ] 布局按 `SDL_GetWindowSafeArea()` + `0.04*h` 内缩的 `layout_rect` 计算：A/B/C 直径 `0.145*H`、N `0.68*D`、摇杆底盘 `2.10*D`、球头 `0.82*D`，A/B/C 沿右下角 180°/135°/90° 弧线且相邻圆心距 `1.32*D`。
+- [ ] 多指状态机：`SDL_FingerID` 独立绑定、左半屏动态摇杆（18% 死区 + ±5° 滞回四方向）、主键 `1.15` 倍热区最近邻裁决、N `1.25` 倍仅在未命中主键时判定、滑出 `1.5` 倍自动抬起。
+- [ ] 视觉反馈：按下 50ms 缩放到 `0.90`、松开 80ms 回弹、150ms 淡回常态，纹理统一 `BLEND` + `LINEAR`，在最终高分辨率窗口阶段叠加渲染，并预留 `touch_ui_opacity_scale`。
+- [ ] 单元测试覆盖布局、死区/滞回、热区最近邻、滑出释放与多指隔离；完成 Windows 构建与测试、格式与依赖检查、Android APK 构建。
+
+验收：`cmake --build build/windows-mingw`、`ctest --test-dir build/windows-mingw -R touch_controls`、`python tools/check_format.py --base HEAD`、`python tools/check_rule_dependencies.py`、`python tools/check_md_remnants.py`、`python tools/resource_build.py validate`、`gradle -p android assembleRelease`。
+
+完成批次与历史验收记录可通过 `git log -p -- TASKS.md` 查阅。
 
 ---
 

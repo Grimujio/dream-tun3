@@ -2,6 +2,7 @@
 #include <windows.h>
 #include <shellapi.h>
 #include "windows_application.hpp"
+#include "touch_ui.hpp"
 #include "../platform/sdl_client_surface.hpp"
 #include "../platform/game_preferences.hpp"
 #include "tt/platform/crash_report.hpp"
@@ -10,6 +11,8 @@
 namespace {
 struct Options {
     tt::fs::path content, saves, load;
+    tt::fs::path touchUi;
+    bool touchUiEnabled = false;
 };
 tt::fs::path crashDirectory;
 std::wstring wide(const std::string& s) {
@@ -41,6 +44,11 @@ Options options() {
         if(arg == L"--content" || arg == L"--load") {
             if(++i == values.size()) throw std::runtime_error("Missing startup path");
             (arg == L"--content" ? result.content : result.load) = tt::fs::path(values[i]);
+        } else if(arg == L"--touch-ui") {
+            result.touchUiEnabled = true;
+        } else if(arg == L"--touch-ui-dir") {
+            if(++i == values.size()) throw std::runtime_error("Missing startup path");
+            result.touchUi = tt::fs::path(values[i]);
         } else
             throw std::runtime_error("Unknown startup argument");
     }
@@ -48,6 +56,12 @@ Options options() {
     result.saves = base;
     if(result.content.empty()) result.content = base / "content";
     result.content = tt::fs::absolute(result.content);
+    if(result.touchUiEnabled) {
+        // The debug switch reads the authored art from the checkout unless a
+        // directory is named explicitly.
+        if(result.touchUi.empty()) result.touchUi = tt::fs::current_path() / "editable_assets" / "android";
+        result.touchUi = tt::fs::absolute(result.touchUi);
+    }
     return result;
 }
 unsigned scancodeToVk(SDL_Scancode code) {
@@ -165,8 +179,27 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int show) {
         SdlClientSurface surface;
         surface.createWindow(u8"吞食天地 III", tt::gameFrame.width * gameScale, tt::gameFrame.height * gameScale,
                              tt::gameFrame.width, tt::gameFrame.height, show == SW_HIDE);
+        tt::TouchControls touch;
+        TouchUi touchUi;
+        if(config.touchUiEnabled) {
+            touchUi.load(surface.sdlRenderer(), config.touchUi.u8string());
+            surface.setOverlayCallback(
+                [&](SDL_Renderer* renderer, int outW, int outH) { touchUi.render(renderer, touch, outW, outH); });
+        }
+        const auto refreshLayout = [&] {
+            if(!config.touchUiEnabled) return;
+            int windowWidth = 0, windowHeight = 0;
+            SDL_GetWindowSize(surface.sdlWindow(), &windowWidth, &windowHeight);
+            SDL_Rect safe{};
+            if(!SDL_GetWindowSafeArea(surface.sdlWindow(), &safe) || safe.w <= 0 || safe.h <= 0)
+                safe = { 0, 0, windowWidth, windowHeight };
+            touch.setViewport(float(windowWidth), float(windowHeight),
+                              { float(safe.x), float(safe.y), float(safe.w), float(safe.h) });
+        };
+        refreshLayout();
         bool quit = false;
         bool focused = (SDL_GetWindowFlags(surface.sdlWindow()) & SDL_WINDOW_INPUT_FOCUS) != 0;
+        uint64_t previousFrame = now();
         while(!quit) {
             SDL_Event event{};
             while(SDL_PollEvent(&event)) {
@@ -181,7 +214,27 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int show) {
                 case SDL_EVENT_WINDOW_FOCUS_LOST:
                     focused = false;
                     app.focus(false);
+                    touch.releaseAll();
                     break;
+                case SDL_EVENT_WINDOW_RESIZED:
+                case SDL_EVENT_WINDOW_SAFE_AREA_CHANGED: refreshLayout(); break;
+                case SDL_EVENT_FINGER_DOWN:
+                case SDL_EVENT_FINGER_MOTION:
+                case SDL_EVENT_FINGER_UP:
+                case SDL_EVENT_FINGER_CANCELED: {
+                    if(!config.touchUiEnabled) break;
+                    int windowWidth = 0, windowHeight = 0;
+                    SDL_GetWindowSize(surface.sdlWindow(), &windowWidth, &windowHeight);
+                    const float x = event.tfinger.x * float(windowWidth);
+                    const float y = event.tfinger.y * float(windowHeight);
+                    if(event.type == SDL_EVENT_FINGER_DOWN)
+                        touch.fingerDown(event.tfinger.fingerID, x, y);
+                    else if(event.type == SDL_EVENT_FINGER_MOTION)
+                        touch.fingerMove(event.tfinger.fingerID, x, y);
+                    else
+                        touch.fingerUp(event.tfinger.fingerID);
+                    break;
+                }
                 case SDL_EVENT_KEY_DOWN:
                     if(!event.key.repeat) {
                         if(const unsigned vk = scancodeToVk(event.key.scancode)) app.key(vk);
@@ -196,6 +249,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int show) {
                     break;
                 case SDL_EVENT_WINDOW_EXPOSED:
                 case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+                    refreshLayout();
                     if(!(SDL_GetWindowFlags(surface.sdlWindow()) & SDL_WINDOW_MINIMIZED)) app.paint(surface);
                     break;
                 default: break;
@@ -206,6 +260,15 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int show) {
                 SDL_Delay(16);
                 continue;
             }
+            const uint64_t frame = now();
+            touch.advance(double(frame - previousFrame) / 1.0e6);
+            previousFrame = frame;
+            if(config.touchUiEnabled) {
+                for(const auto action : touch.drainPressed()) {
+                    const auto& row = app.bindings().entries()[size_t(action)];
+                    if(row[0]) app.key(row[0]);
+                }
+            }
             int numKeys = 0;
             const bool* keyState = SDL_GetKeyboardState(&numKeys);
             const auto down = [&](int code) {
@@ -215,7 +278,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int show) {
                     return true;
                 return false;
             };
-            app.tick(surface.sdlWindow(), now(), focused, app.bindings().actions(down));
+            app.tick(surface.sdlWindow(), frame, focused, app.bindings().actions(down) | touch.held());
             if(focused || app.loading()) {
                 app.paint(surface);
                 if(!surface.vsync()) SDL_Delay(1);

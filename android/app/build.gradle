@@ -1,4 +1,8 @@
 import java.security.MessageDigest
+import java.awt.AlphaComposite
+import java.awt.RenderingHints
+import java.awt.image.BufferedImage
+import javax.imageio.ImageIO
 
 plugins {
     id 'com.android.application'
@@ -7,10 +11,41 @@ plugins {
 def repoRoot = rootProject.projectDir.parentFile
 def localSdl3 = new File(repoRoot, 'build/windows-mingw/_deps/sdl3-src')
 def contentSource = new File(repoRoot, 'build/release-check/candidate/content')
+def touchUiSource = new File(repoRoot, 'editable_assets/android')
+def touchUiFiles = ['a.png', 'b.png', 'c.png', 'n.png', 'stick_base.png', 'stick_knob.png']
+def touchUiMaxSide = 1024
 def generatedAssetsDir = layout.buildDirectory.dir('generated/tunshiAssets').get().asFile
+
+// The runtime crops and scales the textures again, so staging only has to keep
+// the APK small instead of shipping the authored 2048px art.
+def stageTouchTexture = { File source, File target ->
+    def image = ImageIO.read(source)
+    if (image == null) {
+        throw new GradleException("Cannot decode touch UI texture: ${source}")
+    }
+    int width = image.getWidth()
+    int height = image.getHeight()
+    int side = Math.max(width, height)
+    if (side > touchUiMaxSide) {
+        double scale = touchUiMaxSide / (double) side
+        width = Math.max(1, (int) Math.round(width * scale))
+        height = Math.max(1, (int) Math.round(height * scale))
+    }
+    def scaled = new BufferedImage(width, height, BufferedImage.TYPE_INT_ARGB)
+    def graphics = scaled.createGraphics()
+    graphics.setComposite(AlphaComposite.Src)
+    graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
+    graphics.drawImage(image, 0, 0, width, height, null)
+    graphics.dispose()
+    target.parentFile.mkdirs()
+    if (!ImageIO.write(scaled, 'png', target)) {
+        throw new GradleException("Cannot write touch UI texture: ${target}")
+    }
+}
 
 tasks.register('prepareAndroidAssets') {
     inputs.dir(contentSource)
+    inputs.dir(touchUiSource)
     outputs.dir(generatedAssetsDir)
     doLast {
         if (!contentSource.exists()) {
@@ -21,6 +56,14 @@ tasks.register('prepareAndroidAssets') {
         copy {
             from contentSource
             into targetContent
+        }
+        def targetTouchUi = new File(generatedAssetsDir, 'touch_ui')
+        touchUiFiles.each { name ->
+            def source = new File(touchUiSource, name)
+            if (!source.isFile()) {
+                throw new GradleException("Missing touch UI texture: ${source}")
+            }
+            stageTouchTexture(source, new File(targetTouchUi, name))
         }
         def relPaths = []
         targetContent.eachFileRecurse { f ->
