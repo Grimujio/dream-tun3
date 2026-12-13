@@ -1,5 +1,7 @@
 # 当前状态
 
+- [DONE] 已移除 `editable_assets/remaining/` 目录：删除 16 张未使用的旧图 `field/*.png`，将 7 张跳跃源图迁入 `editable_assets/actors/world_jumps/`、2 张对话框素材迁入 `editable_assets/dialogue/`，同步更新工具与测试。输入数 2,611 → 2,596，编译产物与 `content_id`（`d4255620...`）逐字节不变。`resource_build.py validate`、`check_md_remnants.py`、`render_equivalence`、`resource_bundle`、`resource_tools`、候选包 1,338 文件校验及 Windows 隔离启动全部通过。
+
 - [DONE] OPT-04 已在便携版 LLVM-MinGW（Clang 23.1.7）`windows-clang-asan` 预设下跑通 13 组核心 ASan/UBSan 测试集与全仓 124 个 `src/` 编译单元的 `clang-tidy` 高危扫描。修复并清零以下真实缺陷：
   - `src/story/ensemble.cpp`：`releaseNamedActors` 在移除角色后继续读取已释放 `actor.name` 的堆释放后使用（ASan heap-use-after-free）。
   - `tests/building_system_tests.cpp`：范围 `for` 遍历 `observe()` 临时对象引用导致的悬垂引用（ASan heap-use-after-free）。

@@ -16,7 +16,7 @@ from editable_assets import (WORLD_PASSAGE_CELLS, compiled_file_units, compiled_
                              validate_scene_extent)
 from map_catalog import MAX_MAP_ID, load as load_map_catalog
 from resource_pipeline import compiled_graphics
-from resource_codecs import compiled_remaining,compiled_documents,compiled_scores,validate_psg
+from resource_codecs import compiled_indexed_atlases,compiled_documents,compiled_scores,validate_psg
 from pcm_assets import compile_pcm, pcm_descriptors, validate_pcm_code
 from resource_cache import ResourceCache
 from resource_inputs import compiler_inputs
@@ -49,7 +49,8 @@ def source_data(source, cache=None):
         ('npc-layouts', ('world_layouts.json',), lambda: [('npcs/layouts.json', compile_npc_layouts(source))]),
         ('npc-art', ('actors', 'world_layouts.json'), lambda: compile_npc_art(source).items()),
         ('graphics', ('graphics',), lambda: ((name, data) for name, data, _ in compiled_graphics(source/'graphics'))),
-        ('remaining', ('remaining',), lambda: compiled_remaining(source/'remaining')),
+        ('actor-jumps', ('actors/world_jumps',), lambda: compiled_indexed_atlases(source/'actors/world_jumps')),
+        ('dialogue-art', ('dialogue',), lambda: compiled_indexed_atlases(source/'dialogue')),
         ('documents', ('documents', 'scenes/maps.json'),
          lambda: compiled_documents(source/'documents')),
         ('pcm', ('pcm',), audio_pcm),

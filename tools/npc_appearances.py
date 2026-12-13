@@ -34,7 +34,7 @@ def resolve(source_root, value, location='appearance'):
 
 def jump_identities(source_root):
     """Return the NPC identities whose compiled world bank carries the jump pose."""
-    manifest = Path(source_root) / 'remaining/manifest.json'
+    manifest = Path(source_root) / 'actors/world_jumps/manifest.json'
     if not manifest.is_file():
         return set()
     document = json.loads(manifest.read_text(encoding='utf-8'))

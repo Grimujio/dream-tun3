@@ -110,8 +110,8 @@ class SharedOperationBoundaries(unittest.TestCase):
         for table in ('scene_actors', 'actors'):
             with tempfile.TemporaryDirectory() as folder:
                 root = Path(folder)
-                (root / 'remaining').mkdir()
-                (root / 'remaining/manifest.json').write_text(json.dumps({
+                (root / 'actors/world_jumps').mkdir(parents=True)
+                (root / 'actors/world_jumps/manifest.json').write_text(json.dumps({
                     'schema': 1,
                     'entries': [{'name': 'source/world/jumps/actor_07.atlas'}],
                 }), encoding='utf-8')

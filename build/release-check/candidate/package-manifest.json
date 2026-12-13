@@ -4,7 +4,7 @@
   "resource_pack": {
     "format": "tunshi-resource-pack",
     "schema": 3,
-    "source_id": "906a37c4fa62d8fb6c646a1ea7d1c272076f4c767c3afdd858c9dbd2ef96d8f0",
+    "source_id": "8115bcc9a9a66a63b14fc21c8dd8793a1bd62eacd44fded9eb9419e328fd26c9",
     "content_id": "d425562074be8d6f44a25ed1a08f150e53a08efb710cb128d640a52ae6c2118d"
   },
   "validation": "not performed by packaging",
@@ -5426,8 +5426,8 @@
     },
     {
       "path": "content/build-manifest.json",
-      "bytes": 513243,
-      "sha256": "105eb3cd02436b6e690b84c1239e83570de2eec594b6c4a2149b344a73894863"
+      "bytes": 511712,
+      "sha256": "c386ca91abaabf6c5356b2934bf306635d0f039d330723f8477831f35c67fe38"
     },
     {
       "path": "content/buildings.json",

@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "name": "source/world/jumps/actor_01.atlas",
+      "codec": "indexed8",
+      "source": "actor_01.png",
+      "tiles": 16,
+      "columns": 16
+    },
+    {
+      "name": "source/world/jumps/actor_02.atlas",
+      "codec": "indexed8",
+      "source": "actor_02.png",
+      "tiles": 16,
+      "columns": 16
+    },
+    {
+      "name": "source/world/jumps/actor_03.atlas",
+      "codec": "indexed8",
+      "source": "actor_03.png",
+      "tiles": 16,
+      "columns": 16
+    },
+    {
+      "name": "source/world/jumps/actor_04.atlas",
+      "codec": "indexed8",
+      "source": "actor_04.png",
+      "tiles": 16,
+      "columns": 16
+    },
+    {
+      "name": "source/world/jumps/actor_05.atlas",
+      "codec": "indexed8",
+      "source": "actor_05.png",
+      "tiles": 16,
+      "columns": 16
+    },
+    {
+      "name": "source/world/jumps/actor_06.atlas",
+      "codec": "indexed8",
+      "source": "actor_06.png",
+      "tiles": 16,
+      "columns": 16
+    },
+    {
+      "name": "source/world/jumps/actor_07.atlas",
+      "codec": "indexed8",
+      "source": "actor_07.png",
+      "tiles": 16,
+      "columns": 16
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-"""Complete remaining source codecs. Normal compilation reads editable sources only."""
+"""Indexed-atlas, document, and score codecs. Normal compilation reads editable sources only."""
 import copy
 import csv
 import io
@@ -9,12 +9,12 @@ from resource_pipeline import safe, read_json
 from editable_assets import decode_tiles, open_indices, pack_atlas, pack_tiles, compile_scene
 
 
-def remaining_entries(source):
+def indexed_atlas_entries(source):
     return read_json(source/'manifest.json')['entries']
 
 
-def compiled_remaining(source):
-    for e in remaining_entries(source):
+def compiled_indexed_atlases(source):
+    for e in indexed_atlas_entries(source):
         p=safe(source,e['source']);codec=e['codec']
         if codec=='indexed8':
             count,columns=e['tiles'],e['columns']

@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "name": "assets/dialogue_choice.atlas",
+      "codec": "indexed8",
+      "source": "dialogue_choice.png",
+      "tiles": 4,
+      "columns": 16
+    },
+    {
+      "name": "assets/dialogue_frame.atlas",
+      "codec": "indexed8",
+      "source": "dialogue_frame.png",
+      "tiles": 8,
+      "columns": 16
+    }
+  ]
+}

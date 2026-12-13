@@ -43,7 +43,7 @@ class DocumentGroupsCache(ResourceCache):
         return []
 
     def convert(self, category, roots, read):
-        if category not in {'documents', 'remaining'}:
+        if category not in {'documents', 'dialogue-art'}:
             return []
         self.visited.append(category)
 
@@ -97,18 +97,18 @@ class ResourceCacheTests(unittest.TestCase):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(editable / path.relative_to(root), path)
 
-            remaining = editable / 'remaining'
-            entry = json.loads((remaining / 'manifest.json').read_text(encoding='utf-8'))['entries'][0]
-            atlas = root / 'remaining' / entry['source']
+            dialogue = editable / 'dialogue'
+            entry = json.loads((dialogue / 'manifest.json').read_text(encoding='utf-8'))['entries'][0]
+            atlas = root / 'dialogue' / entry['source']
             atlas.parent.mkdir(parents=True)
-            shutil.copy2(remaining / entry['source'], atlas)
-            manifest = root / 'remaining/manifest.json'
+            shutil.copy2(dialogue / entry['source'], atlas)
+            manifest = root / 'dialogue/manifest.json'
             manifest.write_text(json.dumps({'schema': 1, 'entries': [entry]}), encoding='utf-8')
 
             def load_groups(name, expected_compiled):
                 cache = DocumentGroupsCache(root, Path(folder) / name)
                 result = builder.source_data(root, cache)
-                self.assertEqual(cache.visited, ['remaining', 'documents'])
+                self.assertEqual(cache.visited, ['dialogue-art', 'documents'])
                 self.assertEqual(cache.compiled, expected_compiled)
                 self.assertIn(entry['name'], result[0])
                 return result
@@ -116,7 +116,7 @@ class ResourceCacheTests(unittest.TestCase):
             def first_treasure(result):
                 return result[1]['inventory.json']['treasures']['objects'][0]['map']
 
-            before = load_groups('warm', ['remaining', 'documents'])
+            before = load_groups('warm', ['dialogue-art', 'documents'])
             self.assertEqual(first_treasure(before), 260)
             self.assertEqual(load_groups('warm', []), before)
 
@@ -126,7 +126,7 @@ class ResourceCacheTests(unittest.TestCase):
             maps.write_text(json.dumps(map_definitions, ensure_ascii=False), encoding='utf-8')
             edited = load_groups('warm', ['documents'])
             self.assertEqual(first_treasure(edited), 261)
-            self.assertEqual(edited, load_groups('map-cold', ['remaining', 'documents']))
+            self.assertEqual(edited, load_groups('map-cold', ['dialogue-art', 'documents']))
             self.assertEqual(load_groups('warm', []), edited)
 
             world.write_bytes(world.read_bytes() + b'\n')
@@ -137,12 +137,12 @@ class ResourceCacheTests(unittest.TestCase):
             maps.write_text(json.dumps(map_definitions, ensure_ascii=False), encoding='utf-8')
             failures = []
             for name, expected_compiled in (
-                ('warm', ['documents']), ('region-cold', ['remaining', 'documents'])
+                ('warm', ['documents']), ('region-cold', ['dialogue-art', 'documents'])
             ):
                 cache = DocumentGroupsCache(root, Path(folder) / name)
                 with self.assertRaises(ValueError) as failure:
                     builder.source_data(root, cache)
-                self.assertEqual(cache.visited, ['remaining', 'documents'])
+                self.assertEqual(cache.visited, ['dialogue-art', 'documents'])
                 self.assertEqual(cache.compiled, expected_compiled)
                 failures.append(str(failure.exception))
             self.assertEqual(failures, [f'{maps}/maps/{map_name}: expected id and region'] * 2)
@@ -150,7 +150,7 @@ class ResourceCacheTests(unittest.TestCase):
             maps.write_bytes(original_maps)
             self.assertEqual(load_groups('warm', []), edited)
             manifest.write_text(manifest.read_text(encoding='utf-8') + '\n', encoding='utf-8')
-            self.assertEqual(load_groups('warm', ['remaining']), edited)
+            self.assertEqual(load_groups('warm', ['dialogue-art']), edited)
 
     def test_scene_and_sprite_units_hit_without_recompiling_and_match_cold_content(self):
         with tempfile.TemporaryDirectory() as folder:
