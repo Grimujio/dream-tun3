@@ -6686,13 +6686,13 @@
     },
     {
       "path": "tunshi_game.exe",
-      "bytes": 13251470,
-      "sha256": "302e0552ba6253dc0ff1d1d8869ae6ace6ef118975fddb625e7689e885965c50"
+      "bytes": 13276622,
+      "sha256": "47c01818e153ca05b9db4ac376cc4ba67a7f786e1f794027bbc3e56a68c4ad94"
     },
     {
       "path": "游戏设置.exe",
       "bytes": 8193955,
-      "sha256": "5f9290980cf98779463f45f2f90188575fd9d4fd5f9d5f2d231fe77fc80f1564"
+      "sha256": "1c0bf0eb989877343e43fd068a872204dcb52895569af22120dd45e250dc443d"
     }
   ]
 }
