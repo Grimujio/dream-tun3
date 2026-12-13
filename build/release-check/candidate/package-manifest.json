@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision_label": "396b4d8a25d37800be5c22eb8bf4eea84a1625ec",
+  "revision_label": "",
   "resource_pack": {
     "format": "tunshi-resource-pack",
     "schema": 3,
@@ -6660,11 +6660,6 @@
       "sha256": "f3989ab0a4745b41ffe889680bf45afc0d968ebe7649eafd2e6dec5a52382ac2"
     },
     {
-      "path": "licenses/COPYING.MinGW-w64-runtime.txt",
-      "bytes": 15076,
-      "sha256": "ecff91ddb5799c8b79a4bdb576921b9c3e2989783fd1944527e8eb9b41a5ff5f"
-    },
-    {
       "path": "licenses/SDL3.txt",
       "bytes": 884,
       "sha256": "1c040b8271b37e5076359f8fd54240e371114112924d2df81ef87c7d6a1dfdfd"
@@ -6692,7 +6687,7 @@
     {
       "path": "tunshi_game.exe",
       "bytes": 13268920,
-      "sha256": "9d38b0c2ab3491b661bd6100b1faabfec740d26d3d2ebef7750aeee2f4416bc6"
+      "sha256": "b2762a1a9ac8c5925da2783363ac2c598c3d968c34f897a56a33ef351ab1e681"
     },
     {
       "path": "游戏设置.exe",

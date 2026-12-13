@@ -64,9 +64,10 @@ void SdlClientSurface::createWindow(const char* title, int width, int height, in
     reset();
     SDL_SetMainReady();
     check(SDL_InitSubSystem(SDL_INIT_VIDEO));
-    SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE;
+    SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE | SDL_WINDOW_OPENGL;
     if(hidden) flags |= SDL_WINDOW_HIDDEN;
     window = SDL_CreateWindow(title, width, height, flags);
+    if(!window) window = SDL_CreateWindow(title, width, height, flags & ~SDL_WINDOW_OPENGL);
     if(!window) {
         const std::string error = SDL_GetError();
         SDL_QuitSubSystem(SDL_INIT_VIDEO);
@@ -87,7 +88,10 @@ void SdlClientSurface::recreateRenderer() {
         renderer = nullptr;
         SDL_DestroyRenderer(previous);
     }
-    renderer = SDL_CreateRenderer(window, nullptr);
+    // Prefer OpenGL on Windows desktop so VSync tracks the window's active DWM VBlank
+    // without DXGI flip-model multi-refresh-rate frame drops; fall back to SDL default.
+    renderer = SDL_CreateRenderer(window, "opengl");
+    if(!renderer) renderer = SDL_CreateRenderer(window, nullptr);
     check(renderer != nullptr);
     vsyncEnabled = SDL_SetRenderVSync(renderer, 1);
 }

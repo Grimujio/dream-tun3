@@ -417,6 +417,9 @@ public:
             wchar_t name[64]{};
             GetClassNameW(window,name,64);
             if(std::wstring_view(name) != L"SDL_app") return TRUE;
+            wchar_t title[128]{};
+            GetWindowTextW(window, title, 128);
+            if(std::wstring_view(title).find(L"吞食天地") == std::wstring_view::npos) return TRUE;
             result.window=window;
             return FALSE;
         },reinterpret_cast<LPARAM>(&search));
