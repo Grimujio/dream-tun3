@@ -306,6 +306,11 @@ void WorldSession::stepScene(const InputFrame& input) {
     if(storyRuntime.pendingEvent && !storyRuntime.running) startEvent(*storyRuntime.pendingEvent);
     pollEvent();
     if(flow == Flow::Battle || flow == Flow::Interaction) return;
+    // Settle a completed one-cell player step before sampling held movement so
+    // continuous walking and camera scrolling do not stall for one dead frame per tile.
+    if(!storyRuntime.running && !storyStage.scriptedWalk && !storyStage.pendingMotion && motion.busy() &&
+       motion.snapshot().kind == SceneMotionKind::Grid && motion.snapshot().remaining == 0)
+        updateMotion();
     if(!field.contact && freeToMove()) {
         if(tryCampaignTrigger("ready") || tryCampaignTrigger("step") ||
            (pressed.has(InputAction::Confirm) && tryCampaignTrigger("interact")))

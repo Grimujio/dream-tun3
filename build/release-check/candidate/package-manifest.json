@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision_label": "3aacbebf909e12992e9c2c814953d23a932ab426",
+  "revision_label": "c66d522e75e6ebb67de6374931d2adb2eff5a8e5",
   "resource_pack": {
     "format": "tunshi-resource-pack",
     "schema": 3,
@@ -6692,12 +6692,12 @@
     {
       "path": "tunshi_game.exe",
       "bytes": 13234272,
-      "sha256": "99945f0d37f49fb48ebdd3bc9da6b091e863687e290e5606a6bf2b8d269d1787"
+      "sha256": "d7856b87a33b17e6209c445df5854cbcc74b215c1216b211a22467021cde5433"
     },
     {
       "path": "游戏设置.exe",
       "bytes": 3177070,
-      "sha256": "960a90d279f46a2a11db3f1caa268fc44e7b34897e35a436873801b5fe3cc4a0"
+      "sha256": "79fac3e39d092f4c1ed89a9516606f0539bc15a7ef51a87e0c11ea440e2cf59e"
     }
   ]
 }

@@ -396,6 +396,32 @@ int main(int argc,char** argv){try{
     check(Access::objects(world) == shown, "Object visibility changed unrelated entries");
     rejects([&] { Access::event(world, { { "op", "scene_object" }, { "object", "missing" }, { "visible", true } }); });
     check(Access::objects(world) == shown, "Rejected object identity mutated visibility");
+    // Continuous held walking across multiple tiles with camera scrolling must not stall for a dead frame per tile.
+    {
+        auto walkSession = tt::test::stableNewGameSession(content);
+        Access::action(*walkSession,
+                       { { "op", "set_npc_visibility" }, { "map", 256 }, { "visible", tt::Json::array() } });
+        for(unsigned stepIndex = 0; stepIndex < 32; ++stepIndex)
+            walkSession->step(tt::InputActions{ tt::InputAction::South });
+        int previousCameraX = walkSession->observe().at("camera").at("x").get<int>();
+        unsigned scrollFrames = 0;
+        for(unsigned stepIndex = 0; stepIndex < 160; ++stepIndex) {
+            walkSession->step(tt::InputActions{ tt::InputAction::West });
+            const int cameraX = walkSession->observe().at("camera").at("x").get<int>();
+            const int deltaX = previousCameraX - cameraX;
+            if(scrollFrames > 0) {
+                if(cameraX == 0 && deltaX == 0) break;
+                check(deltaX == 2, "Continuous scrolling walk stalled across a tile boundary");
+                ++scrollFrames;
+            } else if(deltaX > 0) {
+                check(deltaX == 2, "Unexpected initial camera scroll step");
+                scrollFrames = 1;
+            }
+            previousCameraX = cameraX;
+            if(scrollFrames >= 64) break;
+        }
+        check(scrollFrames >= 64, "Regression fixture did not scroll continuously across multiple tiles");
+    }
     std::cout << "PASS named motion component, world actions and named counters (constructed fixtures)\n";
     return 0;
     } catch(const std::exception& error) {
