@@ -8,59 +8,17 @@
 
 1. **冷启动先核对现场**：动代码前先读 `PROJECT_STATUS.md`、执行 `git status -s`、`git log -n 5 --oneline` 与 `codegraph status`。若顶部有 `[IN_PROGRESS]` 或工作区脏，先向用户简报再行动。
 2. **动代码前先占坑**：在改动任何 `.cpp` / `.hpp` / `.py` / `.json` / `.md`（代码类任务）前，必须先覆写 `PROJECT_STATUS.md` 顶部为 `[IN_PROGRESS]`，写明当前任务编号、锁定白名单、预期改动清单与验收命令。
-3. **按批次并行**：优先推进 Codex 主责任务。按用户要求，依赖相同的编号可合批验证，互不冲突的改动可并行。开工前列明各编号及文件范围，共享文件按函数分工，逐项验收。
+3. **按批次并行**：依赖相同的编号可合批验证，互不冲突的改动可并行。开工前列明各编号及文件范围，共享文件按函数分工，逐项验收。
 4. **先用 CodeGraph 定位，再回读源码**：查符号、调用链、影响面优先使用 `codegraph_explore`（或 `codegraph explore`），下结论前必须回读涉及源码核实。
 5. **禁止双轨与兼容层**：替换结构体、枚举或接口时，同步修改全部调用方，直接删除旧字段、旧重载与旧分支（存档读侧宽容忽略未知键除外）。
 6. **微粒度提交与止损熔断**：每完成一个可独立编译通过的子步骤，立即 `git commit`（格式：`wip(模块): 简述改动 [OPT-XX]`）；同一编译错误或逻辑 Bug 连续修复 2 次仍未解决时，停止改码、将状态标为 `[BLOCKED]` 并向用户汇报。
-7. **验收后收尾**：删除 `build/windows-mingw/Testing`、`test-output`、`build/tmp/` 临时文件；涉及客户端或资源变更时同步更新 `build/release-check/candidate/` 并跑 `tunshi_windows_checks.exe launch`；勾选 `[x]` 补完成摘要；覆写 `PROJECT_STATUS.md` 为 `[DONE]` 并最终提交。
+7. **验收后收尾**：执行 `python tools/check_format.py --base HEAD`、`python tools/check_md_remnants.py`、`python tools/check_rule_dependencies.py`（涉及资源时加 `python tools/resource_build.py validate`）；删除 `build/windows-mingw/Testing`、`test-output`、`build/tmp/` 临时文件；涉及客户端或资源变更时同步更新 `build/release-check/candidate/` 并跑 `tunshi_windows_checks.exe launch`；勾选 `[x]` 补完成摘要；覆写 `PROJECT_STATUS.md` 为 `[DONE]` 并最终提交。
 
 ---
 
-## 分工与顺序
-
-按正文顺序领取任务，编号保持稳定。沿用现有画面与时序基准，优先处理 Codex 主责任务，Flash 与 Flash＋复核统一后置。渲染改造从视口与界面开始，后续再调整颜色、特效、动作和文字。优先解除各层之间的固定尺寸与编码依赖，是否换绘制后端由效果对照和测量结果决定。
-
-| 标记 | 建议分工 | 完成条件 |
-|---|---|---|
-| Codex | 由 Codex 主责架构、渲染、持久化、跨层数值与规则。Flash 可协助列引用、补夹具、整理测试输出。 | Codex 复核跨层调用与行为差异，完成专项验收。 |
-| Flash | MiniMax M3.1 Flash 可独立处理范围明确的局部修复和现状验证。 | 交付可复跑测试、预期和实际结果、改动文件与残余风险。 |
-| Flash＋复核 | Flash 先完成局部实现或测量，Codex 在同一编号下复核所列风险。 | 复核交易、规则或资源等关键路径后再关闭该项。 |
-
-以上按任务风险分工，未在本仓库对两种模型做对比测试。若 Flash 不可用，Codex 可直接承担。并行任务交接时沿用同一范围和测试。涉及存档迁移、玩法平衡、架构取舍或修改画面基准时，由 Codex 审查影响。
-
-## 审计任务执行约定
-
-- 每个编号独立验收。`ROM` 处理可复现问题和规则差异，`RES` 处理资源，`VIS` 处理画面，`CAP` 核对数值和容量，`DES` 验证玩法设计，`QA` 补检查。各项状态以复现、修复或设计结论及测试为准。
-- 下列任务的文件白名单均含 `TASKS.md`、`PROJECT_STATUS.md`。开工前将通配路径收窄成具体文件。涉及画面的任务共用 `VIS-01` 的测试和基准文件。构建复用 `build/windows-mingw/`，临时输出放 `build/tmp/`，客户端或资源验收后同步受影响的候选文件并做隔离启动。文件白名单只限定当次改动范围，任何渲染技术都可以接受审计与替换。
-- 测试通过公开接口、已校验的 checkpoint 或 `BattlePrepared` 推进，只读观察结果。改表使用隔离副本。跨层字段记录单位、范围、越界行为与存储类型，逐项验证边界前后值和非对称输入。通过校验的输入要实际加载并执行相应行为。
-- 对平衡差异和设计限制先固定当前行为，记录证据、扩展代价和是否需要改变。`DES` 以回归样例和逐项设计结论验收。需要改平衡或迁移存档时，单独明确范围及验收条件。不要凭数值形似旧硬件上限批量改动玩法。
-- 通用检查执行 `python tools/check_format.py --base HEAD`、`python tools/check_md_remnants.py`、`python tools/check_rule_dependencies.py`。涉及资源时增加 `python tools/resource_build.py validate`。实现变更执行 `cmake --build --preset windows-mingw`、`ctest --preset windows-mingw --output-on-failure` 及对应专项测试，更新候选后运行 `tunshi_windows_checks.exe launch`。
-
-## 讨董篇战斗图
-
-### - [x] [DONE] `RES-TD-04` 正式应用选定战斗图及显示尺寸
-
-- **白名单**　`editable_assets/graphics/enemies/{manifest.json,huaxiong_19.png,gongsunzan_17.png}`、`tools/battle_art.py`、`include/tt/render/{sprite_bank,battle_view,viewport}.hpp`、`include/tt/world/session.hpp`、`src/content/sprite_bank.cpp`、`src/render/{battle_renderer,interface_battle_view}.cpp`、`src/world/world_composition.cpp`、`src/app/windows_application.hpp`、`tests/{battle_interaction_tests.cpp,complete_resource_tool_tests.py,fixtures/render/baseline.json}`、任务和状态文档、候选游戏、敌将图集和清单。
-- **结果**　保留原 PNG，华雄 19 色、高 124 像素，公孙瓒 17 色、高 104 像素。四倍窗口与选定预览逐像素一致。战斗与资源专项测试通过，候选包已同步并验证启动。
-
-### - [x] [DONE] `RES-TD-03` 按人物高度对比原配色与减色预览
-
-- **白名单**　任务与状态文档，临时验证放在 `build/tmp/res-td03/`。按人物头脚比例判断大小，原图、客户端与候选包不变。
-- **结果**　已对比原 42 色和多档减色，预览选用华雄整图高 124 像素、19 色，公孙瓒整图高 104 像素、17 色。吕布作为同倍率参照。
-
-### - [x] [DONE] `RES-TD-02` 预览华雄、公孙瓒按吕布高度等比缩小
-
-- **白名单**　任务与状态文档，临时验证放在 `build/tmp/res-td02/`。原配色、脚底落点、水平中心不变，核对三场战斗。
-- **结果**　已比较 104 像素高度的直接缩图和窗口分辨率模拟，后者在默认四倍窗口下保留全部源像素。只交付预览。
-
-### - [x] [DONE] `RES-TD-01` 核对华雄与公孙瓒战斗图并预览明暗调整
-
-- **白名单**　任务与状态文档，临时验证放在 `build/tmp/res-td01/`。保留用户原画，不重绘。
-- **验收**　原图到打包、战斗合成和窗口采样无像素损失。隔离副本预览两图各 42 色一一映射，吕布对照和非目标区域逐像素一致，保留正式资源原样。
-
 ## 高优先级验收
 
-### - [ ] `OPT-04` 跑通 `ASan/UBSan` 内存体检与 `clang-tidy` 高危告警清零　·　Codex
+### - [ ] `OPT-04` 跑通 `ASan/UBSan` 内存体检与 `clang-tidy` 高危告警清零
 - **现状**　本机缺 LLVM-MinGW 和 clang-tidy。已在 Windows CI 加入 CLANG64 检查，当前远端为 Gitee，仍需在有相应工具链的环境实际运行并处理报告。
 - **目标**：在发版前对全仓 C++17 代码完成一次完整的内存安全与未定义行为体检，清理静态分析高危告警，并将关键检查固化进 CI。
 - **前置核对**：
@@ -84,16 +42,12 @@
 
 ---
 
-## 剧情入口待核对
-
-- [ ] 核对「楼桑村·刘备决意留下守村」是否为未采用的剧情。按真实地图、开场、NPC、建筑、进度和战斗入口分析，124 个事件没有入口，其中 123 个仅执行结束，只有这一个包含实际内容。原有触发点未改，确认设计后再决定保留或接入。可用 README 的剧情入口审计命令复查。
-
 ## 资源核验步骤
 
 适用于资源编辑与加载审计。使用隔离副本。以下为当前构建复核值，资源变更后须重测，不能把旧数量设成扩展上限。
 
-1. 从 `editable_assets/` 读取正式输入，用 `resource_build.input_fingerprints` 与 `build/release-check/candidate/content/build-manifest.json` 的 `inputs` 逐项比对。基线为 2,610 个输入，source_id 为 d5842ba920646ddd2ec7dfed52d27125e27812a2a27462eea6581bc9203181b5。
-2. 调用 `resource_pack.validated_manifest` 和未传缓存的 `resource_build.build`。使用 publication_files 得到发布字节，逐项比较清单及实际文件，核对长度和哈希。当前 1,328 项，含清单共 34,129,713 字节，content_id 为 9608f3c2805012acf567e9787ef329389dd4fcf50cf89b2f80f5decab82f98fd。
+1. 从 `editable_assets/` 读取正式输入，用 `resource_build.input_fingerprints` 与 `build/release-check/candidate/content/build-manifest.json` 的 `inputs` 逐项比对。基线为 2,611 个输入，source_id 为 `906a37c4fa62d8fb6c646a1ea7d1c272076f4c767c3afdd858c9dbd2ef96d8f0`。
+2. 调用 `resource_pack.validated_manifest` 和未传缓存的 `resource_build.build`。使用 `publication_files` 得到发布字节，逐项比较清单及实际文件，核对长度和哈希。当前 1,328 项，含清单共 34,120,030 字节，content_id 为 `d425562074be8d6f44a25ed1a08f150e53a08efb710cb128d640a52ae6c2118d`。
 3. 按 `scenes/*/scene.json` 的 `tileset` 和键排序后的 `blocks` 分组。642 份定义共 172,475,523 字节，28 张图集共 341,808 字节，全部被引用，有 128 种图集与块组合。同图集的入口还要核对通行、布局、图层与触发器。
 4. 对 `map_catalog.load` 的有效场景去重，对照 `scene.ttsc` 所在的地图与视觉编号目录。TTSC v3 入口保存镜头、位置、朝向、姿态和主体 SHA-256。解压 assets/scene_bodies 下的文件，验证摘要，按入口还原完整场景。719 个入口共用 243 个主体，含入口净省 8,518,013 字节。
 5. 保持同一 `Content` 内的只读定义和 `ResourceBundle` 共享，独立核对可变状态。资源字节一致仍须验证宝箱、首胜、场景对象和存读行为。不要用原始包体大小推断运行时加载成本。
@@ -112,7 +66,7 @@
 | 文字与界面 | 菜单、商店、锻造、战斗 HUD、侦敌、对话、片尾、长数字、分页、光标 | 字形、对齐、裁剪、可见性、输入响应与翻页时点一致 |
 | 平台与运行状态 | 原生输出、等比留黑、非整数缩放、拉伸、窗口重绘、暂停恢复 | 比较相同客户区的输出与输入映射，核对事件、状态和 RNG 序列，报告帧耗时和内存峰值 |
 
-基准和候选分别从干净版本离线运行，记录资源版本、场景、种子、输入和逻辑帧。对受影响的全部效果建立样例清单，缺样例、漏帧或未解释的差异均不得通过。输出首个差异帧、差异区域和前后图。同一输入重复两次须一致，单像素和单帧扰动必须被抓到。独立缺陷修复如 `ROM-13` 必须预先声明变化的场景、区域、帧和新期望，其余画面仍逐像素核对。禁止自动覆盖基准来消除失败，禁止保留两套运行路径。
+基准和候选分别从干净版本离线运行，记录资源版本、场景、种子、输入和逻辑帧。对受影响的全部效果建立样例清单，缺样例、漏帧或未解释的差异均不得通过。输出首个差异帧、差异区域和前后图。同一输入重复两次须一致，单像素和单帧扰动必须被抓到。独立缺陷修复必须预先声明变化的场景、区域、帧和新期望，其余画面仍逐像素核对。禁止自动覆盖基准来消除失败，禁止保留两套运行路径。
 
 音频沿用 YM2612 合成、PSG 指令和原生 PCM 采样。`pcm.json` 与样本文件不涉及执行 Z80 程序。音频格式迁移另行评估。
 
