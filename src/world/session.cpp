@@ -299,6 +299,12 @@ void WorldSession::stepFieldPresentation(InputActions held) {
 
 void WorldSession::stepScene(const InputFrame& input) {
     const auto pressed = input.pressed;
+    const unsigned transitionsBefore = transitions;
+    previousCameraX = camera.x();
+    previousCameraY = camera.y();
+    previousActorPositions.clear();
+    for(const auto& actor : instances.snapshot().actors)
+        previousActorPositions.emplace(actor.name, std::array<int, 2>{ actor.position.x, actor.position.y });
     updateCamera();
     updateEffects();
     effects.stepPalette(frame, targetPalette, livePalette);
@@ -326,6 +332,11 @@ void WorldSession::stepScene(const InputFrame& input) {
     }
     if(storyRuntime.pendingEvent && !storyRuntime.running) startEvent(*storyRuntime.pendingEvent);
     stepFieldPresentation(input.held);
+    if(transitions != transitionsBefore) {
+        previousCameraX = camera.x();
+        previousCameraY = camera.y();
+        previousActorPositions.clear();
+    }
     if(!storyRuntime.running && field.contact && !motion.busy() && !storyStage.pendingMotion) {
         effects.setPaletteEnabled(false);
         storyRuntime.start({ story.systemBattleNode() });

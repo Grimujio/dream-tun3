@@ -24,6 +24,7 @@ public:
     void attach(SDL_Renderer* target);
     void reset();
     bool present(const std::vector<uint32_t>& pixels, FrameViewport view);
+    bool vsync() const { return vsyncEnabled; }
 
 private:
     SDL_Window* window = nullptr;
@@ -32,6 +33,7 @@ private:
     int tw = 0, th = 0;
     std::vector<int> columns, rows;
     int columnSource = 0, rowSource = 0;
+    bool vsyncEnabled = false;
     bool recover();
     void recreateRenderer();
     void dropTexture();

@@ -288,10 +288,10 @@ public:
     const tt::WorldSession* session() const { return world.get(); }
     const NativeAudioDevice& audioDevice() const { return audio; }
     bool loading() const { return pendingLoad.valid(); }
-    std::vector<uint32_t> render(bool windowDetail = false) {
+    std::vector<uint32_t> render(bool windowDetail = false, double renderAlpha = 1.0) {
         if(loading()) return std::vector<uint32_t>(tt::gameFrame.pixels(), 0);
         if(!world) return title.render();
-        auto pixels = world->render(windowDetail);
+        auto pixels = world->render(windowDetail, renderAlpha);
         if(world->ending()) tt::drawEndingPrompt(content, pixels, world->playthrough(), world->canStartNextCycle());
         return pixels;
     }
@@ -332,7 +332,7 @@ public:
         }
     }
     bool paint(SdlClientSurface& surface) {
-        const auto image = render(true);
+        const auto image = render(true, pacer.alpha());
         const auto interaction = world && !loading() ? world->interaction().kind : tt::WorldInteractionKind::None;
         // The original menu and shop planes draw a centered 256-pixel image in the 320-pixel frame.
         const bool menuPlane =

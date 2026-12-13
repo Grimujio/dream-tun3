@@ -108,7 +108,7 @@ public:
     bool viewingWorldMap() const { return flow == Flow::WorldMap; }
     const std::string& eventNode() const { return storyRuntime.node; }
     Json observe() const;
-    std::vector<uint32_t> render(bool windowDetail = false);
+    std::vector<uint32_t> render(bool windowDetail = false, double renderAlpha = 1.0);
     std::vector<PlaybackRequest> drainAudio();
     bool battleCommand(const BattleCommand& command) { return combat.command(command); }
     // Battle domain: publish a prepared battle setup and hand the field flow
@@ -226,6 +226,8 @@ private:
     bool screenOverlay = false;
     SceneReaction reaction;
     SceneCamera camera;
+    int previousCameraX = 0, previousCameraY = 0;
+    std::unordered_map<std::string, std::array<int, 2>> previousActorPositions;
     std::optional<SceneOverlay> overlay;
     TileAtlas frameArt, choiceArt;
     std::optional<SpriteBank> overlayImages, reactionImages, treasureImages;

@@ -2,9 +2,11 @@
 #include "tt/world/session.hpp"
 #include "tt/render/pixel_ops.hpp"
 #include <algorithm>
+#include <cmath>
+#include <cstdlib>
 #include <limits>
 namespace tt {
-std::vector<uint32_t> WorldSession::render(bool windowDetail) {
+std::vector<uint32_t> WorldSession::render(bool windowDetail, double renderAlpha) {
     if(viewingWorldMap())return worldMapPixels;
     if(flow == Flow::Defeat) return std::vector<uint32_t>(tt::gameFrame.pixels(), 0);
     if(flow==Flow::Credits||flow==Flow::Ending)return credits.render();
@@ -16,7 +18,16 @@ std::vector<uint32_t> WorldSession::render(bool windowDetail) {
         auto frame = battle.view.render(battle.state, windowDetail);
         return interfaceView.battle(buildBattleHud(battle, battleInput.state()), frame);
     }
-    WorldViewOptions options;options.cameraX=camera.x();options.cameraY=camera.y();options.frame=frame;
+    const bool interpolate = renderAlpha >= 0.0 && renderAlpha < 1.0 && !previousActorPositions.empty();
+    int camX = camera.x(), camY = camera.y();
+    if(interpolate && std::abs(camX - previousCameraX) <= 8 && std::abs(camY - previousCameraY) <= 8) {
+        camX = int(std::lround(previousCameraX + (camX - previousCameraX) * renderAlpha));
+        camY = int(std::lround(previousCameraY + (camY - previousCameraY) * renderAlpha));
+    }
+    WorldViewOptions options;
+    options.cameraX = camX;
+    options.cameraY = camY;
+    options.frame = frame;
     options.characterPaletteShift = effects.paletteShift();
     options.palette = livePalette;
     const auto waveLines = effects.wave().displacements(field.waveQuarter());
@@ -35,7 +46,7 @@ std::vector<uint32_t> WorldSession::render(bool windowDetail) {
         if(viewport.contains(x, y)) pixels[viewport.offset(x, y)] = value;
     };
     auto priority = [&](int x, int y) {
-        int wx = x + camera.x(), wy = y + camera.y();
+        int wx = x + camX, wy = y + camY;
         if(options.wave && y >= 0 && y < viewport.height) wx -= waveLines[size_t(y)];
         return scene.hasForegroundPixel(wx, wy);
     };
@@ -54,13 +65,15 @@ std::vector<uint32_t> WorldSession::render(bool windowDetail) {
             }
         }
     };
-    if(overlay)drawImage(*overlayImages,overlayImages->frame(overlay->image()).parts,overlay->x()-int(camera.x()),overlay->y()-int(camera.y()));
-    const auto fixed=decorations.commands(mapId,camera.x(),camera.y(),visibleSceneObjects);
+    if(overlay)
+        drawImage(*overlayImages, overlayImages->frame(overlay->image()).parts, overlay->x() - camX,
+                  overlay->y() - camY);
+    const auto fixed = decorations.commands(mapId, camX, camY, visibleSceneObjects);
     auto drawScenery = [&](const std::array<int, 3>& command) {
         drawImage(decorations.images(), decorations.parts(mapId, unsigned(command[2])), command[0], command[1]);
     };
     for(auto command=fixed.rbegin();command!=fixed.rend();++command)drawScenery(*command);
-    const auto buildingScenery = buildings.sceneryCommands(mapId, visualId, camera.x(), camera.y());
+    const auto buildingScenery = buildings.sceneryCommands(mapId, visualId, camX, camY);
     for(auto command = buildingScenery.rbegin(); command != buildingScenery.rend(); ++command) drawScenery(*command);
     const auto screen=decorations.screenCommands(uint16_t(frame),screenOverlay);
     for(auto command=screen.rbegin();command!=screen.rend();++command)drawScenery(*command);
@@ -73,7 +86,7 @@ std::vector<uint32_t> WorldSession::render(bool windowDetail) {
         // The container's top edge sits four pixels above the cell it occupies.
         for(const auto& treasure:treasures){
             if(!treasure.position) continue;
-            const int left = treasure.position->first - camera.x(), top = treasure.position->second - camera.y();
+            const int left = treasure.position->first - camX, top = treasure.position->second - camY;
             // The image's top edge sits four pixels above the cell it occupies.
             if(left >= viewport.width || top - 4 >= viewport.height || left + 32 <= 0 || top - 4 + 32 <= 0) continue;
             const auto& container=*treasureImages;
@@ -93,8 +106,31 @@ std::vector<uint32_t> WorldSession::render(bool windowDetail) {
     if(hasTreasures)drawTreasures(nullptr);
     std::vector<int>& actorDepth=actorDepthBuffer;
     if(hasTreasures) actorDepth.assign(viewport.pixels(), std::numeric_limits<int>::min());
-    view.drawActors(pixels, scene, instances, presentationMask(), options, hasTreasures ? &actorDepth : nullptr);
-    const auto fieldCommands = field.drawCommands(camera.x(), camera.y());
+    if(interpolate) {
+        std::vector<std::pair<std::string, ScenePosition>> shifted;
+        for(const auto& actor : instances.snapshot().actors) {
+            const auto found = previousActorPositions.find(actor.name);
+            if(found == previousActorPositions.end()) continue;
+            const int dx = actor.position.x - found->second[0], dy = actor.position.y - found->second[1];
+            if((!dx && !dy) || std::abs(dx) > 8 || std::abs(dy) > 8) continue;
+            auto position = actor.position;
+            position.x = int(std::lround(found->second[0] + dx * renderAlpha));
+            position.y = int(std::lround(found->second[1] + dy * renderAlpha));
+            shifted.emplace_back(actor.name, std::move(position));
+        }
+        if(!shifted.empty()) {
+            auto interpolatedActors = instances;
+            interpolatedActors.applyPositions(shifted);
+            view.drawActors(pixels, scene, interpolatedActors, presentationMask(), options,
+                            hasTreasures ? &actorDepth : nullptr);
+        } else {
+            view.drawActors(pixels, scene, instances, presentationMask(), options,
+                            hasTreasures ? &actorDepth : nullptr);
+        }
+    } else {
+        view.drawActors(pixels, scene, instances, presentationMask(), options, hasTreasures ? &actorDepth : nullptr);
+    }
+    const auto fieldCommands = field.drawCommands(camX, camY);
     for(auto it=fieldCommands.rbegin();it!=fieldCommands.rend();++it)
         drawImage(field.images(), field.parts(unsigned((*it)[3]), unsigned((*it)[2])), (*it)[0], (*it)[1]);
     if(hasTreasures)drawTreasures(&actorDepth);

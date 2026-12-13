@@ -15,5 +15,6 @@ public:
         const uint64_t elapsed=std::min<uint64_t>(nanoseconds-last,250000000);last=nanoseconds;
         remainder+=elapsed*60;unsigned ticks=unsigned(remainder/1000000000);remainder%=1000000000;return ticks;
     }
+    double alpha() const { return double(remainder) / 1000000000.0; }
 };
 }

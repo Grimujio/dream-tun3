@@ -4,7 +4,6 @@
 #include <shellapi.h>
 #include "windows_application.hpp"
 #include "../platform/sdl_client_surface.hpp"
-#include "../platform/win32_frame_timer.hpp"
 #include "../platform/game_preferences.hpp"
 #include "tt/platform/crash_report.hpp"
 #include <chrono>
@@ -40,7 +39,6 @@ Options options(){
 WindowsApplication* active = nullptr;
 SdlClientSurface surface;
 int exitCode = 0;
-constexpr WPARAM gameTimer = 1;
 bool painting = false;
 
 void presentWindow(HWND window) {
@@ -87,14 +85,6 @@ LRESULT CALLBACK procedure(HWND window, UINT message, WPARAM wp, LPARAM lp) {
         case WM_ACTIVATEAPP:
             if(active) active->focus(wp != 0);
             return 0;
-        case WM_TIMER: {
-            if(!active || wp != gameTimer) break;
-            const auto down = [](int code) { return (GetAsyncKeyState(code) & 0x8000) != 0; };
-            const auto count =
-                active->tick(window, now(), GetForegroundWindow() == window, active->bindings().actions(down));
-            if(count || active->loading()) presentWindow(window);
-            return 0;
-        }
         case WM_PAINT: {
             PAINTSTRUCT paint{};
             BeginPaint(window, &paint);
@@ -152,12 +142,31 @@ int WINAPI wWinMain(HINSTANCE instance,HINSTANCE,PWSTR,int show){
         surface.attach(window);
         active = &app;
         ShowWindow(window, show);
-        Win32FrameTimer timer;HANDLE wake=timer.handle();MSG message{};bool quit=false;
-        while(!quit){const DWORD ready=MsgWaitForMultipleObjects(1,&wake,FALSE,INFINITE,QS_ALLINPUT);
-            if(ready == WAIT_OBJECT_0)
-                SendMessageW(window, WM_TIMER, gameTimer, 0);
-            else if(ready!=WAIT_OBJECT_0+1)throw std::runtime_error("Game message wait failed");
-            while(PeekMessageW(&message,nullptr,0,0,PM_REMOVE)){if(message.message==WM_QUIT){quit=true;break;}TranslateMessage(&message);DispatchMessageW(&message);}
+        MSG message{};
+        bool quit = false;
+        while(!quit) {
+            while(PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE)) {
+                if(message.message == WM_QUIT) {
+                    quit = true;
+                    break;
+                }
+                TranslateMessage(&message);
+                DispatchMessageW(&message);
+            }
+            if(quit) break;
+            if(IsIconic(window)) {
+                WaitMessage();
+                continue;
+            }
+            const bool focused = GetForegroundWindow() == window;
+            const auto down = [](int code) { return (GetAsyncKeyState(code) & 0x8000) != 0; };
+            app.tick(window, now(), focused, app.bindings().actions(down));
+            if(focused || app.loading()) {
+                presentWindow(window);
+                if(!surface.vsync()) Sleep(1);
+            } else {
+                Sleep(16);
+            }
         }
         return exitCode;
     }catch(const std::exception& e){

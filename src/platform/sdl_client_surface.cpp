@@ -43,6 +43,7 @@ void SdlClientSurface::reset() {
     }
     renderer = nullptr;
     window = nullptr;
+    vsyncEnabled = false;
 }
 void SdlClientSurface::attach(SDL_Renderer* target) {
     reset();
@@ -74,6 +75,7 @@ void SdlClientSurface::recreateRenderer() {
     }
     renderer = SDL_CreateRenderer(window, nullptr);
     check(renderer != nullptr);
+    vsyncEnabled = SDL_SetRenderVSync(renderer, 1);
 }
 
 bool SdlClientSurface::recover() {
