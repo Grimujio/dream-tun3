@@ -62,8 +62,10 @@ LRESULT CALLBACK procedure(HWND window, UINT message, WPARAM wp, LPARAM lp) {
         }
         case WM_SIZE: InvalidateRect(window, nullptr, FALSE); return 0;
         case WM_KEYDOWN:
-            if(active && !(lp & (1L << 30))) active->key(unsigned(wp));
-            InvalidateRect(window, nullptr, FALSE);
+            if(active && !(lp & (1L << 30))) {
+                active->key(unsigned(wp));
+                InvalidateRect(window, nullptr, FALSE);
+            }
             return 0;
         case WM_LBUTTONDOWN: {
             RECT bounds{};
