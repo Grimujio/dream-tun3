@@ -36,6 +36,9 @@ struct Scene {
     // A palette override replaces the baked scene colours; row offsets shift one screen row each.
     std::vector<uint32_t> render(int cameraX, int cameraY, int w, int h, const Palette* paletteOverride = nullptr,
                                  const int16_t* rowOffsets = nullptr) const;
+    // Rasterize the full scene into an opaque background buffer and an ARGB8888 foreground occlusion mask.
+    void renderLayers(std::vector<uint32_t>& background, std::vector<uint32_t>& foreground,
+                      const Palette* paletteOverride = nullptr) const;
     // Whether the map cell at a world position draws a foreground pixel over the actors.
     bool hasForegroundPixel(int worldX,int worldY) const;
 

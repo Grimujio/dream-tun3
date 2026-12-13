@@ -309,6 +309,7 @@ if(WIN32)
     DOWNLOAD_DIR "${CMAKE_BINARY_DIR}/_deps/downloads")
   FetchContent_MakeAvailable(SDL3)
   add_library(tunshi_presentation STATIC src/platform/sdl_client_surface.cpp)
+  target_include_directories(tunshi_presentation PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include)
   target_link_libraries(tunshi_presentation PUBLIC SDL3::SDL3-static)
   set(tunshi_game_icon "${CMAKE_CURRENT_SOURCE_DIR}/src/app/tunshi_game.ico")
   # windres cannot open an absolute UTF-8 path embedded in the resource script.

@@ -2,6 +2,7 @@
 #include <SDL3/SDL_main.h>
 #include "sdl_client_surface.hpp"
 #include <algorithm>
+#include <cmath>
 #include <cstring>
 #include <limits>
 #include <stdexcept>
@@ -32,7 +33,16 @@ bool FrameViewport::mapInput(int& x, int& y, int w, int h) const {
 
 void SdlClientSurface::dropTexture() {
     if(texture) SDL_DestroyTexture(texture);
+    if(mapBgTexture) SDL_DestroyTexture(mapBgTexture);
+    if(mapFgTexture) SDL_DestroyTexture(mapFgTexture);
+    if(spriteAtlas) SDL_DestroyTexture(spriteAtlas);
     texture = nullptr;
+    mapBgTexture = nullptr;
+    mapFgTexture = nullptr;
+    spriteAtlas = nullptr;
+    cachedSceneKey = nullptr;
+    cachedMapPalette = {};
+    mapTexW = mapTexH = atlasW = atlasH = 0;
 }
 void SdlClientSurface::reset() {
     dropTexture();
@@ -156,6 +166,116 @@ bool SdlClientSurface::present(const std::vector<uint32_t>& pixels, FrameViewpor
             check(SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255));
             check(SDL_RenderClear(renderer));
             check(SDL_RenderTexture(renderer, texture, nullptr, &dst));
+            check(SDL_FlushRenderer(renderer));
+            check(SDL_RenderPresent(renderer));
+            return true;
+        } catch(const std::runtime_error&) {
+            if(attempt || !window) throw;
+            recreateRenderer();
+        }
+    }
+    return false;
+}
+
+void SdlClientSurface::ensureMapTextures(const tt::WorldLayeredFrame& frame) {
+    if(mapBgTexture && mapFgTexture && cachedSceneKey == frame.sceneKey && mapTexW == frame.mapWidth &&
+       mapTexH == frame.mapHeight && cachedMapPalette == frame.palette)
+        return;
+    frame.renderMapLayers(mapBgPixels, mapFgPixels);
+    if(!mapBgTexture || mapTexW != frame.mapWidth || mapTexH != frame.mapHeight) {
+        if(mapBgTexture) SDL_DestroyTexture(mapBgTexture);
+        if(mapFgTexture) SDL_DestroyTexture(mapFgTexture);
+        mapBgTexture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, frame.mapWidth,
+                                         frame.mapHeight);
+        check(mapBgTexture != nullptr);
+        check(SDL_SetTextureScaleMode(mapBgTexture, SDL_SCALEMODE_NEAREST));
+        check(SDL_SetTextureBlendMode(mapBgTexture, SDL_BLENDMODE_NONE));
+        mapFgTexture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, frame.mapWidth,
+                                         frame.mapHeight);
+        check(mapFgTexture != nullptr);
+        check(SDL_SetTextureScaleMode(mapFgTexture, SDL_SCALEMODE_NEAREST));
+        check(SDL_SetTextureBlendMode(mapFgTexture, SDL_BLENDMODE_BLEND));
+        mapTexW = frame.mapWidth;
+        mapTexH = frame.mapHeight;
+    }
+    check(SDL_UpdateTexture(mapBgTexture, nullptr, mapBgPixels.data(), frame.mapWidth * 4));
+    check(SDL_UpdateTexture(mapFgTexture, nullptr, mapFgPixels.data(), frame.mapWidth * 4));
+    cachedSceneKey = frame.sceneKey;
+    cachedMapPalette = frame.palette;
+}
+
+bool SdlClientSurface::presentLayered(const tt::WorldLayeredFrame& frame) {
+    if(!renderer || !frame.sceneKey || frame.mapWidth <= 0 || frame.mapHeight <= 0) return false;
+    for(int attempt = 0; attempt < 2; ++attempt) {
+        try {
+            int outW = 0, outH = 0;
+            check(SDL_GetRenderOutputSize(renderer, &outW, &outH));
+            if(outW <= 0 || outH <= 0) return false;
+            ensureMapTextures(frame);
+            constexpr int packSide = 512;
+            if(!spriteAtlas || atlasW != packSide || atlasH != packSide) {
+                if(spriteAtlas) SDL_DestroyTexture(spriteAtlas);
+                spriteAtlas = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING,
+                                                packSide, packSide);
+                check(spriteAtlas != nullptr);
+                check(SDL_SetTextureScaleMode(spriteAtlas, SDL_SCALEMODE_NEAREST));
+                check(SDL_SetTextureBlendMode(spriteAtlas, SDL_BLENDMODE_BLEND));
+                atlasW = atlasH = packSide;
+            }
+            struct PackedSprite {
+                SDL_FRect src;
+                SDL_FRect dst;
+                bool overForeground;
+            };
+            const float scaleX = float(outW) / 320.0f, scaleY = float(outH) / 224.0f;
+            std::vector<PackedSprite> packed;
+            packed.reserve(frame.sprites.size());
+            if(!frame.sprites.empty()) {
+                void* base = nullptr;
+                int pitch = 0;
+                check(SDL_LockTexture(spriteAtlas, nullptr, &base, &pitch));
+                int penX = 0, penY = 0, rowHeight = 0;
+                for(const auto& sprite : frame.sprites) {
+                    if(sprite.width <= 0 || sprite.height <= 0 || sprite.width > packSide || sprite.height > packSide)
+                        continue;
+                    if(penX + sprite.width > packSide) {
+                        penX = 0;
+                        penY += rowHeight;
+                        rowHeight = 0;
+                    }
+                    if(penY + sprite.height > packSide) break;
+                    for(int y = 0; y < sprite.height; ++y) {
+                        auto* dstRow =
+                            static_cast<unsigned char*>(base) + size_t(penY + y) * size_t(pitch) + size_t(penX) * 4;
+                        std::memcpy(dstRow, sprite.pixels.data() + size_t(y) * size_t(sprite.width),
+                                    size_t(sprite.width) * 4);
+                    }
+                    const double sx = sprite.screenSpace ? sprite.x : sprite.x - frame.cameraX;
+                    const double sy = sprite.screenSpace ? sprite.y : sprite.y - frame.cameraY;
+                    const SDL_FRect src{ float(penX), float(penY), float(sprite.width), float(sprite.height) };
+                    const SDL_FRect dst{ std::round(float(sx * scaleX)), std::round(float(sy * scaleY)),
+                                         std::round(float(sprite.width * scaleX)),
+                                         std::round(float(sprite.height * scaleY)) };
+                    packed.push_back({ src, dst, sprite.overForeground });
+                    penX += sprite.width;
+                    rowHeight = std::max(rowHeight, sprite.height);
+                }
+                SDL_UnlockTexture(spriteAtlas);
+            }
+            const uint32_t bgRgb = frame.palette.size() ? frame.palette[0] : 0u;
+            check(SDL_SetRenderDrawColor(renderer, uint8_t((bgRgb >> 16) & 255), uint8_t((bgRgb >> 8) & 255),
+                                         uint8_t(bgRgb & 255), 255));
+            check(SDL_RenderClear(renderer));
+            const SDL_FRect mapDst{ std::round(float(-frame.cameraX * scaleX)),
+                                    std::round(float(-frame.cameraY * scaleY)),
+                                    std::round(float(frame.mapWidth * scaleX)),
+                                    std::round(float(frame.mapHeight * scaleY)) };
+            check(SDL_RenderTexture(renderer, mapBgTexture, nullptr, &mapDst));
+            for(const auto& item : packed)
+                if(!item.overForeground) check(SDL_RenderTexture(renderer, spriteAtlas, &item.src, &item.dst));
+            check(SDL_RenderTexture(renderer, mapFgTexture, nullptr, &mapDst));
+            for(const auto& item : packed)
+                if(item.overForeground) check(SDL_RenderTexture(renderer, spriteAtlas, &item.src, &item.dst));
             check(SDL_FlushRenderer(renderer));
             check(SDL_RenderPresent(renderer));
             return true;

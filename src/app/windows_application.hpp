@@ -43,6 +43,7 @@ class WindowsApplication {
     uint64_t previewRevision = 0, previewReadRevision = 0;
     bool haveRecordPreviews = false;
     std::optional<bool> requestedStart;
+    tt::WorldLayeredFrame layeredFrame;
     // One dispatch path for both devices: the keyboard resolves a key code and
     // the gamepad resolves a control, then both publish the same key actions.
     void pressKeyAction(tt::KeyAction action) {
@@ -332,6 +333,11 @@ public:
         }
     }
     bool paint(SdlClientSurface& surface) {
+        if(world && !loading() && world->buildLayeredFrame(layeredFrame, pacer.alpha())) {
+            if(!surface.presentLayered(layeredFrame)) return false;
+            if(pendingLoad.valid()) loadBlackPresented = true;
+            return true;
+        }
         const auto image = render(true, pacer.alpha());
         const auto interaction = world && !loading() ? world->interaction().kind : tt::WorldInteractionKind::None;
         // The original menu and shop planes draw a centered 256-pixel image in the 320-pixel frame.

@@ -4,6 +4,7 @@
 #endif
 #include <windows.h>
 #include <SDL3/SDL.h>
+#include "tt/render/world_layered_frame.hpp"
 #include <cstdint>
 #include <vector>
 
@@ -25,6 +26,7 @@ public:
     void reset();
     void handleEvent(const SDL_Event& event);
     bool present(const std::vector<uint32_t>& pixels, FrameViewport view);
+    bool presentLayered(const tt::WorldLayeredFrame& frame);
     bool vsync() const { return vsyncEnabled; }
     SDL_Window* sdlWindow() const { return window; }
     SDL_Renderer* sdlRenderer() const { return renderer; }
@@ -34,11 +36,20 @@ private:
     SDL_Window* window = nullptr;
     SDL_Renderer* renderer = nullptr;
     SDL_Texture* texture = nullptr;
+    SDL_Texture* mapBgTexture = nullptr;
+    SDL_Texture* mapFgTexture = nullptr;
+    SDL_Texture* spriteAtlas = nullptr;
+    const void* cachedSceneKey = nullptr;
+    tt::Palette cachedMapPalette{};
+    int mapTexW = 0, mapTexH = 0;
+    int atlasW = 0, atlasH = 0;
+    std::vector<uint32_t> mapBgPixels, mapFgPixels;
     int tw = 0, th = 0;
     std::vector<int> columns, rows;
     int columnSource = 0, rowSource = 0;
     bool vsyncEnabled = false;
     void recreateRenderer();
     void dropTexture();
+    void ensureMapTextures(const tt::WorldLayeredFrame& frame);
     void upload(const std::vector<uint32_t>& pixels, FrameViewport view, SDL_Rect output);
 };

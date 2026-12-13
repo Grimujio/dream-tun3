@@ -1,6 +1,7 @@
 #pragma once
 #include "tt/render/scene.hpp"
 #include "tt/render/viewport.hpp"
+#include "tt/render/world_layered_frame.hpp"
 #include "tt/scene/actors.hpp"
 #include "tt/content/character_resources.hpp"
 #include "tt/render/sprite_bank.hpp"
@@ -41,6 +42,11 @@ public:
     void drawActors(std::vector<uint32_t>& pixels, const Scene& scene, const SceneActors& actors,
                     const std::vector<uint8_t>& mask, const WorldViewOptions& options,
                     std::vector<int>* actorDepth = nullptr) const;
+    // Emit independent world-space ARGB8888 sprites for native-resolution layered rendering.
+    void collectActorSprites(std::vector<LayeredSprite>& out, const SceneActors& actors,
+                             const std::vector<uint8_t>* mask, const WorldViewOptions& options,
+                             const std::unordered_map<std::string, std::array<int, 2>>& previousPositions,
+                             double renderAlpha) const;
     static Palette palette(const Scene& scene);
 
 private:

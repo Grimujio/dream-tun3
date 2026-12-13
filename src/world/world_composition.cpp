@@ -198,4 +198,106 @@ std::vector<uint32_t> WorldSession::render(bool windowDetail, double renderAlpha
         interfaceView.treasure(treasurePresentation(),pixels,frameArt,choiceArt);
     return pixels;
 }
+bool WorldSession::buildLayeredFrame(WorldLayeredFrame& out, double renderAlpha) const {
+    if(viewingWorldMap() || flow != Flow::Field || interactions.current().kind != WorldInteractionKind::None ||
+       effects.wave().active() || effects.flashEffect().visible() || ending())
+        return false;
+    const bool interpolate = renderAlpha >= 0.0 && renderAlpha < 1.0 && !previousActorPositions.empty();
+    double exactCamX = double(camera.x()), exactCamY = double(camera.y());
+    if(interpolate && std::abs(camera.x() - previousCameraX) <= 8 && std::abs(camera.y() - previousCameraY) <= 8) {
+        exactCamX = previousCameraX + (camera.x() - previousCameraX) * renderAlpha;
+        exactCamY = previousCameraY + (camera.y() - previousCameraY) * renderAlpha;
+    }
+    out.sceneKey = &scene.body();
+    out.mapWidth = scene.width * 32;
+    out.mapHeight = scene.height * 32;
+    out.cameraX = exactCamX;
+    out.cameraY = exactCamY;
+    out.palette = livePalette;
+    out.renderMapLayers = [this](std::vector<uint32_t>& bg, std::vector<uint32_t>& fg) {
+        scene.renderLayers(bg, fg, &livePalette);
+    };
+    out.sprites.clear();
+    const auto colors = SpriteColors::sheet(livePalette, Palette::standardSize);
+    auto emitImage = [&](const SpriteBank& images, const std::vector<SpritePart>& parts, double originX, double originY,
+                         bool screenSpace) {
+        for(auto part = parts.rbegin(); part != parts.rend(); ++part) {
+            const unsigned width = part->width, height = part->height;
+            if(!width || !height) continue;
+            const double left = originX + double(part->x), top = originY + double(part->y);
+            const double screenLeft = screenSpace ? left : left - exactCamX;
+            const double screenTop = screenSpace ? top : top - exactCamY;
+            if(screenLeft >= gameFrame.width || screenTop >= gameFrame.height || screenLeft + double(width) <= 0.0 ||
+               screenTop + double(height) <= 0.0)
+                continue;
+            LayeredSprite sprite;
+            sprite.x = left;
+            sprite.y = top;
+            sprite.width = int(width);
+            sprite.height = int(height);
+            sprite.overForeground = part->priority;
+            sprite.screenSpace = screenSpace;
+            sprite.pixels.resize(size_t(width) * size_t(height), 0u);
+            bool anyVisible = false;
+            for(unsigned y = 0; y < height; ++y) {
+                for(unsigned x = 0; x < width; ++x) {
+                    const unsigned alpha = images.rgba(*part, x, y) >> 24;
+                    if(!alpha) continue;
+                    anyVisible = true;
+                    const uint32_t rgb = images.color(*part, x, y, colors) & 0xffffffu;
+                    sprite.pixels[size_t(y) * width + x] = (uint32_t(alpha) << 24) | rgb;
+                }
+            }
+            if(anyVisible) out.sprites.push_back(std::move(sprite));
+        }
+    };
+    if(overlay)
+        emitImage(*overlayImages, overlayImages->frame(overlay->image()).parts, double(overlay->x()),
+                  double(overlay->y()), false);
+    const int baseCamX = camera.x(), baseCamY = camera.y();
+    auto emitWorldScenery = [&](const std::array<int, 3>& command) {
+        emitImage(decorations.images(), decorations.parts(mapId, unsigned(command[2])), double(command[0] + baseCamX),
+                  double(command[1] + baseCamY), false);
+    };
+    const auto fixed = decorations.commands(mapId, baseCamX, baseCamY, visibleSceneObjects);
+    for(auto command = fixed.rbegin(); command != fixed.rend(); ++command) emitWorldScenery(*command);
+    const auto buildingScenery = buildings.sceneryCommands(mapId, visualId, baseCamX, baseCamY);
+    for(auto command = buildingScenery.rbegin(); command != buildingScenery.rend(); ++command)
+        emitWorldScenery(*command);
+    const auto screen = decorations.screenCommands(uint16_t(frame), screenOverlay);
+    for(auto command = screen.rbegin(); command != screen.rend(); ++command)
+        emitImage(decorations.images(), decorations.parts(mapId, unsigned((*command)[2])), double((*command)[0]),
+                  double((*command)[1]), true);
+    const auto sequence = effects.sequence().commands(decorations.sequenceFrames().first);
+    for(auto command = sequence.rbegin(); command != sequence.rend(); ++command)
+        emitImage(decorations.images(), decorations.parts(mapId, unsigned((*command)[2])), double((*command)[0]),
+                  double((*command)[1]), true);
+    const auto treasures = inventory.worldTreasures(mapId);
+    for(const auto& treasure : treasures) {
+        if(!treasure.position) continue;
+        const auto& container = *treasureImages;
+        emitImage(container, container.frame(treasure.collected ? "open" : "closed").parts,
+                  double(treasure.position->first), double(treasure.position->second), false);
+    }
+    WorldViewOptions options;
+    options.cameraX = baseCamX;
+    options.cameraY = baseCamY;
+    options.frame = frame;
+    options.characterPaletteShift = effects.paletteShift();
+    options.palette = livePalette;
+    view.collectActorSprites(out.sprites, instances, &presentationMask(), options, previousActorPositions, renderAlpha);
+    const auto fieldCommands = field.drawCommands(baseCamX, baseCamY);
+    for(auto it = fieldCommands.rbegin(); it != fieldCommands.rend(); ++it)
+        emitImage(field.images(), field.parts(unsigned((*it)[3]), unsigned((*it)[2])), double((*it)[0] + baseCamX),
+                  double((*it)[1] + baseCamY), false);
+    const auto reactionCommands = reaction.commands();
+    for(auto it = reactionCommands.rbegin(); it != reactionCommands.rend(); ++it)
+        emitImage(*reactionImages, reactionImages->frame(std::to_string(unsigned((*it)[2]))).parts, double((*it)[0]),
+                  double((*it)[1]), true);
+    const auto fallingCommands = effects.fallingEffect().commands(decorations.fallingFrames().first);
+    for(auto command = fallingCommands.rbegin(); command != fallingCommands.rend(); ++command)
+        emitImage(decorations.images(), decorations.parts(mapId, unsigned((*command)[2])), double((*command)[0]),
+                  double((*command)[1]), true);
+    return true;
+}
 }
