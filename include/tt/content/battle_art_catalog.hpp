@@ -11,7 +11,7 @@
 #include <vector>
 
 namespace tt {
-class Content;
+struct Content;
 
 // One authored frame: a sprite-bank frame id and its display duration.
 struct BattleClipFrame {

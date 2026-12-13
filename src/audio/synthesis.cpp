@@ -119,7 +119,7 @@ struct AudioEngine::Impl {
         for(size_t offset = 0; offset < layout.sampleBytes; offset += layout.frameBytes) {
             const auto sample = [&](unsigned channel) {
                 const char* at = layout.samples + offset + channel * (layout.bits / 8);
-                if(layout.bits == 8) return int16_t((int(uint8_t(*at)) - 128) << 8);
+                if(layout.bits == 8) return int16_t((int(uint8_t(*at)) - 128) * 256);
                 return static_cast<int16_t>(uint16_t(uint8_t(at[0])) | (uint16_t(uint8_t(at[1])) << 8));
             };
             const auto left = sample(0);

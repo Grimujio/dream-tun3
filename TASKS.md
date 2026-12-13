@@ -16,29 +16,9 @@
 
 ---
 
-## 高优先级验收
+## 当前待办
 
-### - [ ] `OPT-04` 跑通 `ASan/UBSan` 内存体检与 `clang-tidy` 高危告警清零
-- **现状**　本机缺 LLVM-MinGW 和 clang-tidy。已在 Windows CI 加入 CLANG64 检查，当前远端为 Gitee，仍需在有相应工具链的环境实际运行并处理报告。
-- **目标**：在发版前对全仓 C++17 代码完成一次完整的内存安全与未定义行为体检，清理静态分析高危告警，并将关键检查固化进 CI。
-- **前置核对**：
-  - 检查本机与 CI 环境是否具备 LLVM-MinGW `clang++` / `clang-tidy`；通读 `CMakePresets.json` 的 `windows-clang-asan` 与 `.clang-tidy` 配置。
-- **具体执行步骤**：
-  1. 在 `windows-clang-asan` 预设（或可用的 Clang/GCC Sanitizer 组合）下构建并运行核心领域测试集与 `content_runtime_contract_tests`（如本机无 `clang++`，明确记录环境限制并在 `.github/workflows/project-check.yml` 中增加 Sanitizer 检查 job）。
-  2. 修复 ASan/UBSan 检出的全部越界、悬垂引用、未初始化读取或有符号溢出问题，每项修复补独立回归用例。
-  3. 用 `clang-tidy` 扫描 `include/tt/` 与 `src/`，优先清零 `bugprone-*`、`clang-analyzer-*` 与未初始化变量类高危告警。
-  4. 将验证通过的静态检查接入 `.github/workflows/project-check.yml`，并同步候选包与全量验证。
-- **禁止事项**：
-  - 严禁用 `NOLINT` 掩盖真实内存或逻辑缺陷；若遇第三方头告警仅允许按路径排除 `third_party/`。
-- **改动白名单**：`CMakePresets.json`、`.clang-tidy`、`.github/workflows/project-check.yml`、`include/tt/*`、`src/*`、`tests/*`、`build/release-check/candidate/*`、`TASKS.md`、`PROJECT_STATUS.md`。
-- **验收命令**：
-  - Sanitizer 构建下运行核心测试与 `content_runtime_contract_tests` 零报错
-  - `python tools/check_rule_dependencies.py`
-  - `python tools/check_md_remnants.py`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build --preset windows-mingw`
-  - `D:/tools/w64devkit-2.10.0/w64devkit/bin/ctest.exe --preset windows-mingw --output-on-failure`
-  - `tunshi_windows_checks.exe launch` 隔离启动通过
-  - `python tools/check_format.py --base HEAD`
+暂无待办任务。已完成批次与历史验收记录可通过 `git log -p -- TASKS.md` 查阅。
 
 ---
 

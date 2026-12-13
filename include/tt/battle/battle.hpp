@@ -70,21 +70,21 @@ public:
     CombatRules rules;
     BattleView view;
     CombatSetup state;
-    CombatRandom random;
-    BattlePhase phase=BattlePhase::Inactive,outcome=BattlePhase::Inactive;
     uint64_t goldReward = 0;
     uint64_t xpReward=0;
-    unsigned elapsed=0,actionsCompleted=0;
     std::vector<PlaybackRequest> audioRequests;
-    BattleActionStage actionStage() const {return currentActionStage;}
-    unsigned actionStageFrames() const {return actionFrames;}
     std::vector<LootLine> lootRewards;
     std::array<BattleMenuMemory,4> menuMemory{};
     std::array<uint64_t,4> initialEnemyHp{};
+    BattleActionStage actionStage() const { return currentActionStage; }
+    unsigned actionStageFrames() const { return actionFrames; }
+    CombatRandom random;
+    BattlePhase phase = BattlePhase::Inactive, outcome = BattlePhase::Inactive;
+    unsigned elapsed = 0, actionsCompleted = 0;
+    BattleMenuPresentation menuPresentation;
     bool targetMenuInitialized=false;
     uint8_t menuConfirmRepeat=0;
     BattleCursor menuCursor,enemyCursor;
-    BattleMenuPresentation menuPresentation;
     std::optional<unsigned> preferredTarget(unsigned actor,const TargetPolicy& policy) const;
     bool moveTarget(unsigned actor,unsigned& target,const TargetPolicy& policy,InputActions pressed) const;
     bool canTarget(unsigned actor,unsigned target,const TargetPolicy& policy) const;
@@ -115,7 +115,6 @@ private:
     std::optional<unsigned> selectTarget(unsigned actor,const TargetPolicy& policy,std::optional<unsigned> remembered) const;
     std::vector<unsigned> resolveTargets(unsigned actor, const TargetPolicy& policy, std::optional<unsigned> selected);
     BattleActions actions{};
-    std::optional<unsigned> active;
     std::optional<BattleCommand> menuCommand;
     AttackScratch scratch;
     Inventory* inventory=nullptr;
@@ -123,39 +122,52 @@ private:
     std::optional<PendingSkill> pendingSkill;
     struct PendingItem {unsigned identity=0;std::vector<unsigned> targets;};
     std::optional<PendingItem> pendingItem;
+    AttackScratch retriedScratch{};
+    struct PendingGuardCounter { unsigned guardSlot=8,targetSlot=8; uint64_t amount=0; };
+    std::optional<PendingGuardCounter> pendingGuardCounter;
+    struct ActionChainTracker {
+        bool active = false;
+        unsigned actor = 8, serial = 0;
+        uint64_t totalDirectDamage = 0;
+    } actionChain;
+    std::vector<BattleSettlementEvent> settlementEventLog;
+    uint64_t resultShare = 0;
+    std::optional<CharacterGrowth> resultGrowth;
+    struct PendingDerived {
+        DerivedAction action;
+        std::optional<BattleAction> stashed;
+    };
+    std::vector<DerivedAction> derivedActions;
+    std::optional<PendingDerived> performing;
+    std::optional<unsigned> active;
+    BattleActionStage currentActionStage = BattleActionStage::Idle;
+    unsigned actionFrames = 0, lastAttackTarget = 8;
+    unsigned attackOriginalTarget = 8;
+    enum class ResultStage {VictoryNotice,Experience,Rewards,Growth,LevelNotice,LearnedNotice,ReturnPrompt,Fade,EscapeNotice,WalkOff};
+    ResultStage resultStage=ResultStage::VictoryNotice;
+    unsigned resultTicks=0,resultSlot=0,resultFadeSteps=0;
+    unsigned resultLootIndex=0;
+    unsigned resultGrowthLevel=0;
+    unsigned actionSerial = 0, actingSerial = 0;
+    DamageModifiers actionModifiers{};
+    // Kill-triggered ATB advances apply after the acting unit's gauge is
+    // completed, so the regular completion cannot overwrite them.
+    std::array<unsigned, 8> pendingAtbRewards{};
+    bool attackGuarded = false, attackRetriedAfterMiss = false, playingRetryArrow = false;
+    bool castFollowUpInPlace = false;
+    std::optional<bool> attackPreRolledBonus;
     void resolvePendingItem(unsigned actor);
-    void presentSkill(unsigned actor,unsigned skill,const std::vector<unsigned>& selected,bool fromItem,bool fullRevive=false);
+    void presentSkill(unsigned actor, unsigned skill, const std::vector<unsigned>& selected, bool fromItem,
+                      bool fullRevive = false);
     void resolvePendingSkill();
     void refundItem(unsigned actor);
     void releaseItem(BattleAction& action);
     bool hasReservedItem(unsigned actor) const;
-    void executeItem(unsigned actor,BattleItem& action);
-    BattleActionStage currentActionStage=BattleActionStage::Idle;
-    unsigned actionFrames=0,lastAttackTarget=8;
-    unsigned attackOriginalTarget=8;
-    bool attackGuarded=false,attackRetriedAfterMiss=false,playingRetryArrow=false;
-    AttackScratch retriedScratch{};
-    std::optional<bool> attackPreRolledBonus;
-    struct PendingGuardCounter { unsigned guardSlot=8,targetSlot=8; uint64_t amount=0; };
-    std::optional<PendingGuardCounter> pendingGuardCounter;
-    struct ActionChainTracker {
-        bool active=false;
-        unsigned actor=8,serial=0;
-        uint64_t totalDirectDamage=0;
-    } actionChain;
+    void executeItem(unsigned actor, BattleItem& action);
     void settleActionChainRecovery(unsigned actor);
     bool hasQueuedFollowUp(unsigned actor) const;
     bool hasQueuedFollowUpCast(unsigned actor) const;
-    bool castFollowUpInPlace=false;
-    std::vector<BattleSettlementEvent> settlementEventLog;
     void recordSettlementEvent(BattleSettlementEvent event);
-    enum class ResultStage {VictoryNotice,Experience,Rewards,Growth,LevelNotice,LearnedNotice,ReturnPrompt,Fade,EscapeNotice,WalkOff};
-    ResultStage resultStage=ResultStage::VictoryNotice;
-    unsigned resultTicks=0,resultSlot=0,resultFadeSteps=0;
-    uint64_t resultShare=0;
-    unsigned resultLootIndex=0;
-    std::optional<CharacterGrowth> resultGrowth;
-    unsigned resultGrowthLevel=0;
     void beginOutcome(BattlePhase result);
     void enterResultStage(ResultStage stage,unsigned delay);
     void stepOutcome(InputActions pressed);
@@ -189,18 +201,6 @@ private:
     void finishAction(unsigned actor);
     void checkOutcome();
     std::vector<unsigned> living(bool allies) const;
-    // Derived battle actions: trait effects enqueue strike requests instead of
-    // recursing into the attack flow. The queue runs between main actions, so
-    // only one action presents at any time; each entry records its originating
-    // action serial for cancellation and a depth that blocks further strikes.
-    struct PendingDerived {DerivedAction action;std::optional<BattleAction> stashed;};
-    std::vector<DerivedAction> derivedActions;
-    std::optional<PendingDerived> performing;
-    unsigned actionSerial=0,actingSerial=0;
-    DamageModifiers actionModifiers{};
-    // Kill-triggered ATB advances apply after the acting unit's gauge is
-    // completed, so the regular completion cannot overwrite them.
-    std::array<unsigned,8> pendingAtbRewards{};
     bool startDerivedAction();
 };
 }

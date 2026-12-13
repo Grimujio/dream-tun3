@@ -1,3 +1,11 @@
+#if !defined(_WIN32_WINNT) || _WIN32_WINNT < 0x0A00
+#undef _WIN32_WINNT
+#define _WIN32_WINNT 0x0A00
+#endif
+#if !defined(WINVER) || WINVER < 0x0A00
+#undef WINVER
+#define WINVER 0x0A00
+#endif
 #include "game_preferences.hpp"
 #include "game_settings_ids.h"
 #include "win32_gamepad.hpp"

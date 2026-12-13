@@ -138,8 +138,9 @@ void WorldSession::releaseNamedActors(const StoryOperation& instruction) {
         const auto& actor = namedActor(candidate, target);
         if(actor.lifetime != SceneActorLifetime::Transient || !storyStage.nativeCastNames.count(actor.name))
             throw std::runtime_error("Actor does not belong to the current cast");
-        candidate.remove(SceneActorSource::Story, actor.name);
-        owned.erase(actor.name);
+        const std::string actorName = actor.name;
+        candidate.remove(SceneActorSource::Story, actorName);
+        owned.erase(actorName);
     }
     instances = std::move(candidate);
     storyStage.storyActorNames = std::move(owned);

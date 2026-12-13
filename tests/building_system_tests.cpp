@@ -180,7 +180,8 @@ int main(int argc, char** argv) {
     // save/load.
     tt::WorldSession world(content);
     world.newGame();
-    for(const auto& name : world.observe().at("visible_scene_objects"))
+    const auto initialObserved = world.observe();
+    for(const auto& name : initialObserved.at("visible_scene_objects"))
         check(!catalog->replacesSceneObject(name.get<std::string>()),
               "new game must not expose building-managed scene objects as decorations");
     expectThrows(
@@ -218,7 +219,8 @@ int main(int argc, char** argv) {
         auto reloaded = tt::WorldSession::fromCheckpoint(content, cp);
         check(reloaded->buildingSystem().partState("gate.hulao", "main_gate") == tt::BuildingPartState::Open,
               "WorldSession::fromCheckpoint must restore building state");
-        for(const auto& name : reloaded->observe().at("visible_scene_objects"))
+        const auto reloadedObserved = reloaded->observe();
+        for(const auto& name : reloadedObserved.at("visible_scene_objects"))
             check(name != "map-5633-object-384-288-frame-71",
                   "checkpoint restore must drop building-managed scene objects");
     }

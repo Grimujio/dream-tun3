@@ -25,7 +25,9 @@ bool hashString(const Json& value){
     return text.size()==64 && text.find_first_not_of("0123456789abcdef")==std::string::npos;
 }
 bool resourceName(const std::string& name){
-    if(name.empty() || (name.find_first_of("\\:")!=std::string::npos || name.find('\0')!=std::string::npos))return false;
+    if(name.empty() || name.front() == '/' || name.back() == '/' || name.find("//") != std::string::npos ||
+       name.find_first_of("\\:") != std::string::npos || name.find('\0') != std::string::npos)
+        return false;
     const auto path=fs::u8path(name);
     if(path.is_absolute() || path.has_root_path() || path.generic_u8string()!=name)return false;
     for(const auto& part:path)if(part.empty() || part=="." || part=="..")return false;

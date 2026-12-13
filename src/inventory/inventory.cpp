@@ -163,7 +163,7 @@ std::optional<InventoryEntryView> Inventory::entry(InventoryEntryReference refer
     return InventoryEntryView{reference.slot,stack.id,stack.quantity};
 }
 InventoryEntryReference Inventory::referenceAt(unsigned slot) const {
-    bag.at(slot);
+    static_cast<void>(bag.at(slot));
     return {slot,bagGeneration};
 }
 bool Inventory::exchange(InventoryEntryReference first,InventoryEntryReference second){

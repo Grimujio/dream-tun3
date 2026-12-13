@@ -22,7 +22,7 @@ class ResourceBundle;
 class Economy;
 struct InventoryCatalog;
 struct InterfaceAssets;
-struct StoryCatalog;
+class StoryCatalog;
 class WorldMapCatalog;
 class CharacterResources;
 class BattleArtCatalog;

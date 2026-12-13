@@ -8,7 +8,7 @@
 #include <vector>
 namespace tt {
 struct CombatSetup;
-class CombatCatalog;
+struct CombatCatalog;
 class CombatRandom;
 
 constexpr unsigned characterTraitCapacity=2;
