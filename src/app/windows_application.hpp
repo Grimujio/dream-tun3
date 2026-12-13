@@ -7,7 +7,7 @@
 #include "tt/core/save_file.hpp"
 #include "tt/world/session.hpp"
 #include "tt/world/save_slots.hpp"
-#include "../platform/win32_audio.hpp"
+#include "../platform/sdl_audio.hpp"
 #include "../platform/sdl_client_surface.hpp"
 #include "../platform/win32_gamepad.hpp"
 #include "../render/interface_ending_overlay.hpp"
@@ -21,7 +21,7 @@ class WindowsApplication {
     tt::WorldSaveSlots slots;
     TitleScreen title;
     std::unique_ptr<tt::WorldSession> world;
-    NativeAudioDevice audio;
+    SdlAudioDevice audio;
     tt::FramePacer pacer;
     tt::KeyboardBindings keyboard;
     tt::GamepadBindings gamepadKeys;
@@ -286,7 +286,7 @@ public:
     }
     const TitleScreen& titleScreen() const { return title; }
     const tt::WorldSession* session() const { return world.get(); }
-    const NativeAudioDevice& audioDevice() const { return audio; }
+    const SdlAudioDevice& audioDevice() const { return audio; }
     bool loading() const { return pendingLoad.valid(); }
     std::vector<uint32_t> render(bool windowDetail = false, double renderAlpha = 1.0) {
         if(loading()) return std::vector<uint32_t>(tt::gameFrame.pixels(), 0);

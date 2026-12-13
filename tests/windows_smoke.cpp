@@ -451,7 +451,7 @@ tt::Json launchCheck(const tt::fs::path& executable){
 
 tt::Json audioCheck(const tt::fs::path& content){
     tt::Content data(content);
-    NativeAudioDevice audio{tt::ResourceBundle(content)};
+    SdlAudioDevice audio{ tt::ResourceBundle(content) };
     tt::FramePacer pacer;
     const auto progress = data.soundCommand(tt::SoundSignal::Progress);
     const auto falling = data.soundCommand(tt::SoundSignal::Falling);

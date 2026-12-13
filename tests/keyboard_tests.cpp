@@ -2,7 +2,7 @@
 #include "tt/battle/battle_menu.hpp"
 #ifdef _WIN32
 #include "../src/platform/game_preferences.hpp"
-#include "../src/platform/win32_audio.hpp"
+#include "../src/platform/sdl_audio.hpp"
 #include <fstream>
 #endif
 #include <iostream>
