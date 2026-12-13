@@ -21,19 +21,16 @@ class Window {
     bool attached = false;
 
 public:
-    HWND handle = CreateWindowExW(0, L"STATIC", L"Tunshi application test", WS_POPUP, 0, 0, 320, 224, nullptr, nullptr,
-                                  GetModuleHandleW(nullptr), nullptr);
-    Window() { require(handle != nullptr, "Cannot create test window"); }
-    ~Window() {
-        surface.reset();
-        DestroyWindow(handle);
+    HWND handle = nullptr;
+    Window() {
+        surface.createWindow("Tunshi application test", 320, 224, 320, 224, true);
+        handle = surface.nativeHandle();
+        require(handle != nullptr, "Cannot create test window");
+        attached = true;
     }
+    ~Window() { surface.reset(); }
     void paint(WindowsApplication& app) {
-        if(!attached) {
-            surface.attach(handle);
-            attached = true;
-        }
-        require(app.paint(surface), "SDL presentation skipped the test frame");
+        require(attached && app.paint(surface), "SDL presentation skipped the test frame");
     }
 };
 
@@ -419,7 +416,7 @@ public:
             if(pid!=result.pid)return TRUE;
             wchar_t name[64]{};
             GetClassNameW(window,name,64);
-            if(std::wstring_view(name)!=L"TunshiRefactored")return TRUE;
+            if(std::wstring_view(name) != L"SDL_app") return TRUE;
             result.window=window;
             return FALSE;
         },reinterpret_cast<LPARAM>(&search));

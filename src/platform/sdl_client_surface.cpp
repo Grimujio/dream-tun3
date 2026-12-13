@@ -49,23 +49,27 @@ void SdlClientSurface::attach(SDL_Renderer* target) {
     reset();
     renderer = target;
 }
-void SdlClientSurface::attach(HWND handle) {
+void SdlClientSurface::createWindow(const char* title, int width, int height, int minWidth, int minHeight,
+                                    bool hidden) {
     reset();
     SDL_SetMainReady();
-    check(SDL_SetHintWithPriority(SDL_HINT_WINDOWS_ENABLE_MESSAGELOOP, "0", SDL_HINT_OVERRIDE));
     check(SDL_InitSubSystem(SDL_INIT_VIDEO));
-    const auto props = SDL_CreateProperties();
-    if(props && SDL_SetPointerProperty(props, SDL_PROP_WINDOW_CREATE_WIN32_HWND_POINTER, handle))
-        window = SDL_CreateWindowWithProperties(props);
-    if(props) SDL_DestroyProperties(props);
+    SDL_WindowFlags flags = SDL_WINDOW_RESIZABLE;
+    if(hidden) flags |= SDL_WINDOW_HIDDEN;
+    window = SDL_CreateWindow(title, width, height, flags);
     if(!window) {
         const std::string error = SDL_GetError();
         SDL_QuitSubSystem(SDL_INIT_VIDEO);
         throw std::runtime_error(error);
     }
+    if(minWidth > 0 && minHeight > 0) SDL_SetWindowMinimumSize(window, minWidth, minHeight);
     recreateRenderer();
 }
-
+HWND SdlClientSurface::nativeHandle() const {
+    if(!window) return nullptr;
+    return static_cast<HWND>(
+        SDL_GetPointerProperty(SDL_GetWindowProperties(window), SDL_PROP_WINDOW_WIN32_HWND_POINTER, nullptr));
+}
 void SdlClientSurface::recreateRenderer() {
     dropTexture();
     if(renderer) {
@@ -77,27 +81,12 @@ void SdlClientSurface::recreateRenderer() {
     check(renderer != nullptr);
     vsyncEnabled = SDL_SetRenderVSync(renderer, 1);
 }
-
-bool SdlClientSurface::recover() {
-    if(!window) return false;
-    // WM_PAINT already runs inside the game's message loop. Pumping here could
-    // dispatch a nested paint or consume WM_QUIT before the outer loop sees it.
-    SDL_Event events[32];
-    bool lost = false, resetNeeded = false;
-    for(;;) {
-        const int count = SDL_PeepEvents(events, 32, SDL_GETEVENT, SDL_EVENT_FIRST, SDL_EVENT_LAST);
-        check(count >= 0);
-        for(int i = 0; i < count; ++i) {
-            lost |= events[i].type == SDL_EVENT_RENDER_DEVICE_LOST;
-            resetNeeded |= events[i].type == SDL_EVENT_RENDER_DEVICE_RESET;
-        }
-        if(count < 32) break;
-    }
-    if(lost)
+void SdlClientSurface::handleEvent(const SDL_Event& event) {
+    if(!window) return;
+    if(event.type == SDL_EVENT_RENDER_DEVICE_LOST)
         recreateRenderer();
-    else if(resetNeeded)
+    else if(event.type == SDL_EVENT_RENDER_DEVICE_RESET)
         dropTexture();
-    return lost || resetNeeded;
 }
 
 void SdlClientSurface::upload(const std::vector<uint32_t>& pixels, FrameViewport view, SDL_Rect output) {
@@ -156,7 +145,6 @@ bool SdlClientSurface::present(const std::vector<uint32_t>& pixels, FrameViewpor
     if(view.stride <= 0 || view.height <= 0 || view.stride > std::numeric_limits<int>::max() / 4 ||
        size_t(view.height) > pixels.size() / view.stride)
         throw std::invalid_argument("Invalid frame storage");
-    recover();
     for(int attempt = 0; attempt < 2; ++attempt) {
         try {
             int width = 0, height = 0;
@@ -170,13 +158,11 @@ bool SdlClientSurface::present(const std::vector<uint32_t>& pixels, FrameViewpor
             check(SDL_RenderTexture(renderer, texture, nullptr, &dst));
             check(SDL_FlushRenderer(renderer));
             check(SDL_RenderPresent(renderer));
+            return true;
         } catch(const std::runtime_error&) {
             if(attempt || !window) throw;
-            // A failed upload can precede the driver's first reset event.
-            if(!recover()) recreateRenderer();
-            continue;
+            recreateRenderer();
         }
-        if(!recover()) return true;
     }
     return false;
 }

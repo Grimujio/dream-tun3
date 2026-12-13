@@ -20,11 +20,15 @@ public:
     ~SdlClientSurface() { reset(); }
     SdlClientSurface(const SdlClientSurface&) = delete;
     SdlClientSurface& operator=(const SdlClientSurface&) = delete;
-    void attach(HWND handle);
+    void createWindow(const char* title, int width, int height, int minWidth, int minHeight, bool hidden = false);
     void attach(SDL_Renderer* target);
     void reset();
+    void handleEvent(const SDL_Event& event);
     bool present(const std::vector<uint32_t>& pixels, FrameViewport view);
     bool vsync() const { return vsyncEnabled; }
+    SDL_Window* sdlWindow() const { return window; }
+    SDL_Renderer* sdlRenderer() const { return renderer; }
+    HWND nativeHandle() const;
 
 private:
     SDL_Window* window = nullptr;
@@ -34,7 +38,6 @@ private:
     std::vector<int> columns, rows;
     int columnSource = 0, rowSource = 0;
     bool vsyncEnabled = false;
-    bool recover();
     void recreateRenderer();
     void dropTexture();
     void upload(const std::vector<uint32_t>& pixels, FrameViewport view, SDL_Rect output);

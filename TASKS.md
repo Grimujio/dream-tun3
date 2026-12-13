@@ -18,7 +18,13 @@
 
 ## 当前待办
 
-暂无待办任务。已完成批次与历史验收记录可通过 `git log -p -- TASKS.md` 查阅。
+### - [x] [DONE] `SDL-01` 客户端窗口、事件与主循环全面切换为纯 SDL3
+- **结果**：已移除 Win32 `WNDCLASSW` / `CreateWindowW` / `WndProc` 与外挂 `HWND` 桥接，切换为原生 `SDL_CreateWindow` + `SDL_PollEvent` + VBlank 同步循环；`win32_presentation`、`windows_smoke`、`render_equivalence` 及候选包隔离启动均通过。
+
+### - [ ] `SDL-02` 世界场景升级为 SDL3 原生分辨率分层渲染
+- **目标**：大地图/城镇探索画面在窗口原生分辨率下由 SDL3 分层绘制（背景图层纹理、独立精灵纹理、前景遮挡图层纹理与对话框/特效层），实现 60/120/144/165Hz 全刷新率平滑滚屏且人物与场景像素完全锐利，不改动 60Hz 玩法逻辑与现有无头测试基准。
+- **改动白名单**：`include/tt/world/session.hpp`、`include/tt/render/*`、`src/world/*`、`src/render/*`、`src/app/windows_application.hpp`、`src/platform/sdl_client_surface.{hpp,cpp}`、`tests/*`、`build/release-check/candidate/*`、`TASKS.md`、`PROJECT_STATUS.md`。
+- **验收**：`check_format`、`check_rule_dependencies`、`check_md_remnants`、全量 28 组 `windows-mingw` CTest、候选包同步与 `tunshi_windows_checks.exe launch`。
 
 ---
 
