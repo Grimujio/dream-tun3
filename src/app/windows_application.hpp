@@ -1,7 +1,6 @@
 #pragma once
 
 #include "tt/render/viewport.hpp"
-#include <windows.h>
 #include "tt/app/keyboard.hpp"
 #include "tt/app/frame_pacer.hpp"
 #include "tt/core/save_file.hpp"
@@ -9,7 +8,7 @@
 #include "tt/world/save_slots.hpp"
 #include "../platform/sdl_audio.hpp"
 #include "../platform/sdl_client_surface.hpp"
-#include "../platform/win32_gamepad.hpp"
+#include "../platform/sdl_gamepad.hpp"
 #include "../render/interface_ending_overlay.hpp"
 #include "title_screen.hpp"
 #include <chrono>
@@ -25,7 +24,7 @@ class WindowsApplication {
     tt::FramePacer pacer;
     tt::KeyboardBindings keyboard;
     tt::GamepadBindings gamepadKeys;
-    Win32GamepadInput gamepadDevice;
+    SdlGamepadInput gamepadDevice;
     tt::GamepadState previousGamepad{};
     std::function<tt::GamepadState()> gamepadSource;
     bool gamepadEnabled = true;
@@ -33,7 +32,7 @@ class WindowsApplication {
     std::vector<tt::PlaybackRequest> pending{ tt::MusicId::Title };
     bool recordsFromTitle = false, suppressConfirm = false, muted = false;
     unsigned slot = 0;
-    HWND currentWindow = nullptr;
+    SDL_Window* currentWindow = nullptr;
     std::future<std::unique_ptr<tt::WorldSession>> preparedWorld;
     std::future<std::unique_ptr<tt::WorldSession>> pendingLoad;
     bool loadBlackPresented = false;
@@ -112,7 +111,7 @@ class WindowsApplication {
     // the frame input the domain samples.
     tt::InputActions pollGamepad(bool enabled) {
         if(!gamepadEnabled || !enabled) return {};
-        const auto state = gamepadSource ? gamepadSource() : gamepadDevice.poll(currentWindow);
+        const auto state = gamepadSource ? gamepadSource() : gamepadDevice.poll();
         for(const auto action : gamepadKeys.pressed(state, previousGamepad)) pressKeyAction(action);
         previousGamepad = state;
         return gamepadKeys.actions(state);
@@ -243,13 +242,13 @@ class WindowsApplication {
             pacer.reset();
             world->recordFeedback(true, "已读取");
             collect();
-            if(currentWindow) SetWindowTextW(currentWindow, L"吞食天地 III · 已读取");
+            if(currentWindow) SDL_SetWindowTitle(currentWindow, u8"吞食天地 III · 已读取");
         } catch(const tt::SaveError& e) {
             if(world) world->recordFeedback(false, e.detail());
             collect();
             pacer.reset();
             suppressConfirm = true;
-            if(currentWindow) SetWindowTextW(currentWindow, L"吞食天地 III · 无法读取该存档");
+            if(currentWindow) SDL_SetWindowTitle(currentWindow, u8"吞食天地 III · 无法读取该存档");
         }
     }
     void recordIO() {
@@ -260,9 +259,10 @@ class WindowsApplication {
             const bool saved = request->action == tt::RecordAction::Save;
             const bool success = saved ? saveSlot() : loadSlot(recordsFromTitle);
             if(currentWindow)
-                SetWindowTextW(currentWindow,
-                               success ? (saved ? L"吞食天地 III · 已保存" : L"吞食天地 III · 正在载入")
-                                       : (saved ? L"吞食天地 III · 当前无法保存" : L"吞食天地 III · 无法读取该存档"));
+                SDL_SetWindowTitle(currentWindow,
+                                   success
+                                       ? (saved ? u8"吞食天地 III · 已保存" : u8"吞食天地 III · 正在载入")
+                                       : (saved ? u8"吞食天地 III · 当前无法保存" : u8"吞食天地 III · 无法读取该存档"));
         }
         if(world->interaction().kind == tt::WorldInteractionKind::Menu &&
            tt::isRecordPage(world->fieldInteraction().menuState().page) &&
@@ -356,7 +356,7 @@ public:
         pacer.reset();
         if(!active) audio.pump(pending, false, muted, false);
     }
-    unsigned tick(HWND window, uint64_t timestamp, bool enabled, tt::InputActions held) {
+    unsigned tick(SDL_Window* window, uint64_t timestamp, bool enabled, tt::InputActions held) {
         currentWindow = window;
         completeStart();
         completeLoad();

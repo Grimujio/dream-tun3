@@ -2,7 +2,7 @@
 #include "tt/app/keyboard.hpp"
 #ifdef _WIN32
 #include "../src/platform/game_preferences.hpp"
-#include "../src/platform/win32_gamepad.hpp"
+#include "../src/platform/sdl_gamepad.hpp"
 #include <fstream>
 #endif
 #include <iostream>
@@ -184,40 +184,17 @@ int main() {
         }
         check(loadGamePreferences(file).gamepad.actions(state(0x1)).empty(), "Malformed pad table was not ignored");
 
-        XINPUT_STATE raw{};
-        raw.Gamepad.wButtons = 0x1000 | 0x0020 | 0x0001; // A, Back, d-pad up
-        raw.Gamepad.bLeftTrigger = 255;
-        raw.Gamepad.sThumbLX = -32768;
-        raw.Gamepad.sThumbLY = 32767;
-        const auto converted = Win32Gamepad::convert(raw);
-        check(converted.connected && converted.buttons == (0x1 | 0x40 | 0x400) && converted.hat == 0x1 &&
-                  converted.axes[0] == -32768 && converted.axes[1] == 32767,
-              "XInput state conversion mismatch");
-
-        check(Win32Gamepad::choose({ false, false, false, false }, { false, false, false, false }) == 4,
+        check(SdlGamepadInput::choose({ false, false, false, false }, { false, false, false, false }) == 4,
               "Disconnected controllers produced a selection");
-        check(Win32Gamepad::choose({ true, false, true, false }, { false, false, false, false }) == 0,
+        check(SdlGamepadInput::choose({ true, false, true, false }, { false, false, false, false }) == 0,
               "The first connected controller was not chosen");
-        check(Win32Gamepad::choose({ true, false, true, false }, { false, false, true, false }) == 2,
+        check(SdlGamepadInput::choose({ true, false, true, false }, { false, false, true, false }) == 2,
               "An active controller did not take over an idle one");
-        check(Win32Gamepad::choose({ true, true, false, false }, { true, true, false, false }) == 0,
+        check(SdlGamepadInput::choose({ true, true, false, false }, { true, true, false, false }) == 0,
               "An idle controller replaced an active one");
 
-        DIJOYSTATE2 direct{};
-        direct.rgbButtons[0] = 0x80;
-        direct.rgbButtons[15] = 0x80;
-        direct.rgdwPOV[0] = 9000; // d-pad right
-        direct.lX = -20000;
-        direct.lY = 20000;
-        const auto pad = tt::Win32DirectInputGamepad::convert(direct);
-        check(pad.connected && pad.buttons == (0x1 | (1u << 15)) && pad.hat == 0x2 && pad.axes[0] == -20000 &&
-                  pad.axes[1] == 20000,
-              "DirectInput state conversion mismatch");
-        direct.rgdwPOV[0] = 0xFFFFFFFF;
-        check(!(tt::Win32DirectInputGamepad::convert(direct).hat & 0x2), "Centered POV produced a direction");
-
-        // The run-time library lookup must stay harmless without a controller.
-        Win32Gamepad device;
+        // Polling must stay harmless without a controller.
+        SdlGamepadInput device;
         const auto polled = device.poll();
         if(!polled.connected)
             check(!polled.buttons && !polled.hat && !polled.axes[0] && !polled.axes[1] && !polled.axes[5],
