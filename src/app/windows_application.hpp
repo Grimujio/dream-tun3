@@ -288,12 +288,10 @@ public:
     const tt::WorldSession* session() const { return world.get(); }
     const NativeAudioDevice& audioDevice() const { return audio; }
     bool loading() const { return pendingLoad.valid(); }
-    std::vector<uint32_t> render(bool windowDetail = false, double renderAlpha = 1.0,
-                                 std::array<float, 2>* subpixelOffset = nullptr) {
-        if(subpixelOffset) *subpixelOffset = { 0.0f, 0.0f };
+    std::vector<uint32_t> render(bool windowDetail = false, double renderAlpha = 1.0) {
         if(loading()) return std::vector<uint32_t>(tt::gameFrame.pixels(), 0);
         if(!world) return title.render();
-        auto pixels = world->render(windowDetail, renderAlpha, subpixelOffset);
+        auto pixels = world->render(windowDetail, renderAlpha);
         if(world->ending()) tt::drawEndingPrompt(content, pixels, world->playthrough(), world->canStartNextCycle());
         return pixels;
     }
@@ -334,22 +332,13 @@ public:
         }
     }
     bool paint(SdlClientSurface& surface) {
-        std::array<float, 2> subpixel{ 0.0f, 0.0f };
-        const auto image = render(true, pacer.alpha(), &subpixel);
+        const auto image = render(true, pacer.alpha());
         const auto interaction = world && !loading() ? world->interaction().kind : tt::WorldInteractionKind::None;
         // The original menu and shop planes draw a centered 256-pixel image in the 320-pixel frame.
         const bool menuPlane =
             interaction == tt::WorldInteractionKind::Menu || interaction == tt::WorldInteractionKind::Shop;
         auto viewport = frameViewport(menuPlane);
-        if(image.size() == size_t(tt::gameFrame.width + 1) * size_t(tt::gameFrame.height + 1)) {
-            viewport.width = tt::gameFrame.width + 1;
-            viewport.height = tt::gameFrame.height + 1;
-            viewport.stride = viewport.width;
-            viewport.cropWidth = tt::gameFrame.width;
-            viewport.cropHeight = tt::gameFrame.height;
-            viewport.subpixelX = subpixel[0];
-            viewport.subpixelY = subpixel[1];
-        } else if(image.size() == tt::gameFrame.pixels() * tt::battleDetailScale * tt::battleDetailScale) {
+        if(image.size() == tt::gameFrame.pixels() * tt::battleDetailScale * tt::battleDetailScale) {
             viewport.width *= tt::battleDetailScale;
             viewport.height *= tt::battleDetailScale;
             viewport.cropWidth = viewport.stride = viewport.width;

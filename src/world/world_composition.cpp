@@ -6,9 +6,7 @@
 #include <cstdlib>
 #include <limits>
 namespace tt {
-std::vector<uint32_t> WorldSession::render(bool windowDetail, double renderAlpha,
-                                           std::array<float, 2>* subpixelOffset) {
-    if(subpixelOffset) *subpixelOffset = { 0.0f, 0.0f };
+std::vector<uint32_t> WorldSession::render(bool windowDetail, double renderAlpha) {
     if(viewingWorldMap())return worldMapPixels;
     if(flow == Flow::Defeat) return std::vector<uint32_t>(tt::gameFrame.pixels(), 0);
     if(flow==Flow::Credits||flow==Flow::Ending)return credits.render();
@@ -22,35 +20,14 @@ std::vector<uint32_t> WorldSession::render(bool windowDetail, double renderAlpha
     }
     const bool interpolate = renderAlpha >= 0.0 && renderAlpha < 1.0 && !previousActorPositions.empty();
     int camX = camera.x(), camY = camera.y();
-    FrameSize renderViewport = gameFrame;
     if(interpolate && std::abs(camX - previousCameraX) <= 8 && std::abs(camY - previousCameraY) <= 8) {
-        const double exactX = previousCameraX + (camX - previousCameraX) * renderAlpha;
-        const double exactY = previousCameraY + (camY - previousCameraY) * renderAlpha;
-        if(subpixelOffset && !effects.wave().active() && !talking() && !effects.flashEffect().visible() &&
-           interactions.current().kind == WorldInteractionKind::None) {
-            const int baseX = int(std::floor(exactX));
-            const int baseY = int(std::floor(exactY));
-            const float fracX = float(exactX - baseX);
-            const float fracY = float(exactY - baseY);
-            if(fracX > 0.001f || fracY > 0.001f) {
-                camX = baseX;
-                camY = baseY;
-                renderViewport = { gameFrame.width + 1, gameFrame.height + 1 };
-                *subpixelOffset = { fracX, fracY };
-            } else {
-                camX = baseX;
-                camY = baseY;
-            }
-        } else {
-            camX = int(std::lround(exactX));
-            camY = int(std::lround(exactY));
-        }
+        camX = int(std::lround(previousCameraX + (camX - previousCameraX) * renderAlpha));
+        camY = int(std::lround(previousCameraY + (camY - previousCameraY) * renderAlpha));
     }
     WorldViewOptions options;
     options.cameraX = camX;
     options.cameraY = camY;
     options.frame = frame;
-    options.viewport = renderViewport;
     options.characterPaletteShift = effects.paletteShift();
     options.palette = livePalette;
     const auto waveLines = effects.wave().displacements(field.waveQuarter());

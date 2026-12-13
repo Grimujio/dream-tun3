@@ -16,21 +16,17 @@ int sample(int p, int src, int dst) { return int((2LL * p + 1) * src / (2LL * ds
 }
 
 SDL_Rect FrameViewport::destination(int w, int h) const {
-    const int viewHeight = cropHeight > 0 ? cropHeight : height;
-    if(w <= 0 || h <= 0 || cropWidth <= 0 || cropWidth > width || viewHeight <= 0 || viewHeight > height ||
-       stride < width)
-        return {};
+    if(w <= 0 || h <= 0 || cropWidth <= 0 || cropWidth > width || height <= 0 || stride < width) return {};
     if(!fit) return { 0, 0, w, h };
-    const auto dw = int(std::min<int64_t>(w, int64_t(h) * cropWidth / viewHeight));
-    const auto dh = int(std::min<int64_t>(h, int64_t(w) * viewHeight / cropWidth));
+    const auto dw = int(std::min<int64_t>(w, int64_t(h) * cropWidth / height));
+    const auto dh = int(std::min<int64_t>(h, int64_t(w) * height / cropWidth));
     return { (w - dw) / 2, (h - dh) / 2, dw, dh };
 }
 bool FrameViewport::mapInput(int& x, int& y, int w, int h) const {
     const auto r = destination(w, h);
     if(x < r.x || y < r.y || x >= r.x + r.w || y >= r.y + r.h) return false;
-    const int viewHeight = cropHeight > 0 ? cropHeight : height;
     x = (width - cropWidth) / 2 + int(int64_t(x - r.x) * cropWidth / r.w);
-    y = int(int64_t(y - r.y) * viewHeight / r.h);
+    y = int(int64_t(y - r.y) * height / r.h);
     return true;
 }
 
@@ -105,12 +101,11 @@ bool SdlClientSurface::recover() {
 }
 
 void SdlClientSurface::upload(const std::vector<uint32_t>& pixels, FrameViewport view, SDL_Rect output) {
-    const bool subpixel = view.subpixelX > 0.0f || view.subpixelY > 0.0f;
-    const int left = subpixel ? 0 : (view.width - view.cropWidth) / 2;
-    // Sub-pixel scrolling uploads the overscanned source directly and lets the GPU
-    // sample the fractional viewport smoothly at native output resolution.
-    const int w = subpixel ? view.width : (output.w % view.cropWidth ? output.w : view.cropWidth);
-    const int h = subpixel ? view.height : (output.h % view.height ? output.h : view.height);
+    const int left = (view.width - view.cropWidth) / 2;
+    // Let SDL scale integer axes. Fractional axes need deterministic tie breaking
+    // across software and hardware renderers, so expand only those axes on upload.
+    const int w = output.w % view.cropWidth ? output.w : view.cropWidth;
+    const int h = output.h % view.height ? output.h : view.height;
     if(!texture || tw != w || th != h) {
         dropTexture();
         texture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_XRGB8888, SDL_TEXTUREACCESS_STREAMING, w, h);
@@ -121,7 +116,7 @@ void SdlClientSurface::upload(const std::vector<uint32_t>& pixels, FrameViewport
         th = h;
     }
     auto first = pixels.data() + left;
-    if(subpixel || (w == view.cropWidth && h == view.height)) {
+    if(w == view.cropWidth && h == view.height) {
         check(SDL_UpdateTexture(texture, nullptr, first, view.stride * 4));
         return;
     }
@@ -170,12 +165,9 @@ bool SdlClientSurface::present(const std::vector<uint32_t>& pixels, FrameViewpor
             if(!output.w || !output.h) return false;
             upload(pixels, view, output);
             const SDL_FRect dst{ float(output.x), float(output.y), float(output.w), float(output.h) };
-            const bool subpixel = view.subpixelX > 0.0f || view.subpixelY > 0.0f;
-            const int viewHeight = view.cropHeight > 0 ? view.cropHeight : view.height;
-            const SDL_FRect src{ view.subpixelX, view.subpixelY, float(view.cropWidth), float(viewHeight) };
             check(SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255));
             check(SDL_RenderClear(renderer));
-            check(SDL_RenderTexture(renderer, texture, subpixel ? &src : nullptr, &dst));
+            check(SDL_RenderTexture(renderer, texture, nullptr, &dst));
             check(SDL_FlushRenderer(renderer));
             check(SDL_RenderPresent(renderer));
         } catch(const std::runtime_error&) {
