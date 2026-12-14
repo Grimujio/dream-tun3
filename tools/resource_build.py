@@ -225,7 +225,8 @@ def check_content(source, chapter=None):
     documents = dict(document_declarations(source/'documents'))
     documents['assets/audio/manifest.json'] = read_source(source, 'music/music.json')
     validate_music(documents['assets/audio/manifest.json'])
-    validate_sfx(read_source(source, 'sfx/sfx.json'))
+    documents['sfx.json'] = read_source(source, 'sfx/sfx.json')
+    validate_sfx(documents['sfx.json'])
     files = {}
     compile_declarations(source, files, documents)
     register_trait_glyphs(documents, source)
