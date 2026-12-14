@@ -58,31 +58,32 @@ class ResourceCacheTests(unittest.TestCase):
     def test_battle_documents_do_not_recompile_music(self):
         # Exercise the real group cache without decoding all the official tracks.
         calls = []
-        class ScoreCache(DocumentGroupsCache):
+        class MusicCache(DocumentGroupsCache):
             def convert(self, category, roots, read):
-                if category != 'scores':
+                if category != 'music':
                     return []
-                def compile_scores():
+                def compile_music():
                     calls.append(category)
-                    return [('test-score', b'score')]
-                return ResourceCache.convert(self, category, roots, compile_scores)
+                    return [('test-music', b'music')]
+                return ResourceCache.convert(self, category, roots, compile_music)
 
         with tempfile.TemporaryDirectory() as folder:
             source = Path(folder) / 'source'
-            audio = source / 'documents/json/assets/audio/pcm-parameters.json'
+            music = source / 'music/0000.wav'
+            music.parent.mkdir(parents=True)
             art = source / 'documents/json/battle_art.json'
-            audio.parent.mkdir(parents=True)
+            art.parent.mkdir(parents=True)
             def build():
-                builder.source_data(source, ScoreCache(source, Path(folder) / 'cache'))
-            audio.write_bytes(b'{}')
+                builder.source_data(source, MusicCache(source, Path(folder) / 'cache'))
+            music.write_bytes(b'tone')
             art.write_bytes(b'{}')
             build()
             art.write_bytes(b'{}\n')
             build()
-            self.assertEqual(calls, ['scores'])
-            audio.write_bytes(b'{}\n')
+            self.assertEqual(calls, ['music'])
+            music.write_bytes(b'tone\n')
             build()
-            self.assertEqual(calls, ['scores', 'scores'])
+            self.assertEqual(calls, ['music', 'music'])
 
     def test_documents_invalidate_on_map_and_region_changes(self):
         editable = builder.ROOT / 'editable_assets'

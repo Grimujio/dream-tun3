@@ -9,7 +9,6 @@
     "interface.json",
     "inventory.json",
     "narration.json",
-    "psg.json",
-    "assets/audio/pcm-parameters.json"
+    "psg.json"
   ]
 }

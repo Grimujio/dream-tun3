@@ -1,5 +1,0 @@
-{
-  "schema": 2,
-  "register_writes": "0008.fm.csv",
-  "pcm_requests": "0008.pcm.csv"
-}

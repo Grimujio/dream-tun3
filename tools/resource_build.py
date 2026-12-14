@@ -16,9 +16,10 @@ from editable_assets import (WORLD_PASSAGE_CELLS, compiled_file_units, compiled_
                              validate_scene_extent)
 from map_catalog import MAX_MAP_ID, load as load_map_catalog
 from resource_pipeline import compiled_graphics
-from resource_codecs import compiled_indexed_atlases,compiled_documents,compiled_scores,validate_psg
-from pcm_assets import compile_pcm, pcm_descriptors, validate_pcm_code
+from resource_codecs import compiled_indexed_atlases,compiled_documents,validate_psg
+from pcm_assets import compile_pcm, pcm_descriptors
 from sfx_assets import compile_sfx, validate_sfx, validate_wav
+from music_assets import compile_music, validate_music, validate_music_wav
 from resource_cache import ResourceCache
 from resource_inputs import compiler_inputs
 from resource_pack import (INDEX_NAME, PACK_FORMAT, PACK_VERSION, check_file, check_file_list,
@@ -48,6 +49,11 @@ def source_data(source, cache=None):
         yield from streams.items()
         yield 'sfx.json', sfx
 
+    def audio_music():
+        streams, music = compile_music(source/'music')
+        yield from streams.items()
+        yield 'assets/audio/manifest.json', music
+
     groups = (
         ('scenes-and-actors', ('scenes', 'actors'), lambda: (
             (name if name.startswith('source/') else 'assets/'+name, data)
@@ -61,7 +67,7 @@ def source_data(source, cache=None):
          lambda: compiled_documents(source/'documents')),
         ('pcm', ('pcm',), audio_pcm),
         ('sfx', ('sfx',), audio_sfx),
-        ('scores', ('scores', 'documents/json/assets/audio'), lambda: compiled_scores(source/'scores')),
+        ('music', ('music',), audio_music),
     )
     files, documents = {}, {}
     for category, roots, read in groups:
@@ -82,28 +88,24 @@ def source_data(source, cache=None):
     return files, documents
 
 
-def update_file_metadata(value,files,prefix=''):
+def update_file_metadata(value,files):
     if isinstance(value,dict):
         if isinstance(value.get('file'),str):
-            name=prefix+value['file']
+            name=value['file']
             if name in files:
                 if 'bytes' in value:value['bytes']=len(files[name])
                 if 'length' in value:value['length']=len(files[name])
                 if 'sha256' in value:value['sha256']=digest(files[name])
-        for child in value.values():update_file_metadata(child,files,prefix)
+        for child in value.values():update_file_metadata(child,files)
     elif isinstance(value,list):
-        for child in value:update_file_metadata(child,files,prefix)
+        for child in value:update_file_metadata(child,files)
 
 
 def serialize_resources(files,documents):
     if set(files)&set(documents):raise ValueError('Binary and JSON resource outputs overlap')
-    # Register score output before resolving manifest SHA fields.
+    # Documents declare the size and hash of the binary resources they name.
     for name,doc in documents.items():
-        if name.startswith('assets/audio/') and name!='assets/audio/manifest.json':
-            files[name]=encode_json(doc)
-    for name,doc in documents.items():
-        prefix='assets/audio/' if name=='assets/audio/manifest.json' else ''
-        update_file_metadata(doc,files,prefix)
+        update_file_metadata(doc,files)
         files[name]=encode_json(doc)
     return files
 
@@ -228,7 +230,8 @@ def check_content(source, chapter=None):
     from resource_codecs import document_declarations
 
     documents = dict(document_declarations(source/'documents'))
-    documents['assets/audio/manifest.json'] = read_source(source, 'scores/manifest.json')
+    documents['assets/audio/manifest.json'] = read_source(source, 'music/music.json')
+    validate_music(documents['assets/audio/manifest.json'])
     samples = pcm_descriptors(read_source(source, 'pcm/pcm.json'))
     validate_psg(documents['psg.json'], len(samples))
     validate_sfx(read_source(source, 'sfx/sfx.json'), len(documents['psg.json']['commands']),
@@ -381,12 +384,10 @@ def validate_static_content(files):
 
 
 def validate_audio_catalogues(documents, files):
-    for name in documents:
-        if name in ('pcm.json','psg.json') or name.startswith('assets/audio/') and name.endswith('.json'):
-            doc=documents[name]
-            is_score = name.startswith('assets/audio/') and 'register_writes' in doc
-            if type(doc.get('schema')) is not int or doc['schema']!=(3 if is_score else 2):
-                raise ValueError(f'{name}: invalid audio resource schema')
+    for name in ('pcm.json','psg.json'):
+        doc=documents[name]
+        if type(doc.get('schema')) is not int or doc['schema']!=2:
+            raise ValueError(f'{name}: invalid audio resource schema')
     samples=pcm_descriptors(documents['pcm.json'],compiled=True)
     validate_psg(documents['psg.json'],len(samples))
     for index,entry in enumerate(validate_sfx(documents['sfx.json'],len(documents['psg.json']['commands']),
@@ -397,53 +398,11 @@ def validate_audio_catalogues(documents, files):
         path=sample['file']
         if path not in files or sample['length']!=len(files[path]) or sample['sha256']!=digest(files[path]):
             raise ValueError(f'pcm.json/samples/{index}: invalid compiled sample {path}')
-    manifest=documents['assets/audio/manifest.json']
-    if not isinstance(manifest['tracks'],list) or not manifest['tracks']:
-        raise ValueError('assets/audio/manifest.json: expected music tracks')
-    commands=set()
-    for index,track in enumerate(manifest['tracks']):
-        if type(track['command']) is not int or not 0<=track['command']<=32767:
-            raise ValueError(f'assets/audio/manifest.json/tracks/{index}: invalid music ID')
-        if track['command'] in commands:raise ValueError('Duplicate audio command')
-        commands.add(track['command'])
-        if track.get('format','fm')=='wav':
-            if set(track)-{'command','file','format','loop'} or not isinstance(track.get('file'),str) or not track['file'].endswith('.wav') or ('loop' in track and type(track['loop']) is not bool):
-                raise ValueError(f'assets/audio/manifest.json/tracks/{index}: invalid WAV track fields')
-            target='assets/audio/'+track['file']
-            if target not in files or files[target][:4]!=b'RIFF' or files[target][8:12]!=b'WAVE':
-                raise ValueError(f'{target}: missing or invalid WAV track')
-            continue
-        if track.get('format','fm')!='fm':raise ValueError('audio/tracks: unknown track format')
+    for index,track in enumerate(validate_music(documents['assets/audio/manifest.json'])):
         target='assets/audio/'+track['file']
-        if target not in files:raise ValueError(f'audio/tracks/{index}: missing score')
-        score=documents[target]
-        if score['command']!=track['command']:raise ValueError(f'{target}: score command mismatch')
-        validate_pcm_code(score['selection_pcm'],len(samples),f'{target}/selection_pcm')
-        for position,row in enumerate(score['pcm_requests']):
-            location=f'{target}/pcm_requests/{position}'
-            if (not isinstance(row,list) or len(row)!=3 or any(type(value) is not int for value in row)
-                    or not 0<=row[0]<score['frames'] or not 0<=row[2]<=4):
-                raise ValueError(f'{location}: invalid PCM request')
-            validate_pcm_code(row[1],len(samples),location)
-        for field in ('frames','loop_frame'):
-            if score[field]!=track[field]:raise ValueError(f'{target}: manifest {field} mismatch')
-    if 'pcm_parameters' in manifest:
-        target='assets/audio/'+manifest['pcm_parameters']
-        if target not in files:raise ValueError(f'pcm_parameters: missing {target}')
-        parameters=documents[target]
-        if parameters.get('schema')!=2 or parameters.get('frame_rate')!=60:
-            raise ValueError('pcm_parameters: invalid schema or frame rate')
-        scores={track['command']:track for track in manifest['tracks'] if track.get('format','fm')=='fm'};seen=set()
-        for track in parameters['tracks']:
-            command=track['command']
-            if type(command) is not int or command not in scores or command in seen or track['frames']!=scores[command]['frames']:
-                raise ValueError('pcm_parameters: duplicate or mismatched track')
-            seen.add(command);previous=0
-            for row in track['writes']:
-                if not isinstance(row,list) or len(row)!=2 or any(type(x) is not int for x in row) or not previous<=row[0]<track['frames'] or not 0<=row[1]<=4:
-                    raise ValueError('pcm_parameters: invalid ordered attenuation write')
-                previous=row[0]
-        if seen!=set(scores):raise ValueError('pcm_parameters: missing track')
+        if target not in files:
+            raise ValueError(f"assets/audio/manifest.json/tracks/{index}/file: missing {target}")
+        validate_music_wav(files[target],track['loop_frame'],target)
 
 
 def validate_content_contracts(documents, files, scene_sizes):

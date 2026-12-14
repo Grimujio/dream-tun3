@@ -1,0 +1,90 @@
+{
+  "schema": 1,
+  "tracks": [
+    {
+      "command": 0,
+      "loop_frame": 4,
+      "file": "0000.wav"
+    },
+    {
+      "command": 1,
+      "loop_frame": 4,
+      "file": "0001.wav"
+    },
+    {
+      "command": 2,
+      "loop_frame": 323,
+      "file": "0002.wav"
+    },
+    {
+      "command": 3,
+      "loop_frame": 22,
+      "file": "0003.wav"
+    },
+    {
+      "command": 4,
+      "loop_frame": 16,
+      "file": "0004.wav"
+    },
+    {
+      "command": 5,
+      "loop_frame": 99,
+      "file": "0005.wav"
+    },
+    {
+      "command": 6,
+      "loop_frame": 1000,
+      "file": "0006.wav"
+    },
+    {
+      "command": 7,
+      "loop_frame": 90,
+      "file": "0007.wav"
+    },
+    {
+      "command": 8,
+      "loop_frame": 237,
+      "file": "0008.wav"
+    },
+    {
+      "command": 9,
+      "loop_frame": 16,
+      "file": "0009.wav"
+    },
+    {
+      "command": 10,
+      "loop_frame": 244,
+      "file": "000A.wav"
+    },
+    {
+      "command": 11,
+      "loop_frame": 254,
+      "file": "000B.wav"
+    },
+    {
+      "command": 12,
+      "loop_frame": 12,
+      "file": "000C.wav"
+    },
+    {
+      "command": 13,
+      "loop_frame": 3077,
+      "file": "000D.wav"
+    },
+    {
+      "command": 14,
+      "loop_frame": 959,
+      "file": "000E.wav"
+    },
+    {
+      "command": 15,
+      "loop_frame": 31,
+      "file": "000F.wav"
+    },
+    {
+      "command": 19,
+      "loop_frame": 929,
+      "file": "0013.wav"
+    }
+  ]
+}

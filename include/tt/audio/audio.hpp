@@ -4,7 +4,7 @@
 #include <memory>
 namespace tt {
 class ResourceBundle;
-// Editable, offline-extracted FM register score; no ROM/CPU at runtime.
+// Music plays from audio files; sound effects are synthesized from declarations.
 class AudioEngine {
 public:
     explicit AudioEngine(const ResourceBundle& resources);

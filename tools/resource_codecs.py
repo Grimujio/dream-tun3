@@ -1,6 +1,5 @@
-"""Indexed-atlas, document, and score codecs. Normal compilation reads editable sources only."""
+"""Indexed-atlas and document codecs. Normal compilation reads editable sources only."""
 import copy
-import csv
 import io
 import json
 import struct
@@ -296,59 +295,3 @@ def validate_psg(doc, sample_count):
                 raise ValueError(f'{at}: unknown PSG operation')
 
 
-def compiled_scores(source):
-    manifest=read_json(source/'manifest.json')
-    if (manifest.get('schema')!=2 or set(manifest)-{'schema','frame_rate','fm_clock','pcm_parameters','tracks'}
-            or not isinstance(manifest.get('tracks'),list)):raise ValueError('Invalid audio manifest schema')
-    fm_tracks=[track for track in manifest['tracks'] if track.get('format','fm')=='fm']
-    if fm_tracks and 'pcm_parameters' not in manifest:raise ValueError('audio/manifest.json: missing PCM parameters')
-    parameter_writes={}
-    if 'pcm_parameters' in manifest:
-        parameters = read_json(source.parent / 'documents/json/assets/audio' / manifest['pcm_parameters'])
-        parameter_writes = {track['command']: track['writes'] for track in parameters['tracks']}
-    for t in manifest['tracks']:
-        if t.get('format','fm')=='wav':
-            if set(t)-{'command','file','format','loop'} or not isinstance(t['file'],str) or not t['file'].endswith('.wav') or 'loop' in t and type(t['loop']) is not bool:
-                raise ValueError('audio/manifest.json/tracks: invalid WAV track fields')
-            data=safe(source,t['file']).read_bytes()
-            if data[:4]!=b'RIFF' or data[8:12]!=b'WAVE':raise ValueError(f"{t['file']}: invalid WAV file")
-            yield 'assets/audio/'+t['file'],data
-            continue
-        if t.get('format','fm')!='fm':raise ValueError('audio/manifest.json/tracks: unknown track format')
-        if set(t)-{'command','file','frames','loop_frame','format'}:raise ValueError('audio/manifest.json/tracks: invalid track fields')
-        d=read_json(safe(source,t['file']))
-        if (d.get('schema')!=2 or set(d)!={'schema','register_writes','pcm_requests'}
-                or any(not isinstance(d[key],str) for key in ('register_writes','pcm_requests'))):raise ValueError(f"{t['file']}: invalid score")
-        if not 2<=t['frames']<=18001 or not 0<=t['loop_frame']<t['frames']-1:raise ValueError(f"{t['file']}: invalid loop/duration")
-        streams={}
-        for target_field,header in [('register_writes',['frame','port','register','value']),('pcm_requests',['frame','sample_code','attenuation'])]:
-            with safe(source,d[target_field]).open(newline='',encoding='utf-8') as f:
-                reader=csv.reader(f)
-                if next(reader,None)!=header:raise ValueError(f'{t["file"]}: invalid {target_field} columns')
-                rows=[list(map(int,row)) for row in reader]
-            prev=0
-            for i,row in enumerate(rows):
-                if len(row)!=len(header) or not prev<=row[0]<t['frames']:raise ValueError(f'{t["file"]}/{target_field}/{i}: invalid frame order')
-                prev=row[0]
-                if target_field=='register_writes':
-                    if not 0<=row[1]<=1 or not all(0<=x<=255 for x in row[2:]):raise ValueError('Invalid FM register data')
-                elif not 0<=row[1]<=255 or (row[1] and not row[1]&127) or not 0<=row[2]<=4:raise ValueError('Invalid sequenced PCM request')
-            streams[target_field]=rows
-        if len(streams['register_writes'])>200000:raise ValueError('FM write budget exceeded')
-        fm = streams['register_writes']
-        pcm = streams['pcm_requests']
-        if fm[:3] != [[0, 0, 0x26, 255], [0, 0, 0x27, 0x2f], [0, 0, 0x2b, 128]]:
-            raise ValueError(f'{t["file"]}: invalid captured FM initialization')
-        if pcm[:2] != [[0, 0, 0], [0, 1, 0]]:
-            raise ValueError(f'{t["file"]}: invalid captured PCM selection')
-        ticks = sorted({frame for frame, port, register, _ in fm if frame and port == 0 and register == 0x27})
-        loop_tick = next((index for index, frame in enumerate(ticks) if frame > t['loop_frame']), None)
-        if loop_tick is None:
-            raise ValueError(f'{t["file"]}: missing timer updates at loop boundary')
-        compiled = {'schema': 3, 'command': t['command'], 'frames': t['frames'], 'loop_frame': t['loop_frame'],
-                    'register_writes': fm[3:], 'pcm_requests': pcm[2:], 'cold_fm': [row[1:] for row in fm[:3]],
-                    'selection_pcm': pcm[1][1], 'tick_frames': ticks, 'loop_tick': loop_tick,
-                    'parameter_start': int(parameter_writes[t['command']][:1] == [[0, 0]])}
-        t['writes']=len(compiled['register_writes'])
-        yield 'assets/audio/'+t['file'],compiled
-    yield 'assets/audio/manifest.json',manifest

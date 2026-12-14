@@ -186,26 +186,22 @@ class CompleteResourceTests(unittest.TestCase):
     if 'x' in entry:self.assertEqual((parts[0]['x'],parts[0]['y']),(entry['x'],entry['y']),name)
 
  def test_audio_requires_current_schema(self):
-  for name in ('pcm.json','psg.json','assets/audio/manifest.json','assets/audio/pcm-parameters.json'):
-   for changes in ({'schema':1},):
-    files=dict(self.files);doc=json.loads(files[name]);doc.update(changes);files[name]=builder.encode_json(doc)
-    with self.subTest(name=name,changes=changes),self.assertRaisesRegex(ValueError,'audio resource schema'):
-     builder.validate_static_content(files)
+  for name,schema,pattern in (('pcm.json',1,'audio resource schema'),('psg.json',1,'audio resource schema'),
+                              ('assets/audio/manifest.json',2,'music.json: expected schema 1')):
+   files=dict(self.files);doc=json.loads(files[name]);doc['schema']=schema;files[name]=builder.encode_json(doc)
+   with self.subTest(name=name),self.assertRaisesRegex(ValueError,pattern):
+    builder.validate_static_content(files)
 
- def test_pcm_parameter_reference_is_required(self):
-  files=dict(self.files);del files['assets/audio/pcm-parameters.json']
+ def test_music_tracks_are_required_and_validated(self):
+  manifest=json.loads(self.files['assets/audio/manifest.json'])
+  first='assets/audio/'+manifest['tracks'][0]['file']
+  files=dict(self.files);del files[first]
   with self.assertRaisesRegex(ValueError,'missing'):builder.validate_static_content(files)
-
- def test_pcm_parameter_tracks_and_writes_are_validated(self):
-  name='assets/audio/pcm-parameters.json';original=json.loads(self.files[name])
-  for change in ('range','order','duplicate','missing'):
-   files=dict(self.files);doc=copy.deepcopy(original)
-   if change=='range':doc['tracks'][0]['writes'][0][1]=5
-   elif change=='order':doc['tracks'][0]['writes'][1][0]=-1
-   elif change=='duplicate':doc['tracks'].append(doc['tracks'][0])
-   else:doc['tracks'].pop()
-   files[name]=json.dumps(doc).encode()
-   with self.subTest(change=change),self.assertRaisesRegex(ValueError,'pcm_parameters'):builder.validate_static_content(files)
+  outside=copy.deepcopy(manifest);outside['tracks'][0]['loop_frame']=1000000
+  files=dict(self.files);files['assets/audio/manifest.json']=builder.encode_json(outside)
+  with self.assertRaisesRegex(ValueError,r'loop frame 1000000 is outside'):builder.validate_static_content(files)
+  files=dict(self.files);files[first]=b'RIFF'+b'\0'*40
+  with self.assertRaisesRegex(ValueError,'invalid WAV file'):builder.validate_static_content(files)
 
  def test_unicode_edit_compiles_with_no_manual_glyph_identity(self):
   self.assertEqual(compile_tokens('新',{}),[{'type':'authored_glyph','value':ord('新')}])

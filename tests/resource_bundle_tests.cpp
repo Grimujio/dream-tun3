@@ -208,8 +208,7 @@ int main(int argc,char** argv){try{
     standalone.play(tt::readMusicId(audio.at("tracks").at(0).at("command")));
     std::vector<int16_t> samples(1470);standalone.render(samples.data(),735);
     auto waveAudio = audio;
-    waveAudio["tracks"].push_back(
-        { { "command", 32000 }, { "format", "wav" }, { "file", "test-tone.wav" }, { "loop", false } });
+    waveAudio["tracks"].push_back({ { "command", 32000 }, { "file", "test-tone.wav" }, { "loop_frame", 0 } });
     const auto tone = waveTone();
     write(audioRoot / "assets/audio/test-tone.wav", tone);
     audioFiles["assets/audio/test-tone.wav"] = entry(tone);
@@ -231,13 +230,11 @@ int main(int argc,char** argv){try{
     audioFiles.erase("assets/audio/test-tone.wav");
     tt::fs::remove(audioRoot / "assets/audio/test-tone.wav");
     manifest(audioRoot, audioFiles);
-    const std::string score="assets/audio/"+audio.at("tracks").at(0).at("file").get<std::string>();
     for(const auto& name :
-        { std::string("pcm.json"), std::string("psg.json"), std::string("assets/audio/manifest.json"),
-          std::string("assets/audio/pcm-parameters.json"), score }) {
+        { std::string("pcm.json"), std::string("psg.json"), std::string("assets/audio/manifest.json") }) {
         const auto originalBytes=compiled.bytes(name);const auto originalEntry=audioFiles.at(name);
         auto invalid = tt::Json::parse(originalBytes);
-        invalid["schema"] = 1;
+        invalid["schema"] = name == "assets/audio/manifest.json" ? 2 : 1;
         const auto data = invalid.dump();
         write(audioRoot / tt::fs::u8path(name), data);
         audioFiles[name] = entry(data);
@@ -247,6 +244,22 @@ int main(int argc,char** argv){try{
             rejected.play(tt::readMusicId(audio.at("tracks").at(0).at("command")));
         });
         write(audioRoot/tt::fs::u8path(name),originalBytes);audioFiles[name]=originalEntry;manifest(audioRoot,audioFiles);
+    }
+    // A loop frame outside its file is rejected when the track is decoded.
+    {
+        auto outside = tt::Json::parse(originalManifestBytes);
+        outside["tracks"].at(0)["loop_frame"] = 1000000;
+        const auto data = outside.dump();
+        write(audioRoot / "assets/audio/manifest.json", data);
+        audioFiles["assets/audio/manifest.json"] = entry(data);
+        manifest(audioRoot, audioFiles);
+        rejects([&] {
+            tt::AudioEngine rejected{ tt::ResourceBundle(audioRoot) };
+            rejected.play(tt::readMusicId(audio.at("tracks").at(0).at("command")));
+        });
+        write(audioRoot / "assets/audio/manifest.json", originalManifestBytes);
+        audioFiles["assets/audio/manifest.json"] = entry(originalManifestBytes);
+        manifest(audioRoot, audioFiles);
     }
     // The standard pack does not reference the final PCM descriptor. A new
     // effect can use a new PSG program with this shorter sample catalog.
@@ -292,10 +305,14 @@ int main(int argc,char** argv){try{
     manifest(audioRoot,audioFiles);
     tt::AudioEngine restored{tt::ResourceBundle(audioRoot)};
     rejects([&] { restored.play(tt::PsgCommand{ 65535 }); });
-    auto corrupted=compiled.bytes(score);corrupted.at(corrupted.size()/2)^=1;write(audioRoot/tt::fs::u8path(score),corrupted);
+    const std::string track = "assets/audio/" + audio.at("tracks").at(0).at("file").get<std::string>();
+    auto corrupted = compiled.bytes(track);
+    corrupted.at(corrupted.size() / 2) ^= 1;
+    write(audioRoot / tt::fs::u8path(track), corrupted);
     rejects([&]{tt::AudioEngine invalid{tt::ResourceBundle(audioRoot)};invalid.play(tt::readMusicId(audio.at("tracks").at(0).at("command")));});
     const auto clip = compiled.json("pcm.json").at("samples").at(0).at("file").get<std::string>();
     auto pcm=compiled.bytes(clip);pcm[0]^=1;write(audioRoot/tt::fs::u8path(clip),pcm);
     rejects([&]{tt::AudioEngine invalid{tt::ResourceBundle(audioRoot)};});
-    std::cout<<"PASS SHA256 vectors; declared/modified/missing/unsafe resources; Python manifest identity; standalone audio without story/ROM binding; score and PCM corruption rejection\n";
+    std::cout << "PASS SHA256 vectors; declared/modified/missing/unsafe resources; Python manifest identity; "
+                 "standalone audio without story/ROM binding; music and PCM corruption rejection\n";
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}
