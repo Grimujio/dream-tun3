@@ -523,7 +523,6 @@ tt::Json audioCheck(const tt::fs::path& content) {
              { "blocks_submitted", audio.blocksSubmitted() },
              { "effect_requests", audio.soundCommandsSubmitted() },
              { "backpressure_resets", audio.overflowResets() },
-             { "pcm_writes", audio.pcmWrites() },
              { "simulation_frames", frames } };
 }
 }

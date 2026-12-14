@@ -65,19 +65,35 @@ Content::Content(const fs::path& directory) : root(fs::absolute(directory)) {
     resourceData = resources.data;
     readFontGlyphs(resources);
 }
-PsgCommand Content::soundCommand(SoundSignal signal) const {
+SoundCommand Content::soundCommand(SoundSignal signal) const {
     const std::lock_guard<std::mutex> lock(*soundMutex);
     if(!soundCache) {
         const ResourceBundle resources(*this);
-        const auto& psg = resources.json("psg.json");
-        if(psg.at("schema") != 2 || !psg.at("commands").is_array() || psg.at("commands").empty() ||
-           !psg.at("signals").is_object())
-            throw std::runtime_error("psg.json: invalid signal table");
-        auto commands = std::make_shared<std::array<PsgCommand, soundSignalCount>>();
-        const auto commandLimit = unsigned(psg.at("commands").size() - 1);
+        const auto& sfx = resources.json("sfx.json");
+        const auto& sounds = sfx.at("sounds");
+        const auto& declared = sfx.at("signals");
+        if(sfx.at("schema") != 1 || !sounds.is_array() || sounds.empty() || !declared.is_array() ||
+           declared.size() != soundSignalCount)
+            throw std::runtime_error("sfx.json: invalid sound table");
+        // Event and building sound values index this list, so it must be the
+        // runtime's own signal order.
         for(std::size_t i = 0; i < soundSignalCount; ++i)
-            commands->at(i).id =
-                uint16_t(json_checks::bounded(psg.at("signals").at(soundSignalNames[i]), commandLimit));
+            if(declared[i] != soundSignalNames[i])
+                throw std::runtime_error(std::string("sfx.json: signal order differs from the runtime at ") +
+                                         soundSignalNames[i]);
+        std::map<std::string, unsigned> signals;
+        for(const auto& row : sounds) {
+            const auto signal = row.find("signal");
+            if(signal != row.end() && signal->is_string())
+                signals.emplace(signal->get<std::string>(), row.at("id").get<unsigned>());
+        }
+        auto commands = std::make_shared<std::array<SoundCommand, soundSignalCount>>();
+        for(std::size_t i = 0; i < soundSignalCount; ++i) {
+            const auto found = signals.find(soundSignalNames[i]);
+            if(found == signals.end() || found->second >= sounds.size())
+                throw std::runtime_error(std::string("sfx.json: unknown signal ") + soundSignalNames[i]);
+            commands->at(i).id = uint16_t(found->second);
+        }
         soundCache = commands;
     }
     const auto index = std::size_t(signal);

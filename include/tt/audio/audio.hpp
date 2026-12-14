@@ -4,7 +4,7 @@
 #include <memory>
 namespace tt {
 class ResourceBundle;
-// Music plays from audio files; sound effects are synthesized from declarations.
+// Music and sound effects play from audio files through one multi-track mixer.
 class AudioEngine {
 public:
     explicit AudioEngine(const ResourceBundle& resources);
@@ -13,10 +13,9 @@ public:
     AudioEngine& operator=(const AudioEngine&)=delete;
     void play(MusicId music);
     void stop();
-    void play(PsgCommand command);
+    void play(SoundCommand command);
     void render(int16_t* stereo,unsigned frames);
     std::optional<MusicId> currentMusic() const;
-    uint64_t pcmWrites() const;
 private:
     struct Impl;std::unique_ptr<Impl> impl;
 };

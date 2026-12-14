@@ -186,9 +186,9 @@ class CompleteResourceTests(unittest.TestCase):
     if 'x' in entry:self.assertEqual((parts[0]['x'],parts[0]['y']),(entry['x'],entry['y']),name)
 
  def test_audio_requires_current_schema(self):
-  for name,schema,pattern in (('pcm.json',1,'audio resource schema'),('psg.json',1,'audio resource schema'),
-                              ('assets/audio/manifest.json',2,'music.json: expected schema 1')):
-   files=dict(self.files);doc=json.loads(files[name]);doc['schema']=schema;files[name]=builder.encode_json(doc)
+  for name,pattern in (('sfx.json','sfx.json: expected schema 1'),
+                       ('assets/audio/manifest.json','music.json: expected schema 1')):
+   files=dict(self.files);doc=json.loads(files[name]);doc['schema']=2;files[name]=builder.encode_json(doc)
    with self.subTest(name=name),self.assertRaisesRegex(ValueError,pattern):
     builder.validate_static_content(files)
 
@@ -207,29 +207,22 @@ class CompleteResourceTests(unittest.TestCase):
   self.assertEqual(compile_tokens('新',{}),[{'type':'authored_glyph','value':ord('新')}])
   with self.assertRaisesRegex(ValueError,'unsupported Unicode'):compile_tokens('\U0010ffff',{})
 
- def test_psg_bad_reference_rejected(self):
-  doc=json.loads(self.files['psg.json']);doc['commands'][0]={'operation':'psg','voice':0,'priority':0,'program':121}
-  with self.assertRaisesRegex(ValueError,'reference'):codecs.validate_psg(doc,len(json.loads(self.files['pcm.json'])['samples']))
-
- def test_audio_catalogs_grow_and_shrink_with_declared_references(self):
+ def test_sound_catalog_grows_and_shrinks_with_declared_references(self):
   assets=dict(self.files)
-  psg=json.loads(assets['psg.json'])
-  pcm=json.loads(assets['pcm.json'])
   sfx=json.loads(assets['sfx.json'])
-  last=pcm['samples'].pop()
-  program=len(psg['programs'])
-  psg['programs'].append({'instructions':[{'op':'write','first':5,'second':3},{'op':'end'}]})
-  psg['commands'].append({'operation':'psg','voice':0,'priority':1,'program':program})
   sfx['sounds'].append({'id':len(sfx['sounds']),'signal':None,'usage':'新增测试命令','file':'assets/sfx/added.wav'})
-  assets['psg.json']=builder.encode_json(psg)
-  assets['pcm.json']=builder.encode_json(pcm)
   assets['sfx.json']=builder.encode_json(sfx)
   assets['assets/sfx/added.wav']=wav_tone()
   builder.validate_static_content(assets)
-  psg['commands'][-1]={'operation':'pcm','code':last['id'],'parameter':0}
-  assets['psg.json']=builder.encode_json(psg)
-  with self.assertRaisesRegex(ValueError,r'psg.json/commands/\d+/code: unknown PCM sample reference'):
-   builder.validate_static_content(assets)
+  missing=dict(assets);del missing['assets/sfx/added.wav']
+  with self.assertRaisesRegex(ValueError,'missing'):builder.validate_static_content(missing)
+  duplicate=copy.deepcopy(sfx);duplicate['sounds'][-1]['file']=duplicate['sounds'][0]['file']
+  files=dict(assets);files['sfx.json']=builder.encode_json(duplicate)
+  with self.assertRaisesRegex(ValueError,'expected a unique'):builder.validate_static_content(files)
+  unnamed=copy.deepcopy(sfx);unnamed['signals']=unnamed['signals']+['door_open']
+  files=dict(assets);files['sfx.json']=builder.encode_json(unnamed)
+  with self.assertRaisesRegex(ValueError,'every signal must name exactly one sound'):
+   builder.validate_static_content(files)
 
  def test_transactional_install_and_rollback(self):
   with tempfile.TemporaryDirectory() as folder:

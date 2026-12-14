@@ -153,7 +153,7 @@ bool BattleView::EffectInstance::stepImpactsEffect(const CombatSetup& setup, uin
     (void)setup;
     if(skillStage == SkillStage::SparksStart) {
         skillStage = SkillStage::SparksFall;
-        if(const auto sound = effectSound(effect.sound); sound != PsgCommand{}) view.soundRequests.push_back(sound);
+        if(const auto sound = effectSound(effect.sound); sound != SoundCommand{}) view.soundRequests.push_back(sound);
         if(effect.group) targetShake.begin(view.defaultTargetShake);
         return true;
     }

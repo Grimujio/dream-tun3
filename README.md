@@ -39,7 +39,7 @@ cmake --build --preset windows-mingw
 | --- | --- | --- |
 | `tunshi_base` | `src/core/*`、`src/content/*` | 无（仅标准库） |
 | `tunshi_rules` | `src/rules/*`、`src/characters/*`、`src/inventory/*` | `tunshi_base` |
-| `tunshi_audio` | `src/audio/*` | `tunshi_base`、`PRIVATE tunshi_ymfm` |
+| `tunshi_audio` | `src/audio/*` | `tunshi_base` |
 | `tunshi_render` | `src/render/*`、`src/scene/*` | `tunshi_base`、`tunshi_rules` |
 | `tunshi_game` | `src/ui/*`、`src/battle/*`、`src/story/*`、`src/world/*` | `tunshi_base`、`tunshi_rules`、`tunshi_audio`、`tunshi_render` |
 

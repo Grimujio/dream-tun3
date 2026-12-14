@@ -39,7 +39,7 @@ public:
     void setHalfTime(bool enabled) { engine.state.clock.halfTime = enabled; }
     void setDifficulty(BattleDifficulty mode) { battleDifficulty = mode; }
     BattleDifficulty difficulty() const { return battleDifficulty; }
-    PsgCommand soundCommand(SoundSignal signal) const { return content.soundCommand(signal); }
+    SoundCommand soundCommand(SoundSignal signal) const { return content.soundCommand(signal); }
     std::vector<PlaybackRequest> drainAudio();
     uint64_t settle(PartyRoster& party, LootProgress* loot = nullptr, BattleExit exit = BattleExit::Field);
     void prepareLoot(const LootProgress& loot);

@@ -21,11 +21,15 @@ def validate_wav(data, location):
         raise ValueError(f'{location}: unsupported WAV encoding')
 
 
-def validate_sfx(doc, command_count=None, signals=None):
-    """Check the declarations; cross-check the command and signal tables when given."""
-    if (not isinstance(doc, dict) or set(doc) != {'schema', 'sounds'}
+def validate_sfx(doc):
+    """Check the declarations: ordered signal names, contiguous IDs, usage notes and unique WAV paths."""
+    if (not isinstance(doc, dict) or set(doc) != {'schema', 'signals', 'sounds'}
             or type(doc['schema']) is not int or doc['schema'] != 1):
-        raise ValueError('sfx.json: expected schema 1 with sounds only')
+        raise ValueError('sfx.json: expected schema 1 with signals and sounds only')
+    signals = doc['signals']
+    if (not isinstance(signals, list) or not signals
+            or any(not isinstance(name, str) or not name for name in signals) or len(set(signals)) != len(signals)):
+        raise ValueError('sfx.json: expected a nonempty list of unique signal names')
     sounds = doc['sounds']
     if not isinstance(sounds, list) or not sounds:
         raise ValueError('sfx.json: expected a nonempty sounds list')
@@ -37,8 +41,8 @@ def validate_sfx(doc, command_count=None, signals=None):
         if type(entry['id']) is not int or entry['id'] != index:
             raise ValueError(f'{location}/id: command IDs must be 0..n-1 in order')
         signal = entry['signal']
-        if signal is not None and (not isinstance(signal, str) or not signal or signal in names):
-            raise ValueError(f'{location}/signal: invalid or duplicate signal name')
+        if signal is not None and (not isinstance(signal, str) or signal not in signals or signal in names):
+            raise ValueError(f'{location}/signal: unknown or duplicate signal name')
         if signal is not None:
             names.add(signal)
         if not isinstance(entry['usage'], str) or not entry['usage']:
@@ -48,10 +52,8 @@ def validate_sfx(doc, command_count=None, signals=None):
                 or Path(name).suffix != '.wav' or name in files):
             raise ValueError(f'{location}/file: expected a unique {SFX_DIRECTORY}/*.wav path')
         files.add(name)
-    if command_count is not None and len(sounds) != command_count:
-        raise ValueError(f'sfx.json: expected one sound per command ({command_count}), found {len(sounds)}')
-    if signals is not None and {entry['signal']: entry['id'] for entry in sounds if entry['signal'] is not None} != signals:
-        raise ValueError('sfx.json: signal names and command IDs differ from psg.json')
+    if names != set(signals):
+        raise ValueError('sfx.json: every signal must name exactly one sound')
     return sounds
 
 

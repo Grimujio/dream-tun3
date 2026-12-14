@@ -8,7 +8,6 @@
     "field.json",
     "interface.json",
     "inventory.json",
-    "narration.json",
-    "psg.json"
+    "narration.json"
   ]
 }

@@ -1,54 +1,55 @@
 #include "tt/audio/audio.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/content/audio_requests.hpp"
-#include "tt/audio/psg.hpp"
-#include "tt/audio/pcm.hpp"
-#include "ymfm_opn.h"
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstring>
 #include <map>
 #include <stdexcept>
+#include <string>
+#include <vector>
 
 namespace tt {
 struct AudioEngine::Impl {
-    struct WaveTrack {
+    struct Wave {
         struct Frame {
             int16_t left, right;
         };
         std::vector<Frame> frames;
         unsigned sampleRate = 44100;
-        // Source frame the file wraps to when it ends; the loop runs to the end of the file.
+        // Source frame a music file wraps to when it ends; the loop runs to the end of the file.
         double loopStart = 0;
     };
-    struct WaveTrackEntry {
+    struct MusicEntry {
         std::string resource;
         unsigned loopFrame = 0;
     };
+    struct Voice {
+        const Wave* wave = nullptr;
+        double position = 0;
+    };
+    // Sound effects never preempt each other or the music: every request starts
+    // its own voice, and only a full set of voices replaces the one closest to
+    // its end.
+    static constexpr std::size_t voiceCount = 8;
     ResourceBundle resources;
-    PcmPlayer pcm;
-    PsgDriver effects;
-    PsgSynth psg;
-    std::map<MusicId, WaveTrackEntry> tracks;
-    std::map<MusicId, WaveTrack> waveCache;
-    ymfm::ymfm_interface interface;
-    std::unique_ptr<ymfm::ym2612> chip = std::make_unique<ymfm::ym2612>(interface);
-    const WaveTrack* wave = nullptr;
+    std::map<MusicId, MusicEntry> tracks;
+    std::map<MusicId, Wave> musicCache;
+    std::vector<std::string> sounds;
+    std::map<unsigned, Wave> soundCache;
+    const Wave* music = nullptr;
+    double musicPosition = 0;
     std::optional<MusicId> current;
-    double wavePosition = 0;
-    unsigned frameSamples = 0;
-    uint64_t pcmClock = 0, pcmTime = 0, phase = 0;
-    std::array<int32_t, 2> sample{};
-    explicit Impl(const ResourceBundle& bundle) : resources(bundle), pcm(resources), effects(resources, pcm) {
+    std::array<Voice, voiceCount> voices{};
+    explicit Impl(const ResourceBundle& bundle) : resources(bundle) {
         readTracks();
-        chip->reset();
-        initializePsg();
+        readSounds();
     }
-    std::string audioFile(const Json& field, const std::string& extension) const {
+    std::string audioFile(const Json& field) const {
         const auto name = field.get<std::string>();
         const auto path = fs::u8path(name);
-        if(name.empty() || path.filename() != path || path.extension() != extension ||
+        if(name.empty() || path.filename() != path || path.extension() != ".wav" ||
            !resources.contains("assets/audio/" + name))
             throw ResourceError("Invalid audio resource reference: " + name);
         return "assets/audio/" + name;
@@ -104,11 +105,11 @@ struct AudioEngine::Impl {
         if(layout.sampleBytes % layout.frameBytes) return invalid("misaligned WAV data");
         return layout;
     }
-    static WaveTrack readWave(const std::string& data, const std::string& source) {
+    static Wave readWave(const std::string& data, const std::string& source) {
         const auto layout = validateWaveHeader(data, source);
-        WaveTrack track;
-        track.sampleRate = layout.rate;
-        track.frames.reserve(layout.sampleBytes / layout.frameBytes);
+        Wave wave;
+        wave.sampleRate = layout.rate;
+        wave.frames.reserve(layout.sampleBytes / layout.frameBytes);
         for(size_t offset = 0; offset < layout.sampleBytes; offset += layout.frameBytes) {
             const auto sample = [&](unsigned channel) {
                 const char* at = layout.samples + offset + channel * (layout.bits / 8);
@@ -116,26 +117,38 @@ struct AudioEngine::Impl {
                 return static_cast<int16_t>(uint16_t(uint8_t(at[0])) | (uint16_t(uint8_t(at[1])) << 8));
             };
             const auto left = sample(0);
-            track.frames.push_back({ left, layout.channels == 2 ? sample(1) : left });
+            wave.frames.push_back({ left, layout.channels == 2 ? sample(1) : left });
         }
-        return track;
+        return wave;
     }
-    std::pair<int, int> waveSample() {
-        if(!wave || wave->frames.empty()) return { 0, 0 };
-        const auto& frames = wave->frames;
-        const double size = double(frames.size());
-        if(wavePosition >= size)
-            wavePosition = wave->loopStart + std::fmod(wavePosition - size, size - wave->loopStart);
-        const auto index = size_t(wavePosition);
-        const auto next = index + 1 < frames.size() ? index + 1 : size_t(wave->loopStart);
-        const auto fraction = wavePosition - double(index);
+    // Linear interpolation between source frames; `following` is the frame the
+    // source continues with after the last one.
+    static std::pair<int, int> interpolate(const Wave& wave, double position, size_t following) {
+        const auto index = size_t(position);
+        const auto next = index + 1 < wave.frames.size() ? index + 1 : following;
+        const auto fraction = position - double(index);
         const auto mix = [&](int16_t first, int16_t second) {
             return int(double(first) * (1 - fraction) + double(second) * fraction);
         };
-        const auto result = std::pair<int, int>{ mix(frames[index].left, frames[next].left),
-                                                 mix(frames[index].right, frames[next].right) };
-        wavePosition += double(wave->sampleRate) / 44100.0;
+        return { mix(wave.frames[index].left, wave.frames[next].left),
+                 mix(wave.frames[index].right, wave.frames[next].right) };
+    }
+    std::pair<int, int> musicSample() {
+        const auto& frames = music->frames;
+        const double size = double(frames.size());
+        if(musicPosition >= size)
+            musicPosition = music->loopStart + std::fmod(musicPosition - size, size - music->loopStart);
+        const auto result = interpolate(*music, musicPosition, size_t(music->loopStart));
+        musicPosition += double(music->sampleRate) / 44100.0;
         return result;
+    }
+    static std::pair<int, int> voiceSample(Voice& voice) {
+        const auto result = interpolate(*voice.wave, voice.position, voice.wave->frames.size() - 1);
+        voice.position += double(voice.wave->sampleRate) / 44100.0;
+        return result;
+    }
+    static bool finished(const Voice& voice) {
+        return !voice.wave || voice.position >= double(voice.wave->frames.size());
     }
     void readTracks() {
         using json_checks::bounded;
@@ -147,113 +160,98 @@ struct AudioEngine::Impl {
                 throw std::runtime_error("Invalid music catalog");
             for(const auto& row : rows) {
                 const auto id = readMusicId(row.at("command"));
-                const auto path = audioFile(row.at("file"), ".wav");
+                const auto path = audioFile(row.at("file"));
                 const auto loopFrame = unsigned(bounded(row.at("loop_frame"), 1000000));
-                if(!tracks.emplace(id, WaveTrackEntry{ path, loopFrame }).second)
+                if(!tracks.emplace(id, MusicEntry{ path, loopFrame }).second)
                     throw std::runtime_error("Duplicate music ID " + std::to_string(unsigned(id)));
             }
         } catch(const Json::exception& error) {
             throw ResourceError(source + ": " + error.what());
         } catch(const std::runtime_error& error) { throw ResourceError(source + ": " + error.what()); }
     }
-    void initializePsg() {
-        psg.reset();
-        // Original global 1E7618 setup. E7 selects the game's tone2-driven
-        // white noise; ordinary music requests must not repeat this reset.
-        for(uint8_t value : { 0x9f, 0xbf, 0xdf, 0xff, 0xe7 }) psg.write(value);
+    void readSounds() {
+        std::string source = "sfx.json";
+        try {
+            const auto& document = resources.json(source);
+            const auto& rows = document.at("sounds");
+            if(document.at("schema") != 1 || !rows.is_array() || rows.empty())
+                throw std::runtime_error("Invalid sound catalog");
+            for(const auto& row : rows) {
+                if(!row.at("id").is_number_unsigned() || row.at("id").get<std::size_t>() != sounds.size())
+                    throw std::runtime_error("Sound IDs must be 0..n-1 in order");
+                const auto name = row.at("file").get<std::string>();
+                if(!resources.contains(name)) throw std::runtime_error("Undeclared sound file " + name);
+                sounds.push_back(name);
+            }
+        } catch(const Json::exception& error) {
+            throw ResourceError(source + ": " + error.what());
+        } catch(const std::runtime_error& error) { throw ResourceError(source + ": " + error.what()); }
     }
-    void write(unsigned port, unsigned reg, unsigned value) {
-        chip->write(port * 2, uint8_t(reg));
-        chip->write(port * 2 + 1, uint8_t(value));
-    }
+    // Changing the music never touches a playing sound effect.
     void select(MusicId id) {
         const auto found = tracks.find(id);
         if(found == tracks.end()) throw std::runtime_error("Unknown music ID " + std::to_string(unsigned(id)));
-        auto cached = waveCache.find(id);
-        if(cached == waveCache.end()) {
-            auto track = readWave(resources.bytes(found->second.resource), found->second.resource);
-            track.loopStart = double(found->second.loopFrame) * double(track.sampleRate) / 60.0;
-            if(track.loopStart >= double(track.frames.size()))
+        auto cached = musicCache.find(id);
+        if(cached == musicCache.end()) {
+            auto wave = readWave(resources.bytes(found->second.resource), found->second.resource);
+            wave.loopStart = double(found->second.loopFrame) * double(wave.sampleRate) / 60.0;
+            if(wave.loopStart >= double(wave.frames.size()))
                 throw ResourceError(found->second.resource + ": loop frame is outside the track");
-            cached = waveCache.emplace(id, std::move(track)).first;
+            cached = musicCache.emplace(id, std::move(wave)).first;
         }
-        effects.onMusicRequest();
-        wave = &cached->second;
-        wavePosition = 0;
+        music = &cached->second;
+        musicPosition = 0;
         current = id;
     }
-    void flushEffects() {
-        for(const auto& request : effects.pcmRequests) pcm.request(request.code, request.attenuation);
-        effects.pcmRequests.clear();
-    }
-    void beginFrame() {
-        effects.step();
-        for(auto value : effects.writes) psg.write(value);
-        flushEffects();
+    void start(SoundCommand command) {
+        if(command.id >= sounds.size()) throw std::runtime_error("Unknown sound ID " + std::to_string(command.id));
+        auto cached = soundCache.find(command.id);
+        if(cached == soundCache.end())
+            cached =
+                soundCache.emplace(command.id, readWave(resources.bytes(sounds[command.id]), sounds[command.id])).first;
+        Voice* target = &voices[0];
+        for(auto& voice : voices) {
+            if(finished(voice)) {
+                target = &voice;
+                break;
+            }
+            if(voice.position > target->position) target = &voice;
+        }
+        target->wave = &cached->second;
+        target->position = 0;
     }
 };
 AudioEngine::AudioEngine(const ResourceBundle& resources) : impl(std::make_unique<Impl>(resources)) {}
 AudioEngine::~AudioEngine() = default;
 void AudioEngine::play(MusicId music) { impl->select(music); }
-void AudioEngine::play(PsgCommand command) {
-    const bool pcm = impl->effects.request(command);
-    impl->flushEffects();
-    if(pcm) {
-        // Native samples reach the YM2612 DAC directly. Keep the DAC enabled
-        // and routed to both speakers even while music is playing.
-        impl->write(0, 0x2b, 128);
-        impl->write(1, 0xb6, 192);
-    } else if(!impl->wave) {
-        impl->write(0, 0x2b, 128);
-        impl->write(1, 0xb6, 192);
-    }
-}
+void AudioEngine::play(SoundCommand command) { impl->start(command); }
 void AudioEngine::stop() {
-    impl->pcm.reset();
-    impl->pcmTime = impl->pcmClock = impl->phase = 0;
-    impl->frameSamples = 0;
-    impl->sample = {};
-    impl->effects.reset();
-    impl->initializePsg();
-    impl->wave = nullptr;
-    impl->wavePosition = 0;
+    impl->music = nullptr;
+    impl->musicPosition = 0;
     impl->current.reset();
-    impl->chip->reset();
+    for(auto& voice : impl->voices) voice = {};
 }
-uint64_t AudioEngine::pcmWrites() const { return impl->pcm.writeCount(); }
 std::optional<MusicId> AudioEngine::currentMusic() const { return impl->current; }
 void AudioEngine::render(int16_t* stereo, unsigned frames) {
     auto& p = *impl;
     for(unsigned i = 0; i < frames; ++i) {
-        if(p.frameSamples == 0) p.beginFrame();
-        p.frameSamples = (p.frameSamples + 1) % 735;
-        int effect = p.psg.sample();
-        p.pcmClock += 3579545;
-        p.pcmTime += p.pcmClock / 44100;
-        p.pcmClock %= 44100;
-        p.pcm.advanceTo(p.pcmTime);
-        if(p.wave) {
-            const auto [left, right] = p.waveSample();
-            const int pcmEffect = p.pcm.playing() ? (int(p.pcm.value()) - 128) * 128 : 0;
-            stereo[i * 2] = int16_t(std::clamp(left + effect + pcmEffect, -32768, 32767));
-            stereo[i * 2 + 1] = int16_t(std::clamp(right + effect + pcmEffect, -32768, 32767));
-            continue;
+        int32_t left = 0, right = 0;
+        if(p.music) {
+            const auto [musicLeft, musicRight] = p.musicSample();
+            left += musicLeft;
+            right += musicRight;
         }
-        if(!p.pcm.playing()) {
-            stereo[i * 2] = stereo[i * 2 + 1] = int16_t(effect);
-            continue;
+        for(auto& voice : p.voices) {
+            if(Impl::finished(voice)) {
+                voice.wave = nullptr;
+                continue;
+            }
+            const auto [voiceLeft, voiceRight] = Impl::voiceSample(voice);
+            left += voiceLeft;
+            right += voiceRight;
         }
-        // Without music, native samples still reach the output through the YM2612 DAC.
-        p.write(0, 0x2a, p.pcm.value());
-        p.phase += p.chip->sample_rate(7670454);
-        while(p.phase >= 44100) {
-            ymfm::ym2612::output_data out;
-            p.chip->generate(&out);
-            p.sample = { out.data[0], out.data[1] };
-            p.phase -= 44100;
-        }
-        for(unsigned ch = 0; ch < 2; ++ch)
-            stereo[i * 2 + ch] = int16_t(std::clamp(p.sample[ch] + effect, -32768, 32767));
+        stereo[i * 2] = int16_t(std::clamp(left, -32768, 32767));
+        stereo[i * 2 + 1] = int16_t(std::clamp(right, -32768, 32767));
     }
 }
 }

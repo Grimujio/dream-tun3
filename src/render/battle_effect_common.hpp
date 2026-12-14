@@ -12,7 +12,7 @@
 
 namespace tt::battle_effect {
 
-inline PsgCommand effectSound(unsigned id) { return PsgCommand{ uint16_t(id) }; }
+inline SoundCommand effectSound(unsigned id) { return SoundCommand{ uint16_t(id) }; }
 
 inline std::vector<uint32_t> paletteWords(const std::array<uint32_t, 13>& words) {
     return { words.begin(), words.end() };

@@ -48,7 +48,7 @@ struct Content {
     std::shared_ptr<const CombatCatalog> combatCatalog() const;
     std::shared_ptr<const CombatCatalog> combatCatalog(unsigned playthrough) const;
     std::shared_ptr<const BuildingCatalog> buildingCatalog() const;
-    PsgCommand soundCommand(SoundSignal signal) const;
+    SoundCommand soundCommand(SoundSignal signal) const;
 
 private:
     friend class ResourceBundle;
@@ -77,6 +77,6 @@ private:
     mutable std::unique_ptr<std::mutex> buildingMutex = std::make_unique<std::mutex>();
     mutable std::shared_ptr<const BuildingCatalog> buildingCache;
     mutable std::unique_ptr<std::mutex> soundMutex = std::make_unique<std::mutex>();
-    mutable std::shared_ptr<const std::array<PsgCommand, soundSignalCount>> soundCache;
+    mutable std::shared_ptr<const std::array<SoundCommand, soundSignalCount>> soundCache;
 };
 }

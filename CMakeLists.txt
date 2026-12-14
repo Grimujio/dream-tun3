@@ -83,7 +83,7 @@ endforeach()
 
 # Third-party targets keep the toolchain default diagnostics; their headers are
 # included as system headers so their warnings never reach the build log.
-set(TUNSHI_THIRD_PARTY_TARGETS tunshi_ymfm tunshi_stb)
+set(TUNSHI_THIRD_PARTY_TARGETS tunshi_stb)
 
 find_package(Python3 3.10 REQUIRED COMPONENTS Interpreter)
 set(python_requirements "${CMAKE_CURRENT_SOURCE_DIR}/requirements.txt")
@@ -131,8 +131,6 @@ add_custom_command(OUTPUT "${event_contract_include}"
           src/story/event_actions.cpp src/story/scene_actions.cpp
   VERBATIM)
 
-add_library(tunshi_ymfm third_party/ymfm/ymfm_opn.cpp third_party/ymfm/ymfm_adpcm.cpp third_party/ymfm/ymfm_ssg.cpp)
-target_include_directories(tunshi_ymfm SYSTEM PUBLIC third_party/ymfm)
 add_library(tunshi_stb STATIC third_party/stb_image_impl.cpp)
 target_include_directories(tunshi_stb SYSTEM PUBLIC third_party)
 
@@ -183,13 +181,11 @@ add_library(tunshi_rules STATIC
 target_link_libraries(tunshi_rules PUBLIC tunshi_base)
 add_dependencies(tunshi_rules tunshi_rule_dependencies)
 
-# The audio layer: PSG and PCM synthesis over the decoded resources.
+# The audio layer: multi-track mixing of the decoded music and sound-effect files.
 add_library(tunshi_audio STATIC
   src/audio/synthesis.cpp
-  src/audio/psg.cpp
-  src/audio/pcm.cpp
 )
-target_link_libraries(tunshi_audio PUBLIC tunshi_base PRIVATE tunshi_ymfm)
+target_link_libraries(tunshi_audio PUBLIC tunshi_base)
 
 # The presentation layer: the scene model and the software rasteriser that
 # draws it. It reads the resource and rule layers and never the session.

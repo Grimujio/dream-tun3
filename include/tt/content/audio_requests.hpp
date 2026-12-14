@@ -9,6 +9,6 @@ inline void to_json(Json& output,const PlaybackRequest& request){
     if(const auto music=std::get_if<MusicId>(&request))
         output={{"kind","music"},{"id",unsigned(*music)}};
     else
-        output = { { "kind", "sound" }, { "id", std::get<PsgCommand>(request).id } };
+        output = { { "kind", "sound" }, { "id", std::get<SoundCommand>(request).id } };
 }
 }

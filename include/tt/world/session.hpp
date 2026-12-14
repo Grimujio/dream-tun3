@@ -145,7 +145,7 @@ public:
     void setBattleDifficulty(BattleDifficulty mode) { combat.setDifficulty(mode); }
     BattleDifficulty battleDifficulty() const { return combat.difficulty(); }
     void playFieldSound(SoundSignal sound);
-    PsgCommand soundCommand(SoundSignal signal) const { return content.soundCommand(signal); }
+    SoundCommand soundCommand(SoundSignal signal) const { return content.soundCommand(signal); }
     const std::vector<unsigned>& merchantStock(const std::string& shelfId) const;
     std::optional<GoldBalance> merchantPrice(unsigned item, bool selling) const;
     unsigned merchantPurchaseCapacity(unsigned item, bool checkFunds) const;

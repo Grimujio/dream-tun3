@@ -1,5 +1,4 @@
 """Editable sound-effect pack: declarations, packaged WAVs and their cross-checks."""
-import copy
 import io
 import json
 import struct
@@ -14,6 +13,9 @@ import resource_build as builder
 from resource_build_fixture import full_build
 from sfx_assets import compile_sfx, validate_sfx, validate_wav
 
+SIGNALS = ['enemy_attack', 'field_recovery', 'confirm', 'cursor', 'progress',
+           'treasure_open', 'enemy_defeated', 'rejected', 'battle_cursor', 'falling']
+
 
 def wav_tone(channels=1, width=2, rate=44100, frames=400):
     if width == 2:
@@ -26,7 +28,7 @@ def wav_tone(channels=1, width=2, rate=44100, frames=400):
 
 
 def declarations(count=2, signals=(None, 'confirm')):
-    return {'schema': 1, 'sounds': [
+    return {'schema': 1, 'signals': ['confirm'], 'sounds': [
         {'id': index, 'signal': signals[index] if index < len(signals) else None,
          'usage': f'测试音效 {index}', 'file': f'assets/sfx/sfx-{index:03d}.wav'}
         for index in range(count)]}
@@ -34,30 +36,36 @@ def declarations(count=2, signals=(None, 'confirm')):
 
 class SfxDeclarationTests(unittest.TestCase):
     def test_valid_declarations_pass(self):
-        self.assertEqual(len(validate_sfx(declarations(), 2, {'confirm': 1})), 2)
+        self.assertEqual(len(validate_sfx(declarations())), 2)
 
     def test_declaration_errors_name_their_location(self):
         cases = (
             ('schema', lambda doc: doc.update(schema=2), 'sfx.json: expected schema 1'),
             ('extra key', lambda doc: doc.update(note='x'), 'sfx.json: expected schema 1'),
+            ('signals empty', lambda doc: doc.update(signals=[]), 'nonempty list of unique signal names'),
+            ('signals duplicate', lambda doc: doc.update(signals=['confirm', 'confirm']),
+             'nonempty list of unique signal names'),
             ('empty', lambda doc: doc.update(sounds=[]), 'nonempty sounds list'),
             ('fields', lambda doc: doc['sounds'][0].pop('usage'), 'sounds/0: expected id, signal, usage and file only'),
             ('id', lambda doc: doc['sounds'][1].update(id=5), 'sounds/1/id: command IDs must be 0..n-1 in order'),
-            ('signal type', lambda doc: doc['sounds'][0].update(signal=7), 'sounds/0/signal: invalid or duplicate signal name'),
-            ('signal duplicate', lambda doc: doc['sounds'][0].update(signal='confirm'), 'sounds/1/signal: invalid or duplicate'),
+            ('signal type', lambda doc: doc['sounds'][0].update(signal=7), 'sounds/0/signal: unknown or duplicate signal name'),
+            ('signal unknown', lambda doc: doc['sounds'][1].update(signal='door_open'),
+             'sounds/1/signal: unknown or duplicate'),
+            ('signal duplicate', lambda doc: doc['sounds'][0].update(signal='confirm'),
+             'sounds/1/signal: unknown or duplicate'),
+            ('unnamed signal', lambda doc: doc.update(signals=['confirm', 'door_open']),
+             'every signal must name exactly one sound'),
             ('usage', lambda doc: doc['sounds'][0].update(usage=''), 'sounds/0/usage: expected a nonempty usage note'),
             ('path', lambda doc: doc['sounds'][0].update(file='assets/sfx/nested/tone.wav'), 'sounds/0/file: expected a unique'),
             ('suffix', lambda doc: doc['sounds'][0].update(file='assets/sfx/tone.ogg'), 'sounds/0/file: expected a unique'),
             ('file duplicate', lambda doc: doc['sounds'][1].update(file='assets/sfx/sfx-000.wav'), 'sounds/1/file: expected a unique'),
-            ('count', lambda doc: None, r'expected one sound per command \(3\), found 2'),
-            ('signals', lambda doc: None, 'differ from psg.json'),
         )
         for label, change, pattern in cases:
             with self.subTest(label=label):
                 doc = declarations()
                 change(doc)
                 with self.assertRaisesRegex(ValueError, pattern):
-                    validate_sfx(doc, 3 if label == 'count' else 2, {'confirm': 1} if label != 'signals' else {'confirm': 0})
+                    validate_sfx(doc)
 
     def test_compile_publishes_declared_wavs_unchanged(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -105,13 +113,11 @@ class SfxBuildTests(unittest.TestCase):
         cls.source = builder.ROOT / 'editable_assets'
         cls.files = full_build(cls.source)
 
-    def test_pack_covers_every_command_and_signal(self):
-        psg = json.loads(self.files['psg.json'])
+    def test_pack_names_every_signal_once(self):
         sfx = json.loads(self.files['sfx.json'])
         self.assertEqual(sfx['schema'], 1)
-        self.assertEqual(len(sfx['sounds']), len(psg['commands']))
-        self.assertEqual({entry['signal']: entry['id'] for entry in sfx['sounds'] if entry['signal'] is not None},
-                         psg['signals'])
+        self.assertEqual(sfx['signals'], SIGNALS)
+        self.assertEqual([entry['signal'] for entry in sfx['sounds'] if entry['signal'] is not None], SIGNALS)
         self.assertTrue(all(entry['usage'] for entry in sfx['sounds']))
         # Every declared command ID resolves to a file in the pack and to an editable WAV beside sfx.json.
         for entry in sfx['sounds']:
@@ -145,11 +151,11 @@ class SfxBuildTests(unittest.TestCase):
         broken[sfx['sounds'][0]['file']] = b'RIFF' + b'\0' * 40
         with self.assertRaisesRegex(ValueError, 'invalid WAV file'):
             builder.validate_static_content(broken)
-        mismatched = copy.deepcopy(sfx)
-        next(entry for entry in mismatched['sounds'] if entry['signal'] == 'confirm')['signal'] = None
+        unnamed = dict(sfx)
+        unnamed['signals'] = unnamed['signals'] + ['door_open']
         invalid = dict(self.files)
-        invalid['sfx.json'] = builder.encode_json(mismatched)
-        with self.assertRaisesRegex(ValueError, 'differ from psg.json'):
+        invalid['sfx.json'] = builder.encode_json(unnamed)
+        with self.assertRaisesRegex(ValueError, 'every signal must name exactly one sound'):
             builder.validate_static_content(invalid)
 
 

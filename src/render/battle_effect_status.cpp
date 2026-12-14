@@ -207,7 +207,7 @@ bool BattleView::EffectInstance::stepStatusEffect(const CombatSetup& setup, uint
         targetShake.begin(view.defaultTargetShake);
         for(unsigned i = 0; i < 15; ++i) effectRestoreColors[i] = view.palette[17 + i];
         palettePulse.begin(17, effect.pulseColors, 2, 4, 3);
-        if(const auto sound = effectSound(effect.startSound); sound != PsgCommand{})
+        if(const auto sound = effectSound(effect.startSound); sound != SoundCommand{})
             view.soundRequests.push_back(sound);
     } else if(skillStage == SkillStage::TempestAnimation) {
         for(auto& p : particles)

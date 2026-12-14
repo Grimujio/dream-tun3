@@ -386,7 +386,7 @@ void walkSounds(const tt::Json& node, tt::AudioEngine& audio, unsigned& count) {
             if((item.key() == "sound" || item.key() == "impact_sound" || item.key() == "start_sound" ||
                 item.key() == "attack_sound") &&
                item.value().is_number_integer()) {
-                audio.play(tt::PsgCommand{ uint16_t(item.value().get<int>()) });
+                audio.play(tt::SoundCommand{ uint16_t(item.value().get<int>()) });
                 ++count;
             } else {
                 walkSounds(item.value(), audio, count);
@@ -502,7 +502,7 @@ int main(int argc, char** argv) {
             const auto name = entry.path().lexically_relative(content.root).generic_u8string();
             const auto& battle = resources.json(name);
             if(battle.contains("clips") && battle.at("clips").contains("attack_sound")) {
-                audio.play(tt::PsgCommand{ uint16_t(battle.at("clips").at("attack_sound").get<int>()) });
+                audio.play(tt::SoundCommand{ uint16_t(battle.at("clips").at("attack_sound").get<int>()) });
                 ++sounds;
             }
         }
@@ -510,7 +510,7 @@ int main(int argc, char** argv) {
         const auto& events = resources.json("events.json");
         for(const auto& node : events.at("nodes").items()) {
             if(node.value().value("op", "") == "sound") {
-                audio.play(tt::PsgCommand{ uint16_t(node.value().at("value").get<int>()) });
+                audio.play(tt::SoundCommand{ uint16_t(node.value().at("value").get<int>()) });
                 ++sounds;
             }
         }

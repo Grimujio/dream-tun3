@@ -73,7 +73,6 @@ public:
     unsigned framesRendered() const { return rendered; }
     unsigned overflowResets() const { return backpressureResets; }
     unsigned bufferCapacity() const { return kBufferBlocks; }
-    uint64_t pcmWrites() const { return synth.pcmWrites(); }
     uint64_t playedSamples() const {
         if(!stream) return playedBytesBase / 4;
         const int queued = SDL_GetAudioStreamQueued(stream);
@@ -112,10 +111,11 @@ public:
         if(!advance) return;
         for(const auto& request : requests) {
             if(const auto music = std::get_if<tt::MusicId>(&request)) {
-                if(stream) clearStream();
+                // Changing the music keeps the queued audio: a sound effect
+                // already in flight must not be cut off by the next track.
                 synth.play(*music);
             } else {
-                synth.play(std::get<tt::PsgCommand>(request));
+                synth.play(std::get<tt::SoundCommand>(request));
                 ++effectsSubmitted;
             }
         }

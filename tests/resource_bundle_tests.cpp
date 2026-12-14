@@ -190,8 +190,7 @@ int main(int argc,char** argv){try{
     check(eventFirst.get()==eventSecond.get() && beforeCache.fileReads==afterCache.fileReads
           && beforeCache.checksums==afterCache.checksums && beforeCache.jsonDecodes==afterCache.jsonDecodes,
           "Repeated compiled event graph access repeated static resource work");
-    check(compiled.json("pcm.json").at("schema") == 2, "Current PCM schema differs");
-    check(compiled.json("psg.json").at("schema") == 2, "Current PSG schema differs");
+    check(compiled.json("sfx.json").at("schema") == 1, "Current sound schema differs");
     const auto audio=compiled.json("assets/audio/manifest.json");
     // An independent audio-only fixture deliberately omits the story graph.
     // Retain just the compiler-declared audio resource set.
@@ -199,8 +198,7 @@ int main(int argc,char** argv){try{
     const auto compiledManifest=tt::readJson(content/"build-manifest.json");
     for(const auto& row:compiledManifest.at("files").items()){
         const auto& name=row.key();
-        if(name == "pcm.json" || name == "psg.json" || name.rfind("assets/audio/", 0) == 0 ||
-           name.rfind("assets/pcm/", 0) == 0) {
+        if(name == "sfx.json" || name.rfind("assets/audio/", 0) == 0 || name.rfind("assets/sfx/", 0) == 0) {
             write(audioRoot/tt::fs::u8path(name),compiled.bytes(name));audioFiles[name]=row.value();
         }
     }
@@ -230,11 +228,10 @@ int main(int argc,char** argv){try{
     audioFiles.erase("assets/audio/test-tone.wav");
     tt::fs::remove(audioRoot / "assets/audio/test-tone.wav");
     manifest(audioRoot, audioFiles);
-    for(const auto& name :
-        { std::string("pcm.json"), std::string("psg.json"), std::string("assets/audio/manifest.json") }) {
+    for(const auto& name : { std::string("sfx.json"), std::string("assets/audio/manifest.json") }) {
         const auto originalBytes=compiled.bytes(name);const auto originalEntry=audioFiles.at(name);
         auto invalid = tt::Json::parse(originalBytes);
-        invalid["schema"] = name == "assets/audio/manifest.json" ? 2 : 1;
+        invalid["schema"] = 2;
         const auto data = invalid.dump();
         write(audioRoot / tt::fs::u8path(name), data);
         audioFiles[name] = entry(data);
@@ -261,58 +258,34 @@ int main(int argc,char** argv){try{
         audioFiles["assets/audio/manifest.json"] = entry(originalManifestBytes);
         manifest(audioRoot, audioFiles);
     }
-    // The standard pack does not reference the final PCM descriptor. A new
-    // effect can use a new PSG program with this shorter sample catalog.
-    auto psg = compiled.json("psg.json");
-    auto descriptors = compiled.json("pcm.json");
-    const auto command = unsigned(psg.at("signals").at("progress").get<unsigned>());
-    const auto sound = tt::PsgCommand{ uint16_t(command) };
-    const auto program=psg.at("programs").size();
-    const unsigned removedSample=descriptors.at("samples").back().at("id");
-    descriptors["samples"].erase(descriptors.at("samples").size()-1);
-    psg["commands"].at(
-        command) = { { "operation", "psg" }, { "voice", 0 }, { "priority", 15 }, { "program", program } };
-    const tt::Json instructions={{{"op","volume"},{"value",0}},{{"op","write"},{"first",5},{"second",3}},{{"op","end"}}};
-    psg["programs"].push_back({{"instructions",instructions}});
-    const auto replaceAudio=[&](const std::string& name,const std::string& bytes){
-        write(audioRoot/tt::fs::u8path(name),bytes);
-        audioFiles[name]=entry(bytes);
-    };
-    replaceAudio("psg.json", psg.dump());
-    replaceAudio("pcm.json", descriptors.dump());
-    manifest(audioRoot,audioFiles);
-    tt::AudioEngine dynamic{tt::ResourceBundle(audioRoot)};
-    dynamic.play(sound);
-    std::fill(samples.begin(),samples.end(),0);
-    dynamic.render(samples.data(),735);
-    check(std::any_of(samples.begin(),samples.end(),[](int16_t pcm){return pcm!=0;}),"Added PSG program did not play");
-
-    psg["commands"].at(command) = { { "operation", "pcm" }, { "code", removedSample }, { "parameter", 1 } };
-    replaceAudio("psg.json", psg.dump());
-    manifest(audioRoot,audioFiles);
-    bool missingSample=false;
-    try{tt::AudioEngine invalid{tt::ResourceBundle(audioRoot)};}
-    catch(const tt::ResourceError& error){
-        const std::string reason=error.what();
-        missingSample = reason.find("psg.json/commands/") != std::string::npos &&
-                        reason.find("Unknown PCM sample reference") != std::string::npos;
-        if(missingSample)std::cout<<reason<<'\n';
+    // Every declared sound effect plays from its own file, silence only where
+    // its note says so, and an ID outside the table is rejected.
+    const auto sounds = compiled.json("sfx.json").at("sounds");
+    {
+        tt::AudioEngine dynamic{ tt::ResourceBundle(audioRoot) };
+        for(std::size_t index = 0; index < sounds.size(); ++index) {
+            dynamic.stop();
+            dynamic.play(tt::SoundCommand{ uint16_t(index) });
+            std::fill(samples.begin(), samples.end(), 0);
+            dynamic.render(samples.data(), 735);
+            const bool silent = std::all_of(samples.begin(), samples.end(), [](int16_t sample) { return sample == 0; });
+            const auto usage = sounds.at(index).at("usage").get<std::string>();
+            check(silent == (usage.rfind("静音空命令", 0) == 0),
+                  "A declared sound effect did not play as its note says");
+        }
+        rejects([&] { dynamic.play(tt::SoundCommand{ 65535 }); });
     }
-    check(missingSample,"Bad PCM reference did not identify the broken command");
-
-    replaceAudio("psg.json", compiled.bytes("psg.json"));
-    replaceAudio("pcm.json", compiled.bytes("pcm.json"));
-    manifest(audioRoot,audioFiles);
-    tt::AudioEngine restored{tt::ResourceBundle(audioRoot)};
-    rejects([&] { restored.play(tt::PsgCommand{ 65535 }); });
     const std::string track = "assets/audio/" + audio.at("tracks").at(0).at("file").get<std::string>();
     auto corrupted = compiled.bytes(track);
     corrupted.at(corrupted.size() / 2) ^= 1;
     write(audioRoot / tt::fs::u8path(track), corrupted);
     rejects([&]{tt::AudioEngine invalid{tt::ResourceBundle(audioRoot)};invalid.play(tt::readMusicId(audio.at("tracks").at(0).at("command")));});
-    const auto clip = compiled.json("pcm.json").at("samples").at(0).at("file").get<std::string>();
+    const auto clip = sounds.at(0).at("file").get<std::string>();
     auto pcm=compiled.bytes(clip);pcm[0]^=1;write(audioRoot/tt::fs::u8path(clip),pcm);
-    rejects([&]{tt::AudioEngine invalid{tt::ResourceBundle(audioRoot)};});
+    rejects([&] {
+        tt::AudioEngine invalid{ tt::ResourceBundle(audioRoot) };
+        invalid.play(tt::SoundCommand{ 0 });
+    });
     std::cout << "PASS SHA256 vectors; declared/modified/missing/unsafe resources; Python manifest identity; "
-                 "standalone audio without story/ROM binding; music and PCM corruption rejection\n";
+                 "standalone audio without story/ROM binding; music and sound corruption rejection\n";
 }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}}

@@ -126,8 +126,8 @@ public:
     unsigned activeSkillEffect() const;
     unsigned activeItemEffect() const;
     void ko(unsigned slot) { koPending.at(slot) = true; }
-    std::vector<PsgCommand> soundRequests;
-    PsgCommand attackSound(const CombatSetup& setup, unsigned slot) const;
+    std::vector<SoundCommand> soundRequests;
+    SoundCommand attackSound(const CombatSetup& setup, unsigned slot) const;
     const std::string& frameLibrary(unsigned slot) const { return frameLibraries.at(slot); }
     const std::vector<uint8_t>& tileAtlas() const { return atlas; }
     const Palette& colors() const { return palette; }

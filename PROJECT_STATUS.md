@@ -1,5 +1,16 @@
 # 当前状态
 
-- **状态**：`[DONE]` 任务 `AUDIO-04`（音乐资产 WAV 化并由引擎直接播放）已完成
-- **最新验收**：用现有 `AudioEngine` 把 17 首 FM 乐谱各渲染一遍，烘焙为立体声 16-bit/44.1 kHz WAV 放入 `editable_assets/music/`（约 129 MB），`music.json` 记录命令 ID、循环帧与文件名；每个文件 = 乐谱循环目标之前的前奏 + 一个循环体，循环体开头 2 帧由引擎自身的后续音频交叉淡化而来，前奏末尾约 3 ms 交接给循环结尾，因此首次进入循环和末尾回绕两处都与引擎原采样逐样本衔接。`src/audio/synthesis.cpp` 删除 FM 乐谱回放（定时器、乐谱解析、`cold_fm`、PCM 参数），只从音乐文件播放并在循环帧回绕；`editable_assets/scores/` 与 `editable_assets/documents/json/assets/audio/pcm-parameters.json` 一并删除。新增 `tools/music_assets.py`（声明校验、WAV 与循环帧校验、原样打包），`tools/resource_build.py` 新增 `music` 资源组并移除 `compiled_scores`；`tests/audio_tests.cpp` 改为校验 17 首均可闻、循环体逐样本重复、目录与循环帧错误被拒，`tests/resource_bundle_tests.cpp`、`tests/audio_source_tool_tests.py`、`tests/complete_resource_tool_tests.py`、`tests/resource_cache_tool_tests.py` 同步更新。验证：`python tools/resource_build.py validate` 通过（1,262 resources）、`python -m unittest discover -s tests -p "*tool_tests.py"` 367 项通过（1 跳过）、`cmake --build --preset windows-mingw` 通过、29 项 CTest 全通过（渲染基线重录后 1665 帧像素 0 差异，仅 1 帧内嵌 content_id 的状态摘要变化）、`check_format`、`check_rule_dependencies`、`check_md_remnants` 全 0 通过；`python tools/check_project.py --build-dir build/windows-mingw --output build/release-check/audio04` 全项通过（含打包校验与隔离启动）。
-- **候选包**：[build/release-check/candidate/](build/release-check/candidate/) 已同步最新 Windows 客户端与内容资源（`content/` 内 17 首音乐 WAV 与新 `assets/audio/manifest.json`，旧的乐谱 JSON 与 `pcm-parameters.json` 已移除），保留目录内已有附加文件；同步后 `tunshi_windows_checks.exe launch` 隔离启动通过。
+- **状态**：`[IN_PROGRESS]` 任务 `AUDIO-02`（音效内核切换为现代多声道 WAV 混音并根治战斗丢音）进行中
+- **任务编号**：`AUDIO-02`
+- **锁定白名单**：
+  - 音频层：`src/audio/synthesis.cpp`、`src/audio/psg.cpp` 与 `src/audio/pcm.cpp`（删除）、`include/tt/audio/audio.hpp`、`include/tt/audio/requests.hpp`、`include/tt/audio/psg.hpp` 与 `include/tt/audio/pcm.hpp`（删除）、`include/tt/content/audio_requests.hpp`、`include/tt/core/content.hpp`、`src/core/content.cpp`、`src/platform/sdl_audio.hpp`
+  - 调用方：`include/tt/battle/session.hpp`、`include/tt/world/session.hpp`、`include/tt/render/battle_view.hpp`、`src/render/battle_view.cpp`、`src/render/battle_effect_common.hpp`、`src/render/battle_effect_impacts.cpp`、`src/render/battle_effect_status.cpp`
+  - 构建与第三方：`CMakeLists.txt`、`third_party/ymfm/`（删除）、`tools/package_game.py`
+  - 资源工具与资源：`tools/resource_build.py`、`tools/resource_codecs.py`、`tools/pcm_assets.py`（删除）、`tools/event_resources.py`、`tools/sfx_assets.py`、`editable_assets/documents/json/psg.json`（删除）、`editable_assets/documents/manifest.json`、`editable_assets/pcm/`（删除）、`editable_assets/sfx/sfx.json`
+  - 测试与文档：`tests/audio_tests.cpp`、`tests/resource_bundle_tests.cpp`、`tests/content_runtime_contract_tests.cpp`、`tests/battle_interaction_tests.cpp`、`tests/windows_smoke.cpp`、`tests/complete_resource_tool_tests.py`、`tests/content_contract_tool_tests.py`、`tests/sfx_tool_tests.py`、`tests/fixtures/render/baseline.json`、`PROJECT_STATUS.md`、`TASKS.md`
+- **预期改动**：
+  - `AudioEngine` 以多轨并行 WAV 混音器播放音乐与音效：每个音效命令按 `sfx.json` 启动一条独立音轨，与音乐同时发声；删除 `PsgDriver`、`PsgSynth`、音效侧 `PcmPlayer`、FM 定时器与 `psg.json`/`pcm.json`，`PsgCommand` 更名为 `SoundCommand`，`third_party/ymfm` 随之下线。
+  - 切换音乐不再清空输出队列、不再打断正在播放的音效；音效不再被音乐选曲样本或鼓点抢占。
+  - 补齐并发混音、战斗击杀音效与切换音乐不丢音的回归测试，同步更新候选包。
+- **验收命令**：`python tools/resource_build.py validate`、`python tools/resource_build.py check`、`python -m unittest discover -s tests -p "*tool_tests.py"`、`cmake --build --preset windows-mingw`、`ctest --preset windows-mingw`、`python tools/check_format.py --base HEAD`、`python tools/check_rule_dependencies.py`、`python tools/check_md_remnants.py`、`python tools/check_project.py --build-dir build/windows-mingw --output build/release-check/audio02`
+- **候选包**：待验收后同步。

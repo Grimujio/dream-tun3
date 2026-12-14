@@ -575,7 +575,7 @@ int main(int argc, char** argv) {
                                          { "memory_command", memory },
                                          { "half_time", halfTime } };
                 world = prepare(content, input);
-                check(world->battle().view.attackSound(world->battle().state, 0) == tt::PsgCommand{ 167 },
+                check(world->battle().view.attackSound(world->battle().state, 0) == tt::SoundCommand{ 167 },
                       "Party attack sound did not resolve to the compiled PSG command");
                 check(world->battle().menuPresentation.panel == tt::BattlePanel::Enemy &&
                           !world->battle().menuPresentation.busy(),

@@ -16,8 +16,7 @@ from editable_assets import (WORLD_PASSAGE_CELLS, compiled_file_units, compiled_
                              validate_scene_extent)
 from map_catalog import MAX_MAP_ID, load as load_map_catalog
 from resource_pipeline import compiled_graphics
-from resource_codecs import compiled_indexed_atlases,compiled_documents,validate_psg
-from pcm_assets import compile_pcm, pcm_descriptors
+from resource_codecs import compiled_indexed_atlases,compiled_documents
 from sfx_assets import compile_sfx, validate_sfx, validate_wav
 from music_assets import compile_music, validate_music, validate_music_wav
 from resource_cache import ResourceCache
@@ -38,11 +37,6 @@ def source_data(source, cache=None):
         for unit, roots, read in compiled_file_units(source):
             yield unit, roots, lambda read=read: [
                 (name if name.startswith('source/') else 'assets/' + name, value) for name, value in read()]
-
-    def audio_pcm():
-        streams, pcm = compile_pcm(source/'pcm')
-        yield from streams.items()
-        yield 'pcm.json', pcm
 
     def audio_sfx():
         streams, sfx = compile_sfx(source/'sfx')
@@ -65,7 +59,6 @@ def source_data(source, cache=None):
         ('dialogue-art', ('dialogue',), lambda: compiled_indexed_atlases(source/'dialogue')),
         ('documents', ('documents', 'scenes/maps.json'),
          lambda: compiled_documents(source/'documents')),
-        ('pcm', ('pcm',), audio_pcm),
         ('sfx', ('sfx',), audio_sfx),
         ('music', ('music',), audio_music),
     )
@@ -232,10 +225,7 @@ def check_content(source, chapter=None):
     documents = dict(document_declarations(source/'documents'))
     documents['assets/audio/manifest.json'] = read_source(source, 'music/music.json')
     validate_music(documents['assets/audio/manifest.json'])
-    samples = pcm_descriptors(read_source(source, 'pcm/pcm.json'))
-    validate_psg(documents['psg.json'], len(samples))
-    validate_sfx(read_source(source, 'sfx/sfx.json'), len(documents['psg.json']['commands']),
-                 documents['psg.json'].get('signals', {}))
+    validate_sfx(read_source(source, 'sfx/sfx.json'))
     files = {}
     compile_declarations(source, files, documents)
     register_trait_glyphs(documents, source)
@@ -311,7 +301,7 @@ def validate_static_content(files):
         except (UnicodeDecodeError,json.JSONDecodeError,ValueError) as error:
             raise ValueError(f'{name}: {error}') from error
     validate_audio_catalogues(documents, files)
-    sound_count = len(documents['psg.json']['commands'])
+    sound_count = len(documents['sfx.json']['sounds'])
     art = documents['battle_art.json']
     if art['schema'] != 6:
         raise ValueError('battle_art.json: expected battle art schema 6')
@@ -384,20 +374,9 @@ def validate_static_content(files):
 
 
 def validate_audio_catalogues(documents, files):
-    for name in ('pcm.json','psg.json'):
-        doc=documents[name]
-        if type(doc.get('schema')) is not int or doc['schema']!=2:
-            raise ValueError(f'{name}: invalid audio resource schema')
-    samples=pcm_descriptors(documents['pcm.json'],compiled=True)
-    validate_psg(documents['psg.json'],len(samples))
-    for index,entry in enumerate(validate_sfx(documents['sfx.json'],len(documents['psg.json']['commands']),
-                                              documents['psg.json'].get('signals',{}))):
+    for index,entry in enumerate(validate_sfx(documents['sfx.json'])):
         if entry['file'] not in files:raise ValueError(f"sfx.json/sounds/{index}/file: missing {entry['file']}")
         validate_wav(files[entry['file']],entry['file'])
-    for index,sample in enumerate(samples):
-        path=sample['file']
-        if path not in files or sample['length']!=len(files[path]) or sample['sha256']!=digest(files[path]):
-            raise ValueError(f'pcm.json/samples/{index}: invalid compiled sample {path}')
     for index,track in enumerate(validate_music(documents['assets/audio/manifest.json'])):
         target='assets/audio/'+track['file']
         if target not in files:
@@ -450,13 +429,8 @@ def validate_content_contracts(documents, files, scene_sizes):
 
     buildings = documents.get('buildings.json')
     if buildings is not None:
-        psg = documents['psg.json']
-        signals = psg.get('signals', {})
-        signal_names = list(signals)
-        command_count = len(psg.get('commands', []))
-        for name, command in signals.items():
-            if type(command) is not int or not 0 <= command < command_count:
-                raise ValueError(f'psg.json/signals/{name}: command {command!r} outside the command table')
+        signal_names = documents['sfx.json']['signals']
+        signals = set(signal_names)
 
         def check_sound(part, location, source):
             for signal_key, id_key in (('sound_open', 'sound_open_id'), ('sound_close', 'sound_close_id')):
@@ -526,11 +500,11 @@ def validate_content_contracts(documents, files, scene_sizes):
                     if 'roaming' not in actor:
                         raise ValueError(f'npc_scenes/maps/{map_key}/actors/{index}: heading without roaming')
 
-    psg = documents.get('psg.json')
+    sfx = documents.get('sfx.json')
     manifest = documents.get('assets/audio/manifest.json')
     music_ids = {track['command'] for track in manifest.get('tracks', [])} if manifest is not None else set()
-    if psg is not None and manifest is not None:
-        sound_count = len(psg.get('commands', []))
+    if sfx is not None and manifest is not None:
+        signal_count = len(sfx.get('signals', []))
         events = documents.get('events.json')
         if events is not None:
             for node_key, node in events.get('nodes', {}).items():
@@ -538,8 +512,8 @@ def validate_content_contracts(documents, files, scene_sizes):
                     continue
                 if node.get('op') == 'sound':
                     value = node.get('value')
-                    if type(value) is not int or not 0 <= value < sound_count:
-                        raise ValueError(f'events.json/nodes/{node_key}/value: unknown sound ID {value}')
+                    if type(value) is not int or not 0 <= value < signal_count:
+                        raise ValueError(f'events.json/nodes/{node_key}/value: unknown sound signal {value}')
                 if node.get('op') == 'music' and node.get('value') not in music_ids:
                     raise ValueError(f'events.json/nodes/{node_key}/value: unknown music ID {node.get("value")}')
             for map_key, music in events.get('map_music', {}).items():
@@ -547,7 +521,7 @@ def validate_content_contracts(documents, files, scene_sizes):
                     raise ValueError(f'events.json/map_music/{map_key}: unknown music ID {music}')
 
     encounters = documents.get('encounters.json')
-    if encounters is not None and psg is not None:
+    if encounters is not None:
         from combat_compiler import encounter_rows_by_id
         encounters_by_id = encounter_rows_by_id(encounters)
         enemy_ids = {row['id'] for row in documents.get('enemies.json', {}).get('enemies', [])}

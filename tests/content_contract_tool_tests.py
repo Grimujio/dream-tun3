@@ -14,7 +14,8 @@ from combat_compiler import compile_skills, validate_enemies, validate_rules, va
 class ContentContractTests(unittest.TestCase):
     def documents(self):
         return {
-            'psg.json': {'commands': [{}] * 10, 'signals': {'progress': 1}},
+            'sfx.json': {'schema': 1, 'signals': ['progress'], 'sounds': [
+                {'id': 0, 'signal': 'progress', 'usage': 'fixture', 'file': 'assets/sfx/progress.wav'}]},
             'assets/audio/manifest.json': {'tracks': [{'command': 2}]},
             'progress_flags.json': {'schema': 1, 'flags': ['夹具·门']},
             'map_progress.json': {'schema': 3, 'maps': {
@@ -185,7 +186,7 @@ class ContentContractTests(unittest.TestCase):
     def test_battle_and_story_identities_must_be_known(self):
         documents = self.documents()
         documents['events.json']['nodes']['提示'] = {'op': 'sound', 'value': 10}
-        with self.assertRaisesRegex(ValueError, 'unknown sound ID 10'):
+        with self.assertRaisesRegex(ValueError, 'unknown sound signal 10'):
             self.validate(documents)
 
         documents = self.documents()

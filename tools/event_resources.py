@@ -124,7 +124,7 @@ def validate_resources(source,documents):
             if table=='music':
                 manifest=documents['assets/audio/manifest.json']
                 if not any(track['command']==value for track in manifest['tracks']):raise ValueError('Missing music resource: '+alias)
-            elif table=='sounds':number(value,len(documents['psg.json']['signals'])-1)
+            elif table=='sounds':number(value,len(documents['sfx.json']['signals'])-1)
             elif table=='shops':
                 if value not in shelves:
                     raise ValueError('Unknown shop shelf: '+alias+' -> '+value)
@@ -151,5 +151,5 @@ def validate_resources(source,documents):
 def resource_documents(files):
     """Decode only the catalogs needed by resource validation, never runtime paths."""
     import json
-    names=('assets/audio/manifest.json','psg.json','inventory.json','items.json','shops.json','narration.json','encounters.json','decorations.json')
+    names=('assets/audio/manifest.json','sfx.json','inventory.json','items.json','shops.json','narration.json','encounters.json','decorations.json')
     return {key:json.loads(files[key]) for key in names if key in files}
