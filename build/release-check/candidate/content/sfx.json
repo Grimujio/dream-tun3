@@ -1,0 +1,1067 @@
+{
+  "schema": 1,
+  "sounds": [
+    {
+      "id": 0,
+      "signal": null,
+      "usage": "静音空命令；技能「天火计」音效；技能「天雷计」起手音效",
+      "file": "assets/sfx/sfx-000.wav"
+    },
+    {
+      "id": 1,
+      "signal": null,
+      "usage": "静音空命令；当前未被引用",
+      "file": "assets/sfx/sfx-001.wav"
+    },
+    {
+      "id": 2,
+      "signal": null,
+      "usage": "静音空命令；当前未被引用",
+      "file": "assets/sfx/sfx-002.wav"
+    },
+    {
+      "id": 3,
+      "signal": null,
+      "usage": "静音空命令；当前未被引用",
+      "file": "assets/sfx/sfx-003.wav"
+    },
+    {
+      "id": 4,
+      "signal": null,
+      "usage": "音效 #100 的 PSG 程序子音效",
+      "file": "assets/sfx/sfx-004.wav"
+    },
+    {
+      "id": 5,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-005.wav"
+    },
+    {
+      "id": 6,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-006.wav"
+    },
+    {
+      "id": 7,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-007.wav"
+    },
+    {
+      "id": 8,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-008.wav"
+    },
+    {
+      "id": 9,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-009.wav"
+    },
+    {
+      "id": 10,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-010.wav"
+    },
+    {
+      "id": 11,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-011.wav"
+    },
+    {
+      "id": 12,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-012.wav"
+    },
+    {
+      "id": 13,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-013.wav"
+    },
+    {
+      "id": 14,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-014.wav"
+    },
+    {
+      "id": 15,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-015.wav"
+    },
+    {
+      "id": 16,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-016.wav"
+    },
+    {
+      "id": 17,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-017.wav"
+    },
+    {
+      "id": 18,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-018.wav"
+    },
+    {
+      "id": 19,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-019.wav"
+    },
+    {
+      "id": 20,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-020.wav"
+    },
+    {
+      "id": 21,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-021.wav"
+    },
+    {
+      "id": 22,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-022.wav"
+    },
+    {
+      "id": 23,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-023.wav"
+    },
+    {
+      "id": 24,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-024.wav"
+    },
+    {
+      "id": 25,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-025.wav"
+    },
+    {
+      "id": 26,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-026.wav"
+    },
+    {
+      "id": 27,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-027.wav"
+    },
+    {
+      "id": 28,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-028.wav"
+    },
+    {
+      "id": 29,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-029.wav"
+    },
+    {
+      "id": 30,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-030.wav"
+    },
+    {
+      "id": 31,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-031.wav"
+    },
+    {
+      "id": 32,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-032.wav"
+    },
+    {
+      "id": 33,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-033.wav"
+    },
+    {
+      "id": 34,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-034.wav"
+    },
+    {
+      "id": 35,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-035.wav"
+    },
+    {
+      "id": 36,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-036.wav"
+    },
+    {
+      "id": 37,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-037.wav"
+    },
+    {
+      "id": 38,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-038.wav"
+    },
+    {
+      "id": 39,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-039.wav"
+    },
+    {
+      "id": 40,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-040.wav"
+    },
+    {
+      "id": 41,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-041.wav"
+    },
+    {
+      "id": 42,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-042.wav"
+    },
+    {
+      "id": 43,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-043.wav"
+    },
+    {
+      "id": 44,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-044.wav"
+    },
+    {
+      "id": 45,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-045.wav"
+    },
+    {
+      "id": 46,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-046.wav"
+    },
+    {
+      "id": 47,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-047.wav"
+    },
+    {
+      "id": 48,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-048.wav"
+    },
+    {
+      "id": 49,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-049.wav"
+    },
+    {
+      "id": 50,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-050.wav"
+    },
+    {
+      "id": 51,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-051.wav"
+    },
+    {
+      "id": 52,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-052.wav"
+    },
+    {
+      "id": 53,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-053.wav"
+    },
+    {
+      "id": 54,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-054.wav"
+    },
+    {
+      "id": 55,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-055.wav"
+    },
+    {
+      "id": 56,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-056.wav"
+    },
+    {
+      "id": 57,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-057.wav"
+    },
+    {
+      "id": 58,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-058.wav"
+    },
+    {
+      "id": 59,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-059.wav"
+    },
+    {
+      "id": 60,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-060.wav"
+    },
+    {
+      "id": 61,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-061.wav"
+    },
+    {
+      "id": 62,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-062.wav"
+    },
+    {
+      "id": 63,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-063.wav"
+    },
+    {
+      "id": 64,
+      "signal": null,
+      "usage": "音效 #176 的 PSG 程序子音效",
+      "file": "assets/sfx/sfx-064.wav"
+    },
+    {
+      "id": 65,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-065.wav"
+    },
+    {
+      "id": 66,
+      "signal": null,
+      "usage": "静音空命令；当前未被引用",
+      "file": "assets/sfx/sfx-066.wav"
+    },
+    {
+      "id": 67,
+      "signal": null,
+      "usage": "技能「铜仙计」音效；技能「银仙计」音效；技能「金仙计」音效；技能「诸复计」音效；技能「华佗计」音效；道具「铜仙丹」音效；道具「银仙丹」音效；道具「金仙丹」音效；道具「九转丹」音效；道具「气还丹」音效；道具「天山灵芝」音效；道具「赤蟾胆」音效；道具「神农药引」音效；道具「华佗神丹」音效；道具「转生金丹」音效；道具「瑶池仙桃」音效",
+      "file": "assets/sfx/sfx-067.wav"
+    },
+    {
+      "id": 68,
+      "signal": null,
+      "usage": "静音空命令；当前未被引用",
+      "file": "assets/sfx/sfx-068.wav"
+    },
+    {
+      "id": 69,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-069.wav"
+    },
+    {
+      "id": 70,
+      "signal": null,
+      "usage": "技能「闪雷计」音效；技能「天雷计」音效",
+      "file": "assets/sfx/sfx-070.wav"
+    },
+    {
+      "id": 71,
+      "signal": null,
+      "usage": "技能「毒沼计」音效",
+      "file": "assets/sfx/sfx-071.wav"
+    },
+    {
+      "id": 72,
+      "signal": null,
+      "usage": "技能「陨冰计」音效；技能「冰杀计」音效",
+      "file": "assets/sfx/sfx-072.wav"
+    },
+    {
+      "id": 73,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-073.wav"
+    },
+    {
+      "id": 74,
+      "signal": null,
+      "usage": "技能「飞砂计」音效",
+      "file": "assets/sfx/sfx-074.wav"
+    },
+    {
+      "id": 75,
+      "signal": null,
+      "usage": "技能「真红炎神」音效",
+      "file": "assets/sfx/sfx-075.wav"
+    },
+    {
+      "id": 76,
+      "signal": null,
+      "usage": "技能「暗杀计」音效",
+      "file": "assets/sfx/sfx-076.wav"
+    },
+    {
+      "id": 77,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-077.wav"
+    },
+    {
+      "id": 78,
+      "signal": null,
+      "usage": "静音空命令；当前未被引用",
+      "file": "assets/sfx/sfx-078.wav"
+    },
+    {
+      "id": 79,
+      "signal": null,
+      "usage": "角色「黄忠」普攻音效；角色「姜维」普攻音效；角色「魏延」普攻音效；角色「赵云」普攻音效",
+      "file": "assets/sfx/sfx-079.wav"
+    },
+    {
+      "id": 80,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-080.wav"
+    },
+    {
+      "id": 81,
+      "signal": null,
+      "usage": "技能「落雷计」音效；技能「闪雷计」起手音效；技能「暗雷计」音效；技能「天崩计」音效；技能「龙王」音效",
+      "file": "assets/sfx/sfx-081.wav"
+    },
+    {
+      "id": 82,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-082.wav"
+    },
+    {
+      "id": 83,
+      "signal": null,
+      "usage": "技能「哑音计」音效",
+      "file": "assets/sfx/sfx-083.wav"
+    },
+    {
+      "id": 84,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-084.wav"
+    },
+    {
+      "id": 85,
+      "signal": null,
+      "usage": "技能「劈地斩」音效；技能「居合斩」音效；技能「瞬杀」音效",
+      "file": "assets/sfx/sfx-085.wav"
+    },
+    {
+      "id": 86,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-086.wav"
+    },
+    {
+      "id": 87,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-087.wav"
+    },
+    {
+      "id": 88,
+      "signal": null,
+      "usage": "技能「卸甲计」音效；技能「迷魂计」音效；技能「龟步计」音效；技能「烟遁计」音效",
+      "file": "assets/sfx/sfx-088.wav"
+    },
+    {
+      "id": 89,
+      "signal": null,
+      "usage": "技能「夺魂计」音效；技能「夺气计」音效",
+      "file": "assets/sfx/sfx-089.wav"
+    },
+    {
+      "id": 90,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-090.wav"
+    },
+    {
+      "id": 91,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-091.wav"
+    },
+    {
+      "id": 92,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-092.wav"
+    },
+    {
+      "id": 93,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-093.wav"
+    },
+    {
+      "id": 94,
+      "signal": "enemy_attack",
+      "usage": "信号 enemy_attack（敌方攻击）",
+      "file": "assets/sfx/sfx-094-enemy_attack.wav"
+    },
+    {
+      "id": 95,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-095.wav"
+    },
+    {
+      "id": 96,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-096.wav"
+    },
+    {
+      "id": 97,
+      "signal": "field_recovery",
+      "usage": "信号 field_recovery（战场恢复）",
+      "file": "assets/sfx/sfx-097-field_recovery.wav"
+    },
+    {
+      "id": 98,
+      "signal": null,
+      "usage": "技能「尸还计」音效；技能「回生计」音效",
+      "file": "assets/sfx/sfx-098.wav"
+    },
+    {
+      "id": 99,
+      "signal": null,
+      "usage": "静音空命令；当前未被引用",
+      "file": "assets/sfx/sfx-099.wav"
+    },
+    {
+      "id": 100,
+      "signal": null,
+      "usage": "音效 #131 的 PSG 程序子音效",
+      "file": "assets/sfx/sfx-100.wav"
+    },
+    {
+      "id": 101,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-101.wav"
+    },
+    {
+      "id": 102,
+      "signal": null,
+      "usage": "技能「清神计」音效；技能「毒消计」音效；技能「光明计」音效；技能「定心计」音效；技能「音复计」音效；技能「驱邪计」音效",
+      "file": "assets/sfx/sfx-102.wav"
+    },
+    {
+      "id": 103,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-103.wav"
+    },
+    {
+      "id": 104,
+      "signal": null,
+      "usage": "音效 #105 的 PSG 程序子音效；音效 #128 的 PSG 程序子音效",
+      "file": "assets/sfx/sfx-104.wav"
+    },
+    {
+      "id": 105,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-105.wav"
+    },
+    {
+      "id": 106,
+      "signal": null,
+      "usage": "音效 #100 的 PSG 程序子音效",
+      "file": "assets/sfx/sfx-106.wav"
+    },
+    {
+      "id": 107,
+      "signal": "confirm",
+      "usage": "信号 confirm（确认）",
+      "file": "assets/sfx/sfx-107-confirm.wav"
+    },
+    {
+      "id": 108,
+      "signal": "cursor",
+      "usage": "信号 cursor（菜单光标移动）",
+      "file": "assets/sfx/sfx-108-cursor.wav"
+    },
+    {
+      "id": 109,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-109.wav"
+    },
+    {
+      "id": 110,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-110.wav"
+    },
+    {
+      "id": 111,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-111.wav"
+    },
+    {
+      "id": 112,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-112.wav"
+    },
+    {
+      "id": 113,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-113.wav"
+    },
+    {
+      "id": 114,
+      "signal": null,
+      "usage": "静音空命令；当前未被引用",
+      "file": "assets/sfx/sfx-114.wav"
+    },
+    {
+      "id": 115,
+      "signal": null,
+      "usage": "静音空命令；当前未被引用",
+      "file": "assets/sfx/sfx-115.wav"
+    },
+    {
+      "id": 116,
+      "signal": null,
+      "usage": "静音空命令；当前未被引用",
+      "file": "assets/sfx/sfx-116.wav"
+    },
+    {
+      "id": 117,
+      "signal": null,
+      "usage": "静音空命令；当前未被引用",
+      "file": "assets/sfx/sfx-117.wav"
+    },
+    {
+      "id": 118,
+      "signal": null,
+      "usage": "静音空命令；当前未被引用",
+      "file": "assets/sfx/sfx-118.wav"
+    },
+    {
+      "id": 119,
+      "signal": "progress",
+      "usage": "信号 progress（剧情推进提示）；剧情事件 11 处；建筑门开关；技能「晶石计」音效；技能「激石计」音效；技能「炎龙矢」音效",
+      "file": "assets/sfx/sfx-119-progress.wav"
+    },
+    {
+      "id": 120,
+      "signal": null,
+      "usage": "技能「风姬」音效",
+      "file": "assets/sfx/sfx-120.wav"
+    },
+    {
+      "id": 121,
+      "signal": null,
+      "usage": "技能「灼热计」音效；技能「昧火计」音效；技能「怒炎」音效",
+      "file": "assets/sfx/sfx-121.wav"
+    },
+    {
+      "id": 122,
+      "signal": null,
+      "usage": "静音空命令；当前未被引用",
+      "file": "assets/sfx/sfx-122.wav"
+    },
+    {
+      "id": 123,
+      "signal": "treasure_open",
+      "usage": "信号 treasure_open（打开宝箱）",
+      "file": "assets/sfx/sfx-123-treasure_open.wav"
+    },
+    {
+      "id": 124,
+      "signal": "enemy_defeated",
+      "usage": "信号 enemy_defeated（击破敌人）；技能「虚疲计」音效",
+      "file": "assets/sfx/sfx-124-enemy_defeated.wav"
+    },
+    {
+      "id": 125,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-125.wav"
+    },
+    {
+      "id": 126,
+      "signal": "rejected",
+      "usage": "信号 rejected（操作无效）；技能「迷心计」音效",
+      "file": "assets/sfx/sfx-126-rejected.wav"
+    },
+    {
+      "id": 127,
+      "signal": null,
+      "usage": "技能「封冰计」音效",
+      "file": "assets/sfx/sfx-127.wav"
+    },
+    {
+      "id": 128,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-128.wav"
+    },
+    {
+      "id": 129,
+      "signal": null,
+      "usage": "技能「斗气狂岚」音效",
+      "file": "assets/sfx/sfx-129.wav"
+    },
+    {
+      "id": 130,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-130.wav"
+    },
+    {
+      "id": 131,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-131.wav"
+    },
+    {
+      "id": 132,
+      "signal": null,
+      "usage": "技能「冰之女王」音效",
+      "file": "assets/sfx/sfx-132.wav"
+    },
+    {
+      "id": 133,
+      "signal": null,
+      "usage": "技能「侦敌计」音效",
+      "file": "assets/sfx/sfx-133.wav"
+    },
+    {
+      "id": 134,
+      "signal": null,
+      "usage": "技能「地动计」音效；技能「翔炎凤」音效",
+      "file": "assets/sfx/sfx-134.wav"
+    },
+    {
+      "id": 135,
+      "signal": null,
+      "usage": "技能「爆炎计」音效",
+      "file": "assets/sfx/sfx-135.wav"
+    },
+    {
+      "id": 136,
+      "signal": null,
+      "usage": "静音空命令；当前未被引用",
+      "file": "assets/sfx/sfx-136.wav"
+    },
+    {
+      "id": 137,
+      "signal": null,
+      "usage": "技能「爆炎计」命中音效；技能「天火计」命中音效；技能「斗气狂岚」命中音效",
+      "file": "assets/sfx/sfx-137.wav"
+    },
+    {
+      "id": 138,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-138.wav"
+    },
+    {
+      "id": 139,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-139.wav"
+    },
+    {
+      "id": 140,
+      "signal": null,
+      "usage": "音效 #141 的 PSG 程序子音效",
+      "file": "assets/sfx/sfx-140.wav"
+    },
+    {
+      "id": 141,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-141.wav"
+    },
+    {
+      "id": 142,
+      "signal": null,
+      "usage": "静音空命令；当前未被引用",
+      "file": "assets/sfx/sfx-142.wav"
+    },
+    {
+      "id": 143,
+      "signal": null,
+      "usage": "静音空命令；当前未被引用",
+      "file": "assets/sfx/sfx-143.wav"
+    },
+    {
+      "id": 144,
+      "signal": null,
+      "usage": "技能「叶刃计」音效；技能「叶杀计」音效；技能「风刃计」音效；技能「风涛计」音效；音效 #86 的 PSG 程序子音效",
+      "file": "assets/sfx/sfx-144.wav"
+    },
+    {
+      "id": 145,
+      "signal": null,
+      "usage": "音效 #106 的 PSG 程序子音效；音效 #113 的 PSG 程序子音效；音效 #171 的 PSG 程序子音效",
+      "file": "assets/sfx/sfx-145.wav"
+    },
+    {
+      "id": 146,
+      "signal": null,
+      "usage": "音效 #90 的 PSG 程序子音效",
+      "file": "assets/sfx/sfx-146.wav"
+    },
+    {
+      "id": 147,
+      "signal": null,
+      "usage": "技能「呼雷子」音效；音效 #138 的 PSG 程序子音效",
+      "file": "assets/sfx/sfx-147.wav"
+    },
+    {
+      "id": 148,
+      "signal": null,
+      "usage": "音效 #73 的 PSG 程序子音效；音效 #162 的 PSG 程序子音效",
+      "file": "assets/sfx/sfx-148.wav"
+    },
+    {
+      "id": 149,
+      "signal": null,
+      "usage": "技能「霜杀计」音效；音效 #120 的 PSG 程序子音效",
+      "file": "assets/sfx/sfx-149.wav"
+    },
+    {
+      "id": 150,
+      "signal": null,
+      "usage": "静音空命令；当前未被引用",
+      "file": "assets/sfx/sfx-150.wav"
+    },
+    {
+      "id": 151,
+      "signal": null,
+      "usage": "静音空命令；当前未被引用",
+      "file": "assets/sfx/sfx-151.wav"
+    },
+    {
+      "id": 152,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-152.wav"
+    },
+    {
+      "id": 153,
+      "signal": null,
+      "usage": "音效 #154 的 PSG 程序子音效",
+      "file": "assets/sfx/sfx-153.wav"
+    },
+    {
+      "id": 154,
+      "signal": "battle_cursor",
+      "usage": "信号 battle_cursor（战斗指令光标移动）",
+      "file": "assets/sfx/sfx-154-battle_cursor.wav"
+    },
+    {
+      "id": 155,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-155.wav"
+    },
+    {
+      "id": 156,
+      "signal": null,
+      "usage": "静音空命令；当前未被引用",
+      "file": "assets/sfx/sfx-156.wav"
+    },
+    {
+      "id": 157,
+      "signal": null,
+      "usage": "静音空命令；当前未被引用",
+      "file": "assets/sfx/sfx-157.wav"
+    },
+    {
+      "id": 158,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-158.wav"
+    },
+    {
+      "id": 159,
+      "signal": "falling",
+      "usage": "信号 falling（坠落）；技能「金刚罗汉」音效；技能「剑奴」音效；技能「斗气波」音效；技能「岩击」音效",
+      "file": "assets/sfx/sfx-159-falling.wav"
+    },
+    {
+      "id": 160,
+      "signal": null,
+      "usage": "技能「玄蛇」音效",
+      "file": "assets/sfx/sfx-160.wav"
+    },
+    {
+      "id": 161,
+      "signal": null,
+      "usage": "静音空命令；当前未被引用",
+      "file": "assets/sfx/sfx-161.wav"
+    },
+    {
+      "id": 162,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-162.wav"
+    },
+    {
+      "id": 163,
+      "signal": null,
+      "usage": "技能「铜壁计」音效；技能「激力计」音效；技能「神行计」音效；技能「冥鬼」音效",
+      "file": "assets/sfx/sfx-163.wav"
+    },
+    {
+      "id": 164,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-164.wav"
+    },
+    {
+      "id": 165,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-165.wav"
+    },
+    {
+      "id": 166,
+      "signal": null,
+      "usage": "静音空命令；当前未被引用",
+      "file": "assets/sfx/sfx-166.wav"
+    },
+    {
+      "id": 167,
+      "signal": null,
+      "usage": "角色「关羽」普攻音效；角色「孔明」普攻音效；角色「刘备」普攻音效；角色「马超」普攻音效；角色「张飞」普攻音效",
+      "file": "assets/sfx/sfx-167.wav"
+    },
+    {
+      "id": 168,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-168.wav"
+    },
+    {
+      "id": 169,
+      "signal": null,
+      "usage": "静音空命令；当前未被引用",
+      "file": "assets/sfx/sfx-169.wav"
+    },
+    {
+      "id": 170,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-170.wav"
+    },
+    {
+      "id": 171,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-171.wav"
+    },
+    {
+      "id": 172,
+      "signal": null,
+      "usage": "静音空命令；当前未被引用",
+      "file": "assets/sfx/sfx-172.wav"
+    },
+    {
+      "id": 173,
+      "signal": null,
+      "usage": "静音空命令；当前未被引用",
+      "file": "assets/sfx/sfx-173.wav"
+    },
+    {
+      "id": 174,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-174.wav"
+    },
+    {
+      "id": 175,
+      "signal": null,
+      "usage": "静音空命令；当前未被引用",
+      "file": "assets/sfx/sfx-175.wav"
+    },
+    {
+      "id": 176,
+      "signal": null,
+      "usage": "当前未被引用",
+      "file": "assets/sfx/sfx-176.wav"
+    }
+  ]
+}

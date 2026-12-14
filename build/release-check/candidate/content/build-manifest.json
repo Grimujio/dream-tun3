@@ -1,8 +1,8 @@
 {
   "schema": 3,
   "format": "tunshi-resource-pack",
-  "content_id": "ed870b749e8cea398b715cac08e9ef85d3c49082cbc1293bba4e01d7c52239f1",
-  "source_id": "071e7635e812c00bffa5f19326ee05f1b35a25c55406d984ba5c3ed30419a9ab",
+  "content_id": "6b639d838106463dadc7d031b9445206c3988f4520ef9b2efd7acd807ee94ad4",
+  "source_id": "56cdeba72acbbbfee3d33d45dcd0ea83fa1a4b7e70d1a8db5f9b1ee9678d13a7",
   "inputs": {
     "actors/01.png": "017b6408ca38cdee4154ef47e634c2928c8bf2f32bdc3b1ef09cf362a204ffc7",
     "actors/02.png": "92fd81ff6150ce14f7d8f4068f4a7b4c7c1ec0a1edbd69f1bc956add026d7c9a",
@@ -2441,6 +2441,184 @@
     "scores/0013.json": "838cfe999d15696a06aa6c4369395e780c3e2be813480069cbf1ec1e8ab5aff0",
     "scores/0013.pcm.csv": "41058b1caace73511ff94f21bd9a2472f0a3db704fd7a9dd6245a6bb492845b4",
     "scores/manifest.json": "749a7121d59142a47b7656aefcd12388a625a38df6d156b9e1f11db422c6bd8a",
+    "sfx/sfx-000.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+    "sfx/sfx-001.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+    "sfx/sfx-002.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+    "sfx/sfx-003.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+    "sfx/sfx-004.wav": "62f3f52fceb5a912ad1c6bac09bc4b44d4e80b0aee64166e56d80448715647cf",
+    "sfx/sfx-005.wav": "c26a47498b1d91fc24481d40eff83bd11e62bdeb30d10cce725de9c934c08398",
+    "sfx/sfx-006.wav": "1e02e879a86add7aea47f421af13e8cefd1c11bfea6544b5c88c1b32cd686d10",
+    "sfx/sfx-007.wav": "917226b71ffd50b34e540da711a128cee373a7dfb65a555a2cad83d53dfee386",
+    "sfx/sfx-008.wav": "520ce339915c893dac7cf0ef478930f05a769bab70fa4731d5c4396be7181ac2",
+    "sfx/sfx-009.wav": "a905efb385b8d5c7de751ef5bc6545258613afbbd68023bbc64ea58fec357011",
+    "sfx/sfx-010.wav": "5695b95d5ecdbc7b893ab5a3bc08318e556a72195191e136533e5e24cc3956e5",
+    "sfx/sfx-011.wav": "7f50a95368e6b4d62687fd5dee83613c513e37f0cb8f340ef38ec92cc9bb8c94",
+    "sfx/sfx-012.wav": "360deea680a65275791e57cc9960c09896271daa26b15ccb4ebcdcb0b73c34d2",
+    "sfx/sfx-013.wav": "79c84465bd73905156f458d3bab230a6be3aac19f91056a0a4d7546897d9a7e9",
+    "sfx/sfx-014.wav": "1d160ae28a060c4b86b8e2dea15cc9f929c9582a612fbcef62827e04d536a23a",
+    "sfx/sfx-015.wav": "5c3bd5a4a3695cdf5a2ae6242c8293abb631fe07e031c53d3d69eab432f89f98",
+    "sfx/sfx-016.wav": "d0f12586b3eb128acd34cab0416485cd3df7ebb29b13ab391dded35d87e0d52b",
+    "sfx/sfx-017.wav": "4955a4510c6e538bf429ac9d51f2d1256be6b119ee11d236593f26bfab25cd7f",
+    "sfx/sfx-018.wav": "bbbc90f469279b54ce4e2247f12e5bdda1a3b15eb367a267d5f9690edc7ea43d",
+    "sfx/sfx-019.wav": "fe08659cb719b813eb70680f52db7a042a10094015787a6f4d554445473650b1",
+    "sfx/sfx-020.wav": "c6bf00626967c89cfd8d5533d9820d56e4fe435cb054b0840a32f95d927246b8",
+    "sfx/sfx-021.wav": "6cb23a4b31d2575b87264766006c1b2587b71093567140c584d62e8d0f84185e",
+    "sfx/sfx-022.wav": "24fd0ecc6f571881783ce2ab4689801e2f94d72ff046f8d61e4ccd1953df2a46",
+    "sfx/sfx-023.wav": "6d4f9c5bfb10f0112827cd234d3dbcf37d49084e5bcbc2271311039ca8e051c4",
+    "sfx/sfx-024.wav": "f610e8f66e09267a6f4be34267b680490e70d2036df96f63b0ba05a310494dbf",
+    "sfx/sfx-025.wav": "c2cc234b88d67fcbe47b246042b242c3620ad7c0a789d852a8c6e046d7f4faf1",
+    "sfx/sfx-026.wav": "f718d0fbc6c0e4e73b14540a842d2900561751940bf0487a7ffc188b0db7ef31",
+    "sfx/sfx-027.wav": "e64b7e8a2650b59ec31b26fb05fb7b95df0a9a608cf0b57545a34a2951c53588",
+    "sfx/sfx-028.wav": "0d7efc56a350f90a1f1b56ab577547775144c88c357d6f1b1ef80e1e87f5122b",
+    "sfx/sfx-029.wav": "93428dd2dbdd99cc05592320a7f0a7f2c9077da83dbd785e2373e0ae1e651340",
+    "sfx/sfx-030.wav": "3c667a0cfd1bd691efba0d3b77117d23517e4752a901b16deff37ddf0e1568fe",
+    "sfx/sfx-031.wav": "d4a2bfb8f5115f8c724fe2ec27b502747303d9a13184acaf2f4b11186de03474",
+    "sfx/sfx-032.wav": "246cbc3dec2b8854fb4401d26b74eddea5d1133b4be3d85624bf8d3906b4c443",
+    "sfx/sfx-033.wav": "4116976813d931add03a242c3fe10b5f11c3f6d536f020023569ad28a0540f41",
+    "sfx/sfx-034.wav": "b7838be3d3a52ed5960e8956d5356e621ea0f2cf75ed9d326657e5c3cf035800",
+    "sfx/sfx-035.wav": "4f8268db3230ce38600ccd0e3f2cb5fc320f111c51f64a47e7a67c7cdb49cbbe",
+    "sfx/sfx-036.wav": "5363802d32dc4fb8811064e2a34c649046df9ff6517b3c0f00856b30a8d00d2e",
+    "sfx/sfx-037.wav": "ceb661515f947bcfdc80628fce1e31ba0f85bae4fb833b00983db285a0fc8713",
+    "sfx/sfx-038.wav": "2cc88a882523c6d65df5e6d528f83f292c168ade2339eb8732bbf0af4413fe60",
+    "sfx/sfx-039.wav": "1d27626f29381736fb8fc8043c88c640e6e47c8af60cf12e150c02a171a742d5",
+    "sfx/sfx-040.wav": "f949d0e3424bca206e49e8838949c2b470384b67a49cf10217176c1051e9b05c",
+    "sfx/sfx-041.wav": "23e60cb43b190dcd5895cdc59868d1d0595730d0c820ff0b19f5ec28afc04739",
+    "sfx/sfx-042.wav": "e3f783fd9a83766a2670731ed3e999a789d085a4c2c071caf27bc23fcec5a53c",
+    "sfx/sfx-043.wav": "7876fb36d3d2baf500213522f825b8681f49b5261942ae8d11298a7a2ad4bca6",
+    "sfx/sfx-044.wav": "bb085770a987d8d3acd7f1e49057061a166eaa5d795a4c84740ebd4d3fadaace",
+    "sfx/sfx-045.wav": "fe4e047eca7a244a33279597f65cc2a98d70500f52daa9a887db2ff1756ff6b1",
+    "sfx/sfx-046.wav": "f5f0923a9ea530da4d1b2ad7260f8c1498f2716d18dc1c8c77ece24d616290ef",
+    "sfx/sfx-047.wav": "c4bcb6701fd455c7a2bcbf88132772ad7e03f778b05d30b7dd4c2d28b89915ff",
+    "sfx/sfx-048.wav": "b488ac7e3089dc63b3f8634880b8d0d3c3ec947c63672f5417943e874f213003",
+    "sfx/sfx-049.wav": "0bf63fac7e2a7b261c3eae5d0e517d562f880bd6ddcb57d9b21c80fe06717d4b",
+    "sfx/sfx-050.wav": "f05b448262a33b61d04f67dce09180e94ecba362ed8070e1b7c18db208cd68c4",
+    "sfx/sfx-051.wav": "4bf47ddf1db71b174eb60ee8b5c7786a72c614bf8468ed88beb4179f89baff18",
+    "sfx/sfx-052.wav": "219daba9f8bc2530528cca2d701f47538e6d73eb69a3cb159a363079612ea2b9",
+    "sfx/sfx-053.wav": "9c067ced79d41f0c34bbfeec0b5cd0fde63ed8ba9cca00a5aeb5da21de13c8b9",
+    "sfx/sfx-054.wav": "b58202e05f5b413e43ba583d33ffde14d050e9e3e58718c31230119b209bd984",
+    "sfx/sfx-055.wav": "328ee297f08006c25001e1387871e87f5db1887230ad100e51c7ca459863cbbf",
+    "sfx/sfx-056.wav": "166fbe4174ded6f4ef53d88a811058eecfebea80aa78ba546ae3d4363309615a",
+    "sfx/sfx-057.wav": "3adcb7aaf1e863d88eff19bfee6f9a155a654e5dda678beee1a93e8418b9da07",
+    "sfx/sfx-058.wav": "260e8f59b34fdf5451b94c7080366e736a4890f2a7f921add45606a0fce66f8e",
+    "sfx/sfx-059.wav": "a800079f8c7d692eb5a9be3069a0cfc079b5da40cab4e188561d9f2b2bc68291",
+    "sfx/sfx-060.wav": "043d53cee5fe175bb556064e16bf2453155470cc627697d3220eaa75062d0d82",
+    "sfx/sfx-061.wav": "883b56c52ab9a927af5ce074064f1ad1f1b9bf54eb5eece64576f75d3f16b474",
+    "sfx/sfx-062.wav": "8cf72054c1a1c7bbe164aca3d3aa481b805e7953e84b342e53a3dfa3d951cea8",
+    "sfx/sfx-063.wav": "30fbf4212cb51b2bbe741971b19cd191e5c52311003240ea977d6872d11ab303",
+    "sfx/sfx-064.wav": "4526ce02d97b9f0a578b004eac093328bd82a9632bd59a910fd9b7439f92d99d",
+    "sfx/sfx-065.wav": "ae6b9175c48c0a0a2d42c201824421adac228ddb3e029d2402dfae988925adc7",
+    "sfx/sfx-066.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+    "sfx/sfx-067.wav": "ec88367bc300f14d4a0bd7a93c88ee1393b6baa46162f510a0ca0ef524c8406e",
+    "sfx/sfx-068.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+    "sfx/sfx-069.wav": "c37eb25540fc0d55582cbd9759dd37c8a2b4c1619907e6df544b31622076bbc2",
+    "sfx/sfx-070.wav": "16e5628cd4c3431b978f65b981683b023ee69569d69dfef1998a54b2242899b3",
+    "sfx/sfx-071.wav": "cc7abb7565acf0678b76945561cc81c0ec2cb8cc0b33e04a4f082e19991c182a",
+    "sfx/sfx-072.wav": "7b7221f3fe1cddf19a7520212f52bd88fcffa29e6151cd9d3ba24527b757c883",
+    "sfx/sfx-073.wav": "339fdf3077c4f7eb2e42b1aadde19e192eab72cc961b5ee2142c1cc5dc902ba3",
+    "sfx/sfx-074.wav": "043b21b942f72f9483607c2f62d9ca1a4675fae76c60dfda5d3b4a11bec70b77",
+    "sfx/sfx-075.wav": "95ab0a8bb9c51048fdd89b3c5cfd717e6fa5ff252dbced5a8abea9a602d1b685",
+    "sfx/sfx-076.wav": "fb1494867ee1f83ac0cd32b00853805cd381a75340be1787e59822055c1a9850",
+    "sfx/sfx-077.wav": "725f203ffdd29d11100248e80425ff988219d0d6d3166b9935cff26f33d7aa1c",
+    "sfx/sfx-078.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+    "sfx/sfx-079.wav": "98804784487ddb388d37459175468744605b160794d85c23bae886b7d3171ea8",
+    "sfx/sfx-080.wav": "802fec37b6cc56d64ef5aaafdcd2e5f82ef48520d55649a13ec8a011791de2f1",
+    "sfx/sfx-081.wav": "e4087e5d73179d0a553da6fe99737012ec44f510a5ac082ccbef2c4c2cdbe1e2",
+    "sfx/sfx-082.wav": "60d998c1ed1373aef3590d3eb7e7530bd4b9660126860517b2f2ee024601f571",
+    "sfx/sfx-083.wav": "06f23e6323171669eb4c08a991f22c99d46f78635b9dc6f679a0604aec15b7fa",
+    "sfx/sfx-084.wav": "e50a00399587b5c5d2939f4cb4cb39f1297ceeadee389a011c00ee398b02109e",
+    "sfx/sfx-085.wav": "8c3442b13d6542b94cddd2e68c8cc96e7f932098e345c700fb8acf1b5e95cdb0",
+    "sfx/sfx-086.wav": "461d68715e4603cb97e9cc0524d62079eb7fd32f220f3d23e2069cc03689d3b1",
+    "sfx/sfx-087.wav": "fb1494867ee1f83ac0cd32b00853805cd381a75340be1787e59822055c1a9850",
+    "sfx/sfx-088.wav": "87c2e08aa6f79c131418c63c9e47c809667deaa3ff7d53f165f37eb5ea14d776",
+    "sfx/sfx-089.wav": "5d9e637b6a879ee8cf541b9d1b05942d0065326d7cde22aa76d948a52017ffd8",
+    "sfx/sfx-090.wav": "d165d6d3abbab432a6daad1da0ab09f2994e27ca3e2240667c42dd015954875e",
+    "sfx/sfx-091.wav": "98eb8501f3f9181a0e64b15a6aea1846cf187cbb916a31a1a06d34a6c1ddd6a1",
+    "sfx/sfx-092.wav": "6d1f3a627f7b5e5d6de9c2999f18cfe04663bcf5d8290740fdf41b9362cf53e5",
+    "sfx/sfx-093.wav": "d929eb9dfaa5891aa3e871f012fe29fbbf6bc6f4d62f677fa0a2221faf9b05d6",
+    "sfx/sfx-094-enemy_attack.wav": "98804784487ddb388d37459175468744605b160794d85c23bae886b7d3171ea8",
+    "sfx/sfx-095.wav": "3ab01de3559264ce77337cf7d761aaff1de31cf428f51a6c9302421411d23080",
+    "sfx/sfx-096.wav": "f2d8b837824572335e8d0ee4fca7528677616e5e50324321833c2cdc5b956305",
+    "sfx/sfx-097-field_recovery.wav": "e1344efcfdda69374600d50d8e24fea6d2fe7271a59704fe735735873b1dd689",
+    "sfx/sfx-098.wav": "7dc11dfa2b651185b0d060efa1b2c512af5c8432c7b091861a6dbedde983007d",
+    "sfx/sfx-099.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+    "sfx/sfx-100.wav": "94a58df1a767228ebf91415f679f70c9b8ba2aefd906da62aaf7c805002f3a44",
+    "sfx/sfx-101.wav": "0bf6f78883512c936bf03000e34aa7dca3becfdd5f48b40e26a211c60f0216c8",
+    "sfx/sfx-102.wav": "8b354717045477c310e1e9a9ca23b662878c3df95d58c7505593ec15cd23ab0e",
+    "sfx/sfx-103.wav": "720f07635add6b668063b47450d814127c96752f74ab3a93b523270d9080f67d",
+    "sfx/sfx-104.wav": "902315a06234fa3b72a7cb37afdd59967e3295a0f74dc1e5d28f331e6166fbd7",
+    "sfx/sfx-105.wav": "a6db24137167cf3a7f5fb74023fdcb614fd2ee43b7f4999ab0d40f30e741ad10",
+    "sfx/sfx-106.wav": "6acddd45b4c2d0e6728889068da5e507e47e4158840455722a5b511bf098dad4",
+    "sfx/sfx-107-confirm.wav": "206b2a69a53c9fb58916c91bf5128deb617c8cba7025bddd95f8e8705de1ef9c",
+    "sfx/sfx-108-cursor.wav": "be063db9bbaea8dd5a4b1a5f3db0f0c35b340f660e2876f0eefddbe98c8a8962",
+    "sfx/sfx-109.wav": "b71ff5b5103182639a5ee8fefa229f9be413c9139c204a8c0329faccaaab21e1",
+    "sfx/sfx-110.wav": "3bddf9633e8e45343fe7fb13fc9d67752c71202b2cf9704b45385248252cce5c",
+    "sfx/sfx-111.wav": "c33bbd2cc8fd37cbb2689b9d8f9c6d4bc14e1db3e3853c9973851099addaafd6",
+    "sfx/sfx-112.wav": "fbd7dfe51bc1a5f04180650bbb8504e002bcb5319fb8d5fe813dd6f916fdbdf0",
+    "sfx/sfx-113.wav": "c9e9f4bd9962f0d6d68b5c8e05aa53d055c23685496981a3e4b576536e597ec5",
+    "sfx/sfx-114.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+    "sfx/sfx-115.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+    "sfx/sfx-116.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+    "sfx/sfx-117.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+    "sfx/sfx-118.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+    "sfx/sfx-119-progress.wav": "0c6ff5e51f20e90d55061e0c112669281bb6fabb54233c89d00eb612a7248a1b",
+    "sfx/sfx-120.wav": "42f1f56ef503570447254405fe671180bb19289fed3eaa1dc439e4db418d745d",
+    "sfx/sfx-121.wav": "826ac03f99d17a3e22634c1fff90b06162c1fcc538f3a05d788b565229855b3f",
+    "sfx/sfx-122.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+    "sfx/sfx-123-treasure_open.wav": "822238c7290b5734be80a2fb582bd2730a89e011b5593a096cf9ed085744ce98",
+    "sfx/sfx-124-enemy_defeated.wav": "84393791cbcce8272c9b744abb33aa69d7f273739f383339fade3b0a3b4c3f70",
+    "sfx/sfx-125.wav": "720f07635add6b668063b47450d814127c96752f74ab3a93b523270d9080f67d",
+    "sfx/sfx-126-rejected.wav": "dc065ba66adb8e771985016e9fb7eccd8253e68e29a47a747755a07da1cc305e",
+    "sfx/sfx-127.wav": "d73832e8675687e1207fde1c90de62f2ddaa37a76c509e6440f477c70668fe1d",
+    "sfx/sfx-128.wav": "bbb5ac7bfaee5a0cc3233213c5fe248656dbdae2a52ccf859f7265be486d365c",
+    "sfx/sfx-129.wav": "9955198786919d53dedaa4f71bbf19f18a6a45b12dcf7c57f5a4ba08b7e889cf",
+    "sfx/sfx-130.wav": "7dc11dfa2b651185b0d060efa1b2c512af5c8432c7b091861a6dbedde983007d",
+    "sfx/sfx-131.wav": "afb687e46feff22c0b28406a88cc33dd738a891ff52e2449e30defcaf1bf4524",
+    "sfx/sfx-132.wav": "00ec7dc72f463e66e76690784c09a15c8a33907a4ab4070026febdb5d7df489b",
+    "sfx/sfx-133.wav": "419ff33528e2a7fc1aa54098b7c789c6574571196457c3554174c4839de0575e",
+    "sfx/sfx-134.wav": "cdf6032775a34de6553c992abfb9367b84dec7f8fe3ec77959db42b98dce6b0d",
+    "sfx/sfx-135.wav": "3bddf9633e8e45343fe7fb13fc9d67752c71202b2cf9704b45385248252cce5c",
+    "sfx/sfx-136.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+    "sfx/sfx-137.wav": "313811613d7e2e6e4f6a87bc947f8015c9a4690b57003ee308b2957ad3f6d9b5",
+    "sfx/sfx-138.wav": "2a31d04259142535e86d458824eb8f2c709f4243629d7d411916959bac27da57",
+    "sfx/sfx-139.wav": "7b7221f3fe1cddf19a7520212f52bd88fcffa29e6151cd9d3ba24527b757c883",
+    "sfx/sfx-140.wav": "162a7f2b210961a9c3fdc1ae6065684168cbec0c5f1df79519bf3dcd3f2727e2",
+    "sfx/sfx-141.wav": "d68c05fb03e3799aa4f9a6150a18d8d01485da09e76745f8b15646ee558567fa",
+    "sfx/sfx-142.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+    "sfx/sfx-143.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+    "sfx/sfx-144.wav": "393239b2d6ba8c85d60fff0d498c899d65c1ac7a615045a86e4ef36f43b707a4",
+    "sfx/sfx-145.wav": "31d55ab2c925a8e1595b8003cf48a83d22c1095bc0cc9c53ca058c444ce8015d",
+    "sfx/sfx-146.wav": "5a9e544b90a29ed20a9fa1dbf276b2b870d0d401392b813311bc8b527c5faa22",
+    "sfx/sfx-147.wav": "16e5628cd4c3431b978f65b981683b023ee69569d69dfef1998a54b2242899b3",
+    "sfx/sfx-148.wav": "a55e04d2053aab450b6b8a4e18f7d259788e85a469707bc19b01bf7f9ac00616",
+    "sfx/sfx-149.wav": "b71ff5b5103182639a5ee8fefa229f9be413c9139c204a8c0329faccaaab21e1",
+    "sfx/sfx-150.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+    "sfx/sfx-151.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+    "sfx/sfx-152.wav": "7636223f87b25375e1943f46cf847310d679fbadff74112d192a86a8bd7b8845",
+    "sfx/sfx-153.wav": "defa4538be2f656948a4657e7e9770ee2fc1f76d0d32aa07eac2135043c42db3",
+    "sfx/sfx-154-battle_cursor.wav": "8b80c963e97546a916b2342511337e569da08a9851ece3868f979a3de2ee5d7f",
+    "sfx/sfx-155.wav": "60d998c1ed1373aef3590d3eb7e7530bd4b9660126860517b2f2ee024601f571",
+    "sfx/sfx-156.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+    "sfx/sfx-157.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+    "sfx/sfx-158.wav": "c3ac40e8e6a48c66f8256f2ee11767a78e11d7bd11e6cd41f3d1235fef0ca597",
+    "sfx/sfx-159-falling.wav": "19685581cbaf63b8e383021e817e6c07dd2424eabf80fc0ab28ff5bd50a2d4ff",
+    "sfx/sfx-160.wav": "1b5c65d09be7bee7c2eb1813a0e8cf876a84c10538e94f818ec1f1e91a597161",
+    "sfx/sfx-161.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+    "sfx/sfx-162.wav": "339fdf3077c4f7eb2e42b1aadde19e192eab72cc961b5ee2142c1cc5dc902ba3",
+    "sfx/sfx-163.wav": "00ec7dc72f463e66e76690784c09a15c8a33907a4ab4070026febdb5d7df489b",
+    "sfx/sfx-164.wav": "80bda5a8057ba4ebe8f90fe5f5b1f021f43645fdb81e1123667a2690d28e17d0",
+    "sfx/sfx-165.wav": "9c382442ad6ca98f223a7637d521f2f532c0f7fc5217f2aba58aa895f419e4f9",
+    "sfx/sfx-166.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+    "sfx/sfx-167.wav": "8c3442b13d6542b94cddd2e68c8cc96e7f932098e345c700fb8acf1b5e95cdb0",
+    "sfx/sfx-168.wav": "c33bbd2cc8fd37cbb2689b9d8f9c6d4bc14e1db3e3853c9973851099addaafd6",
+    "sfx/sfx-169.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+    "sfx/sfx-170.wav": "37e5cbe9436f7456a6062410ba813588bf54f72f3e9a6d88fc31d2f60d799dfd",
+    "sfx/sfx-171.wav": "6acddd45b4c2d0e6728889068da5e507e47e4158840455722a5b511bf098dad4",
+    "sfx/sfx-172.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+    "sfx/sfx-173.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+    "sfx/sfx-174.wav": "6206dd13a836ad6dd2fafa8c6bc1d6f33b47bdf77edf5f431cbd4f52f80453e1",
+    "sfx/sfx-175.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+    "sfx/sfx-176.wav": "4526ce02d97b9f0a578b004eac093328bd82a9632bd59a910fd9b7439f92d99d",
+    "sfx/sfx.json": "03e2ed5b4faa6a0ce09dc61b5844054603dd1d4a268c03171d855f81ecce4fb5",
     "skills/skills.json": "18bdb90c12a26f1fa8dd0b6e99ab67f1568bfe2e147ad2fb048b173fb4b1e512",
     "story/bindings.json": "a51756eaacb33332ce91f950756937d3a66fdb89e25eda437ed0116ab8acf86a",
     "story/campaign.json": "8302612ac06ce09ab42e5b91f705f3131fc2a6d2917130591311b515889083e0",
@@ -6910,6 +7088,714 @@
       "sha256": "29beb6aaee30c3298b8522fe1c1fa8de2ab487b6fbd71161969c5a0104557b96",
       "bytes": 82
     },
+    "assets/sfx/sfx-000.wav": {
+      "sha256": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+      "bytes": 1514
+    },
+    "assets/sfx/sfx-001.wav": {
+      "sha256": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+      "bytes": 1514
+    },
+    "assets/sfx/sfx-002.wav": {
+      "sha256": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+      "bytes": 1514
+    },
+    "assets/sfx/sfx-003.wav": {
+      "sha256": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+      "bytes": 1514
+    },
+    "assets/sfx/sfx-004.wav": {
+      "sha256": "62f3f52fceb5a912ad1c6bac09bc4b44d4e80b0aee64166e56d80448715647cf",
+      "bytes": 950
+    },
+    "assets/sfx/sfx-005.wav": {
+      "sha256": "c26a47498b1d91fc24481d40eff83bd11e62bdeb30d10cce725de9c934c08398",
+      "bytes": 173504
+    },
+    "assets/sfx/sfx-006.wav": {
+      "sha256": "1e02e879a86add7aea47f421af13e8cefd1c11bfea6544b5c88c1b32cd686d10",
+      "bytes": 168980
+    },
+    "assets/sfx/sfx-007.wav": {
+      "sha256": "917226b71ffd50b34e540da711a128cee373a7dfb65a555a2cad83d53dfee386",
+      "bytes": 158804
+    },
+    "assets/sfx/sfx-008.wav": {
+      "sha256": "520ce339915c893dac7cf0ef478930f05a769bab70fa4731d5c4396be7181ac2",
+      "bytes": 151454
+    },
+    "assets/sfx/sfx-009.wav": {
+      "sha256": "a905efb385b8d5c7de751ef5bc6545258613afbbd68023bbc64ea58fec357011",
+      "bytes": 142080
+    },
+    "assets/sfx/sfx-010.wav": {
+      "sha256": "5695b95d5ecdbc7b893ab5a3bc08318e556a72195191e136533e5e24cc3956e5",
+      "bytes": 134744
+    },
+    "assets/sfx/sfx-011.wav": {
+      "sha256": "7f50a95368e6b4d62687fd5dee83613c513e37f0cb8f340ef38ec92cc9bb8c94",
+      "bytes": 129404
+    },
+    "assets/sfx/sfx-012.wav": {
+      "sha256": "360deea680a65275791e57cc9960c09896271daa26b15ccb4ebcdcb0b73c34d2",
+      "bytes": 120070
+    },
+    "assets/sfx/sfx-013.wav": {
+      "sha256": "79c84465bd73905156f458d3bab230a6be3aac19f91056a0a4d7546897d9a7e9",
+      "bytes": 112734
+    },
+    "assets/sfx/sfx-014.wav": {
+      "sha256": "1d160ae28a060c4b86b8e2dea15cc9f929c9582a612fbcef62827e04d536a23a",
+      "bytes": 107354
+    },
+    "assets/sfx/sfx-015.wav": {
+      "sha256": "5c3bd5a4a3695cdf5a2ae6242c8293abb631fe07e031c53d3d69eab432f89f98",
+      "bytes": 102944
+    },
+    "assets/sfx/sfx-016.wav": {
+      "sha256": "d0f12586b3eb128acd34cab0416485cd3df7ebb29b13ab391dded35d87e0d52b",
+      "bytes": 95594
+    },
+    "assets/sfx/sfx-017.wav": {
+      "sha256": "4955a4510c6e538bf429ac9d51f2d1256be6b119ee11d236593f26bfab25cd7f",
+      "bytes": 90726
+    },
+    "assets/sfx/sfx-018.wav": {
+      "sha256": "bbbc90f469279b54ce4e2247f12e5bdda1a3b15eb367a267d5f9690edc7ea43d",
+      "bytes": 85304
+    },
+    "assets/sfx/sfx-019.wav": {
+      "sha256": "fe08659cb719b813eb70680f52db7a042a10094015787a6f4d554445473650b1",
+      "bytes": 80894
+    },
+    "assets/sfx/sfx-020.wav": {
+      "sha256": "c6bf00626967c89cfd8d5533d9820d56e4fe435cb054b0840a32f95d927246b8",
+      "bytes": 77954
+    },
+    "assets/sfx/sfx-021.wav": {
+      "sha256": "6cb23a4b31d2575b87264766006c1b2587b71093567140c584d62e8d0f84185e",
+      "bytes": 70604
+    },
+    "assets/sfx/sfx-022.wav": {
+      "sha256": "24fd0ecc6f571881783ce2ab4689801e2f94d72ff046f8d61e4ccd1953df2a46",
+      "bytes": 68718
+    },
+    "assets/sfx/sfx-023.wav": {
+      "sha256": "6d4f9c5bfb10f0112827cd234d3dbcf37d49084e5bcbc2271311039ca8e051c4",
+      "bytes": 66194
+    },
+    "assets/sfx/sfx-024.wav": {
+      "sha256": "f610e8f66e09267a6f4be34267b680490e70d2036df96f63b0ba05a310494dbf",
+      "bytes": 61380
+    },
+    "assets/sfx/sfx-025.wav": {
+      "sha256": "c2cc234b88d67fcbe47b246042b242c3620ad7c0a789d852a8c6e046d7f4faf1",
+      "bytes": 58844
+    },
+    "assets/sfx/sfx-026.wav": {
+      "sha256": "f718d0fbc6c0e4e73b14540a842d2900561751940bf0487a7ffc188b0db7ef31",
+      "bytes": 54044
+    },
+    "assets/sfx/sfx-027.wav": {
+      "sha256": "e64b7e8a2650b59ec31b26fb05fb7b95df0a9a608cf0b57545a34a2951c53588",
+      "bytes": 51494
+    },
+    "assets/sfx/sfx-028.wav": {
+      "sha256": "0d7efc56a350f90a1f1b56ab577547775144c88c357d6f1b1ef80e1e87f5122b",
+      "bytes": 48554
+    },
+    "assets/sfx/sfx-029.wav": {
+      "sha256": "93428dd2dbdd99cc05592320a7f0a7f2c9077da83dbd785e2373e0ae1e651340",
+      "bytes": 46708
+    },
+    "assets/sfx/sfx-030.wav": {
+      "sha256": "3c667a0cfd1bd691efba0d3b77117d23517e4752a901b16deff37ddf0e1568fe",
+      "bytes": 132280
+    },
+    "assets/sfx/sfx-031.wav": {
+      "sha256": "d4a2bfb8f5115f8c724fe2ec27b502747303d9a13184acaf2f4b11186de03474",
+      "bytes": 126464
+    },
+    "assets/sfx/sfx-032.wav": {
+      "sha256": "246cbc3dec2b8854fb4401d26b74eddea5d1133b4be3d85624bf8d3906b4c443",
+      "bytes": 119114
+    },
+    "assets/sfx/sfx-033.wav": {
+      "sha256": "4116976813d931add03a242c3fe10b5f11c3f6d536f020023569ad28a0540f41",
+      "bytes": 113234
+    },
+    "assets/sfx/sfx-034.wav": {
+      "sha256": "b7838be3d3a52ed5960e8956d5356e621ea0f2cf75ed9d326657e5c3cf035800",
+      "bytes": 105884
+    },
+    "assets/sfx/sfx-035.wav": {
+      "sha256": "4f8268db3230ce38600ccd0e3f2cb5fc320f111c51f64a47e7a67c7cdb49cbbe",
+      "bytes": 101148
+    },
+    "assets/sfx/sfx-036.wav": {
+      "sha256": "5363802d32dc4fb8811064e2a34c649046df9ff6517b3c0f00856b30a8d00d2e",
+      "bytes": 97064
+    },
+    "assets/sfx/sfx-037.wav": {
+      "sha256": "ceb661515f947bcfdc80628fce1e31ba0f85bae4fb833b00983db285a0fc8713",
+      "bytes": 89714
+    },
+    "assets/sfx/sfx-038.wav": {
+      "sha256": "2cc88a882523c6d65df5e6d528f83f292c168ade2339eb8732bbf0af4413fe60",
+      "bytes": 83834
+    },
+    "assets/sfx/sfx-039.wav": {
+      "sha256": "1d27626f29381736fb8fc8043c88c640e6e47c8af60cf12e150c02a171a742d5",
+      "bytes": 80894
+    },
+    "assets/sfx/sfx-040.wav": {
+      "sha256": "f949d0e3424bca206e49e8838949c2b470384b67a49cf10217176c1051e9b05c",
+      "bytes": 76484
+    },
+    "assets/sfx/sfx-041.wav": {
+      "sha256": "23e60cb43b190dcd5895cdc59868d1d0595730d0c820ff0b19f5ec28afc04739",
+      "bytes": 71844
+    },
+    "assets/sfx/sfx-042.wav": {
+      "sha256": "e3f783fd9a83766a2670731ed3e999a789d085a4c2c071caf27bc23fcec5a53c",
+      "bytes": 67664
+    },
+    "assets/sfx/sfx-043.wav": {
+      "sha256": "7876fb36d3d2baf500213522f825b8681f49b5261942ae8d11298a7a2ad4bca6",
+      "bytes": 64520
+    },
+    "assets/sfx/sfx-044.wav": {
+      "sha256": "bb085770a987d8d3acd7f1e49057061a166eaa5d795a4c84740ebd4d3fadaace",
+      "bytes": 60314
+    },
+    "assets/sfx/sfx-045.wav": {
+      "sha256": "fe4e047eca7a244a33279597f65cc2a98d70500f52daa9a887db2ff1756ff6b1",
+      "bytes": 58844
+    },
+    "assets/sfx/sfx-046.wav": {
+      "sha256": "f5f0923a9ea530da4d1b2ad7260f8c1498f2716d18dc1c8c77ece24d616290ef",
+      "bytes": 55362
+    },
+    "assets/sfx/sfx-047.wav": {
+      "sha256": "c4bcb6701fd455c7a2bcbf88132772ad7e03f778b05d30b7dd4c2d28b89915ff",
+      "bytes": 51494
+    },
+    "assets/sfx/sfx-048.wav": {
+      "sha256": "b488ac7e3089dc63b3f8634880b8d0d3c3ec947c63672f5417943e874f213003",
+      "bytes": 49868
+    },
+    "assets/sfx/sfx-049.wav": {
+      "sha256": "0bf63fac7e2a7b261c3eae5d0e517d562f880bd6ddcb57d9b21c80fe06717d4b",
+      "bytes": 45614
+    },
+    "assets/sfx/sfx-050.wav": {
+      "sha256": "f05b448262a33b61d04f67dce09180e94ecba362ed8070e1b7c18db208cd68c4",
+      "bytes": 44144
+    },
+    "assets/sfx/sfx-051.wav": {
+      "sha256": "4bf47ddf1db71b174eb60ee8b5c7786a72c614bf8468ed88beb4179f89baff18",
+      "bytes": 40712
+    },
+    "assets/sfx/sfx-052.wav": {
+      "sha256": "219daba9f8bc2530528cca2d701f47538e6d73eb69a3cb159a363079612ea2b9",
+      "bytes": 38264
+    },
+    "assets/sfx/sfx-053.wav": {
+      "sha256": "9c067ced79d41f0c34bbfeec0b5cd0fde63ed8ba9cca00a5aeb5da21de13c8b9",
+      "bytes": 36794
+    },
+    "assets/sfx/sfx-054.wav": {
+      "sha256": "b58202e05f5b413e43ba583d33ffde14d050e9e3e58718c31230119b209bd984",
+      "bytes": 35218
+    },
+    "assets/sfx/sfx-055.wav": {
+      "sha256": "328ee297f08006c25001e1387871e87f5db1887230ad100e51c7ca459863cbbf",
+      "bytes": 17684
+    },
+    "assets/sfx/sfx-056.wav": {
+      "sha256": "166fbe4174ded6f4ef53d88a811058eecfebea80aa78ba546ae3d4363309615a",
+      "bytes": 25034
+    },
+    "assets/sfx/sfx-057.wav": {
+      "sha256": "3adcb7aaf1e863d88eff19bfee6f9a155a654e5dda678beee1a93e8418b9da07",
+      "bytes": 32134
+    },
+    "assets/sfx/sfx-058.wav": {
+      "sha256": "260e8f59b34fdf5451b94c7080366e736a4890f2a7f921add45606a0fce66f8e",
+      "bytes": 40986
+    },
+    "assets/sfx/sfx-059.wav": {
+      "sha256": "a800079f8c7d692eb5a9be3069a0cfc079b5da40cab4e188561d9f2b2bc68291",
+      "bytes": 47084
+    },
+    "assets/sfx/sfx-060.wav": {
+      "sha256": "043d53cee5fe175bb556064e16bf2453155470cc627697d3220eaa75062d0d82",
+      "bytes": 55904
+    },
+    "assets/sfx/sfx-061.wav": {
+      "sha256": "883b56c52ab9a927af5ce074064f1ad1f1b9bf54eb5eece64576f75d3f16b474",
+      "bytes": 27974
+    },
+    "assets/sfx/sfx-062.wav": {
+      "sha256": "8cf72054c1a1c7bbe164aca3d3aa481b805e7953e84b342e53a3dfa3d951cea8",
+      "bytes": 16172
+    },
+    "assets/sfx/sfx-063.wav": {
+      "sha256": "30fbf4212cb51b2bbe741971b19cd191e5c52311003240ea977d6872d11ab303",
+      "bytes": 71962
+    },
+    "assets/sfx/sfx-064.wav": {
+      "sha256": "4526ce02d97b9f0a578b004eac093328bd82a9632bd59a910fd9b7439f92d99d",
+      "bytes": 5924
+    },
+    "assets/sfx/sfx-065.wav": {
+      "sha256": "ae6b9175c48c0a0a2d42c201824421adac228ddb3e029d2402dfae988925adc7",
+      "bytes": 7394
+    },
+    "assets/sfx/sfx-066.wav": {
+      "sha256": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+      "bytes": 1514
+    },
+    "assets/sfx/sfx-067.wav": {
+      "sha256": "ec88367bc300f14d4a0bd7a93c88ee1393b6baa46162f510a0ca0ef524c8406e",
+      "bytes": 102356
+    },
+    "assets/sfx/sfx-068.wav": {
+      "sha256": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+      "bytes": 1514
+    },
+    "assets/sfx/sfx-069.wav": {
+      "sha256": "c37eb25540fc0d55582cbd9759dd37c8a2b4c1619907e6df544b31622076bbc2",
+      "bytes": 11216
+    },
+    "assets/sfx/sfx-070.wav": {
+      "sha256": "16e5628cd4c3431b978f65b981683b023ee69569d69dfef1998a54b2242899b3",
+      "bytes": 143654
+    },
+    "assets/sfx/sfx-071.wav": {
+      "sha256": "cc7abb7565acf0678b76945561cc81c0ec2cb8cc0b33e04a4f082e19991c182a",
+      "bytes": 16188
+    },
+    "assets/sfx/sfx-072.wav": {
+      "sha256": "7b7221f3fe1cddf19a7520212f52bd88fcffa29e6151cd9d3ba24527b757c883",
+      "bytes": 34952
+    },
+    "assets/sfx/sfx-073.wav": {
+      "sha256": "339fdf3077c4f7eb2e42b1aadde19e192eab72cc961b5ee2142c1cc5dc902ba3",
+      "bytes": 13272
+    },
+    "assets/sfx/sfx-074.wav": {
+      "sha256": "043b21b942f72f9483607c2f62d9ca1a4675fae76c60dfda5d3b4a11bec70b77",
+      "bytes": 68546
+    },
+    "assets/sfx/sfx-075.wav": {
+      "sha256": "95ab0a8bb9c51048fdd89b3c5cfd717e6fa5ff252dbced5a8abea9a602d1b685",
+      "bytes": 107354
+    },
+    "assets/sfx/sfx-076.wav": {
+      "sha256": "fb1494867ee1f83ac0cd32b00853805cd381a75340be1787e59822055c1a9850",
+      "bytes": 86430
+    },
+    "assets/sfx/sfx-077.wav": {
+      "sha256": "725f203ffdd29d11100248e80425ff988219d0d6d3166b9935cff26f33d7aa1c",
+      "bytes": 11804
+    },
+    "assets/sfx/sfx-078.wav": {
+      "sha256": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+      "bytes": 1514
+    },
+    "assets/sfx/sfx-079.wav": {
+      "sha256": "98804784487ddb388d37459175468744605b160794d85c23bae886b7d3171ea8",
+      "bytes": 25034
+    },
+    "assets/sfx/sfx-080.wav": {
+      "sha256": "802fec37b6cc56d64ef5aaafdcd2e5f82ef48520d55649a13ec8a011791de2f1",
+      "bytes": 45026
+    },
+    "assets/sfx/sfx-081.wav": {
+      "sha256": "e4087e5d73179d0a553da6fe99737012ec44f510a5ac082ccbef2c4c2cdbe1e2",
+      "bytes": 70604
+    },
+    "assets/sfx/sfx-082.wav": {
+      "sha256": "60d998c1ed1373aef3590d3eb7e7530bd4b9660126860517b2f2ee024601f571",
+      "bytes": 77696
+    },
+    "assets/sfx/sfx-083.wav": {
+      "sha256": "06f23e6323171669eb4c08a991f22c99d46f78635b9dc6f679a0604aec15b7fa",
+      "bytes": 52544
+    },
+    "assets/sfx/sfx-084.wav": {
+      "sha256": "e50a00399587b5c5d2939f4cb4cb39f1297ceeadee389a011c00ee398b02109e",
+      "bytes": 24446
+    },
+    "assets/sfx/sfx-085.wav": {
+      "sha256": "8c3442b13d6542b94cddd2e68c8cc96e7f932098e345c700fb8acf1b5e95cdb0",
+      "bytes": 51144
+    },
+    "assets/sfx/sfx-086.wav": {
+      "sha256": "461d68715e4603cb97e9cc0524d62079eb7fd32f220f3d23e2069cc03689d3b1",
+      "bytes": 36792
+    },
+    "assets/sfx/sfx-087.wav": {
+      "sha256": "fb1494867ee1f83ac0cd32b00853805cd381a75340be1787e59822055c1a9850",
+      "bytes": 86430
+    },
+    "assets/sfx/sfx-088.wav": {
+      "sha256": "87c2e08aa6f79c131418c63c9e47c809667deaa3ff7d53f165f37eb5ea14d776",
+      "bytes": 33266
+    },
+    "assets/sfx/sfx-089.wav": {
+      "sha256": "5d9e637b6a879ee8cf541b9d1b05942d0065326d7cde22aa76d948a52017ffd8",
+      "bytes": 83834
+    },
+    "assets/sfx/sfx-090.wav": {
+      "sha256": "d165d6d3abbab432a6daad1da0ab09f2994e27ca3e2240667c42dd015954875e",
+      "bytes": 705644
+    },
+    "assets/sfx/sfx-091.wav": {
+      "sha256": "98eb8501f3f9181a0e64b15a6aea1846cf187cbb916a31a1a06d34a6c1ddd6a1",
+      "bytes": 49990
+    },
+    "assets/sfx/sfx-092.wav": {
+      "sha256": "6d1f3a627f7b5e5d6de9c2999f18cfe04663bcf5d8290740fdf41b9362cf53e5",
+      "bytes": 75014
+    },
+    "assets/sfx/sfx-093.wav": {
+      "sha256": "d929eb9dfaa5891aa3e871f012fe29fbbf6bc6f4d62f677fa0a2221faf9b05d6",
+      "bytes": 33854
+    },
+    "assets/sfx/sfx-094-enemy_attack.wav": {
+      "sha256": "98804784487ddb388d37459175468744605b160794d85c23bae886b7d3171ea8",
+      "bytes": 25034
+    },
+    "assets/sfx/sfx-095.wav": {
+      "sha256": "3ab01de3559264ce77337cf7d761aaff1de31cf428f51a6c9302421411d23080",
+      "bytes": 74426
+    },
+    "assets/sfx/sfx-096.wav": {
+      "sha256": "f2d8b837824572335e8d0ee4fca7528677616e5e50324321833c2cdc5b956305",
+      "bytes": 12686
+    },
+    "assets/sfx/sfx-097-field_recovery.wav": {
+      "sha256": "e1344efcfdda69374600d50d8e24fea6d2fe7271a59704fe735735873b1dd689",
+      "bytes": 102356
+    },
+    "assets/sfx/sfx-098.wav": {
+      "sha256": "7dc11dfa2b651185b0d060efa1b2c512af5c8432c7b091861a6dbedde983007d",
+      "bytes": 172916
+    },
+    "assets/sfx/sfx-099.wav": {
+      "sha256": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+      "bytes": 1514
+    },
+    "assets/sfx/sfx-100.wav": {
+      "sha256": "94a58df1a767228ebf91415f679f70c9b8ba2aefd906da62aaf7c805002f3a44",
+      "bytes": 51494
+    },
+    "assets/sfx/sfx-101.wav": {
+      "sha256": "0bf6f78883512c936bf03000e34aa7dca3becfdd5f48b40e26a211c60f0216c8",
+      "bytes": 86266
+    },
+    "assets/sfx/sfx-102.wav": {
+      "sha256": "8b354717045477c310e1e9a9ca23b662878c3df95d58c7505593ec15cd23ab0e",
+      "bytes": 113002
+    },
+    "assets/sfx/sfx-103.wav": {
+      "sha256": "720f07635add6b668063b47450d814127c96752f74ab3a93b523270d9080f67d",
+      "bytes": 96586
+    },
+    "assets/sfx/sfx-104.wav": {
+      "sha256": "902315a06234fa3b72a7cb37afdd59967e3295a0f74dc1e5d28f331e6166fbd7",
+      "bytes": 60290
+    },
+    "assets/sfx/sfx-105.wav": {
+      "sha256": "a6db24137167cf3a7f5fb74023fdcb614fd2ee43b7f4999ab0d40f30e741ad10",
+      "bytes": 100886
+    },
+    "assets/sfx/sfx-106.wav": {
+      "sha256": "6acddd45b4c2d0e6728889068da5e507e47e4158840455722a5b511bf098dad4",
+      "bytes": 36792
+    },
+    "assets/sfx/sfx-107-confirm.wav": {
+      "sha256": "206b2a69a53c9fb58916c91bf5128deb617c8cba7025bddd95f8e8705de1ef9c",
+      "bytes": 27386
+    },
+    "assets/sfx/sfx-108-cursor.wav": {
+      "sha256": "be063db9bbaea8dd5a4b1a5f3db0f0c35b340f660e2876f0eefddbe98c8a8962",
+      "bytes": 15626
+    },
+    "assets/sfx/sfx-109.wav": {
+      "sha256": "b71ff5b5103182639a5ee8fefa229f9be413c9139c204a8c0329faccaaab21e1",
+      "bytes": 204374
+    },
+    "assets/sfx/sfx-110.wav": {
+      "sha256": "3bddf9633e8e45343fe7fb13fc9d67752c71202b2cf9704b45385248252cce5c",
+      "bytes": 21894
+    },
+    "assets/sfx/sfx-111.wav": {
+      "sha256": "c33bbd2cc8fd37cbb2689b9d8f9c6d4bc14e1db3e3853c9973851099addaafd6",
+      "bytes": 39734
+    },
+    "assets/sfx/sfx-112.wav": {
+      "sha256": "fbd7dfe51bc1a5f04180650bbb8504e002bcb5319fb8d5fe813dd6f916fdbdf0",
+      "bytes": 27386
+    },
+    "assets/sfx/sfx-113.wav": {
+      "sha256": "c9e9f4bd9962f0d6d68b5c8e05aa53d055c23685496981a3e4b576536e597ec5",
+      "bytes": 69132
+    },
+    "assets/sfx/sfx-114.wav": {
+      "sha256": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+      "bytes": 1514
+    },
+    "assets/sfx/sfx-115.wav": {
+      "sha256": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+      "bytes": 1514
+    },
+    "assets/sfx/sfx-116.wav": {
+      "sha256": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+      "bytes": 1514
+    },
+    "assets/sfx/sfx-117.wav": {
+      "sha256": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+      "bytes": 1514
+    },
+    "assets/sfx/sfx-118.wav": {
+      "sha256": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+      "bytes": 1514
+    },
+    "assets/sfx/sfx-119-progress.wav": {
+      "sha256": "0c6ff5e51f20e90d55061e0c112669281bb6fabb54233c89d00eb612a7248a1b",
+      "bytes": 105296
+    },
+    "assets/sfx/sfx-120.wav": {
+      "sha256": "42f1f56ef503570447254405fe671180bb19289fed3eaa1dc439e4db418d745d",
+      "bytes": 502784
+    },
+    "assets/sfx/sfx-121.wav": {
+      "sha256": "826ac03f99d17a3e22634c1fff90b06162c1fcc538f3a05d788b565229855b3f",
+      "bytes": 190556
+    },
+    "assets/sfx/sfx-122.wav": {
+      "sha256": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+      "bytes": 1514
+    },
+    "assets/sfx/sfx-123-treasure_open.wav": {
+      "sha256": "822238c7290b5734be80a2fb582bd2730a89e011b5593a096cf9ed085744ce98",
+      "bytes": 18566
+    },
+    "assets/sfx/sfx-124-enemy_defeated.wav": {
+      "sha256": "84393791cbcce8272c9b744abb33aa69d7f273739f383339fade3b0a3b4c3f70",
+      "bytes": 50024
+    },
+    "assets/sfx/sfx-125.wav": {
+      "sha256": "720f07635add6b668063b47450d814127c96752f74ab3a93b523270d9080f67d",
+      "bytes": 96586
+    },
+    "assets/sfx/sfx-126-rejected.wav": {
+      "sha256": "dc065ba66adb8e771985016e9fb7eccd8253e68e29a47a747755a07da1cc305e",
+      "bytes": 36206
+    },
+    "assets/sfx/sfx-127.wav": {
+      "sha256": "d73832e8675687e1207fde1c90de62f2ddaa37a76c509e6440f477c70668fe1d",
+      "bytes": 58256
+    },
+    "assets/sfx/sfx-128.wav": {
+      "sha256": "bbb5ac7bfaee5a0cc3233213c5fe248656dbdae2a52ccf859f7265be486d365c",
+      "bytes": 199376
+    },
+    "assets/sfx/sfx-129.wav": {
+      "sha256": "9955198786919d53dedaa4f71bbf19f18a6a45b12dcf7c57f5a4ba08b7e889cf",
+      "bytes": 39146
+    },
+    "assets/sfx/sfx-130.wav": {
+      "sha256": "7dc11dfa2b651185b0d060efa1b2c512af5c8432c7b091861a6dbedde983007d",
+      "bytes": 172916
+    },
+    "assets/sfx/sfx-131.wav": {
+      "sha256": "afb687e46feff22c0b28406a88cc33dd738a891ff52e2449e30defcaf1bf4524",
+      "bytes": 62666
+    },
+    "assets/sfx/sfx-132.wav": {
+      "sha256": "00ec7dc72f463e66e76690784c09a15c8a33907a4ab4070026febdb5d7df489b",
+      "bytes": 97946
+    },
+    "assets/sfx/sfx-133.wav": {
+      "sha256": "419ff33528e2a7fc1aa54098b7c789c6574571196457c3554174c4839de0575e",
+      "bytes": 36206
+    },
+    "assets/sfx/sfx-134.wav": {
+      "sha256": "cdf6032775a34de6553c992abfb9367b84dec7f8fe3ec77959db42b98dce6b0d",
+      "bytes": 336086
+    },
+    "assets/sfx/sfx-135.wav": {
+      "sha256": "3bddf9633e8e45343fe7fb13fc9d67752c71202b2cf9704b45385248252cce5c",
+      "bytes": 21894
+    },
+    "assets/sfx/sfx-136.wav": {
+      "sha256": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+      "bytes": 1514
+    },
+    "assets/sfx/sfx-137.wav": {
+      "sha256": "313811613d7e2e6e4f6a87bc947f8015c9a4690b57003ee308b2957ad3f6d9b5",
+      "bytes": 55822
+    },
+    "assets/sfx/sfx-138.wav": {
+      "sha256": "2a31d04259142535e86d458824eb8f2c709f4243629d7d411916959bac27da57",
+      "bytes": 284786
+    },
+    "assets/sfx/sfx-139.wav": {
+      "sha256": "7b7221f3fe1cddf19a7520212f52bd88fcffa29e6151cd9d3ba24527b757c883",
+      "bytes": 34952
+    },
+    "assets/sfx/sfx-140.wav": {
+      "sha256": "162a7f2b210961a9c3fdc1ae6065684168cbec0c5f1df79519bf3dcd3f2727e2",
+      "bytes": 25916
+    },
+    "assets/sfx/sfx-141.wav": {
+      "sha256": "d68c05fb03e3799aa4f9a6150a18d8d01485da09e76745f8b15646ee558567fa",
+      "bytes": 27386
+    },
+    "assets/sfx/sfx-142.wav": {
+      "sha256": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+      "bytes": 1514
+    },
+    "assets/sfx/sfx-143.wav": {
+      "sha256": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+      "bytes": 1514
+    },
+    "assets/sfx/sfx-144.wav": {
+      "sha256": "393239b2d6ba8c85d60fff0d498c899d65c1ac7a615045a86e4ef36f43b707a4",
+      "bytes": 10334
+    },
+    "assets/sfx/sfx-145.wav": {
+      "sha256": "31d55ab2c925a8e1595b8003cf48a83d22c1095bc0cc9c53ca058c444ce8015d",
+      "bytes": 10334
+    },
+    "assets/sfx/sfx-146.wav": {
+      "sha256": "5a9e544b90a29ed20a9fa1dbf276b2b870d0d401392b813311bc8b527c5faa22",
+      "bytes": 202904
+    },
+    "assets/sfx/sfx-147.wav": {
+      "sha256": "16e5628cd4c3431b978f65b981683b023ee69569d69dfef1998a54b2242899b3",
+      "bytes": 143654
+    },
+    "assets/sfx/sfx-148.wav": {
+      "sha256": "a55e04d2053aab450b6b8a4e18f7d259788e85a469707bc19b01bf7f9ac00616",
+      "bytes": 13274
+    },
+    "assets/sfx/sfx-149.wav": {
+      "sha256": "b71ff5b5103182639a5ee8fefa229f9be413c9139c204a8c0329faccaaab21e1",
+      "bytes": 204374
+    },
+    "assets/sfx/sfx-150.wav": {
+      "sha256": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+      "bytes": 1514
+    },
+    "assets/sfx/sfx-151.wav": {
+      "sha256": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+      "bytes": 1514
+    },
+    "assets/sfx/sfx-152.wav": {
+      "sha256": "7636223f87b25375e1943f46cf847310d679fbadff74112d192a86a8bd7b8845",
+      "bytes": 27386
+    },
+    "assets/sfx/sfx-153.wav": {
+      "sha256": "defa4538be2f656948a4657e7e9770ee2fc1f76d0d32aa07eac2135043c42db3",
+      "bytes": 5924
+    },
+    "assets/sfx/sfx-154-battle_cursor.wav": {
+      "sha256": "8b80c963e97546a916b2342511337e569da08a9851ece3868f979a3de2ee5d7f",
+      "bytes": 17096
+    },
+    "assets/sfx/sfx-155.wav": {
+      "sha256": "60d998c1ed1373aef3590d3eb7e7530bd4b9660126860517b2f2ee024601f571",
+      "bytes": 77696
+    },
+    "assets/sfx/sfx-156.wav": {
+      "sha256": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+      "bytes": 1514
+    },
+    "assets/sfx/sfx-157.wav": {
+      "sha256": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+      "bytes": 1514
+    },
+    "assets/sfx/sfx-158.wav": {
+      "sha256": "c3ac40e8e6a48c66f8256f2ee11767a78e11d7bd11e6cd41f3d1235fef0ca597",
+      "bytes": 76484
+    },
+    "assets/sfx/sfx-159-falling.wav": {
+      "sha256": "19685581cbaf63b8e383021e817e6c07dd2424eabf80fc0ab28ff5bd50a2d4ff",
+      "bytes": 91146
+    },
+    "assets/sfx/sfx-160.wav": {
+      "sha256": "1b5c65d09be7bee7c2eb1813a0e8cf876a84c10538e94f818ec1f1e91a597161",
+      "bytes": 309626
+    },
+    "assets/sfx/sfx-161.wav": {
+      "sha256": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+      "bytes": 1514
+    },
+    "assets/sfx/sfx-162.wav": {
+      "sha256": "339fdf3077c4f7eb2e42b1aadde19e192eab72cc961b5ee2142c1cc5dc902ba3",
+      "bytes": 13272
+    },
+    "assets/sfx/sfx-163.wav": {
+      "sha256": "00ec7dc72f463e66e76690784c09a15c8a33907a4ab4070026febdb5d7df489b",
+      "bytes": 97946
+    },
+    "assets/sfx/sfx-164.wav": {
+      "sha256": "80bda5a8057ba4ebe8f90fe5f5b1f021f43645fdb81e1123667a2690d28e17d0",
+      "bytes": 33266
+    },
+    "assets/sfx/sfx-165.wav": {
+      "sha256": "9c382442ad6ca98f223a7637d521f2f532c0f7fc5217f2aba58aa895f419e4f9",
+      "bytes": 25916
+    },
+    "assets/sfx/sfx-166.wav": {
+      "sha256": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+      "bytes": 1514
+    },
+    "assets/sfx/sfx-167.wav": {
+      "sha256": "8c3442b13d6542b94cddd2e68c8cc96e7f932098e345c700fb8acf1b5e95cdb0",
+      "bytes": 51144
+    },
+    "assets/sfx/sfx-168.wav": {
+      "sha256": "c33bbd2cc8fd37cbb2689b9d8f9c6d4bc14e1db3e3853c9973851099addaafd6",
+      "bytes": 39734
+    },
+    "assets/sfx/sfx-169.wav": {
+      "sha256": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+      "bytes": 1514
+    },
+    "assets/sfx/sfx-170.wav": {
+      "sha256": "37e5cbe9436f7456a6062410ba813588bf54f72f3e9a6d88fc31d2f60d799dfd",
+      "bytes": 7370
+    },
+    "assets/sfx/sfx-171.wav": {
+      "sha256": "6acddd45b4c2d0e6728889068da5e507e47e4158840455722a5b511bf098dad4",
+      "bytes": 36792
+    },
+    "assets/sfx/sfx-172.wav": {
+      "sha256": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+      "bytes": 1514
+    },
+    "assets/sfx/sfx-173.wav": {
+      "sha256": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+      "bytes": 1514
+    },
+    "assets/sfx/sfx-174.wav": {
+      "sha256": "6206dd13a836ad6dd2fafa8c6bc1d6f33b47bdf77edf5f431cbd4f52f80453e1",
+      "bytes": 27386
+    },
+    "assets/sfx/sfx-175.wav": {
+      "sha256": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
+      "bytes": 1514
+    },
+    "assets/sfx/sfx-176.wav": {
+      "sha256": "4526ce02d97b9f0a578b004eac093328bd82a9632bd59a910fd9b7439f92d99d",
+      "bytes": 5924
+    },
     "assets/treasure/sprites.json": {
       "sha256": "9375da70a7fe7997d01d930c33cd380a4d8e37c1877c0c2d9f7222e4d7575f8a",
       "bytes": 650
@@ -7905,6 +8791,10 @@
     "psg.json": {
       "sha256": "582e38c30ff22a1192215742992d46b7dcbcc4aadb8c496474c9129b0f3311c7",
       "bytes": 257794
+    },
+    "sfx.json": {
+      "sha256": "9409013940b097fea82098e0c0a34f01a2ad1a74ceb97cf887fc1fb9faaae719",
+      "bytes": 26091
     },
     "shops.json": {
       "sha256": "e6c4da2ac9dde3c41b8a18884e7f52d6a58154889355be89c659e047788262fd",

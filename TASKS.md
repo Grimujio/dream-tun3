@@ -18,7 +18,7 @@
 
 ## 当前待办
 
-- [ ] `AUDIO-01` 音效资产 WAV 化并迁入可编辑资源包：用现有音频合成器将 `editable_assets/documents/json/psg.json` 中的全部音效一次性离线烘焙为标准 `.wav` 放入 `editable_assets/sfx/`，生成可读的 `editable_assets/sfx/sfx.json`（含命令 ID、信号名、用途标注与 `.wav` 路径，支持直接双击试听与替换），并接入 `tools/resource_build.py` 的声明校验与打包测试。
+- [DONE] `AUDIO-01` 音效资产 WAV 化并迁入可编辑资源包：用现有 `AudioEngine` 把 `psg.json` 全部 177 个命令离线烘焙为 16-bit/44.1 kHz 单声道 `.wav`（`editable_assets/sfx/`，约 12 MB），生成 `sfx.json`（命令 ID、信号名、用途标注、`.wav` 路径）；`tools/sfx_assets.py` 负责声明校验与打包，`tools/resource_build.py` 纳入 `sfx.json` 与 `assets/sfx/*.wav` 并与 `psg.json` 命令表/信号表交叉校验；`tests/sfx_tool_tests.py` 新增 8 项回归。全量验收 `check_project.py` 通过，候选包已同步。
 - [ ] `AUDIO-02` 音效内核切换为现代多声道 WAV 混音并根治战斗丢音：在 `AudioEngine` 中以多轨并行 WAV 混音器直接替换 `PsgDriver`、`PsgSynth` 及音效侧 Z80 单声道 `PcmPlayer` 抢占链路，清理废弃的 `psg.json` 与 `src/audio/psg.cpp`（禁止双轨），彻底解决角色攻击杀敌时音效被 BGM 鼓点覆盖或被击杀/胜利乐曲打断的问题；补齐并发混音与战斗击杀音效回归测试，同步更新候选包。
 - [ ] `AUDIO-03` 补齐开门音效：基于 `editable_assets/sfx/` 中选定或新增的开门 `.wav`，新增 `door_open` 音效信号并接入 `WorldSession::beginSceneOverlay(OverlayKind::Door)` 及普通建筑门部件（`city_building_door`、`city_mansion_gate` 等），补齐回归测试并同步更新候选包。
 
