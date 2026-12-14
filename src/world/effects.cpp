@@ -7,6 +7,7 @@ namespace tt {
 void WorldSession::beginSceneOverlay(OverlayKind kind){
     const auto& at=leader().position;
     overlay=SceneOverlay::place(kind,at.x,at.y);
+    if(kind == OverlayKind::Door) requestAudio(content.soundCommand(SoundSignal::DoorOpen));
 }
 
 void WorldSession::dispatchBuildingEvents(const std::vector<BuildingEvent>& buildingEvents) {

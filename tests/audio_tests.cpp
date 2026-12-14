@@ -3,6 +3,7 @@
 #include "tt/core/resource_bundle.hpp"
 #include "tt/world/session.hpp"
 #include "story_test_fixture.hpp"
+#include "story_checkpoint_fixture.hpp"
 #include <algorithm>
 #include <cstring>
 #include <fstream>
@@ -97,11 +98,12 @@ const std::string& waveManifest() {
         R"({"schema":1,"tracks":[{"command":200,"file":"wave-test.wav","loop_frame":0},{"command":201,"file":"ramp-test.wav","loop_frame":4}]})";
     return manifest;
 }
-// Signal N names sound N; 10..12 are spare commands. The a/b files last two and
-// three frames at +1000/-1000, the long files ten frames at 500.
+// Signal N names sound N except the door sound, which is command 13; 10..12 are
+// spare commands. The a/b files last two and three frames at +1000/-1000, the
+// long files ten frames at 500.
 const std::string& soundCatalog() {
     static const std::string catalog =
-        R"({"schema":1,"signals":["enemy_attack","field_recovery","confirm","cursor","progress","treasure_open","enemy_defeated","rejected","battle_cursor","falling"],"sounds":[)"
+        R"({"schema":1,"signals":["enemy_attack","field_recovery","confirm","cursor","progress","treasure_open","enemy_defeated","rejected","battle_cursor","falling","door_open"],"sounds":[)"
         R"({"id":0,"signal":"enemy_attack","usage":"fixture","file":"assets/sfx/a.wav"},)"
         R"({"id":1,"signal":"field_recovery","usage":"fixture","file":"assets/sfx/b.wav"},)"
         R"({"id":2,"signal":"confirm","usage":"fixture","file":"assets/sfx/a2.wav"},)"
@@ -114,7 +116,8 @@ const std::string& soundCatalog() {
         R"({"id":9,"signal":"falling","usage":"fixture","file":"assets/sfx/silent2.wav"},)"
         R"({"id":10,"signal":null,"usage":"fixture","file":"assets/sfx/long3.wav"},)"
         R"({"id":11,"signal":null,"usage":"fixture","file":"assets/sfx/long4.wav"},)"
-        R"({"id":12,"signal":null,"usage":"fixture","file":"assets/sfx/long5.wav"}]})";
+        R"({"id":12,"signal":null,"usage":"fixture","file":"assets/sfx/long5.wav"},)"
+        R"({"id":13,"signal":"door_open","usage":"fixture","file":"assets/sfx/long6.wav"}]})";
     return catalog;
 }
 std::string replaced(std::string text, const std::string& from, const std::string& to) {
@@ -144,6 +147,7 @@ void writeWaveBundle(const tt::fs::path& root, const std::string& wave, const st
         { "assets/sfx/long3.wav", waveLevel(500, 10) },
         { "assets/sfx/long4.wav", waveLevel(500, 10) },
         { "assets/sfx/long5.wav", waveLevel(500, 10) },
+        { "assets/sfx/long6.wav", waveLevel(500, 10) },
         { "assets/sfx/silent.wav", waveLevel(0, 1) },
         { "assets/sfx/silent2.wav", waveLevel(0, 1) },
         { "assets/audio/manifest.json", manifest },
@@ -214,8 +218,9 @@ void testWaveLayer(const tt::fs::path& testOutput) {
         const auto nonzero = std::count_if(samples.begin(), samples.end(), [](int16_t sample) { return sample != 0; });
         return std::pair(std::move(samples), nonzero);
     };
+    const unsigned signalCommands[] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 13 };
     for(std::size_t i = 0; i < tt::soundSignalCount; ++i)
-        check(validData.soundCommand(tt::SoundSignal(uint16_t(i))).id == i,
+        check(validData.soundCommand(tt::SoundSignal(uint16_t(i))).id == signalCommands[i],
               "A signal did not resolve to its declared sound");
     audio.play(tt::MusicId(200));
     check(audio.currentMusic() == tt::MusicId(200), "WAV track did not become current");
@@ -288,7 +293,7 @@ void testWaveLayer(const tt::fs::path& testOutput) {
     audio.stop();
     bool unknown = false;
     try {
-        audio.play(tt::SoundCommand{ 13 });
+        audio.play(tt::SoundCommand{ 14 });
     } catch(const std::runtime_error&) { unknown = true; }
     check(unknown, "An unknown sound ID was accepted");
     audio.play(tt::SoundCommand{ 4 });
@@ -540,6 +545,31 @@ int main(int argc, char** argv) {
         for(unsigned i = 0; i < 1000; ++i)
             request({ { "op", "sound" }, { "value", unsigned(tt::SoundSignal::Progress) } });
         check(world.drainAudio().size() == 256, "Undrained audio queue not bounded");
+        // Bumping an ordinary building door plays the door sound through the door overlay.
+        {
+            const auto& instances = resources.json("buildings.json").at("instances");
+            const tt::Json* door = nullptr;
+            for(const auto& instance : instances)
+                if(instance.at("prototype") == "taodong.city_building_door") {
+                    door = &instance;
+                    break;
+                }
+            check(door, "The compiled catalog has no ordinary building door");
+            const auto cell = door->at("parts").at(0).at("cells").at(0);
+            auto checkpoint = tt::test::stableNewGameCheckpoint(data);
+            checkpoint["field"]["map"] = door->at("map");
+            checkpoint["field"]["visual"] = door->at("visuals").at(0);
+            checkpoint = tt::test::faceLeader(std::move(checkpoint), cell.at(0).get<int>() * 32,
+                                              (cell.at(1).get<int>() + 1) * 32, 0);
+            auto doorWorld = tt::WorldSession::fromCheckpoint(data, checkpoint);
+            doorWorld->drainAudio();
+            doorWorld->step(tt::InputAction::North);
+            std::vector<tt::SoundCommand> sounds;
+            for(const auto& request : doorWorld->drainAudio())
+                if(const auto sound = std::get_if<tt::SoundCommand>(&request)) sounds.push_back(*sound);
+            check(sounds == std::vector<tt::SoundCommand>{ data.soundCommand(tt::SoundSignal::DoorOpen) },
+                  "Bumping an ordinary building door did not play the door sound");
+        }
         std::set<unsigned> requiredMusic{ 0x13 };
         for(const auto& item : events.at("map_music").items()) requiredMusic.insert(item.value().get<unsigned>());
         for(const auto& node : events.at("nodes").items())

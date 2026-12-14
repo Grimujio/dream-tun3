@@ -14,7 +14,7 @@ from resource_build_fixture import full_build
 from sfx_assets import compile_sfx, validate_sfx, validate_wav
 
 SIGNALS = ['enemy_attack', 'field_recovery', 'confirm', 'cursor', 'progress',
-           'treasure_open', 'enemy_defeated', 'rejected', 'battle_cursor', 'falling']
+           'treasure_open', 'enemy_defeated', 'rejected', 'battle_cursor', 'falling', 'door_open']
 
 
 def wav_tone(channels=1, width=2, rate=44100, frames=400):
@@ -152,7 +152,7 @@ class SfxBuildTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'invalid WAV file'):
             builder.validate_static_content(broken)
         unnamed = dict(sfx)
-        unnamed['signals'] = unnamed['signals'] + ['door_open']
+        unnamed['signals'] = unnamed['signals'] + ['door_close']
         invalid = dict(self.files)
         invalid['sfx.json'] = builder.encode_json(unnamed)
         with self.assertRaisesRegex(ValueError, 'every signal must name exactly one sound'):

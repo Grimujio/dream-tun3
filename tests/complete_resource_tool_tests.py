@@ -219,7 +219,7 @@ class CompleteResourceTests(unittest.TestCase):
   duplicate=copy.deepcopy(sfx);duplicate['sounds'][-1]['file']=duplicate['sounds'][0]['file']
   files=dict(assets);files['sfx.json']=builder.encode_json(duplicate)
   with self.assertRaisesRegex(ValueError,'expected a unique'):builder.validate_static_content(files)
-  unnamed=copy.deepcopy(sfx);unnamed['signals']=unnamed['signals']+['door_open']
+  unnamed=copy.deepcopy(sfx);unnamed['signals']=unnamed['signals']+['door_close']
   files=dict(assets);files['sfx.json']=builder.encode_json(unnamed)
   with self.assertRaisesRegex(ValueError,'every signal must name exactly one sound'):
    builder.validate_static_content(files)

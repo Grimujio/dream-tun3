@@ -16,12 +16,13 @@ enum class SoundSignal : uint16_t {
     EnemyDefeated,
     Rejected,
     BattleCursor,
-    Falling
+    Falling,
+    DoorOpen
 };
-inline constexpr std::size_t soundSignalCount = std::size_t(SoundSignal::Falling) + 1;
+inline constexpr std::size_t soundSignalCount = std::size_t(SoundSignal::DoorOpen) + 1;
 inline constexpr std::array<const char*, soundSignalCount> soundSignalNames{
-    "enemy_attack",  "field_recovery", "confirm",  "cursor",        "progress",
-    "treasure_open", "enemy_defeated", "rejected", "battle_cursor", "falling"
+    "enemy_attack",   "field_recovery", "confirm",       "cursor",  "progress", "treasure_open",
+    "enemy_defeated", "rejected",       "battle_cursor", "falling", "door_open"
 };
 
 // The only runtime sound payload: an index into the compiled sound-effect table.
