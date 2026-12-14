@@ -10,7 +10,8 @@
     "enemy_defeated",
     "rejected",
     "battle_cursor",
-    "falling"
+    "falling",
+    "door_open"
   ],
   "sounds": [
     {
@@ -1074,6 +1075,12 @@
       "signal": null,
       "usage": "当前未被引用",
       "file": "assets/sfx/sfx-176.wav"
+    },
+    {
+      "id": 177,
+      "signal": "door_open",
+      "usage": "开门（撞门进入建筑时的门形叠加）",
+      "file": "assets/sfx/sfx-177-door_open.wav"
     }
   ]
 }

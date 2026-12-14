@@ -1,8 +1,8 @@
 {
   "schema": 3,
   "format": "tunshi-resource-pack",
-  "content_id": "a72a0a29e945efd718941e7d0038f8f178642c58f96aefcadb5869fae339ca86",
-  "source_id": "1495aeb4f5606e342b25879f125c059e4577a8d456ac9a32670278d32109efcf",
+  "content_id": "89314e226b9be45c407d920a51e191997b6b3d762f2a010df2203362eff107b5",
+  "source_id": "72702a24a6d3084c5278b1ca73a7319671dc61dd3795c47c345e36682c8d3af9",
   "inputs": {
     "actors/01.png": "017b6408ca38cdee4154ef47e634c2928c8bf2f32bdc3b1ef09cf362a204ffc7",
     "actors/02.png": "92fd81ff6150ce14f7d8f4068f4a7b4c7c1ec0a1edbd69f1bc956add026d7c9a",
@@ -2524,7 +2524,8 @@
     "sfx/sfx-174.wav": "6206dd13a836ad6dd2fafa8c6bc1d6f33b47bdf77edf5f431cbd4f52f80453e1",
     "sfx/sfx-175.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
     "sfx/sfx-176.wav": "4526ce02d97b9f0a578b004eac093328bd82a9632bd59a910fd9b7439f92d99d",
-    "sfx/sfx.json": "033de26068a700105a7447018a7e9a5abef4a230032577f579550e7cf4ef8086",
+    "sfx/sfx-177-door_open.wav": "f7f0fd287f9f51e7c333fd1f6bda76d61a6eff59e0d92f09a9569536430e5bc1",
+    "sfx/sfx.json": "7e20f25d2759c5b3d4920b508d877887c84091f110b06955ec5ed49a6d465339",
     "skills/skills.json": "18bdb90c12a26f1fa8dd0b6e99ab67f1568bfe2e147ad2fb048b173fb4b1e512",
     "story/bindings.json": "a51756eaacb33332ce91f950756937d3a66fdb89e25eda437ed0116ab8acf86a",
     "story/campaign.json": "8302612ac06ce09ab42e5b91f705f3131fc2a6d2917130591311b515889083e0",
@@ -7474,6 +7475,10 @@
       "sha256": "4526ce02d97b9f0a578b004eac093328bd82a9632bd59a910fd9b7439f92d99d",
       "bytes": 5924
     },
+    "assets/sfx/sfx-177-door_open.wav": {
+      "sha256": "f7f0fd287f9f51e7c333fd1f6bda76d61a6eff59e0d92f09a9569536430e5bc1",
+      "bytes": 45908
+    },
     "assets/treasure/sprites.json": {
       "sha256": "9375da70a7fe7997d01d930c33cd380a4d8e37c1877c0c2d9f7222e4d7575f8a",
       "bytes": 650
@@ -8463,8 +8468,8 @@
       "bytes": 4352
     },
     "sfx.json": {
-      "sha256": "cf191e648b74c4c7303654f0621f4f014ebd39f900812e08f20e32a321c4ce5f",
-      "bytes": 26105
+      "sha256": "3fb0bf873b8d0d96432a2777904575cc2cdb9932ab24383a34b2e0201d97ebb9",
+      "bytes": 26297
     },
     "shops.json": {
       "sha256": "e6c4da2ac9dde3c41b8a18884e7f52d6a58154889355be89c659e047788262fd",

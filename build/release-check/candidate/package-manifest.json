@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "revision_label": "8987168410553c41950c075ea7a747a8a54e739f",
+  "revision_label": "4a7363023a6f0e1fc9999a2bc6b65ff7442ae5e1",
   "resource_pack": {
     "format": "tunshi-resource-pack",
     "schema": 3,
-    "source_id": "1495aeb4f5606e342b25879f125c059e4577a8d456ac9a32670278d32109efcf",
-    "content_id": "a72a0a29e945efd718941e7d0038f8f178642c58f96aefcadb5869fae339ca86"
+    "source_id": "72702a24a6d3084c5278b1ca73a7319671dc61dd3795c47c345e36682c8d3af9",
+    "content_id": "89314e226b9be45c407d920a51e191997b6b3d762f2a010df2203362eff107b5"
   },
   "validation": "not performed by packaging",
   "files": [
@@ -6000,6 +6000,11 @@
       "sha256": "4526ce02d97b9f0a578b004eac093328bd82a9632bd59a910fd9b7439f92d99d"
     },
     {
+      "path": "content/assets/sfx/sfx-177-door_open.wav",
+      "bytes": 45908,
+      "sha256": "f7f0fd287f9f51e7c333fd1f6bda76d61a6eff59e0d92f09a9569536430e5bc1"
+    },
+    {
       "path": "content/assets/treasure/sprites.json",
       "bytes": 650,
       "sha256": "9375da70a7fe7997d01d930c33cd380a4d8e37c1877c0c2d9f7222e4d7575f8a"
@@ -6026,8 +6031,8 @@
     },
     {
       "path": "content/build-manifest.json",
-      "bytes": 536316,
-      "sha256": "acccf4563099702cf8f2894cd6623d26374a28ad12b840304a7b0b5cac253a66"
+      "bytes": 536576,
+      "sha256": "3f4ab69c06ae8ce5d49751792a01887caedb9891540e0041113f8e1211534372"
     },
     {
       "path": "content/buildings.json",
@@ -7241,8 +7246,8 @@
     },
     {
       "path": "content/sfx.json",
-      "bytes": 26105,
-      "sha256": "cf191e648b74c4c7303654f0621f4f014ebd39f900812e08f20e32a321c4ce5f"
+      "bytes": 26297,
+      "sha256": "3fb0bf873b8d0d96432a2777904575cc2cdb9932ab24383a34b2e0201d97ebb9"
     },
     {
       "path": "content/shops.json",
@@ -7282,12 +7287,12 @@
     {
       "path": "tunshi_game.exe",
       "bytes": 13072384,
-      "sha256": "ef2d6d12b58808a83d9d90c333246e00c6685c9ae9475182c010275f62c883cd"
+      "sha256": "dfca4c7ebff4af58723207ed75e03181d5428b2225fd4e1ebe0df7067a2c8f3f"
     },
     {
       "path": "游戏设置.exe",
       "bytes": 8193955,
-      "sha256": "e6cb428c64f96609cc624d9c24bf03649db99ec8cc6c7043580cc0adc41404d3"
+      "sha256": "184e0ccdacf481c3f8dbc9a212289fe6bfbb83675d312ad0f70a247e20de3a33"
     }
   ]
 }
