@@ -82,6 +82,21 @@ class InstallContractTests(unittest.TestCase):
             self.assertEqual(len(attempts),2)
             self.assertEqual((target/'sample.txt').read_text(),'staged')
 
+    def test_scanner_hold_of_several_seconds_is_retried(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);staging=root/'staging';staging.mkdir()
+            (staging/'sample.txt').write_text('staged');target=root/'target'
+            rename=Path.replace
+            attempts=[]
+            def held(self,destination):
+                attempts.append(destination)
+                if len(attempts)<=120:raise PermissionError('access denied')
+                return rename(self,destination)
+            with patch.object(Path,'replace',held),patch('resource_pipeline.time.sleep'):
+                atomic_rename(staging,target,replace=True)
+            self.assertEqual(len(attempts),121)
+            self.assertEqual((target/'sample.txt').read_text(),'staged')
+
     def test_lasting_denial_is_reported(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);staging=root/'staging';staging.mkdir()
@@ -90,10 +105,10 @@ class InstallContractTests(unittest.TestCase):
             def denied(self,destination):
                 attempts.append(destination)
                 raise PermissionError('access denied')
-            with patch.object(Path,'rename',denied):
+            with patch.object(Path,'rename',denied),patch('resource_pipeline.time.sleep'):
                 with self.assertRaises(PermissionError):
                     atomic_rename(staging,target)
-            self.assertGreater(len(attempts),1)
+            self.assertGreater(len(attempts),120)
             self.assertFalse(target.exists())
 
     def test_manifest_identifies_source_and_rejects_changed_file_list(self):

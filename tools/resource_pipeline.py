@@ -54,11 +54,11 @@ def output_directory(path, source, *, allow_existing=False):
     return path
 
 
-def atomic_rename(source, target, *, replace=False, attempts=20, delay=0.025):
+def atomic_rename(source, target, *, replace=False, attempts=240, delay=0.025):
     """Move a staged path into place, tolerating transient Windows sharing violations.
 
-    A file scanner or indexer can hold a freshly written directory open for a
-    moment, which makes the atomic move fail with access denied even though
+    A file scanner or indexer can hold a freshly written path open for seconds
+    under load, which makes the atomic move fail with access denied even though
     nothing else touches the path. The move itself stays atomic; only the
     attempt is repeated, and a lasting denial is still reported.
     """
