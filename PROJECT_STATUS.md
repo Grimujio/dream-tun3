@@ -1,5 +1,11 @@
 # 当前状态
 
-- **状态**：`[DONE]` 修复编译期守卫审计缺陷（`building_compiler.py` 与 `story_orphans.py`）已完成
-- **最新验收**：`tools/building_compiler.py` 改为按格保留首个已见可见 NPC，修复同槽位 3+ NPC（`True -> False -> True`）被后续隐藏项覆写导致双可见冲突漏检的问题；`tools/story_orphans.py` 的 `referenced_events` 增加包名与段数校验（`len(parts) in (2, 3) and parts[0] == package`），防止跨包或无关路径误判为可达，并抽取 `orphan_sources` 供 `tools/mainline_compiler.py` 与测试共用；在 `tests/building_compiler_tool_tests.py` 与 `tests/story_orphans_tool_tests.py` 补齐对应回归测试。验证：`python -m unittest discover -s tests -p "*tool_tests.py"` 355 项通过（1 跳过）、`python tools/resource_build.py validate` 通过（1,085 resources）、`check_format`、`check_rule_dependencies`、`check_md_remnants` 全 0 通过。
-- **候选包**：[build/release-check/candidate/](build/release-check/candidate/) 本次仅修工具守卫与测试，无需更新候选包。
+- **状态**：`[IN_PROGRESS]` 任务 `AUDIO-01`（音效资产 WAV 化并迁入可编辑资源包）进行中
+- **任务编号**：`AUDIO-01`
+- **锁定白名单**：`tools/sfx_assets.py`（新增）、`tools/resource_build.py`、`tests/sfx_tool_tests.py`（新增）、`tests/complete_resource_tool_tests.py`、`editable_assets/sfx/sfx.json` 与 `editable_assets/sfx/*.wav`（新增，烘焙产物）、`PROJECT_STATUS.md`、`TASKS.md`。一次性烘焙程序放 `build/tmp/`，不入库。
+- **预期改动**：
+  - 用现有 `AudioEngine`（`PsgDriver` + `PsgSynth` + `PcmPlayer`）逐条渲染 `psg.json` 的全部 177 个命令，输出 16-bit/44.1 kHz 标准 `.wav` 到 `editable_assets/sfx/`。
+  - 生成 `editable_assets/sfx/sfx.json`：每条含命令 ID、信号名、用途标注、`.wav` 路径。
+  - `tools/resource_build.py` 接入 sfx 声明校验与打包（`sfx.json` + `assets/sfx/*.wav`），并与 `psg.json` 命令表/信号表交叉校验。
+- **验收命令**：`python tools/resource_build.py validate`、`python tools/resource_build.py check`、`python -m unittest discover -s tests -p "*tool_tests.py"`、`python tools/check_format.py --base HEAD`、`python tools/check_rule_dependencies.py`、`python tools/check_md_remnants.py`
+- **候选包**：待验收后同步。

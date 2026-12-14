@@ -7,6 +7,7 @@ from dialogue_tokens import compile_tokens
 from event_contract import COMPILED_STORY_SCHEMA
 from resource_pipeline import read_json,write_json
 from resource_build_fixture import full_build
+from sfx_tool_tests import wav_tone
 
 
 class CompleteResourceTests(unittest.TestCase):
@@ -218,12 +219,16 @@ class CompleteResourceTests(unittest.TestCase):
   assets=dict(self.files)
   psg=json.loads(assets['psg.json'])
   pcm=json.loads(assets['pcm.json'])
+  sfx=json.loads(assets['sfx.json'])
   last=pcm['samples'].pop()
   program=len(psg['programs'])
   psg['programs'].append({'instructions':[{'op':'write','first':5,'second':3},{'op':'end'}]})
   psg['commands'].append({'operation':'psg','voice':0,'priority':1,'program':program})
+  sfx['sounds'].append({'id':len(sfx['sounds']),'signal':None,'usage':'新增测试命令','file':'assets/sfx/added.wav'})
   assets['psg.json']=builder.encode_json(psg)
   assets['pcm.json']=builder.encode_json(pcm)
+  assets['sfx.json']=builder.encode_json(sfx)
+  assets['assets/sfx/added.wav']=wav_tone()
   builder.validate_static_content(assets)
   psg['commands'][-1]={'operation':'pcm','code':last['id'],'parameter':0}
   assets['psg.json']=builder.encode_json(psg)

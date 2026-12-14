@@ -18,6 +18,7 @@ from map_catalog import MAX_MAP_ID, load as load_map_catalog
 from resource_pipeline import compiled_graphics
 from resource_codecs import compiled_indexed_atlases,compiled_documents,compiled_scores,validate_psg
 from pcm_assets import compile_pcm, pcm_descriptors, validate_pcm_code
+from sfx_assets import compile_sfx, validate_sfx, validate_wav
 from resource_cache import ResourceCache
 from resource_inputs import compiler_inputs
 from resource_pack import (INDEX_NAME, PACK_FORMAT, PACK_VERSION, check_file, check_file_list,
@@ -42,6 +43,11 @@ def source_data(source, cache=None):
         yield from streams.items()
         yield 'pcm.json', pcm
 
+    def audio_sfx():
+        streams, sfx = compile_sfx(source/'sfx')
+        yield from streams.items()
+        yield 'sfx.json', sfx
+
     groups = (
         ('scenes-and-actors', ('scenes', 'actors'), lambda: (
             (name if name.startswith('source/') else 'assets/'+name, data)
@@ -54,6 +60,7 @@ def source_data(source, cache=None):
         ('documents', ('documents', 'scenes/maps.json'),
          lambda: compiled_documents(source/'documents')),
         ('pcm', ('pcm',), audio_pcm),
+        ('sfx', ('sfx',), audio_sfx),
         ('scores', ('scores', 'documents/json/assets/audio'), lambda: compiled_scores(source/'scores')),
     )
     files, documents = {}, {}
@@ -224,6 +231,8 @@ def check_content(source, chapter=None):
     documents['assets/audio/manifest.json'] = read_source(source, 'scores/manifest.json')
     samples = pcm_descriptors(read_source(source, 'pcm/pcm.json'))
     validate_psg(documents['psg.json'], len(samples))
+    validate_sfx(read_source(source, 'sfx/sfx.json'), len(documents['psg.json']['commands']),
+                 documents['psg.json'].get('signals', {}))
     files = {}
     compile_declarations(source, files, documents)
     register_trait_glyphs(documents, source)
@@ -380,6 +389,10 @@ def validate_audio_catalogues(documents, files):
                 raise ValueError(f'{name}: invalid audio resource schema')
     samples=pcm_descriptors(documents['pcm.json'],compiled=True)
     validate_psg(documents['psg.json'],len(samples))
+    for index,entry in enumerate(validate_sfx(documents['sfx.json'],len(documents['psg.json']['commands']),
+                                              documents['psg.json'].get('signals',{}))):
+        if entry['file'] not in files:raise ValueError(f"sfx.json/sounds/{index}/file: missing {entry['file']}")
+        validate_wav(files[entry['file']],entry['file'])
     for index,sample in enumerate(samples):
         path=sample['file']
         if path not in files or sample['length']!=len(files[path]) or sample['sha256']!=digest(files[path]):
