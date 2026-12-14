@@ -174,7 +174,7 @@
         {"op": "request_map_music"},
         {"op": "fade_in"},
         {"op": "set_progress", "flag": "天水西侧触发孔明劝缓进攻"},
-        {"op": "set_npc_visibility", "map": "安定/民居二", "visible": ["npc_2403_192_160"]},
+        {"op": "set_npc_visibility", "map": "安定/民居二", "visible": ["许仪"]},
         {"op": "end"}
       ]
     }

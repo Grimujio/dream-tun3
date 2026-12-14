@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "revision_label": "b2fe75d66e0663d99f14c5db53ac4e56c124f1e8",
+  "revision_label": "d468da38132f6dfd506b402a2f7d8fdd2fd35ee9",
   "resource_pack": {
     "format": "tunshi-resource-pack",
     "schema": 3,
-    "source_id": "6ae015180ae51708036a2b88aa3a38f6db4baa67b286c2ed712392e7ecac404e",
-    "content_id": "2a7eb157b51f4f470fe2cb4bfd00601ff947299cbb6a197b8d2076232f31dfc9"
+    "source_id": "071e7635e812c00bffa5f19326ee05f1b35a25c55406d984ba5c3ed30419a9ab",
+    "content_id": "ed870b749e8cea398b715cac08e9ef85d3c49082cbc1293bba4e01d7c52239f1"
   },
   "validation": "not performed by packaging",
   "files": [
@@ -5427,7 +5427,7 @@
     {
       "path": "content/build-manifest.json",
       "bytes": 511712,
-      "sha256": "3ec79adb223609603e23f65b779810c852746c297d851d8c2ac70ed56219e416"
+      "sha256": "16c3c23251c021adbf7986f96e58a55d530420a619909c4ce361c43bf18d77d8"
     },
     {
       "path": "content/buildings.json",
@@ -5786,8 +5786,8 @@
     },
     {
       "path": "content/events.json",
-      "bytes": 4612193,
-      "sha256": "ffbcaed288c627f3a59faabe341c00b78288fa261648190690d53b028a317a9f"
+      "bytes": 4612191,
+      "sha256": "922c7a0b3846c049d2c8159143f5195e2a71925b22a144318972ad2a632cfb3f"
     },
     {
       "path": "content/field.json",
@@ -5851,8 +5851,8 @@
     },
     {
       "path": "content/npc_scenes.json",
-      "bytes": 105940,
-      "sha256": "770291fc5b8c9439fc2b1e1194cc098155f4ff85240bf2aa952bfaef8f09d0b8"
+      "bytes": 106365,
+      "sha256": "2a5e7ee193b35795373d776902f720fb354fde2ca5f1c486e3cc4246afb512fe"
     },
     {
       "path": "content/npcs/01/world.json",
@@ -6692,12 +6692,12 @@
     {
       "path": "tunshi_game.exe",
       "bytes": 13277135,
-      "sha256": "b80d881f6b637c16265def025c7381d0425d89046ed350c8734e39ffc521ab21"
+      "sha256": "6cca225b4d6bef23a3e74f28a56bfc95e87507b68d3e1a6fb64f78b214395964"
     },
     {
       "path": "游戏设置.exe",
       "bytes": 8193955,
-      "sha256": "e9821f42b08caf9f8d283fd00d03b2012f20269e0a5f660b0bcffed115975aea"
+      "sha256": "b1382381edcc913ac143d956bc0b82884c145e25517c41cfbfb4ff343a665e0f"
     }
   ]
 }

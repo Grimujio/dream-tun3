@@ -58,7 +58,7 @@
             {"actor": "场景人物1", "at": [416, 384], "facing": "west"}
           ]
         },
-        {"op": "set_npc_visibility", "map": "隆中村/村口", "visible": ["npc_0A00_416_384"]},
+        {"op": "set_npc_visibility", "map": "隆中村/村口", "visible": ["隆中隐者"]},
         {"op": "end"}
       ]
     },

@@ -97,7 +97,7 @@
             {"actor": "场景人物1", "at": [-32, 112], "facing": "north"}
           ]
         },
-        {"op": "set_npc_visibility", "map": "马腾墓/墓道一", "visible": ["npc_1D00_240_32"]},
+        {"op": "set_npc_visibility", "map": "马腾墓/墓道一", "visible": ["丢心的骷髅"]},
         {"op": "end"}
       ]
     },

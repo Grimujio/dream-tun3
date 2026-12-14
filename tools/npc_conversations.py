@@ -1,10 +1,23 @@
 """Compile native named NPC dialogue and map declarations."""
+import re
+
 from character_packages import read_source
 from dialogue_turns import speaker_fields
 from mainline_text import compile_segment
 from map_catalog import load as load_map_catalog
 from npc_appearances import jump_identities, resolve as resolve_appearance
 from story_schema import fields, name, number, facing_pose
+
+
+COORDINATE_ACTOR = re.compile(r'npc_[0-9a-fA-F]+_\d+_\d+')
+
+
+def actor_identity(value, location):
+    """Name an NPC actor after its role in the story, never after its position."""
+    actor_name = name(value)
+    if COORDINATE_ACTOR.fullmatch(actor_name):
+        raise ValueError(f'Coordinate named NPC actor: {location}')
+    return actor_name
 
 
 def compile_npc_scenes(source_root, scenes):
@@ -28,7 +41,7 @@ def compile_npc_scenes(source_root, scenes):
         for actor in scene['actors']:
             fields(actor, ('name', 'appearance', 'at', 'facing', 'conversation', 'visible', 'layout'),
                    ('roaming', 'role', 'frame', 'pose'))
-            actor_name = name(actor['name'])
+            actor_name = actor_identity(actor['name'], f'npc_scenes/{map_key}')
             if actor_name in seen:
                 raise ValueError('Duplicate NPC actor identity: ' + actor_name)
             seen.add(actor_name)
@@ -157,7 +170,7 @@ def compile_project_conversations(manifest, authored, namespaces, documents, sou
                 if role not in authored['actors'] or role in roles:
                     raise ValueError('Unknown or duplicate NPC scene role: ' + role)
                 roles.add(role)
-            actor_name = name(actor['name'])
+            actor_name = actor_identity(actor['name'], f'npc_scenes/{map_key}')
             if actor_name in seen:
                 raise ValueError('Duplicate NPC actor identity: ' + actor_name)
             seen.add(actor_name)

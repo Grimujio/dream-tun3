@@ -166,7 +166,7 @@
         },
         {"op": "restore_party"},
         {"op": "clear_progress", "flag": "孙权会见后待触发左慈内府"},
-        {"op": "set_npc_visibility", "map": "左慈洞府/丹房", "visible": ["npc_1602_128_128"]},
+        {"op": "set_npc_visibility", "map": "左慈洞府/丹房", "visible": ["左慈"]},
         {"op": "set_progress", "flag": "左慈战后可赴柴桑码头部署火攻"},
         {"op": "end"}
       ]

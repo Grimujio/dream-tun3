@@ -1,8 +1,8 @@
 {
   "schema": 3,
   "format": "tunshi-resource-pack",
-  "content_id": "2a7eb157b51f4f470fe2cb4bfd00601ff947299cbb6a197b8d2076232f31dfc9",
-  "source_id": "6ae015180ae51708036a2b88aa3a38f6db4baa67b286c2ed712392e7ecac404e",
+  "content_id": "ed870b749e8cea398b715cac08e9ef85d3c49082cbc1293bba4e01d7c52239f1",
+  "source_id": "071e7635e812c00bffa5f19326ee05f1b35a25c55406d984ba5c3ed30419a9ab",
   "inputs": {
     "actors/01.png": "017b6408ca38cdee4154ef47e634c2928c8bf2f32bdc3b1ef09cf362a204ffc7",
     "actors/02.png": "92fd81ff6150ce14f7d8f4068f4a7b4c7c1ec0a1edbd69f1bc956add026d7c9a",
@@ -2445,7 +2445,7 @@
     "story/bindings.json": "a51756eaacb33332ce91f950756937d3a66fdb89e25eda437ed0116ab8acf86a",
     "story/campaign.json": "8302612ac06ce09ab42e5b91f705f3131fc2a6d2917130591311b515889083e0",
     "story/chapters/bowang-chaishang/博望坡山道·曹仁败退后孔明提议借船.json": "a7a036e59cb2db1965e72009e02cb9307f64548cf006f08d193ca8ec34867a44",
-    "story/chapters/bowang-chaishang/柴桑码头·孙权部署赤壁火攻.json": "403e996d106817e327e425d407bf0f2ebc5d0bd3cea7914ad841041512102d4e",
+    "story/chapters/bowang-chaishang/柴桑码头·孙权部署赤壁火攻.json": "8b00cc3cb86bff961764acdb058ba4e479ab0bf6d9b9fceb5c00bdffcbe191dd",
     "story/chapters/bowang-chaishang/柴桑议事厅·周瑜与孔明商议向左慈借东风.json": "fea1f50c02ed1b39966b9e6d4f8dc27689274435febd473b8668292420864c94",
     "story/chapters/bowang-chaishang.json": "5854618c5ec3ff0a16b913f88cebae956e079ec6230901e74c613ec70f9c1177",
     "story/chapters/finale/四机关迷宫·击退炎神取得磁石.json": "a8c0eebd76f3dbcfda09c39b004b941472286f5e030866435b3ed03599b5bf43",
@@ -2468,7 +2468,7 @@
     "story/chapters/hua-tuo-healing/梦幻花谷·孔明采得梦幻花.json": "a7de630c314bb55689a99fa6d12ba27c4e5746b0fd7cd30bc8a9c7647795cf25",
     "story/chapters/hua-tuo-healing/汉中华佗医馆·借梦幻花进入刘备意识.json": "f4fb6a19b3e838aab338dc5be52dde3be6f12da72b3798a6ad3cb9a92f6ffb79",
     "story/chapters/hua-tuo-healing.json": "bd6d475216dde3b47cb9a558517d6f8a03d8155a82ff0a67b0f1ae1d2aabc94c",
-    "story/chapters/jiangwei/曹袁交界酒馆·姜维拦战与典韦要挟.json": "4db73da645789001f526c14a90af11622a6a85a83e1eb3342e0b3b7e7f6104a5",
+    "story/chapters/jiangwei/曹袁交界酒馆·姜维拦战与典韦要挟.json": "5a4af9a1e3e208f496591ce2e6293a4c3c35d071e500f183454432599be02b58",
     "story/chapters/jiangwei/王朗伏击谷·救姜维之母并迎姜维入队.json": "143afa0e572f9fcd205f97408d7aa64d21bdca8208664d5f96a254f368c71f8c",
     "story/chapters/jiangwei.json": "54804c9527b041c05b224b975ca843f8da27c526917102aad9fb96b500e220e8",
     "story/chapters/jiangxia/江夏城密道·李傕害刘琦并透露刘表下落.json": "b54fa03bfe0df7398789f5bb9bb10c56497cee891aa26b13c9c07fcb8940928c",
@@ -2493,9 +2493,9 @@
     "story/chapters/longzhong.json": "746c076aed8bba626d09184ebdf0eb3ba9ac853a8a262b9559c735b6b94c1fc5",
     "story/chapters/lousang-oath/刘备宅·刘母勉励刘备出门.json": "86cb0bbaef93116c1d4b5078b2f29bec47e02bc363627783fce7942eb330511f",
     "story/chapters/lousang-oath/楼桑告示板.json": "6051d1f1f728db89361b5441d0342e5474088c6ec6646194d938a42fb4f62a33",
-    "story/chapters/lousang-oath/楼桑村·张飞设酒与三人结义.json": "66bb14b9538a241586118dbdb086a4b233157b4eb9941672d0c51cd3efc4d15c",
+    "story/chapters/lousang-oath/楼桑村·张飞设酒与三人结义.json": "c9779497a325ee1c58f2bc5dd9c035b31353c6f2fbcd75106435726f595e698d",
     "story/chapters/lousang-oath/楼桑村主街·刘备劝勿冒进钜鹿山.json": "67d38581054932012799865be33cc693c725da89e4b44f60736f99ed66e7a565",
-    "story/chapters/lousang-oath/楼桑村主街·刘备读募兵檄文遇张飞.json": "8bb4b2c811e5486a17bdec7760164fd09fc4fcb550dd730ad923a286f74f7e67",
+    "story/chapters/lousang-oath/楼桑村主街·刘备读募兵檄文遇张飞.json": "d5ee50a7e595bdb55c3a42684663add56163bfc87101aaaf12d8e36b9da90677",
     "story/chapters/lousang-oath.json": "c2609db78e14858dacfd16d6c9f07af6fdc3714f57ddb6395c6926c4a1c85cc3",
     "story/chapters/machao-madai/曹袁交界关隘三·马超试武归队.json": "f282a81cabc6ae1ac0235d4ed923024571a849f79a86f64d2690e6e6b4737b75",
     "story/chapters/machao-madai/曹袁交界酒馆·马超告知固守绵竹关.json": "46869e9c556b3e09ac615629da98d94f02535a40b68e924f7ece0882528fb493",
@@ -2551,15 +2551,15 @@
     "story/chapters/regions/钜鹿山.json": "d1890b78f24a5cfba67cf742bee173454ea2745eec6657e90c820f1cc3ac5953",
     "story/chapters/regions/长安.json": "4366bb5fcaef90d66acd95dae10dc3dfa99725478abb94b175c9ea154a5501f9",
     "story/chapters/regions/长沙.json": "808c5bb917d5c967177377c260a21e5f82df952ed8caa34d2968e7a4f40c48f6",
-    "story/chapters/regions/隆中村.json": "a1f66a37bd8d5ff3717267bb2faca6c3cd5b29dca20ee5e96b1c1996e44397c8",
-    "story/chapters/regions/马腾墓.json": "908c7c83af02c0556de1bb396cf924fc09244aa519779e2a02337da347a7c28c",
+    "story/chapters/regions/隆中村.json": "8e0a78d3d482523d9fab8388a6be71f5151a2e13cf9cbe0046df4ef38ba9b7ca",
+    "story/chapters/regions/马腾墓.json": "4745e68119da8a12c3b04e938ab0df5bad23c5a45cdc91c9b72aeb7223578bfb",
     "story/chapters/regions.json": "ce983703ad6f3ac1670dffde149c933ea3cc7f2cbfaa083f06267ef187008715",
     "story/chapters/shared.json": "98ad1605ab0fad32c061340701431535cd27b7e80cbdc6e77b41d98deb426daa",
     "story/chapters/taodong/公孙府会面.json": "bcfdc47f0354151bb749c20e6138450b233fdad852de531babaa5ef30ad1fa3f",
     "story/chapters/taodong/北平城出入与商铺.json": "7e9a245f86335a9619221f389cee6f7385579d61a301741abf18c192b156edfb",
     "story/chapters/taodong/大帐公孙瓒.json": "c0266c0c10646c47d8be22a17620ab3219d3f4f7e4ff35e1423123d315e3d0b4",
     "story/chapters/taodong/大帐议事.json": "bce27b16b114b7b553dd3d645b8920546b923d0b109bd1f55560e82d58fb6310",
-    "story/chapters/taodong/张角战后回村.json": "7a29c3f2f90585756c92dfdb20ae236acde11e6765c3e5b87a77272e9eee56ce",
+    "story/chapters/taodong/张角战后回村.json": "7c49499b7cdb2d10389ceaa0fc1422ceca4b33406cac5f74f46b089661379f87",
     "story/chapters/taodong/校场切磋.json": "88970c728226bbe47da7bfea0b02376886d0941656543ca0bf66c00ff311c3de",
     "story/chapters/taodong/汜水关.json": "74764ead147364ccdb20beaf40fda99e4f069a729c319cac23412571ad25456c",
     "story/chapters/taodong/燕山关与界桥关.json": "00954af1683fe566e9a3edf3d22e6b4edf8f76e0ecf3c17a5a5b9aea55281f80",
@@ -2567,7 +2567,7 @@
     "story/chapters/taodong/虎牢关.json": "74590deb86cc4adb96687643c257fbf8290e37b1715b84848c5bfdb296b956d6",
     "story/chapters/taodong/补领校场赠药.json": "60193a228d25913bfca9ed89bb385e91270e5e81d7599b660e76f8c951ad42bc",
     "story/chapters/taodong/西口老者迎候.json": "e310a8f26d3fe11d077a08bbdf6df3d4a79bf4d977d82bbc0fc494135976adf5",
-    "story/chapters/taodong/读檄文受令.json": "a326e586a86c30bf28797f42286b348c60cfc914064359e2695f6dd7289df896",
+    "story/chapters/taodong/读檄文受令.json": "7458e3dc0b9e1405e41a94be13f3721d08f6ef9d923131a6e8476478698a5ff4",
     "story/chapters/taodong/进入公孙府.json": "71519a072b21fb7456de4596bfac34af483ee3de129171b7706bdd9e0668ab95",
     "story/chapters/taodong/进入兵营.json": "22c91bb75f7da7551e7ddb8d7b86b501a5e497695c44290858ef5d35c77cf531",
     "story/chapters/taodong/进入幽州校场.json": "64aaff37eea847606446d6287f2b860e4493cc5fbc08f560c3151104806a1fb4",
@@ -2576,12 +2576,12 @@
     "story/chapters/taodong/驿馆.json": "77258e9c176872e29bdd7fcd0b71161f96cce0b7ef9248b4855fb2a06d141e8a",
     "story/chapters/taodong.json": "505818884c4536be7733c30441aea16f236c06bcc10ecb6e31209a342108bdc9",
     "story/chapters/world.json": "67c0d3b750d2087a6a18b146593f8ebebca0d1747a0f1e0d7893986ff38f99ea",
-    "story/chapters/xiangyang-yiling/夷陵洞窟·击退剑奴救阿勇.json": "683d365bc6e9f0c17bf0574a23c0a308fc7a44947ae695739e9d349aeab92cb1",
-    "story/chapters/xiangyang-yiling/左慈洞府丹房·通过左慈试炼.json": "3b94f374a2ecff4e96102602786f3e93eeeab5eb478ecab39768f4418cc83b02",
+    "story/chapters/xiangyang-yiling/夷陵洞窟·击退剑奴救阿勇.json": "45e846552cfc8700017946dd735fa63aeca8781c4a46c36852678eed1cea34f0",
+    "story/chapters/xiangyang-yiling/左慈洞府丹房·通过左慈试炼.json": "16745b1b08a15362df65ab2b22b5fdaca3829ea997247874543aefc8a708fb6d",
     "story/chapters/xiangyang-yiling/襄阳水寨·黄忠试武入队并交付船只.json": "8d4329c49568a1cdc236186efbe2f6bf48f89df505cf417f377894fe94c79ccb",
     "story/chapters/xiangyang-yiling.json": "d6f13c72473ba49d53cc1d0d9212f3e9ad035194a2664c346669bbb37425aa83",
     "story/chapters/xuzhou-chezou/徐州大殿·曹操煮酒论英雄并遣讨袁术.json": "31e5a12dfd417d2ab86a912bb6d44bbe14131e8b45364635e0cff56e5d29239f",
-    "story/chapters/xuzhou-chezou/徐州朝堂·陈登送信与车胄拦截.json": "7446fbe436118b6f7e99abf5a97b068d80ab190355004b98923f5d0303ccdf01",
+    "story/chapters/xuzhou-chezou/徐州朝堂·陈登送信与车胄拦截.json": "d79115625f3eac8064d7288315650be4284f9e9368119b0d9a08a3ad90bc1dda",
     "story/chapters/xuzhou-chezou/徐州民居·关羽断后掩护刘备张飞撤走.json": "e99e619453b2aefc1b625cb74b280e8ab0e1479c3d604232fa9f16659a1f496a",
     "story/chapters/xuzhou-chezou.json": "196ed0ad00d3e6e489420c3a7a6e103c066d407062cb131af2f3704d9a2bb778",
     "story/chapters/xuzhou-exile/冀州袁府·袁绍遣颜良文丑助守白马关.json": "eeb44215c841c972e8aae24ce609560966ee7cc3f288fcf5aae9396e337a7f98",
@@ -2598,7 +2598,7 @@
     "story/chapters/yellow-turbans.json": "ebb9fa4a4bdedefd42b544a1a332237ad9d7e1da357b5d7de703cbbcf36ad1ce",
     "story/map_progress.json": "c8c1e165f522dd56a0130abcd33d61a4b59ebb5533cf701953b0b654aec51562",
     "story/npc_dialogues.json": "e2c6f97da27e0447945a9397f290af4468cd6e5bfbc3b92e04d85e8320748ea6",
-    "story/npc_scenes.json": "323d92f05e2d08d9db952d194b9fba860e465264d97bac1887102b354c40e890",
+    "story/npc_scenes.json": "6d2e6477a44a3137345bfe60cd59aaedbd846b939c6a55a5597cf9c00fe23c30",
     "world_layouts.json": "5948f334a94eb444470ada16b5121a78b5f5200f0108b75e52997d9997cf04fa"
   },
   "files": {
@@ -7215,8 +7215,8 @@
       "bytes": 101286
     },
     "events.json": {
-      "sha256": "ffbcaed288c627f3a59faabe341c00b78288fa261648190690d53b028a317a9f",
-      "bytes": 4612193
+      "sha256": "922c7a0b3846c049d2c8159143f5195e2a71925b22a144318972ad2a632cfb3f",
+      "bytes": 4612191
     },
     "field.json": {
       "sha256": "8948978047723007554ddc6013c32756427b011adf303a1b23f016f466113e0c",
@@ -7267,8 +7267,8 @@
       "bytes": 1305386
     },
     "npc_scenes.json": {
-      "sha256": "770291fc5b8c9439fc2b1e1194cc098155f4ff85240bf2aa952bfaef8f09d0b8",
-      "bytes": 105940
+      "sha256": "2a5e7ee193b35795373d776902f720fb354fde2ca5f1c486e3cc4246afb512fe",
+      "bytes": 106365
     },
     "npcs/01/world.json": {
       "sha256": "55efd5fcb252054664d3b9fe424601a4b4c9a30f05464a164e712b210d3b365b",

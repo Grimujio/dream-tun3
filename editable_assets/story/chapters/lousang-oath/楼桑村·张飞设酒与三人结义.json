@@ -6,7 +6,7 @@
         {
           "op": "set_npc_visibility",
           "map": "楼桑村/酒馆",
-          "visible": ["npc_0103_132_160", "npc_0103_160_288", "npc_0103_192_320"]
+          "visible": ["楼桑村酒保", "喝醉的汉子", "叹兵的老人"]
         },
         {"op": "prepare_scene", "map": "楼桑村/酒馆/主街来路"},
         {"op": "commit_scene"},

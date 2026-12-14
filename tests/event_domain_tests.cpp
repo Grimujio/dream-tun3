@@ -977,7 +977,7 @@ struct EventFixture {
 
         scene(*world, 256, 256);
         auto actors = world->sceneActors();
-        constexpr auto validName = "npc_0100_128_320";
+        constexpr auto validName = "怕黄巾的村民";
         auto position = actors.actor(validName).position;
         ++position.x;
         actors.setPosition(validName, position);

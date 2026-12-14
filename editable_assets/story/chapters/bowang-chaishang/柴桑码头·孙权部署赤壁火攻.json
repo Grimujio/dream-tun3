@@ -152,7 +152,7 @@
         {"op": "increment_conversation", "group": "交谈_孙权刘备呀造船之_4746d6959f"},
         {"op": "set_progress", "flag": "孙权部署火攻后汉中关入口开放"},
         {"op": "building_command", "part": "大地图·汉中关入口路障", "action": "toggle", "await": false},
-        {"op": "set_npc_visibility", "map": "柴桑/码头", "visible": ["npc_1201_224_96"]},
+        {"op": "set_npc_visibility", "map": "柴桑/码头", "visible": ["孙权"]},
         {"op": "end"}
       ]
     }
