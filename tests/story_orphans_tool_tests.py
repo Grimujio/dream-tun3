@@ -8,7 +8,7 @@ sys.path.insert(0, str(ROOT / 'tools'))
 
 from character_packages import read_source  # noqa: E402  (path setup must precede the import)
 from story_chapters import load_chapters  # noqa: E402
-from story_orphans import orphan_events, reject_orphan_events, referenced_events  # noqa: E402
+from story_orphans import orphan_events, orphan_sources, reject_orphan_events, referenced_events  # noqa: E402
 
 ASSETS = ROOT / 'editable_assets'
 
@@ -48,8 +48,11 @@ class OrphanEndEventTests(unittest.TestCase):
 
     def test_package_qualified_references_count(self):
         events = {'府门·被引用': {'steps': [{'op': 'end'}]}}
-        self.assertEqual(referenced_events(set(events), ['主线/府门·被引用']), {'府门·被引用'})
-        self.assertEqual(referenced_events(set(events), ['城/主街']), set())
+        self.assertEqual(referenced_events('主线', set(events), ['主线/府门·被引用']), {'府门·被引用'})
+        self.assertEqual(referenced_events('主线', set(events), ['主线/府门·被引用/入口']), {'府门·被引用'})
+        self.assertEqual(referenced_events('主线', set(events), ['支线/府门·被引用']), set())
+        self.assertEqual(referenced_events('主线', set(events), ['主线/府门·被引用/入口/多余']), set())
+        self.assertEqual(referenced_events('主线', set(events), ['城/主街']), set())
 
     def test_reject_reports_the_declaring_file(self):
         project = _Project({'主线': _namespace({
@@ -60,11 +63,12 @@ class OrphanEndEventTests(unittest.TestCase):
 
     def test_published_story_has_no_orphaned_end_event(self):
         project = load_chapters(ASSETS)
-        sources = list(project.namespaces.values())
-        sources.append(read_source(ASSETS, 'story/npc_dialogues.json'))
-        sources.append(read_source(ASSETS, 'story/map_progress.json'))
-        sources.append(read_source(ASSETS, 'story/npc_scenes.json'))
-        sources.append(read_source(ASSETS, 'buildings/instances.json'))
+        sources = orphan_sources(
+            project,
+            read_source(ASSETS, 'story/npc_dialogues.json'),
+            read_source(ASSETS, 'story/map_progress.json'),
+            read_source(ASSETS, 'buildings/instances.json'),
+        )
         self.assertEqual(orphan_events(project, sources), [])
 
 

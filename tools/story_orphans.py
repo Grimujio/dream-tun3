@@ -19,11 +19,30 @@ def _strings(value):
             yield from _strings(item)
 
 
-def referenced_events(events, sources):
+def orphan_sources(project, npc_dialogues, map_progress, buildings=None):
+    """Collect declaration tables that may point at a story event."""
+    sources = list(project.namespaces.values())
+    sources.append(npc_dialogues)
+    sources.append(map_progress)
+    if buildings:
+        targets = []
+        for instance in buildings.get('instances', []):
+            for part in instance.get('parts', []):
+                if part.get('target'):
+                    targets.append(part['target'])
+            for override in instance.get('part_overrides', {}).values():
+                if override.get('target'):
+                    targets.append(override['target'])
+        sources.append(targets)
+    return sources
+
+
+def referenced_events(package, events, sources):
     """Collect the event names that the given declarations point at.
 
     A declaration references an event either by its bare name (dialogue groups
-    and inline jumps) or by a package qualified path such as `主线/事件名`.
+    and inline jumps) or by a package qualified path such as `主线/事件名`
+    or `主线/事件名/步骤名`.
     """
     referenced = set()
     for source in sources:
@@ -31,7 +50,7 @@ def referenced_events(events, sources):
             if text in events:
                 referenced.add(text)
             parts = text.split('/')
-            if len(parts) >= 2 and parts[1] in events:
+            if len(parts) in (2, 3) and parts[0] == package and parts[1] in events:
                 referenced.add(parts[1])
     return referenced
 
@@ -44,7 +63,7 @@ def orphan_events(project, sources):
         if not events:
             continue
         symbols = EventSymbols(package, events, namespace.get('blocks'))
-        referenced = referenced_events(set(events), sources)
+        referenced = referenced_events(package, set(events), sources)
         for event, definition in events.items():
             if 'tiles' in definition or event in referenced:
                 continue

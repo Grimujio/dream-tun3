@@ -331,6 +331,37 @@ class BuildingCompilerBoundaryTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'both visible'):
                 compile_buildings_static(src, files, npc_scenes)
 
+    def test_rejects_shared_slot_with_non_adjacent_visible_npcs(self):
+        prototypes = {
+            'test.hall': {
+                'size': [3, 3],
+                'collision': [],
+                'anchors': {},
+                'npc_slots': {
+                    'counter': {'offset': [1, 1], 'facing': 'south', 'embedded': False},
+                },
+                'parts': [],
+            },
+        }
+        visuals = {'test.hall': {'parts': {}}}
+        instances = [{
+            'id': 'hall.one', 'prototype': 'test.hall', 'map': '测试/汜水关', 'origin': [0, 0],
+            'npcs': [
+                {'name': 'first', 'slot': 'counter', 'appearance': 'npc/08', 'conversation': 'conv',
+                 'visible': True, 'layout': 'standard'},
+                {'name': 'hidden_middle', 'slot': 'counter', 'appearance': 'npc/08', 'conversation': 'conv',
+                 'visible': False, 'layout': 'standard'},
+                {'name': 'third', 'slot': 'counter', 'appearance': 'npc/08', 'conversation': 'conv',
+                 'visible': True, 'layout': 'standard'},
+            ],
+        }]
+        with tempfile.TemporaryDirectory() as tmp:
+            src, files, npc_scenes, _ = _make_minimal_env(
+                tmp, instances_override=instances, prototypes_override=prototypes,
+                visuals_override=visuals)
+            with self.assertRaisesRegex(ValueError, r"'third' and 'first'.*both visible"):
+                compile_buildings_static(src, files, npc_scenes)
+
     def test_foreground_rect_sets_only_covered_tiles(self):
         with tempfile.TemporaryDirectory() as tmp:
             src, files, npc_scenes, _ = _make_minimal_env(tmp, instances_override=[{

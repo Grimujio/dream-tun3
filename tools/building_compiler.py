@@ -439,7 +439,7 @@ def compile_buildings_static(source, files, npc_scenes):
         sw, sh = _scene_dimensions(files, first_sk)
         first_passage = _scene(files, first_sk).passage
         inst_npcs = []
-        inst_npc_cells = {}  # (gx, gy) -> (npc_name, slot_name, visible)
+        inst_npc_cells = {}  # (gx, gy) -> (first_name, slot_name, visible_name)
         for n_idx, npc in enumerate(inst.get('npcs', [])):
             nloc = f'{loc}/npcs[{n_idx}]'
             fields(npc, ('name', 'slot', 'appearance', 'conversation', 'visible', 'layout'),
@@ -454,19 +454,22 @@ def compile_buildings_static(source, files, npc_scenes):
                 raise ValueError(f'{nloc}: slot ({gx},{gy}) out of bounds')
             # A cell may host one visible NPC: a shared slot is a declared visibility
             # switch, while two different slots on one cell would double up the actors.
+            visible = bool(npc['visible'])
             occupant = inst_npc_cells.get((gx, gy))
             if occupant is not None:
-                other_name, other_slot, other_visible = occupant
+                other_name, other_slot, visible_name = occupant
                 if other_slot == slot_name:
-                    if other_visible and bool(npc['visible']):
+                    if visible_name is not None and visible:
                         raise ValueError(
-                            f'{nloc}: NPC {nname!r} and {other_name!r} share slot {slot_name!r} '
+                            f'{nloc}: NPC {nname!r} and {visible_name!r} share slot {slot_name!r} '
                             'and are both visible')
+                    inst_npc_cells[(gx, gy)] = (other_name, slot_name, nname if visible else visible_name)
                 else:
                     raise ValueError(
                         f'{nloc}: NPC {nname!r} stands on cell ({gx},{gy}) already occupied by '
                         f'{other_name!r} on slot {other_slot!r}')
-            inst_npc_cells[(gx, gy)] = (nname, slot_name, bool(npc['visible']))
+            else:
+                inst_npc_cells[(gx, gy)] = (nname, slot_name, nname if visible else None)
             map_occupant = map_npc_cells.get((map_id, gx, gy))
             if map_occupant is not None and map_occupant[0] != inst_id:
                 raise ValueError(
