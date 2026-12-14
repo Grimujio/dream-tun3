@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "revision_label": "d0b79f9eba4d74abdb9ca921d65116038c53aea3",
+  "revision_label": "b2fe75d66e0663d99f14c5db53ac4e56c124f1e8",
   "resource_pack": {
     "format": "tunshi-resource-pack",
     "schema": 3,
-    "source_id": "8b57ebb05418bb0d20edb88e398187754d1693fb81e9539fff18840d84c9785d",
-    "content_id": "cf498c58cbc266514beade785086c870e04604963d803f994104282486dc1154"
+    "source_id": "6ae015180ae51708036a2b88aa3a38f6db4baa67b286c2ed712392e7ecac404e",
+    "content_id": "2a7eb157b51f4f470fe2cb4bfd00601ff947299cbb6a197b8d2076232f31dfc9"
   },
   "validation": "not performed by packaging",
   "files": [
@@ -5427,7 +5427,7 @@
     {
       "path": "content/build-manifest.json",
       "bytes": 511712,
-      "sha256": "6a49bc8cce1dc52afa32844f29614fb7c150aa556ef33ea1986165824a60f3a0"
+      "sha256": "3ec79adb223609603e23f65b779810c852746c297d851d8c2ac70ed56219e416"
     },
     {
       "path": "content/buildings.json",
@@ -5786,8 +5786,8 @@
     },
     {
       "path": "content/events.json",
-      "bytes": 4622464,
-      "sha256": "ae1a92e5ca868ddf7181a39f94871eb9c3bfb401f72d3c30c4d229468435f681"
+      "bytes": 4612193,
+      "sha256": "ffbcaed288c627f3a59faabe341c00b78288fa261648190690d53b028a317a9f"
     },
     {
       "path": "content/field.json",
@@ -6692,12 +6692,12 @@
     {
       "path": "tunshi_game.exe",
       "bytes": 13277135,
-      "sha256": "4d09c4cc3089c58fe3fa67b6f7b6fcf161e23d26a456f478e2cb6f7be688d9e2"
+      "sha256": "b80d881f6b637c16265def025c7381d0425d89046ed350c8734e39ffc521ab21"
     },
     {
       "path": "游戏设置.exe",
       "bytes": 8193955,
-      "sha256": "2ae63e7e1460c8210c0d483a73b8efa59aabc47702b10be41629c05e85729a47"
+      "sha256": "e9821f42b08caf9f8d283fd00d03b2012f20269e0a5f660b0bcffed115975aea"
     }
   ]
 }

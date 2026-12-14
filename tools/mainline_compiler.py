@@ -32,6 +32,14 @@ def compile_mainline(source, project, documents, glyph_bank, linker, selection=N
                 except ValueError as error:
                     raise ValueError(f"{manifest['map_progress']}/{map_id}/{rule['cell']}: {error}") from error
     documents['map_progress.json'] = map_progress
+    from story_orphans import reject_orphan_events
+    sources = list(project.namespaces.values())
+    sources.append(npc_dialogues)
+    sources.append(map_progress)
+    if buildings:
+        sources.append([part['target'] for instance in buildings['instances']
+                        for part in instance['parts']])
+    reject_orphan_events(project, sources)
     try:
         graph = compile_graph(authored, glyph_bank, linker, npc_scenes, npc_dialogues, selection,
                               buildings=buildings, catalog=catalog,
