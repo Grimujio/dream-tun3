@@ -1,11 +1,5 @@
 # 当前状态
 
-- **状态**：`[IN_PROGRESS]` 任务 `AUDIO-04`（音乐资产 WAV 化并由引擎直接播放）进行中
-- **任务编号**：`AUDIO-04`
-- **锁定白名单**：`editable_assets/music/`（新增，烘焙产物）、`editable_assets/scores/` 与 `editable_assets/documents/json/assets/audio/pcm-parameters.json`（删除）、`tools/music_assets.py`（新增）、`tools/resource_build.py`、`tools/resource_codecs.py`、`src/audio/synthesis.cpp`、`tests/audio_tests.cpp`、`tests/resource_bundle_tests.cpp`、`tests/audio_source_tool_tests.py`、`tests/complete_resource_tool_tests.py`、`tests/resource_cache_tool_tests.py`、`tests/fixtures/render/baseline.json`、`PROJECT_STATUS.md`、`TASKS.md`。一次性烘焙程序放 `build/tmp/`，不入库。
-- **预期改动**：
-  - 17 首音乐烘焙为立体声 16-bit/44.1 kHz WAV（约 129 MB），`music.json` 记录命令 ID、循环帧与文件路径；文件末尾回绕到循环帧处与引擎原采样逐样本衔接。
-  - `AudioEngine` 删除 FM 乐谱回放（定时器、乐谱解析、`cold_fm` 等），只从音乐文件播放并在循环帧回绕；音效链路保持不变。
-  - `tools/resource_build.py` 接入音乐声明校验与打包，删除 `compiled_scores`；补齐循环、打包与声明回归测试。
-- **验收命令**：`python tools/resource_build.py validate`、`python tools/resource_build.py check`、`python -m unittest discover -s tests -p "*tool_tests.py"`、`cmake --build --preset windows-mingw`、`ctest --preset windows-mingw`、`python tools/check_format.py --base HEAD`、`python tools/check_rule_dependencies.py`、`python tools/check_md_remnants.py`、`python tools/check_project.py --build-dir build/windows-mingw --output build/release-check/audio04`
-- **候选包**：待验收后同步。
+- **状态**：`[DONE]` 任务 `AUDIO-04`（音乐资产 WAV 化并由引擎直接播放）已完成
+- **最新验收**：用现有 `AudioEngine` 把 17 首 FM 乐谱各渲染一遍，烘焙为立体声 16-bit/44.1 kHz WAV 放入 `editable_assets/music/`（约 129 MB），`music.json` 记录命令 ID、循环帧与文件名；每个文件 = 乐谱循环目标之前的前奏 + 一个循环体，循环体开头 2 帧由引擎自身的后续音频交叉淡化而来，前奏末尾约 3 ms 交接给循环结尾，因此首次进入循环和末尾回绕两处都与引擎原采样逐样本衔接。`src/audio/synthesis.cpp` 删除 FM 乐谱回放（定时器、乐谱解析、`cold_fm`、PCM 参数），只从音乐文件播放并在循环帧回绕；`editable_assets/scores/` 与 `editable_assets/documents/json/assets/audio/pcm-parameters.json` 一并删除。新增 `tools/music_assets.py`（声明校验、WAV 与循环帧校验、原样打包），`tools/resource_build.py` 新增 `music` 资源组并移除 `compiled_scores`；`tests/audio_tests.cpp` 改为校验 17 首均可闻、循环体逐样本重复、目录与循环帧错误被拒，`tests/resource_bundle_tests.cpp`、`tests/audio_source_tool_tests.py`、`tests/complete_resource_tool_tests.py`、`tests/resource_cache_tool_tests.py` 同步更新。验证：`python tools/resource_build.py validate` 通过（1,262 resources）、`python -m unittest discover -s tests -p "*tool_tests.py"` 367 项通过（1 跳过）、`cmake --build --preset windows-mingw` 通过、29 项 CTest 全通过（渲染基线重录后 1665 帧像素 0 差异，仅 1 帧内嵌 content_id 的状态摘要变化）、`check_format`、`check_rule_dependencies`、`check_md_remnants` 全 0 通过；`python tools/check_project.py --build-dir build/windows-mingw --output build/release-check/audio04` 全项通过（含打包校验与隔离启动）。
+- **候选包**：[build/release-check/candidate/](build/release-check/candidate/) 已同步最新 Windows 客户端与内容资源（`content/` 内 17 首音乐 WAV 与新 `assets/audio/manifest.json`，旧的乐谱 JSON 与 `pcm-parameters.json` 已移除），保留目录内已有附加文件；同步后 `tunshi_windows_checks.exe launch` 隔离启动通过。

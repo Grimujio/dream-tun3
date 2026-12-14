@@ -1,8 +1,8 @@
 {
   "schema": 3,
   "format": "tunshi-resource-pack",
-  "content_id": "6b639d838106463dadc7d031b9445206c3988f4520ef9b2efd7acd807ee94ad4",
-  "source_id": "56cdeba72acbbbfee3d33d45dcd0ea83fa1a4b7e70d1a8db5f9b1ee9678d13a7",
+  "content_id": "e44bbd128c4070c74cfe6a43b5ae89249b2cf30e0ca01d3169387b3f66e5ea3d",
+  "source_id": "56bf1acf61728c6893fe4f3708d9c7a946a2b4621c2e070c2dfbb9c20a64c553",
   "inputs": {
     "actors/01.png": "017b6408ca38cdee4154ef47e634c2928c8bf2f32bdc3b1ef09cf362a204ffc7",
     "actors/02.png": "92fd81ff6150ce14f7d8f4068f4a7b4c7c1ec0a1edbd69f1bc956add026d7c9a",
@@ -669,7 +669,6 @@
     "dialogue/dialogue_frame.png": "4bb621250d59a3a0a4b79b818a4af321d03c58e69aebefc8e19803c0710338b8",
     "dialogue/manifest.json": "e7ce459b8da8989ef5951526dbb9ef658bebd460e54a93f4c18196c81dbd9820",
     "documents/interface/list_digits.png": "b7b3691cc0a8ecc4d9d71e74e83a6e62441d553032c6f6e44e3818e2127249aa",
-    "documents/json/assets/audio/pcm-parameters.json": "939526c4a9f76355242f71375c2302ec9aa4745219c1d8d586efc92de8293fca",
     "documents/json/battle_art.json": "4e4ae329b3ece3c58f1655dc72b0426c24532c10128fd345122110acfdea48d6",
     "documents/json/battle_traits.json": "ee628e538ab97e0c255689ae7bd1ec62207bb83dee64b9a000e35cfe9b3d4497",
     "documents/json/credits.json": "44e4caee2f1a95673f504b21c646f942a0c4d3f14e32254a075336907f3fd6a5",
@@ -679,7 +678,7 @@
     "documents/json/inventory.json": "87dca9d81ca13a1004d549e61f16fd309d56ab8a2e92187838792a444db29bbe",
     "documents/json/narration.json": "c40dbf067d2895979cc51d77a83089184296eedc99684e96b80f9656be430626",
     "documents/json/psg.json": "582e38c30ff22a1192215742992d46b7dcbcc4aadb8c496474c9129b0f3311c7",
-    "documents/manifest.json": "2bea39e2fda3a0774e285cd979a335ac2be314db6cbf090b8fabbed8ea241980",
+    "documents/manifest.json": "7ea1ad75c0bb09d95dbf8c265281cd52ea96156f92524e6553a58baf7d2275ac",
     "economy/economy.json": "8ddb1254f2daf4193b7c76b712abe2602df3bedbc8bc2579992131ac88bf5b9c",
     "encounters/encounters.json": "6f6cb29807a14c03bb3e655c59978934bf0cade37dd05319a83c920552be6e2e",
     "enemies/enemies.json": "4b9e59e1698023d797e1ec43504ec8766604e0448786284e3d73e06088e8b0d4",
@@ -1654,6 +1653,24 @@
     "graphics/treasure/open.png": "1bdfca72f43d12c9aa808423c98de8a22ecab0aa69c926e8edb42d3b97b5b54d",
     "items/items.json": "40fefb0d398bb5c6ca638ccdc825a4b18b5f0c09c72116c9976b101cc0159fbd",
     "items/shops.json": "91455d4a4080c6388f1e951ec177c5d9b03cdf9887fcdb1f8a36d74425e58135",
+    "music/0000.wav": "cbbb6577b2bd48dacbc54d711fcad162639b073a60c591dd6cc088771f4fc053",
+    "music/0001.wav": "4dbae9bf96e838cc3956a4517b0d10abde2738a98466e802e83ef20a94df52ad",
+    "music/0002.wav": "6d0954fd619d9b5d7d48ec6cd1a2de22db3a116c70aa8a8853ddfd50d75615e2",
+    "music/0003.wav": "bf7557226012b3491c15b3515f9f9f711aaefd68b4e04fd66521bc7275737efb",
+    "music/0004.wav": "ff19ccc81b56e004f92165992d91902ec91e74ecddfcd9b00a0fdd39d973bdc3",
+    "music/0005.wav": "79736ca2a82c83e36770c9ba4bc767dbd39f934fe81252ca0b7bfc222e33b691",
+    "music/0006.wav": "3234c00975affd0a74cd247577a25107da631d6537f701742cbd8a2614991572",
+    "music/0007.wav": "241fa45499aa8e719e645f84274656596aaafa373709efb8213c5d0b51f9d05a",
+    "music/0008.wav": "ca2a1e400788038a0dc8d89bd837e5257bd84f6060b29b9a7518a8ef7ebd5bff",
+    "music/0009.wav": "e375116d308cc426c1d80b9c75db134e819e58362f4ffe2ca568279cfdaad3e3",
+    "music/000A.wav": "4fb65a47cfed0dcabd46db6f9f3920d233ee7c38e8da52a23fa95b697e857095",
+    "music/000B.wav": "614c50a679afa040948e57f1a1ad2a3eb8a032ef13282b374abd769a9c86b90c",
+    "music/000C.wav": "776b68b46f7a153c78b86ed685e16f90b8fb8d5a4d2aa63f9e52ae5b6b643f9a",
+    "music/000D.wav": "d5eb7916b50c098309c48c7dd362dcbb5f85467f2f1aa9deebd74508348913ac",
+    "music/000E.wav": "a9c069992d28056ce8f7b02d1e1aab7b02f15c05ecd7b47206d5174eb314553b",
+    "music/000F.wav": "e0afb503fda8006e772f50dfa69a72209dbff512ae7d16f6bd0da5f899a0fcaf",
+    "music/0013.wav": "f4073b947fb972c681c54c2e090928dfb644052a86b6c2a3710b0404c5f85abd",
+    "music/music.json": "536185ba2088c2442886dcdfad26d46cf75bc4a5e3e57c46c7639b5ab45d95f8",
     "opening/manifest.json": "ebdc7aada52a903999f62673297604008b191dc849d0c7d9a4f20d4bef972e74",
     "opening/opening.gif": "530c4a2cdab0ce1e13b7af6317f103be3fb7f085264591b27243484e45b9e872",
     "opening/title.png": "3e22bd06e87554198a143acbe8a77616184ce60487468fe06b8fdcb8d7d2bbec",
@@ -2389,58 +2406,6 @@
     "scenes/tilesets/f5e8e606f1ceac02.png": "f5e8e606f1ceac027c9500e1e0498bb9b2d323b610229c2f168c471ba0f6abe0",
     "scenes/tilesets/fd5c1d2841f554b4.png": "fd5c1d2841f554b426c5c00922de147ce8f6e86db410fd8048b93097e501e5dd",
     "scenes/tilesets/fda0113669179219.png": "fda011366917921924ff1096327d8c24fa7912ce735ab3f45008eb7155515c3e",
-    "scores/0000.fm.csv": "67ce633ce858607fecdce3e5818b16767f07250364f87d37f2fec6591a894b54",
-    "scores/0000.json": "19325fd9c65800f9a3fac8648628401d695c5b4b4fff3d5d250bcbd7adcd630e",
-    "scores/0000.pcm.csv": "41e73b3bc95649c64eea75b58ef8006872c87ab3bb0167ddd92ca1d118b883f3",
-    "scores/0001.fm.csv": "97c1a9c890c643c4611255cd0dff3e160fb9e451e009562ed8c7fdc5d4a7cb29",
-    "scores/0001.json": "4ad3e5e806c8cc269bc0845006d3ff687a749c98803d1ffd369f593380314cb1",
-    "scores/0001.pcm.csv": "b5278024ab8203c6d3031a9a6ae7da08a8ff76bf8f2b7666a5197fe2f720cb31",
-    "scores/0002.fm.csv": "1f11836ca84593eda896e1bb94fad24b78fc76820f68c2b16edcc5ee8308bd47",
-    "scores/0002.json": "63705bc0e2cabf2a8f5feb04a7425e450e51c63e629f51ca7382cd87a659054b",
-    "scores/0002.pcm.csv": "dda86ddad555fa3ce7ccf9ec7b3f99dbf7ff94a049918c768efca3b132e5c119",
-    "scores/0003.fm.csv": "8748077e28822d2f8a1fe5db079c331e80e7a56890a3467fbe843a4402801387",
-    "scores/0003.json": "073961ac1e0da3bea0fdffca26ac74243938843d4f1a5fea2941ea458306c0da",
-    "scores/0003.pcm.csv": "caa9536a7dad24dfd0e696962a5ccb6d41c559678f88fd72d59fa784135bd3f4",
-    "scores/0004.fm.csv": "88326b5f6612baa86635db532bb27430e0ebe525f00f4718f8533d515eacfccb",
-    "scores/0004.json": "26a87a5128a200f18f333c19ee73e91c0bfe51af54d77b1dec06f03987e8b606",
-    "scores/0004.pcm.csv": "b36ee274d119e4220b13966ecc1b83635f39d0e01b96c322b8616d644bd78498",
-    "scores/0005.fm.csv": "f67c0d3a34958b2649e1d73a0e65f52e089d93b96e636413c156b30499961178",
-    "scores/0005.json": "d82c3490742379d1ea875d3146c18411c5539e7ce62608d9dbbf7b7140e02902",
-    "scores/0005.pcm.csv": "82a0d9890286910aebe62f8a709b345cb96de25826d4ae89f2e35ca89654b974",
-    "scores/0006.fm.csv": "980e200433e3c4c54ccf664094bbed6818bba19c13c8df5d77e79629591eb35c",
-    "scores/0006.json": "441b1eb4050f845c6680a3ad46471d2ef83589bc8edeba4f210b4f396564528a",
-    "scores/0006.pcm.csv": "237273456c0f368f5a8302670e7d38de1aa39257d34ec0c32ebafd78fa1e3ed5",
-    "scores/0007.fm.csv": "0e5bfc0f844a18366ec543ec5f7cc34712c28de7aefb7fba1dc1b3a7c513dd01",
-    "scores/0007.json": "94fcc3b8d427410318cf590c0eec92d6e08bcaa972cfa6a4e78acfa11a8b85da",
-    "scores/0007.pcm.csv": "5bf4287551a3d532348d4173b1242747fb029ced89e06d4d66642cebbaa28932",
-    "scores/0008.fm.csv": "da7893caee797ba865c363efe4ad99b5c7809b3aaa065eb527ae0c15bc846368",
-    "scores/0008.json": "a3b6e0f4104543f667caca548a6d21b281afd1ae905e94937b1ea7cc9b7d00cf",
-    "scores/0008.pcm.csv": "c0d8cfbd0dac1e83d25b6dd74d16a150478d2f1265576921178eae6aa3003cde",
-    "scores/0009.fm.csv": "9645f793759b897332ddc30d4e9c013ad1d5574ea987dce25cf8d695e2f1ca6b",
-    "scores/0009.json": "03958047d693c920367afa4538c392c1cf163f4e3d37ed4c1072b08e593885da",
-    "scores/0009.pcm.csv": "98b8846c2f4349960875c08031db48da8398966d9f87a655758336c434df9992",
-    "scores/000A.fm.csv": "3cc2ceb77bc966a3db14d638aa8c9422d5dfee34f189a178070f4246b77ae307",
-    "scores/000A.json": "914dc648d6f0d972052affe353f772b8f66b0449159be873e8edf699421a27b4",
-    "scores/000A.pcm.csv": "92c1d985c0f261c8b85a68101d4166293bd8b1a1e7f35c0615473f52ca710d00",
-    "scores/000B.fm.csv": "2f6aaf03ba44f86ad6ebb68ea8d2f76870dcf0ec52933a0545fb73c9082e0e34",
-    "scores/000B.json": "a90e5f25600e6fb3037d0db14856709ea99d6e0c52cd62273c442ec7fbc2cfd4",
-    "scores/000B.pcm.csv": "e1e38618bcf3eebeebf3d47fa6d3c0a7afb6a0e13b5b2cb5d6ae65ab89e6d2b6",
-    "scores/000C.fm.csv": "89ba814a620ed2b7b8069d9df8f57e049bf0e19942a37e6666074103d42ce833",
-    "scores/000C.json": "9ecb2b8548d695f3dfdafb19934888769bbf13a98ff49c94e9472037ca2cf5d6",
-    "scores/000C.pcm.csv": "9fb1975f615dabbf3965e856c0c908f6a0a0c0a9c8b20d120f00743e103cc0ff",
-    "scores/000D.fm.csv": "045ed4e4a37171d405cf13a53b55a53ca1a71596437e8474d10f10623d95ae3a",
-    "scores/000D.json": "b9aedc38ff6683b900ec84a70fdc6542a2c118df58b53957e9535083e8604e56",
-    "scores/000D.pcm.csv": "2adb46dd27657c0ab1fc6b711ed2bab9ed22ecb5d7f1aa7aa5431f7136c5454c",
-    "scores/000E.fm.csv": "d24ccf9cdc86f4800d20cf4dbce719c43666f45969424fe7c2d89635db31c2b9",
-    "scores/000E.json": "80a9ac4ab3fadf0d88f9de0679af766b76bef167d92b23a778055930faf242bd",
-    "scores/000E.pcm.csv": "e1e38618bcf3eebeebf3d47fa6d3c0a7afb6a0e13b5b2cb5d6ae65ab89e6d2b6",
-    "scores/000F.fm.csv": "b394144c83a0ed8277c39ed3cd50917eb6426bb0b50a34d2dfae51eaa0e9b9ae",
-    "scores/000F.json": "eb01c89c3aee3af71d1681251e65fabe064870b0ee21f5f08404855310edadd2",
-    "scores/000F.pcm.csv": "33fdb64ad48f6396669eac1b82f670edc518363dcb572aef618ded87f3440466",
-    "scores/0013.fm.csv": "26951f4b6b4aa204bf2eb2057e30797714a5cf3615548de9ea9cdc3f08696d07",
-    "scores/0013.json": "838cfe999d15696a06aa6c4369395e780c3e2be813480069cbf1ec1e8ab5aff0",
-    "scores/0013.pcm.csv": "41058b1caace73511ff94f21bd9a2472f0a3db704fd7a9dd6245a6bb492845b4",
-    "scores/manifest.json": "749a7121d59142a47b7656aefcd12388a625a38df6d156b9e1f11db422c6bd8a",
     "sfx/sfx-000.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
     "sfx/sfx-001.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
     "sfx/sfx-002.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
@@ -2780,81 +2745,77 @@
     "world_layouts.json": "5948f334a94eb444470ada16b5121a78b5f5200f0108b75e52997d9997cf04fa"
   },
   "files": {
-    "assets/audio/0000.json": {
-      "sha256": "8c7746fad337ca11c8fdea9f5d4d50d711ce92466d7d5ab2469c1068811a6a9f",
-      "bytes": 311326
+    "assets/audio/0000.wav": {
+      "sha256": "cbbb6577b2bd48dacbc54d711fcad162639b073a60c591dd6cc088771f4fc053",
+      "bytes": 9552104
     },
-    "assets/audio/0001.json": {
-      "sha256": "dc864afcd35a7e0ae3f214963e080f9029be144bf50fe1ddfd20c8b9a0c77731",
-      "bytes": 476531
+    "assets/audio/0001.wav": {
+      "sha256": "4dbae9bf96e838cc3956a4517b0d10abde2738a98466e802e83ef20a94df52ad",
+      "bytes": 10022504
     },
-    "assets/audio/0002.json": {
-      "sha256": "34a96aa4ae026bac4999361b7f32bb46b6e88601882a33c234450a1229945175",
-      "bytes": 253408
+    "assets/audio/0002.wav": {
+      "sha256": "6d0954fd619d9b5d7d48ec6cd1a2de22db3a116c70aa8a8853ddfd50d75615e2",
+      "bytes": 5956484
     },
-    "assets/audio/0003.json": {
-      "sha256": "b0b3b4eb4eaa07fb59d7f2af92d1b3f8352b6f908b90359d49eb8583a84e22dd",
-      "bytes": 159229
+    "assets/audio/0003.wav": {
+      "sha256": "bf7557226012b3491c15b3515f9f9f711aaefd68b4e04fd66521bc7275737efb",
+      "bytes": 6576824
     },
-    "assets/audio/0004.json": {
-      "sha256": "0bb6b82b256bcbe28d25c72fcb6e4c810143fb556bc017ce0a0bc867fb8372a3",
-      "bytes": 359822
+    "assets/audio/0004.wav": {
+      "sha256": "ff19ccc81b56e004f92165992d91902ec91e74ecddfcd9b00a0fdd39d973bdc3",
+      "bytes": 9161084
     },
-    "assets/audio/0005.json": {
-      "sha256": "b6dce61fa81a3b99624815b2c778cf52bca48f6d5cb585708bf9447f1ac3735c",
-      "bytes": 114933
+    "assets/audio/0005.wav": {
+      "sha256": "79736ca2a82c83e36770c9ba4bc767dbd39f934fe81252ca0b7bfc222e33b691",
+      "bytes": 2528444
     },
-    "assets/audio/0006.json": {
-      "sha256": "b8cbd831dbd4c8ec6fb056b38c939b849ff0ef3d2c29f978801fa369271c8e00",
-      "bytes": 472792
+    "assets/audio/0006.wav": {
+      "sha256": "3234c00975affd0a74cd247577a25107da631d6537f701742cbd8a2614991572",
+      "bytes": 8799464
     },
-    "assets/audio/0007.json": {
-      "sha256": "e8fa6e4d52038b725b5bd908ade6b702f4c45ce03466ecf0a2b0cf7d0c2e252e",
-      "bytes": 122154
+    "assets/audio/0007.wav": {
+      "sha256": "241fa45499aa8e719e645f84274656596aaafa373709efb8213c5d0b51f9d05a",
+      "bytes": 3845564
     },
-    "assets/audio/0008.json": {
-      "sha256": "cbe98de8d3cc971613991a4df2ef15f0b85bff83aa043bb4aa460f068c5e9088",
-      "bytes": 609214
+    "assets/audio/0008.wav": {
+      "sha256": "ca2a1e400788038a0dc8d89bd837e5257bd84f6060b29b9a7518a8ef7ebd5bff",
+      "bytes": 11439584
     },
-    "assets/audio/0009.json": {
-      "sha256": "48102b272645bfc675685e085550b0ddbcdd1d1b33983b7a112260bc2c391ec9",
-      "bytes": 178206
+    "assets/audio/0009.wav": {
+      "sha256": "e375116d308cc426c1d80b9c75db134e819e58362f4ffe2ca568279cfdaad3e3",
+      "bytes": 4604084
     },
-    "assets/audio/000A.json": {
-      "sha256": "b2c7011cf42b1334b5dd23e7f352d29c979b858c7e90df182d28e3efc0dcc93c",
-      "bytes": 280750
+    "assets/audio/000A.wav": {
+      "sha256": "4fb65a47cfed0dcabd46db6f9f3920d233ee7c38e8da52a23fa95b697e857095",
+      "bytes": 6820844
     },
-    "assets/audio/000B.json": {
-      "sha256": "14ecb8adaf26a5e3879ede74614b8bd0f27e58fc6bfb12691d50f5447851ce0e",
-      "bytes": 21837
+    "assets/audio/000B.wav": {
+      "sha256": "614c50a679afa040948e57f1a1ad2a3eb8a032ef13282b374abd769a9c86b90c",
+      "bytes": 867344
     },
-    "assets/audio/000C.json": {
-      "sha256": "568d9d9063c63178bbfe1221f5b01ab61b5ce24f2af73ec6206808985cc524d2",
-      "bytes": 193630
+    "assets/audio/000C.wav": {
+      "sha256": "776b68b46f7a153c78b86ed685e16f90b8fb8d5a4d2aa63f9e52ae5b6b643f9a",
+      "bytes": 4430624
     },
-    "assets/audio/000D.json": {
-      "sha256": "47a235d02ce61ed853e6b78b14a864815fcb6a0bd8c2a7c6ae42029c3a8ddb1e",
-      "bytes": 709309
+    "assets/audio/000D.wav": {
+      "sha256": "d5eb7916b50c098309c48c7dd362dcbb5f85467f2f1aa9deebd74508348913ac",
+      "bytes": 20571224
     },
-    "assets/audio/000E.json": {
-      "sha256": "ee2eddf06f4eb85cb627b74ff302eeee66424fcc4abe31c7f71ea496d30c90a7",
-      "bytes": 263007
+    "assets/audio/000E.wav": {
+      "sha256": "a9c069992d28056ce8f7b02d1e1aab7b02f15c05ecd7b47206d5174eb314553b",
+      "bytes": 11180864
     },
-    "assets/audio/000F.json": {
-      "sha256": "a197df491e844a9cac47e3a36dd6867ae19fcb78a81e90004330828e4407bd2f",
-      "bytes": 171651
+    "assets/audio/000F.wav": {
+      "sha256": "e0afb503fda8006e772f50dfa69a72209dbff512ae7d16f6bd0da5f899a0fcaf",
+      "bytes": 5300864
     },
-    "assets/audio/0013.json": {
-      "sha256": "54057f53b1683ef2c2ffa85b9760ed2a0a226765be61dbe8e212ff3ddd24dffb",
-      "bytes": 327148
+    "assets/audio/0013.wav": {
+      "sha256": "f4073b947fb972c681c54c2e090928dfb644052a86b6c2a3710b0404c5f85abd",
+      "bytes": 7085444
     },
     "assets/audio/manifest.json": {
-      "sha256": "90ab2bfbabb59d20e8574a474fffae439a1042ca4ae3a94da40dff5f54c63947",
-      "bytes": 2294
-    },
-    "assets/audio/pcm-parameters.json": {
-      "sha256": "939526c4a9f76355242f71375c2302ec9aa4745219c1d8d586efc92de8293fca",
-      "bytes": 229492
+      "sha256": "26dfdb2f0153076c8d8f33999f2940b89fbd032845c4d113ce79629f82fd7db8",
+      "bytes": 1445
     },
     "assets/battle/backgrounds.json": {
       "sha256": "4c76a7fa16bde493a0bed9061524ff5f8575e6fe967c9638788ee9e1f658b8db",
