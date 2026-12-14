@@ -260,14 +260,6 @@
           ],
           "facing": "south",
           "embedded": false
-        },
-        "deputy": {
-          "offset": [
-            7,
-            3
-          ],
-          "facing": "south",
-          "embedded": false
         }
       },
       "parts": [

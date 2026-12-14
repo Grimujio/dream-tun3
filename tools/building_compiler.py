@@ -330,6 +330,7 @@ def compile_buildings_static(source, files, npc_scenes):
     building_part_cells = {}  # scene_key -> {(x, y): (instance_id, part_name)}
     building_npc_maps = {}  # map_id -> list of compiled npc dicts
     building_anchors = {}  # (instance_id, anchor_name) -> [px, py, pose]
+    map_npc_cells = {}  # (map_id, gx, gy) -> (instance_id, npc_name)
 
     for inst_idx, inst in enumerate(instances_src, start=1):
         loc = f'buildings/instances[{inst_idx - 1}]'
@@ -438,6 +439,7 @@ def compile_buildings_static(source, files, npc_scenes):
         sw, sh = _scene_dimensions(files, first_sk)
         first_passage = _scene(files, first_sk).passage
         inst_npcs = []
+        inst_npc_cells = {}  # (gx, gy) -> (npc_name, slot_name, visible)
         for n_idx, npc in enumerate(inst.get('npcs', [])):
             nloc = f'{loc}/npcs[{n_idx}]'
             fields(npc, ('name', 'slot', 'appearance', 'conversation', 'visible', 'layout'),
@@ -450,6 +452,27 @@ def compile_buildings_static(source, files, npc_scenes):
             gx, gy = ox + slot['offset'][0], oy + slot['offset'][1]
             if not (0 <= gx < sw and 0 <= gy < sh):
                 raise ValueError(f'{nloc}: slot ({gx},{gy}) out of bounds')
+            # A cell may host one visible NPC: a shared slot is a declared visibility
+            # switch, while two different slots on one cell would double up the actors.
+            occupant = inst_npc_cells.get((gx, gy))
+            if occupant is not None:
+                other_name, other_slot, other_visible = occupant
+                if other_slot == slot_name:
+                    if other_visible and bool(npc['visible']):
+                        raise ValueError(
+                            f'{nloc}: NPC {nname!r} and {other_name!r} share slot {slot_name!r} '
+                            'and are both visible')
+                else:
+                    raise ValueError(
+                        f'{nloc}: NPC {nname!r} stands on cell ({gx},{gy}) already occupied by '
+                        f'{other_name!r} on slot {other_slot!r}')
+            inst_npc_cells[(gx, gy)] = (nname, slot_name, bool(npc['visible']))
+            map_occupant = map_npc_cells.get((map_id, gx, gy))
+            if map_occupant is not None and map_occupant[0] != inst_id:
+                raise ValueError(
+                    f'{nloc}: NPC {nname!r} stands on cell ({gx},{gy}) already occupied by '
+                    f'{map_occupant[1]!r} of building {map_occupant[0]!r}')
+            map_npc_cells[(map_id, gx, gy)] = (inst_id, nname)
             cell_passage = first_passage[gy * sw + gx]
             if not slot['embedded'] and cell_passage != terrain_passage('open'):
                 raise ValueError(

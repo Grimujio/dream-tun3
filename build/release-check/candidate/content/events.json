@@ -46678,41 +46678,58 @@
     },
     "主线/讨董·公孙府会面": {
       "op": "condition",
+      "next": "主线/讨董·公孙府会面/检查切磋完成",
+      "when": {
+        "flag": "进度·讨董·董卓已除"
+      },
+      "yes": "主线/讨董·公孙府会面/凯旋问候",
+      "no": "主线/讨董·公孙府会面/检查切磋完成"
+    },
+    "主线/讨董·公孙府会面/@11": {
+      "op": "end"
+    },
+    "主线/讨董·公孙府会面/@4": {
+      "op": "set_progress",
+      "flag": "进度·讨董·约战校场",
+      "next": "主线/讨董·公孙府会面/@5"
+    },
+    "主线/讨董·公孙府会面/@5": {
+      "op": "end"
+    },
+    "主线/讨董·公孙府会面/@7": {
+      "op": "end"
+    },
+    "主线/讨董·公孙府会面/@9": {
+      "op": "end"
+    },
+    "主线/讨董·公孙府会面/凯旋问候": {
+      "op": "message",
+      "next": "主线/讨董·公孙府会面/@11",
+      "dialogue": "主线/dialogues/讨董对白·公孙府已凯旋"
+    },
+    "主线/讨董·公孙府会面/出征后问候": {
+      "op": "message",
+      "next": "主线/讨董·公孙府会面/@9",
+      "dialogue": "主线/dialogues/讨董对白·公孙府已出征"
+    },
+    "主线/讨董·公孙府会面/初次会面": {
+      "op": "message",
+      "next": "主线/讨董·公孙府会面/@4",
+      "dialogue": "主线/dialogues/讨董对白·公孙府初会"
+    },
+    "主线/讨董·公孙府会面/提醒前往校场": {
+      "op": "message",
+      "next": "主线/讨董·公孙府会面/@7",
+      "dialogue": "主线/dialogues/讨董对白·公孙府催赴校场"
+    },
+    "主线/讨董·公孙府会面/检查切磋完成": {
+      "op": "condition",
       "next": "主线/讨董·公孙府会面/检查约战",
       "when": {
         "flag": "进度·讨董·切磋完成"
       },
       "yes": "主线/讨董·公孙府会面/出征后问候",
       "no": "主线/讨董·公孙府会面/检查约战"
-    },
-    "主线/讨董·公孙府会面/@3": {
-      "op": "set_progress",
-      "flag": "进度·讨董·约战校场",
-      "next": "主线/讨董·公孙府会面/@4"
-    },
-    "主线/讨董·公孙府会面/@4": {
-      "op": "end"
-    },
-    "主线/讨董·公孙府会面/@6": {
-      "op": "end"
-    },
-    "主线/讨董·公孙府会面/@8": {
-      "op": "end"
-    },
-    "主线/讨董·公孙府会面/出征后问候": {
-      "op": "message",
-      "next": "主线/讨董·公孙府会面/@8",
-      "dialogue": "主线/dialogues/讨董对白·公孙府已出征"
-    },
-    "主线/讨董·公孙府会面/初次会面": {
-      "op": "message",
-      "next": "主线/讨董·公孙府会面/@3",
-      "dialogue": "主线/dialogues/讨董对白·公孙府初会"
-    },
-    "主线/讨董·公孙府会面/提醒前往校场": {
-      "op": "message",
-      "next": "主线/讨董·公孙府会面/@6",
-      "dialogue": "主线/dialogues/讨董对白·公孙府催赴校场"
     },
     "主线/讨董·公孙府会面/检查约战": {
       "op": "condition",
@@ -48317,25 +48334,35 @@
     },
     "主线/讨董·进入公孙府": {
       "op": "condition",
-      "next": "主线/讨董·进入公孙府/检查公孙府邀请",
+      "next": "主线/讨董·进入公孙府/检查公孙离府",
       "when": {
         "any": [
-          {
-            "flag": "进度·讨董·切磋完成"
-          },
-          {
-            "flag": "进度·讨董·已出征"
-          },
           {
             "flag": "进度·讨董·董卓已除"
           },
           {
-            "flag": "进度·徐州-主街·曹操剧情·其二"
+            "all": [
+              {
+                "all": [
+                  {
+                    "flag": "进度·讨董·黄巾已平"
+                  },
+                  {
+                    "flag": "进度·讨董·受邀"
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "flag": "进度·讨董·已出征"
+                }
+              }
+            ]
           }
         ]
       },
-      "yes": "主线/讨董·进入公孙府/战后入府",
-      "no": "主线/讨董·进入公孙府/检查公孙府邀请"
+      "yes": "主线/讨董·进入公孙府/在府入府",
+      "no": "主线/讨董·进入公孙府/检查公孙离府"
     },
     "主线/讨董·进入公孙府/@11": {
       "op": "prepare_scene",
@@ -48351,7 +48378,6 @@
       "op": "set_npc_visibility",
       "map": 28673,
       "visible": [
-        "公孙瓒",
         "公孙府守卫",
         "公孙府从事",
         "传令兵"
@@ -48389,10 +48415,10 @@
       "op": "set_npc_visibility",
       "map": 28673,
       "visible": [
+        "公孙瓒",
         "公孙府守卫",
         "公孙府从事",
-        "传令兵",
-        "留守校尉"
+        "传令兵"
       ],
       "next": "主线/讨董·进入公孙府/@7"
     },
@@ -48407,38 +48433,31 @@
     "主线/讨董·进入公孙府/@9": {
       "op": "end"
     },
+    "主线/讨董·进入公孙府/出征入府": {
+      "op": "fade_out",
+      "next": "主线/讨董·进入公孙府/@11"
+    },
+    "主线/讨董·进入公孙府/在府入府": {
+      "op": "fade_out",
+      "next": "主线/讨董·进入公孙府/@4"
+    },
     "主线/讨董·进入公孙府/尚未受邀": {
       "op": "message",
       "next": "主线/讨董·进入公孙府/@20",
       "dialogue": "主线/dialogues/讨董对白·府门未传召"
     },
-    "主线/讨董·进入公孙府/应邀入府": {
-      "op": "fade_out",
-      "next": "主线/讨董·进入公孙府/@11"
-    },
-    "主线/讨董·进入公孙府/战后入府": {
-      "op": "fade_out",
-      "next": "主线/讨董·进入公孙府/@4"
-    },
-    "主线/讨董·进入公孙府/检查公孙府邀请": {
+    "主线/讨董·进入公孙府/检查公孙离府": {
       "op": "condition",
       "next": "主线/讨董·进入公孙府/检查黄巾战果",
       "when": {
-        "all": [
-          {
-            "flag": "进度·讨董·黄巾已平"
-          },
-          {
-            "flag": "进度·讨董·受邀"
-          }
-        ]
+        "flag": "进度·讨董·已出征"
       },
-      "yes": "主线/讨董·进入公孙府/应邀入府",
+      "yes": "主线/讨董·进入公孙府/出征入府",
       "no": "主线/讨董·进入公孙府/检查黄巾战果"
     },
     "主线/讨董·进入公孙府/检查黄巾战果": {
       "op": "condition",
-      "next": "主线/讨董·进入公孙府/战后入府",
+      "next": "主线/讨董·进入公孙府/在府入府",
       "when": {
         "flag": "进度·讨董·黄巾已平"
       },
@@ -48477,9 +48496,6 @@
           },
           {
             "flag": "进度·讨董·董卓已除"
-          },
-          {
-            "flag": "进度·徐州-主街·曹操剧情·其二"
           }
         ]
       },
@@ -60801,6 +60817,159 @@
             {
               "type": "authored_glyph",
               "value": 21512
+            },
+            {
+              "type": "authored_glyph",
+              "value": 65281
+            }
+          ],
+          "end_action": "close"
+        }
+      ]
+    },
+    "主线/dialogues/讨董对白·公孙府已凯旋": {
+      "segments": [
+        {
+          "tokens": [
+            {
+              "type": "authored_glyph",
+              "value": 20844
+            },
+            {
+              "type": "authored_glyph",
+              "value": 23385
+            },
+            {
+              "type": "authored_glyph",
+              "value": 29906
+            },
+            {
+              "type": "authored_glyph",
+              "value": 65306
+            },
+            {
+              "type": "authored_glyph",
+              "value": 33891
+            },
+            {
+              "type": "authored_glyph",
+              "value": 21331
+            },
+            {
+              "type": "authored_glyph",
+              "value": 20239
+            },
+            {
+              "type": "authored_glyph",
+              "value": 35803
+            },
+            {
+              "type": "authored_glyph",
+              "value": 65292
+            },
+            {
+              "type": "authored_glyph",
+              "value": 22825
+            },
+            {
+              "type": "authored_glyph",
+              "value": 19979
+            },
+            {
+              "type": "authored_glyph",
+              "value": 20877
+            },
+            {
+              "type": "authored_glyph",
+              "value": 26080
+            },
+            {
+              "type": "authored_glyph",
+              "value": 27492
+            },
+            {
+              "type": "authored_glyph",
+              "value": 24739
+            },
+            {
+              "type": "authored_glyph",
+              "value": 65281
+            },
+            {
+              "type": "authored_glyph",
+              "value": 36132
+            },
+            {
+              "type": "authored_glyph",
+              "value": 24351
+            },
+            {
+              "type": "authored_glyph",
+              "value": 21271
+            },
+            {
+              "type": "authored_glyph",
+              "value": 36824
+            },
+            {
+              "type": "authored_glyph",
+              "value": 36763
+            },
+            {
+              "type": "authored_glyph",
+              "value": 33510
+            },
+            {
+              "type": "authored_glyph",
+              "value": 65292
+            },
+            {
+              "type": "authored_glyph",
+              "value": 19988
+            },
+            {
+              "type": "authored_glyph",
+              "value": 22312
+            },
+            {
+              "type": "authored_glyph",
+              "value": 27492
+            },
+            {
+              "type": "authored_glyph",
+              "value": 31245
+            },
+            {
+              "type": "authored_glyph",
+              "value": 22352
+            },
+            {
+              "type": "authored_glyph",
+              "value": 65292
+            },
+            {
+              "type": "authored_glyph",
+              "value": 24453
+            },
+            {
+              "type": "authored_glyph",
+              "value": 20026
+            },
+            {
+              "type": "authored_glyph",
+              "value": 36132
+            },
+            {
+              "type": "authored_glyph",
+              "value": 24351
+            },
+            {
+              "type": "authored_glyph",
+              "value": 25509
+            },
+            {
+              "type": "authored_glyph",
+              "value": 39118
             },
             {
               "type": "authored_glyph",

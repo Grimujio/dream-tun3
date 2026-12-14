@@ -591,15 +591,6 @@
           "facing": "south",
           "frame": 0,
           "embedded": false
-        },
-        "deputy": {
-          "offset": [
-            7,
-            3
-          ],
-          "facing": "south",
-          "frame": 0,
-          "embedded": false
         }
       },
       "parts": [
@@ -6112,8 +6103,7 @@
         "公孙瓒",
         "公孙府守卫",
         "公孙府从事",
-        "传令兵",
-        "留守校尉"
+        "传令兵"
       ],
       "foreground": []
     },

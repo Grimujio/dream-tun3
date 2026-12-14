@@ -321,14 +321,6 @@
           "conversation": "交谈_讨董传令兵",
           "visible": true,
           "layout": "standard"
-        },
-        {
-          "name": "留守校尉",
-          "slot": "deputy",
-          "appearance": "npc/08",
-          "conversation": "交谈_讨董留守校尉",
-          "visible": false,
-          "layout": "standard"
         }
       ]
     },

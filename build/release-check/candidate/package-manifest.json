@@ -1,11 +1,11 @@
 {
   "schema": 1,
-  "revision_label": "",
+  "revision_label": "d0b79f9eba4d74abdb9ca921d65116038c53aea3",
   "resource_pack": {
     "format": "tunshi-resource-pack",
     "schema": 3,
-    "source_id": "8115bcc9a9a66a63b14fc21c8dd8793a1bd62eacd44fded9eb9419e328fd26c9",
-    "content_id": "d425562074be8d6f44a25ed1a08f150e53a08efb710cb128d640a52ae6c2118d"
+    "source_id": "8b57ebb05418bb0d20edb88e398187754d1693fb81e9539fff18840d84c9785d",
+    "content_id": "cf498c58cbc266514beade785086c870e04604963d803f994104282486dc1154"
   },
   "validation": "not performed by packaging",
   "files": [
@@ -5427,12 +5427,12 @@
     {
       "path": "content/build-manifest.json",
       "bytes": 511712,
-      "sha256": "c386ca91abaabf6c5356b2934bf306635d0f039d330723f8477831f35c67fe38"
+      "sha256": "6a49bc8cce1dc52afa32844f29614fb7c150aa556ef33ea1986165824a60f3a0"
     },
     {
       "path": "content/buildings.json",
-      "bytes": 301555,
-      "sha256": "14b42cf86c9a88672dd16dccbd0e541bb4d031b335b50db020563297ca80e917"
+      "bytes": 301357,
+      "sha256": "26f2c25bbe176dd93bbde1d03b94deaea9e0336d52701e015e6c601bd592bdda"
     },
     {
       "path": "content/character_packages.json",
@@ -5786,8 +5786,8 @@
     },
     {
       "path": "content/events.json",
-      "bytes": 4618162,
-      "sha256": "933965faa8fa17528c6fc0d7989b8086e8e9a443e3713ff52ebfcb34a8647348"
+      "bytes": 4622464,
+      "sha256": "ae1a92e5ca868ddf7181a39f94871eb9c3bfb401f72d3c30c4d229468435f681"
     },
     {
       "path": "content/field.json",
@@ -5796,8 +5796,8 @@
     },
     {
       "path": "content/font_glyphs.json",
-      "bytes": 470333,
-      "sha256": "03f164c8ea03f981f6cdbc99522d77a24f1cf17460d5e35b6ee5da77c3fc0443"
+      "bytes": 470088,
+      "sha256": "1dadef5095e3ef577918ad3f5c7023257c7ebf6383e69ac6101ece79dc150aaa"
     },
     {
       "path": "content/interface.json",
@@ -5846,13 +5846,13 @@
     },
     {
       "path": "content/npc_dialogues.json",
-      "bytes": 1310461,
-      "sha256": "36d65e0d8c12be3cb4f2426883fb0846d6646112f7da0145139e3a621a158eb5"
+      "bytes": 1305386,
+      "sha256": "c8131a454ffc54f710bdc475f9bb821a271c8370b61068480a72ccd09e078d14"
     },
     {
       "path": "content/npc_scenes.json",
-      "bytes": 106253,
-      "sha256": "5b3d24fdaeeb380ed3dc07bc788de5cac7a012905b7fb6e60526809088996575"
+      "bytes": 105940,
+      "sha256": "770291fc5b8c9439fc2b1e1194cc098155f4ff85240bf2aa952bfaef8f09d0b8"
     },
     {
       "path": "content/npcs/01/world.json",
@@ -6692,12 +6692,12 @@
     {
       "path": "tunshi_game.exe",
       "bytes": 13277135,
-      "sha256": "c8a714dd8a8436de3a217e3dfae9792cfd8832fec78c3fc840d62c20fda86417"
+      "sha256": "4d09c4cc3089c58fe3fa67b6f7b6fcf161e23d26a456f478e2cb6f7be688d9e2"
     },
     {
       "path": "游戏设置.exe",
       "bytes": 8193955,
-      "sha256": "ef8413384b29b81a57f6519f29bd363ebf3788d08e4681e57d96294668225ae9"
+      "sha256": "2ae63e7e1460c8210c0d483a73b8efa59aabc47702b10be41629c05e85729a47"
     }
   ]
 }

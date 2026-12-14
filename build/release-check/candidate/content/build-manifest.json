@@ -1,8 +1,8 @@
 {
   "schema": 3,
   "format": "tunshi-resource-pack",
-  "content_id": "d425562074be8d6f44a25ed1a08f150e53a08efb710cb128d640a52ae6c2118d",
-  "source_id": "8115bcc9a9a66a63b14fc21c8dd8793a1bd62eacd44fded9eb9419e328fd26c9",
+  "content_id": "cf498c58cbc266514beade785086c870e04604963d803f994104282486dc1154",
+  "source_id": "8b57ebb05418bb0d20edb88e398187754d1693fb81e9539fff18840d84c9785d",
   "inputs": {
     "actors/01.png": "017b6408ca38cdee4154ef47e634c2928c8bf2f32bdc3b1ef09cf362a204ffc7",
     "actors/02.png": "92fd81ff6150ce14f7d8f4068f4a7b4c7c1ec0a1edbd69f1bc956add026d7c9a",
@@ -66,8 +66,8 @@
     "actors/world_jumps/actor_07.png": "b0d44e4fd10857f136d4a95185cf90f9d763ff7c20f38bc2e386c980653a218f",
     "actors/world_jumps/manifest.json": "83a99e09dbfba7e1fa0a89e844b2995e3995036dd8b5fc9fd90629e14f936103",
     "actors/world_motion.json": "dd2fcb56cf6f3f4e9ea73ff53d4292845fbc28c176357c5b1efdfda4617b652b",
-    "buildings/instances.json": "51e0eaf37098574e90f20c1c0392cf1d2eaea87c193ab4083a800baa6f0ffd2f",
-    "buildings/prototypes.json": "80a81570636309cf6f52fcd8f6a4aef969c1987c3722c2c984c95c704c1e906e",
+    "buildings/instances.json": "4ba4e7817c44ed0f99d7a97ac098f0c346d65ad0a1625691c5520a29a4f2c567",
+    "buildings/prototypes.json": "195bb86d627a8f3cd7ea360c229d7ce6084a45140416e54009928db7c6028249",
     "buildings/visuals.json": "6b44e77510f2aec95fa5a7fcd988ed5e1e67c181ae0fdae19b1f31b89eae1ba3",
     "characters/art/guanyu/battle/frames/1.png": "59d1acf3cbd9c97a66b46d44f9ae43c37962d91402130b186f8a5900678a7552",
     "characters/art/guanyu/battle/frames/10.png": "1c4e9e426a678ab03b08956f637c8326a1baf123c913bd34397e90f18f473ea2",
@@ -2555,7 +2555,7 @@
     "story/chapters/regions/马腾墓.json": "8bcf4b71464b65772c4f0f33663d82d04e7c39588bc6af16068f2bfae2efa6c0",
     "story/chapters/regions.json": "ce983703ad6f3ac1670dffde149c933ea3cc7f2cbfaa083f06267ef187008715",
     "story/chapters/shared.json": "98ad1605ab0fad32c061340701431535cd27b7e80cbdc6e77b41d98deb426daa",
-    "story/chapters/taodong/公孙府会面.json": "9c381c7c458060d6ce2057592eda00e6e15af685306470c0330097febb03979e",
+    "story/chapters/taodong/公孙府会面.json": "bcfdc47f0354151bb749c20e6138450b233fdad852de531babaa5ef30ad1fa3f",
     "story/chapters/taodong/北平城出入与商铺.json": "7e9a245f86335a9619221f389cee6f7385579d61a301741abf18c192b156edfb",
     "story/chapters/taodong/大帐公孙瓒.json": "c0266c0c10646c47d8be22a17620ab3219d3f4f7e4ff35e1423123d315e3d0b4",
     "story/chapters/taodong/大帐议事.json": "bce27b16b114b7b553dd3d645b8920546b923d0b109bd1f55560e82d58fb6310",
@@ -2568,13 +2568,13 @@
     "story/chapters/taodong/补领校场赠药.json": "60193a228d25913bfca9ed89bb385e91270e5e81d7599b660e76f8c951ad42bc",
     "story/chapters/taodong/西口老者迎候.json": "e310a8f26d3fe11d077a08bbdf6df3d4a79bf4d977d82bbc0fc494135976adf5",
     "story/chapters/taodong/读檄文受令.json": "a326e586a86c30bf28797f42286b348c60cfc914064359e2695f6dd7289df896",
-    "story/chapters/taodong/进入公孙府.json": "7de41d6f3c443574f82496fcaacdef06cd39ad637717fc25d3d99805c74c09ee",
+    "story/chapters/taodong/进入公孙府.json": "71519a072b21fb7456de4596bfac34af483ee3de129171b7706bdd9e0668ab95",
     "story/chapters/taodong/进入兵营.json": "22c91bb75f7da7551e7ddb8d7b86b501a5e497695c44290858ef5d35c77cf531",
     "story/chapters/taodong/进入幽州校场.json": "64aaff37eea847606446d6287f2b860e4493cc5fbc08f560c3151104806a1fb4",
     "story/chapters/taodong/进入盟军大帐.json": "5619f1b81678a7fdc970a0ee2b92c5e054addca128571aae357487834f0fb6f2",
     "story/chapters/taodong/进入郿坞.json": "c94c5f02bbd17d9a2872f59f57783f4253626e7834dfb0c1c0ac30f0f18561f6",
     "story/chapters/taodong/驿馆.json": "77258e9c176872e29bdd7fcd0b71161f96cce0b7ef9248b4855fb2a06d141e8a",
-    "story/chapters/taodong.json": "cc7b9b7c21ac2a261a47ff03d3faf197800841b53d1c2fedb80a8f6b40d0f8c3",
+    "story/chapters/taodong.json": "505818884c4536be7733c30441aea16f236c06bcc10ecb6e31209a342108bdc9",
     "story/chapters/world.json": "67c0d3b750d2087a6a18b146593f8ebebca0d1747a0f1e0d7893986ff38f99ea",
     "story/chapters/xiangyang-yiling/夷陵洞窟·击退剑奴救阿勇.json": "683d365bc6e9f0c17bf0574a23c0a308fc7a44947ae695739e9d349aeab92cb1",
     "story/chapters/xiangyang-yiling/左慈洞府丹房·通过左慈试炼.json": "3b94f374a2ecff4e96102602786f3e93eeeab5eb478ecab39768f4418cc83b02",
@@ -2597,7 +2597,7 @@
     "story/chapters/yellow-turbans/钜鹿祭坛·探查空营后返村商议.json": "1ba78e601a8a068cad4d27d3d73c67a6b17ce74f8cb22bf6509af0d8f30a5a57",
     "story/chapters/yellow-turbans.json": "ebb9fa4a4bdedefd42b544a1a332237ad9d7e1da357b5d7de703cbbcf36ad1ce",
     "story/map_progress.json": "c8c1e165f522dd56a0130abcd33d61a4b59ebb5533cf701953b0b654aec51562",
-    "story/npc_dialogues.json": "73dd3a5ee1abe4c673a1ce930167f929ac32045b6b82ca08c68577fbcbad3350",
+    "story/npc_dialogues.json": "e2c6f97da27e0447945a9397f290af4468cd6e5bfbc3b92e04d85e8320748ea6",
     "story/npc_scenes.json": "323d92f05e2d08d9db952d194b9fba860e465264d97bac1887102b354c40e890",
     "world_layouts.json": "5948f334a94eb444470ada16b5121a78b5f5200f0108b75e52997d9997cf04fa"
   },
@@ -6931,8 +6931,8 @@
       "bytes": 25816
     },
     "buildings.json": {
-      "sha256": "14b42cf86c9a88672dd16dccbd0e541bb4d031b335b50db020563297ca80e917",
-      "bytes": 301555
+      "sha256": "26f2c25bbe176dd93bbde1d03b94deaea9e0336d52701e015e6c601bd592bdda",
+      "bytes": 301357
     },
     "character_packages.json": {
       "sha256": "3ca5ca603ade3ececabd361c960a748f7ad334ef440e78fbf87271e97ee5d3ea",
@@ -7215,16 +7215,16 @@
       "bytes": 101286
     },
     "events.json": {
-      "sha256": "933965faa8fa17528c6fc0d7989b8086e8e9a443e3713ff52ebfcb34a8647348",
-      "bytes": 4618162
+      "sha256": "ae1a92e5ca868ddf7181a39f94871eb9c3bfb401f72d3c30c4d229468435f681",
+      "bytes": 4622464
     },
     "field.json": {
       "sha256": "8948978047723007554ddc6013c32756427b011adf303a1b23f016f466113e0c",
       "bytes": 210373
     },
     "font_glyphs.json": {
-      "sha256": "03f164c8ea03f981f6cdbc99522d77a24f1cf17460d5e35b6ee5da77c3fc0443",
-      "bytes": 470333
+      "sha256": "1dadef5095e3ef577918ad3f5c7023257c7ebf6383e69ac6101ece79dc150aaa",
+      "bytes": 470088
     },
     "interface.json": {
       "sha256": "11f47160fb53d3f3439997259f0d276e8631e440e19fc8af7ca2a407287fc2c7",
@@ -7263,12 +7263,12 @@
       "bytes": 137772
     },
     "npc_dialogues.json": {
-      "sha256": "36d65e0d8c12be3cb4f2426883fb0846d6646112f7da0145139e3a621a158eb5",
-      "bytes": 1310461
+      "sha256": "c8131a454ffc54f710bdc475f9bb821a271c8370b61068480a72ccd09e078d14",
+      "bytes": 1305386
     },
     "npc_scenes.json": {
-      "sha256": "5b3d24fdaeeb380ed3dc07bc788de5cac7a012905b7fb6e60526809088996575",
-      "bytes": 106253
+      "sha256": "770291fc5b8c9439fc2b1e1194cc098155f4ff85240bf2aa952bfaef8f09d0b8",
+      "bytes": 105940
     },
     "npcs/01/world.json": {
       "sha256": "55efd5fcb252054664d3b9fe424601a4b4c9a30f05464a164e712b210d3b365b",
