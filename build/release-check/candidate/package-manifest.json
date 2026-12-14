@@ -1,18 +1,18 @@
 {
   "schema": 1,
-  "revision_label": "3e051404eb1ae0d47ae9933f493c9531b7a9a34d",
+  "revision_label": "8987168410553c41950c075ea7a747a8a54e739f",
   "resource_pack": {
     "format": "tunshi-resource-pack",
     "schema": 3,
-    "source_id": "56bf1acf61728c6893fe4f3708d9c7a946a2b4621c2e070c2dfbb9c20a64c553",
-    "content_id": "e44bbd128c4070c74cfe6a43b5ae89249b2cf30e0ca01d3169387b3f66e5ea3d"
+    "source_id": "1495aeb4f5606e342b25879f125c059e4577a8d456ac9a32670278d32109efcf",
+    "content_id": "a72a0a29e945efd718941e7d0038f8f178642c58f96aefcadb5869fae339ca86"
   },
   "validation": "not performed by packaging",
   "files": [
     {
       "path": "README.md",
-      "bytes": 4357,
-      "sha256": "e2b08c998cde71bf1040d2569c84e573e04cbb3915b9def47f88e38f703939e1"
+      "bytes": 4333,
+      "sha256": "124c7d97c021378ce06c270564c5d96137c691ce2fd2d7fd36d30733b02ad008"
     },
     {
       "path": "content/assets/audio/0000.wav",
@@ -273,286 +273,6 @@
       "path": "content/assets/overlays/sprites.roles",
       "bytes": 291,
       "sha256": "ad27e69a48e023645a4e24e18c6f644d8eba957b320708e24ca6522f42ac449a"
-    },
-    {
-      "path": "content/assets/pcm/sample-00.bin",
-      "bytes": 1,
-      "sha256": "620bfdaa346b088fb49998d92f19a7eaf6bfc2fb0aee015753966da1028cb731"
-    },
-    {
-      "path": "content/assets/pcm/sample-01.bin",
-      "bytes": 1312,
-      "sha256": "369acb70df90e6e61bf7c777fed6a05f52039e29922b296f232012f83e96a35a"
-    },
-    {
-      "path": "content/assets/pcm/sample-02.bin",
-      "bytes": 1207,
-      "sha256": "403f60d180383c63543a24aea5677d1a10acdc19522d8cf7cae1510b096911b0"
-    },
-    {
-      "path": "content/assets/pcm/sample-03.bin",
-      "bytes": 3392,
-      "sha256": "1540f82b402be4946d3721cb196b5c8c8d499855a298a29536e22f1357e17a3b"
-    },
-    {
-      "path": "content/assets/pcm/sample-04.bin",
-      "bytes": 4439,
-      "sha256": "73a02a88c28bca64ba591607eaf04051547c73d70b7822e12b5df4b9e392e3a3"
-    },
-    {
-      "path": "content/assets/pcm/sample-05.bin",
-      "bytes": 4439,
-      "sha256": "1e39444f5aedfa2e840793ce83d958d1cef1ac0a880e51e105a30963da8872bb"
-    },
-    {
-      "path": "content/assets/pcm/sample-06.bin",
-      "bytes": 4439,
-      "sha256": "062e10c3918f4e5b8f0d713e48244807a6c4810996a4f5d5575edf1858b8108c"
-    },
-    {
-      "path": "content/assets/pcm/sample-07.bin",
-      "bytes": 1207,
-      "sha256": "acb6414b2d609996366c9c5ebd03498a40fc812ffae2a2d18d88d70a6f13e44a"
-    },
-    {
-      "path": "content/assets/pcm/sample-08.bin",
-      "bytes": 3392,
-      "sha256": "8f91d82eb7f73a90d71d69f4b03ee1baf08a7595c2955d38fe36c149c239361f"
-    },
-    {
-      "path": "content/assets/pcm/sample-09.bin",
-      "bytes": 1619,
-      "sha256": "0619242f2beea88141e17083f4d1d03261c87deb8ec226180c6bb689698f273e"
-    },
-    {
-      "path": "content/assets/pcm/sample-10.bin",
-      "bytes": 2851,
-      "sha256": "b311efb683b1ea9d5ad3b3bd00c64fcba9f7be3c91d914c7e56f3c241246a6ff"
-    },
-    {
-      "path": "content/assets/pcm/sample-11.bin",
-      "bytes": 3724,
-      "sha256": "05f84c34c1ebc50a35e0848dc6e968ae0e27316f7624fc0de2cbf8c5ebb207cc"
-    },
-    {
-      "path": "content/assets/pcm/sample-12.bin",
-      "bytes": 1067,
-      "sha256": "be51803432d47c03a1015e4f153e5e9dc7cabff94c286392c49159044821683d"
-    },
-    {
-      "path": "content/assets/pcm/sample-13.bin",
-      "bytes": 11622,
-      "sha256": "25cbcd01b87e4ce76044b322a49f0eecd7a99ae7c5843aa0f64d818c8fd2fe7e"
-    },
-    {
-      "path": "content/assets/pcm/sample-14.bin",
-      "bytes": 751,
-      "sha256": "98c9a0496435f90694a120b86836e77e81b5c1bacbab5ab4293c9c124c68f6c8"
-    },
-    {
-      "path": "content/assets/pcm/sample-15.bin",
-      "bytes": 735,
-      "sha256": "d7ef419be8f45c2aed3aae6989feb4fadbaac34b8887cc0e41102d7c438a39a7"
-    },
-    {
-      "path": "content/assets/pcm/sample-16.bin",
-      "bytes": 762,
-      "sha256": "d2fb7fd1ceb8ac6bf58efaf684020eb983165048926260f8bf0d699e48ef6378"
-    },
-    {
-      "path": "content/assets/pcm/sample-17.bin",
-      "bytes": 2131,
-      "sha256": "c5ddeda18234af50a0edf05f4238fbcf313e2e35b6184ed7b689669e22b246ce"
-    },
-    {
-      "path": "content/assets/pcm/sample-18.bin",
-      "bytes": 5309,
-      "sha256": "03465533b8e53bd3df58538beacbc893cddcc6e7e41f32fb027790951caf0c25"
-    },
-    {
-      "path": "content/assets/pcm/sample-19.bin",
-      "bytes": 7089,
-      "sha256": "f7dcb0233a4dabad85f54d59c92801e10ca81aa1516a6e92aebdbc48b18ebd2c"
-    },
-    {
-      "path": "content/assets/pcm/sample-20.bin",
-      "bytes": 2492,
-      "sha256": "56680b1b81568e7973a8c08fc6fa42b4d52b4841aec1b27becca7c770e92c12e"
-    },
-    {
-      "path": "content/assets/pcm/sample-21.bin",
-      "bytes": 1,
-      "sha256": "76be8b528d0075f7aae98d6fa57a6d3c83ae480a8469e668d7b0af968995ac71"
-    },
-    {
-      "path": "content/assets/pcm/sample-22.bin",
-      "bytes": 6928,
-      "sha256": "d7358dabebb72a24308e4318543d0fc08df5119adddaa741455bb84347d5c827"
-    },
-    {
-      "path": "content/assets/pcm/sample-23.bin",
-      "bytes": 740,
-      "sha256": "6756e777395128e5702f44279c5d9ed6d879c866d7d43cd4e3a65a26527d921b"
-    },
-    {
-      "path": "content/assets/pcm/sample-24.bin",
-      "bytes": 1651,
-      "sha256": "277e64acdf9088551068607ff443d0206e7de08f2e7504d8e57fde88701e1d22"
-    },
-    {
-      "path": "content/assets/pcm/sample-25.bin",
-      "bytes": 621,
-      "sha256": "c7b7141f8b1fc719b5dfc2bfd191828aa811b8626bb54975003914a481addc73"
-    },
-    {
-      "path": "content/assets/pcm/sample-26.bin",
-      "bytes": 6384,
-      "sha256": "b5251788778b6e9adda611a56d7ee62ad229df773f08af9d158d948c2a074eee"
-    },
-    {
-      "path": "content/assets/pcm/sample-27.bin",
-      "bytes": 1684,
-      "sha256": "211b619c03266727b20964920cd3039828f282db67354df628bdc2038e27e9f9"
-    },
-    {
-      "path": "content/assets/pcm/sample-28.bin",
-      "bytes": 569,
-      "sha256": "87d49aac2de80e9f714d41573dc6b21aa84f725899886a1db0c390138f71bd6b"
-    },
-    {
-      "path": "content/assets/pcm/sample-29.bin",
-      "bytes": 5440,
-      "sha256": "7f771ee64454fc8d37806fce7ae12d3218f708b7e6f6ba67d385732ed4d41d8d"
-    },
-    {
-      "path": "content/assets/pcm/sample-30.bin",
-      "bytes": 3421,
-      "sha256": "666ea89b1f29478c4ceece607fe242a63d3eefff07a2d9750937ae5d6797670a"
-    },
-    {
-      "path": "content/assets/pcm/sample-31.bin",
-      "bytes": 2505,
-      "sha256": "08ffaa235c483228c5421620b463d42ab45d575415591d0b11e574d34adeed59"
-    },
-    {
-      "path": "content/assets/pcm/sample-32.bin",
-      "bytes": 900,
-      "sha256": "6c6c3a30a05f4aa3e384ba98d7458f3ac5e955acdda1ff3cffa1723f3c95422e"
-    },
-    {
-      "path": "content/assets/pcm/sample-33.bin",
-      "bytes": 3726,
-      "sha256": "1a34d5da83b5c612525fd941bbd34c7ad87eb618600fa810ed30e5b4488e9878"
-    },
-    {
-      "path": "content/assets/pcm/sample-34.bin",
-      "bytes": 2437,
-      "sha256": "e323df32b067079dba2ebeca65aa8c8450559091d39632d575f40a3c2187df09"
-    },
-    {
-      "path": "content/assets/pcm/sample-35.bin",
-      "bytes": 497,
-      "sha256": "854830fffc4b1df52ae3b764b22f5116ea41144e3128aee3ecadeff2e60b544a"
-    },
-    {
-      "path": "content/assets/pcm/sample-36.bin",
-      "bytes": 4150,
-      "sha256": "9f6026ecad397e96627ee67ae4749995f0c86db4851187da65d0798dcae579b0"
-    },
-    {
-      "path": "content/assets/pcm/sample-37.bin",
-      "bytes": 4026,
-      "sha256": "44b24e04a80bccc5b4cf02786b3480b6bb69f668d3fcbf94f828632060bf6bd0"
-    },
-    {
-      "path": "content/assets/pcm/sample-38.bin",
-      "bytes": 312,
-      "sha256": "712de4f82d923cf51996fe4d03c2013c74a18cd45988369622a91be388bfe5ff"
-    },
-    {
-      "path": "content/assets/pcm/sample-39.bin",
-      "bytes": 6753,
-      "sha256": "439eafdc3002c484c03af4c8bc2cc5f7562ecb77b6d4a8b4a73f802b5fd69582"
-    },
-    {
-      "path": "content/assets/pcm/sample-40.bin",
-      "bytes": 2601,
-      "sha256": "0a151b310b498c99dfc95853f8b5f772a55b64483e6fe26c5975674be7bc3e45"
-    },
-    {
-      "path": "content/assets/pcm/sample-41.bin",
-      "bytes": 9827,
-      "sha256": "7d6d660a920d82452e1c32b531d6c76342bb81d289660eeffacc74714a5966e8"
-    },
-    {
-      "path": "content/assets/pcm/sample-42.bin",
-      "bytes": 2381,
-      "sha256": "ee0a0c8ed0b8272efa8a09b3634ef871133d0fb4930000b1bc88160d06830826"
-    },
-    {
-      "path": "content/assets/pcm/sample-43.bin",
-      "bytes": 3602,
-      "sha256": "05072e3638fef0e4b625b4c9a4f0f1e2cc83429793747a5e0f0e511011d16725"
-    },
-    {
-      "path": "content/assets/pcm/sample-44.bin",
-      "bytes": 1623,
-      "sha256": "746a63ebac802f1ce579e37f5a093873f069a9b023f1c1899dbdd0a2aedc9ba8"
-    },
-    {
-      "path": "content/assets/pcm/sample-45.bin",
-      "bytes": 3200,
-      "sha256": "48e6d85c751a6511417aa7de7a2ca797ae5208ff913c3d2b14a411ea53286903"
-    },
-    {
-      "path": "content/assets/pcm/sample-46.bin",
-      "bytes": 1203,
-      "sha256": "8f21cdb26ad14d7bc5f090f09b5e9110c4a9575a12780ba5d6bd0169d1cc837e"
-    },
-    {
-      "path": "content/assets/pcm/sample-47.bin",
-      "bytes": 4142,
-      "sha256": "101e63adec7cd960f9be986240aca7dbda0e57c7cc233d8eecb5b96dde1de5ac"
-    },
-    {
-      "path": "content/assets/pcm/sample-48.bin",
-      "bytes": 2413,
-      "sha256": "11bd69558fd3373719899a9ad593fd52b2ccefd17ceda113195930a830f08e63"
-    },
-    {
-      "path": "content/assets/pcm/sample-49.bin",
-      "bytes": 4643,
-      "sha256": "ff6299498bfd96ab58aaa127e78388a805ac09092a0471b1d58e4d9075968a00"
-    },
-    {
-      "path": "content/assets/pcm/sample-50.bin",
-      "bytes": 2881,
-      "sha256": "5431802858849385bcb96b7029ffc06fbe5a02fcfcf2c3738aedbf9d32631174"
-    },
-    {
-      "path": "content/assets/pcm/sample-51.bin",
-      "bytes": 9901,
-      "sha256": "16b2186ab183b26a95a6e8c33a10e65c4d7f26a1bd34144b2f9b130916819eb6"
-    },
-    {
-      "path": "content/assets/pcm/sample-52.bin",
-      "bytes": 1017,
-      "sha256": "7789e301648b4aa08edb9a27f02879268f7d1fa38be8f9e213528f30d028c2f2"
-    },
-    {
-      "path": "content/assets/pcm/sample-53.bin",
-      "bytes": 1911,
-      "sha256": "68f733ab58e026962aae21da6a62baf2e91fa8c5b15faa0194fa39be950e5e67"
-    },
-    {
-      "path": "content/assets/pcm/sample-54.bin",
-      "bytes": 1394,
-      "sha256": "b3ef441eb3c6fa11a5902fb9b6d482c227dee652f249a5f5d4b4e7dfa31dda65"
-    },
-    {
-      "path": "content/assets/pcm/sample-55.bin",
-      "bytes": 1386,
-      "sha256": "b4ede3adef7d4565e37a5e51b3f4fe8018d14968bf9a348075c0845de6c1de46"
     },
     {
       "path": "content/assets/reactions/sprites.json",
@@ -6306,8 +6026,8 @@
     },
     {
       "path": "content/build-manifest.json",
-      "bytes": 551078,
-      "sha256": "41e4c49037282f0c2db6c659f58f7c0421ace4dbf9d07549f5a6721b1e40c8bd"
+      "bytes": 536316,
+      "sha256": "acccf4563099702cf8f2894cd6623d26374a28ad12b840304a7b0b5cac253a66"
     },
     {
       "path": "content/buildings.json",
@@ -7515,24 +7235,14 @@
       "sha256": "236d70b8aa25b81f2d817f6eb64055f9b2f3d38d1f3964e67d759ee766694fc5"
     },
     {
-      "path": "content/pcm.json",
-      "bytes": 24787,
-      "sha256": "3e99e95becd884f1b55d3c5e30fc9b1f3274b3089c46f0c1644e5bcdea865739"
-    },
-    {
       "path": "content/progress_flags.json",
       "bytes": 4352,
       "sha256": "36f27a19aa60e62e61cf96784b22d23e36c8ec613778d4b132924e8a24375b52"
     },
     {
-      "path": "content/psg.json",
-      "bytes": 257794,
-      "sha256": "582e38c30ff22a1192215742992d46b7dcbcc4aadb8c496474c9129b0f3311c7"
-    },
-    {
       "path": "content/sfx.json",
-      "bytes": 26091,
-      "sha256": "9409013940b097fea82098e0c0a34f01a2ad1a74ceb97cf887fc1fb9faaae719"
+      "bytes": 26105,
+      "sha256": "cf191e648b74c4c7303654f0621f4f014ebd39f900812e08f20e32a321c4ce5f"
     },
     {
       "path": "content/shops.json",
@@ -7570,19 +7280,14 @@
       "sha256": "869692af094c57fb7258c57fe26820c759319603321d0ffeb278de3651763ded"
     },
     {
-      "path": "licenses/ymfm.txt",
-      "bytes": 1519,
-      "sha256": "2d2e9213c170a9866c616fa85b6da993a6724e10befc61f468ed9bfb84c4691c"
-    },
-    {
       "path": "tunshi_game.exe",
-      "bytes": 13247132,
-      "sha256": "f762b235af7c52e1d6ae301a74b4b677ab31749b74818f5ca4e9a739e3b48cae"
+      "bytes": 13072384,
+      "sha256": "ef2d6d12b58808a83d9d90c333246e00c6685c9ae9475182c010275f62c883cd"
     },
     {
       "path": "游戏设置.exe",
       "bytes": 8193955,
-      "sha256": "100f223e358cfbaf87e095dc2a97004a6349aaa63fcb42b612fc0af51f6d14c1"
+      "sha256": "e6cb428c64f96609cc624d9c24bf03649db99ec8cc6c7043580cc0adc41404d3"
     }
   ]
 }

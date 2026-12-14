@@ -1,16 +1,5 @@
 # 当前状态
 
-- **状态**：`[IN_PROGRESS]` 任务 `AUDIO-02`（音效内核切换为现代多声道 WAV 混音并根治战斗丢音）进行中
-- **任务编号**：`AUDIO-02`
-- **锁定白名单**：
-  - 音频层：`src/audio/synthesis.cpp`、`src/audio/psg.cpp` 与 `src/audio/pcm.cpp`（删除）、`include/tt/audio/audio.hpp`、`include/tt/audio/requests.hpp`、`include/tt/audio/psg.hpp` 与 `include/tt/audio/pcm.hpp`（删除）、`include/tt/content/audio_requests.hpp`、`include/tt/core/content.hpp`、`src/core/content.cpp`、`src/platform/sdl_audio.hpp`
-  - 调用方：`include/tt/battle/session.hpp`、`include/tt/world/session.hpp`、`include/tt/render/battle_view.hpp`、`src/render/battle_view.cpp`、`src/render/battle_effect_common.hpp`、`src/render/battle_effect_impacts.cpp`、`src/render/battle_effect_status.cpp`
-  - 构建与第三方：`CMakeLists.txt`、`third_party/ymfm/`（删除）、`tools/package_game.py`
-  - 资源工具与资源：`tools/resource_build.py`、`tools/resource_codecs.py`、`tools/pcm_assets.py`（删除）、`tools/event_resources.py`、`tools/sfx_assets.py`、`editable_assets/documents/json/psg.json`（删除）、`editable_assets/documents/manifest.json`、`editable_assets/pcm/`（删除）、`editable_assets/sfx/sfx.json`
-  - 测试与文档：`tests/audio_tests.cpp`、`tests/resource_bundle_tests.cpp`、`tests/content_runtime_contract_tests.cpp`、`tests/battle_interaction_tests.cpp`、`tests/windows_smoke.cpp`、`tests/complete_resource_tool_tests.py`、`tests/content_contract_tool_tests.py`、`tests/sfx_tool_tests.py`、`tests/fixtures/render/baseline.json`、`PROJECT_STATUS.md`、`TASKS.md`
-- **预期改动**：
-  - `AudioEngine` 以多轨并行 WAV 混音器播放音乐与音效：每个音效命令按 `sfx.json` 启动一条独立音轨，与音乐同时发声；删除 `PsgDriver`、`PsgSynth`、音效侧 `PcmPlayer`、FM 定时器与 `psg.json`/`pcm.json`，`PsgCommand` 更名为 `SoundCommand`，`third_party/ymfm` 随之下线。
-  - 切换音乐不再清空输出队列、不再打断正在播放的音效；音效不再被音乐选曲样本或鼓点抢占。
-  - 补齐并发混音、战斗击杀音效与切换音乐不丢音的回归测试，同步更新候选包。
-- **验收命令**：`python tools/resource_build.py validate`、`python tools/resource_build.py check`、`python -m unittest discover -s tests -p "*tool_tests.py"`、`cmake --build --preset windows-mingw`、`ctest --preset windows-mingw`、`python tools/check_format.py --base HEAD`、`python tools/check_rule_dependencies.py`、`python tools/check_md_remnants.py`、`python tools/check_project.py --build-dir build/windows-mingw --output build/release-check/audio02`
-- **候选包**：待验收后同步。
+- **状态**：`[DONE]` 任务 `AUDIO-02`（音效内核切换为现代多声道 WAV 混音并根治战斗丢音）已完成
+- **最新验收**：`src/audio/synthesis.cpp` 改为多轨并行 WAV 混音器：音乐一条循环音轨，每个音效命令按 `sfx.json` 启动一条独立音轨（8 轨），满轨时只替换最接近结束的一轨，混音为各轨逐样本之和；`PsgDriver`、`PsgSynth`、音效侧 `PcmPlayer`、`ymfm` 全部删除，`psg.json`、`pcm.json`、`editable_assets/pcm/`、`tools/pcm_assets.py`、`compiled_scores` 与 `validate_psg` 一并清理，`PsgCommand` 更名 `SoundCommand`；`sfx.json` 新增有序 `signals` 列表，`Content::soundCommand` 按它解析并校验顺序与运行时一致；`SdlAudioDevice` 切换音乐时不再清空输出队列，音效不会被下一首乐曲切断。`tests/audio_tests.cpp` 改为校验混音可加性（17 首音乐 × 攻击音效、胜利乐曲不切断击杀音效、并发战斗音效、满轨保留最新音效）、目录与信号顺序错误；`tests/resource_bundle_tests.cpp`、`tests/complete_resource_tool_tests.py`、`tests/content_contract_tool_tests.py`、`tests/sfx_tool_tests.py`、`tests/windows_smoke.cpp` 同步更新。验证：`python tools/resource_build.py validate` 通过（1,204 resources）、`check` 通过、`python -m unittest discover -s tests -p "*tool_tests.py"` 366 项通过（1 跳过）、`cmake --build --preset windows-mingw` 通过、29 项 CTest 全通过（渲染基线重录后 1665 帧像素 0 差异，仅 1 帧内嵌 content_id 的状态摘要变化）、`check_format`、`check_rule_dependencies`、`check_md_remnants` 全 0 通过；`python tools/check_project.py --build-dir build/windows-mingw --output build/release-check/audio02` 全项通过（含打包校验与隔离启动）。
+- **候选包**：[build/release-check/candidate/](build/release-check/candidate/) 已同步最新 Windows 客户端与内容资源（`content/` 内 `psg.json`、`pcm.json`、`assets/pcm/` 已移除，`sfx.json` 含 `signals` 列表），保留目录内已有附加文件；同步后 `tunshi_windows_checks.exe launch` 隔离启动通过。

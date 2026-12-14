@@ -1,5 +1,17 @@
 {
   "schema": 1,
+  "signals": [
+    "enemy_attack",
+    "field_recovery",
+    "confirm",
+    "cursor",
+    "progress",
+    "treasure_open",
+    "enemy_defeated",
+    "rejected",
+    "battle_cursor",
+    "falling"
+  ],
   "sounds": [
     {
       "id": 0,
@@ -28,7 +40,7 @@
     {
       "id": 4,
       "signal": null,
-      "usage": "音效 #100 的 PSG 程序子音效",
+      "usage": "音效 #100 的子音效",
       "file": "assets/sfx/sfx-004.wav"
     },
     {
@@ -388,7 +400,7 @@
     {
       "id": 64,
       "signal": null,
-      "usage": "音效 #176 的 PSG 程序子音效",
+      "usage": "音效 #176 的子音效",
       "file": "assets/sfx/sfx-064.wav"
     },
     {
@@ -604,7 +616,7 @@
     {
       "id": 100,
       "signal": null,
-      "usage": "音效 #131 的 PSG 程序子音效",
+      "usage": "音效 #131 的子音效",
       "file": "assets/sfx/sfx-100.wav"
     },
     {
@@ -628,7 +640,7 @@
     {
       "id": 104,
       "signal": null,
-      "usage": "音效 #105 的 PSG 程序子音效；音效 #128 的 PSG 程序子音效",
+      "usage": "音效 #105 的子音效；音效 #128 的子音效",
       "file": "assets/sfx/sfx-104.wav"
     },
     {
@@ -640,7 +652,7 @@
     {
       "id": 106,
       "signal": null,
-      "usage": "音效 #100 的 PSG 程序子音效",
+      "usage": "音效 #100 的子音效",
       "file": "assets/sfx/sfx-106.wav"
     },
     {
@@ -844,7 +856,7 @@
     {
       "id": 140,
       "signal": null,
-      "usage": "音效 #141 的 PSG 程序子音效",
+      "usage": "音效 #141 的子音效",
       "file": "assets/sfx/sfx-140.wav"
     },
     {
@@ -868,37 +880,37 @@
     {
       "id": 144,
       "signal": null,
-      "usage": "技能「叶刃计」音效；技能「叶杀计」音效；技能「风刃计」音效；技能「风涛计」音效；音效 #86 的 PSG 程序子音效",
+      "usage": "技能「叶刃计」音效；技能「叶杀计」音效；技能「风刃计」音效；技能「风涛计」音效；音效 #86 的子音效",
       "file": "assets/sfx/sfx-144.wav"
     },
     {
       "id": 145,
       "signal": null,
-      "usage": "音效 #106 的 PSG 程序子音效；音效 #113 的 PSG 程序子音效；音效 #171 的 PSG 程序子音效",
+      "usage": "音效 #106 的子音效；音效 #113 的子音效；音效 #171 的子音效",
       "file": "assets/sfx/sfx-145.wav"
     },
     {
       "id": 146,
       "signal": null,
-      "usage": "音效 #90 的 PSG 程序子音效",
+      "usage": "音效 #90 的子音效",
       "file": "assets/sfx/sfx-146.wav"
     },
     {
       "id": 147,
       "signal": null,
-      "usage": "技能「呼雷子」音效；音效 #138 的 PSG 程序子音效",
+      "usage": "技能「呼雷子」音效；音效 #138 的子音效",
       "file": "assets/sfx/sfx-147.wav"
     },
     {
       "id": 148,
       "signal": null,
-      "usage": "音效 #73 的 PSG 程序子音效；音效 #162 的 PSG 程序子音效",
+      "usage": "音效 #73 的子音效；音效 #162 的子音效",
       "file": "assets/sfx/sfx-148.wav"
     },
     {
       "id": 149,
       "signal": null,
-      "usage": "技能「霜杀计」音效；音效 #120 的 PSG 程序子音效",
+      "usage": "技能「霜杀计」音效；音效 #120 的子音效",
       "file": "assets/sfx/sfx-149.wav"
     },
     {
@@ -922,7 +934,7 @@
     {
       "id": 153,
       "signal": null,
-      "usage": "音效 #154 的 PSG 程序子音效",
+      "usage": "音效 #154 的子音效",
       "file": "assets/sfx/sfx-153.wav"
     },
     {
