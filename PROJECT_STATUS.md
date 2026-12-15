@@ -1,5 +1,10 @@
 # 当前状态
 
-- **状态**：`[DONE]` 任务 `AUDIO-03`（补齐开门音效）已完成；音频批次 `AUDIO-01`～`AUDIO-04` 全部完成
-- **最新验收**：新增开门音效 `editable_assets/sfx/sfx-177-door_open.wav`（门闩、门轴吱呀、门框轻响，16-bit/44.1 kHz 单声道，约 0.52 秒），`sfx.json` 追加命令 177 与有序信号 `door_open`；`SoundSignal` 增加 `DoorOpen`，`WorldSession::beginSceneOverlay(OverlayKind::Door)` 请求该音效，普通建筑门部件（`city_building_door`、`city_mansion_gate` 等门形叠加部件）经同一入口触发；`tests/audio_tests.cpp` 从检查点撞一扇普通建筑门并断言只请求开门音效。验证：`python tools/resource_build.py validate` 通过（1,205 resources）、`python -m unittest discover -s tests -p "*tool_tests.py"` 366 项通过（1 跳过）、`cmake --build --preset windows-mingw` 通过、29 项 CTest 全通过（渲染基线重录后 1665 帧像素 0 差异，仅 1 帧内嵌 content_id 的状态摘要变化）、`check_format`、`check_rule_dependencies`、`check_md_remnants` 全 0 通过；`python tools/check_project.py --build-dir build/windows-mingw --output build/release-check/audio03` 全项通过（含打包校验与隔离启动）。
-- **候选包**：[build/release-check/candidate/](build/release-check/candidate/) 已同步最新 Windows 客户端与内容资源（`content/` 内 `sfx.json` 与 `assets/sfx/sfx-177-door_open.wav` 为本次变化），保留目录内已有附加文件；同步后 `tunshi_windows_checks.exe launch` 隔离启动通过。
+- **状态**：`[IN_PROGRESS]` 任务 `AUDIO-03` 跟进（开门音效改用原版命令 123 的音频）进行中
+- **任务编号**：`AUDIO-03`（跟进）
+- **锁定白名单**：`editable_assets/sfx/sfx.json`、`editable_assets/sfx/sfx-177-door_open.wav`（删除）、`tools/sfx_assets.py`、`tests/sfx_tool_tests.py`、`tests/complete_resource_tool_tests.py`、`tests/fixtures/render/baseline.json`、`PROJECT_STATUS.md`
+- **预期改动**：
+  - 模拟器指令日志确认原版进门时由脚本操作码 `0x17`（`0x538C`）画门图并播放命令 `0x807B`（123）；`door_open` 改为与 `treasure_open` 共用 `sfx-123-treasure_open.wav`，删除合成的开门音效。
+  - `tools/sfx_assets.py` 允许两条命令共用同一个 WAV，测试同步更新。
+- **验收命令**：`python tools/resource_build.py validate`、`python tools/resource_build.py check`、`python -m unittest discover -s tests -p "*tool_tests.py"`、`cmake --build --preset windows-mingw`、`ctest --preset windows-mingw`、`python tools/check_format.py --base HEAD`、`python tools/check_rule_dependencies.py`、`python tools/check_md_remnants.py`、`python tools/check_project.py --build-dir build/windows-mingw --output build/release-check/audio03b`
+- **候选包**：待验收后同步。

@@ -755,7 +755,7 @@
     {
       "id": 123,
       "signal": "treasure_open",
-      "usage": "信号 treasure_open（打开宝箱）",
+      "usage": "信号 treasure_open（打开宝箱）；原版进门音效",
       "file": "assets/sfx/sfx-123-treasure_open.wav"
     },
     {
@@ -1079,8 +1079,8 @@
     {
       "id": 177,
       "signal": "door_open",
-      "usage": "开门（撞门进入建筑时的门形叠加）",
-      "file": "assets/sfx/sfx-177-door_open.wav"
+      "usage": "开门（原版进门时播放，与开宝箱共用命令 123 的音效）",
+      "file": "assets/sfx/sfx-123-treasure_open.wav"
     }
   ]
 }

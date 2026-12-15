@@ -216,9 +216,12 @@ class CompleteResourceTests(unittest.TestCase):
   builder.validate_static_content(assets)
   missing=dict(assets);del missing['assets/sfx/added.wav']
   with self.assertRaisesRegex(ValueError,'missing'):builder.validate_static_content(missing)
-  duplicate=copy.deepcopy(sfx);duplicate['sounds'][-1]['file']=duplicate['sounds'][0]['file']
-  files=dict(assets);files['sfx.json']=builder.encode_json(duplicate)
-  with self.assertRaisesRegex(ValueError,'expected a unique'):builder.validate_static_content(files)
+  shared=copy.deepcopy(sfx);shared['sounds'][-1]['file']=shared['sounds'][0]['file']
+  files=dict(assets);files['sfx.json']=builder.encode_json(shared)
+  builder.validate_static_content(files)
+  outside=copy.deepcopy(sfx);outside['sounds'][-1]['file']='assets/sfx/nested/added.wav'
+  files=dict(assets);files['sfx.json']=builder.encode_json(outside)
+  with self.assertRaisesRegex(ValueError,'expected an'):builder.validate_static_content(files)
   unnamed=copy.deepcopy(sfx);unnamed['signals']=unnamed['signals']+['door_close']
   files=dict(assets);files['sfx.json']=builder.encode_json(unnamed)
   with self.assertRaisesRegex(ValueError,'every signal must name exactly one sound'):

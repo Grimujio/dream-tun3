@@ -56,9 +56,8 @@ class SfxDeclarationTests(unittest.TestCase):
             ('unnamed signal', lambda doc: doc.update(signals=['confirm', 'door_open']),
              'every signal must name exactly one sound'),
             ('usage', lambda doc: doc['sounds'][0].update(usage=''), 'sounds/0/usage: expected a nonempty usage note'),
-            ('path', lambda doc: doc['sounds'][0].update(file='assets/sfx/nested/tone.wav'), 'sounds/0/file: expected a unique'),
-            ('suffix', lambda doc: doc['sounds'][0].update(file='assets/sfx/tone.ogg'), 'sounds/0/file: expected a unique'),
-            ('file duplicate', lambda doc: doc['sounds'][1].update(file='assets/sfx/sfx-000.wav'), 'sounds/1/file: expected a unique'),
+            ('path', lambda doc: doc['sounds'][0].update(file='assets/sfx/nested/tone.wav'), 'sounds/0/file: expected an'),
+            ('suffix', lambda doc: doc['sounds'][0].update(file='assets/sfx/tone.ogg'), 'sounds/0/file: expected an'),
         )
         for label, change, pattern in cases:
             with self.subTest(label=label):
@@ -66,6 +65,18 @@ class SfxDeclarationTests(unittest.TestCase):
                 change(doc)
                 with self.assertRaisesRegex(ValueError, pattern):
                     validate_sfx(doc)
+
+    def test_commands_may_share_one_wav(self):
+        doc = declarations()
+        doc['sounds'][1]['file'] = doc['sounds'][0]['file']
+        self.assertEqual(len(validate_sfx(doc)), 2)
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / 'sfx'
+            source.mkdir()
+            (source / 'sfx.json').write_text(json.dumps(doc), encoding='utf-8')
+            (source / 'sfx-000.wav').write_bytes(wav_tone())
+            compiled, _ = compile_sfx(source)
+            self.assertEqual(compiled, {'assets/sfx/sfx-000.wav': wav_tone()})
 
     def test_compile_publishes_declared_wavs_unchanged(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -119,11 +130,14 @@ class SfxBuildTests(unittest.TestCase):
         self.assertEqual(sfx['signals'], SIGNALS)
         self.assertEqual([entry['signal'] for entry in sfx['sounds'] if entry['signal'] is not None], SIGNALS)
         self.assertTrue(all(entry['usage'] for entry in sfx['sounds']))
+        # The original plays its chest sound when a door is entered.
+        by_signal = {entry['signal']: entry for entry in sfx['sounds'] if entry['signal'] is not None}
+        self.assertEqual(by_signal['door_open']['file'], by_signal['treasure_open']['file'])
         # Every declared command ID resolves to a file in the pack and to an editable WAV beside sfx.json.
         for entry in sfx['sounds']:
             self.assertEqual(self.files[entry['file']], (self.source / 'sfx' / Path(entry['file']).name).read_bytes())
         self.assertEqual(sorted(path.name for path in (self.source / 'sfx').glob('*.wav')),
-                         sorted(Path(entry['file']).name for entry in sfx['sounds']))
+                         sorted({Path(entry['file']).name for entry in sfx['sounds']}))
 
     def test_packaged_wavs_are_audible_standard_pcm(self):
         sfx = json.loads(self.files['sfx.json'])

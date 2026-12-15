@@ -22,7 +22,7 @@ def validate_wav(data, location):
 
 
 def validate_sfx(doc):
-    """Check the declarations: ordered signal names, contiguous IDs, usage notes and unique WAV paths."""
+    """Check the declarations: ordered signal names, contiguous IDs, usage notes and WAV paths."""
     if (not isinstance(doc, dict) or set(doc) != {'schema', 'signals', 'sounds'}
             or type(doc['schema']) is not int or doc['schema'] != 1):
         raise ValueError('sfx.json: expected schema 1 with signals and sounds only')
@@ -33,7 +33,7 @@ def validate_sfx(doc):
     sounds = doc['sounds']
     if not isinstance(sounds, list) or not sounds:
         raise ValueError('sfx.json: expected a nonempty sounds list')
-    names, files = set(), set()
+    names = set()
     for index, entry in enumerate(sounds):
         location = f'sfx.json/sounds/{index}'
         if not isinstance(entry, dict) or set(entry) != ENTRY_FIELDS:
@@ -48,10 +48,10 @@ def validate_sfx(doc):
         if not isinstance(entry['usage'], str) or not entry['usage']:
             raise ValueError(f'{location}/usage: expected a nonempty usage note')
         name = entry['file']
+        # Several commands may name one file; the original door sound is also the chest sound.
         if (not isinstance(name, str) or Path(name).parent.as_posix() != SFX_DIRECTORY
-                or Path(name).suffix != '.wav' or name in files):
-            raise ValueError(f'{location}/file: expected a unique {SFX_DIRECTORY}/*.wav path')
-        files.add(name)
+                or Path(name).suffix != '.wav'):
+            raise ValueError(f'{location}/file: expected an {SFX_DIRECTORY}/*.wav path')
     if names != set(signals):
         raise ValueError('sfx.json: every signal must name exactly one sound')
     return sounds
