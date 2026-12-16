@@ -1713,7 +1713,7 @@ void authoredAndPreparedTraitLimits(const tt::Content& content) {
     party.replaceRecord(7, party.characterAtLevel(7, 40));
     tt::BattlePrepared prepared;
     prepared.setup =
-        rules.prepareBattle(512, tt::FormationBattle{ 74 }, { { party.character(7), 0, false } }, prepared.random);
+        rules.prepareBattle(512, tt::FormationBattle{ 25 }, { { party.character(7), 0, false } }, prepared.random);
     tt::BattleSession session(content);
     const auto reject = [](const auto& operation, const char* diagnostic) {
         try {
@@ -1756,7 +1756,7 @@ void authoredAndPreparedTraitLimits(const tt::Content& content) {
     tt::test::updateSourceFixtureResources(root, document(characterFile, original));
     auto enemies = resources.json("enemies.json");
     auto& rows = enemies.at("enemies");
-    const auto boss = std::find_if(rows.begin(), rows.end(), [](const auto& row) { return row.at("id") == 138; });
+    const auto boss = std::find_if(rows.begin(), rows.end(), [](const auto& row) { return row.at("id") == 55; });
     check(boss != rows.end(), "Missing production three-trait enemy");
     auto& traits = boss->at("traits");
     traits.push_back(traits.front());
@@ -1875,16 +1875,17 @@ void productionTraits(const tt::Content& content){
     auto boss=rules.prepareBattle(512,tt::FormationBattle{74},participants(),random);
     check(boss.traitsFor(0).bindings()==std::vector<uint16_t>({13,14}),
           "Ma Chao did not unlock both traits at level 40");
-    check(boss.units[4].enemyId==138&&boss.traitsFor(4).bindings()==std::vector<uint16_t>({122,124,132}),
-          "Sima Yi did not receive his three traits");
-    auto samples=random;
-    const tt::DamageContext normal{0,4,tt::DamageOrigin::NormalAttack};
-    const tt::DamageContext tactic{0,4,tt::DamageOrigin::Tactic};
+    check(boss.units[4].enemyId == 138 && boss.traitsFor(4).bindings() == std::vector<uint16_t>({ 155, 157 }),
+          "Sima Yi did not receive his Zhonghu and Quanmou traits");
+    auto samples = random;
+    const tt::DamageContext normal{ 0, 4, tt::DamageOrigin::NormalAttack };
+    const tt::DamageContext tactic{ 0, 4, tt::DamageOrigin::Tactic };
     const auto bonus = tt::combat_arithmetic::ratioPercent(1000, 45, 33u - boss.clock.meters[4], 33);
-    check(tt::combat_traits::settleDamage(boss,*catalog,samples,normal,0,1000)==
-          tt::combat_arithmetic::reduced(1000+bonus,35)&&
-          tt::combat_traits::settleDamage(boss,*catalog,samples,tactic,0,1000)==650,
-          "Sima Yi did not reduce both damage kinds or Ma Chao lost his ATB attack bonus");
+    check(tt::combat_traits::settleDamage(boss, *catalog, samples, normal, 0, 1000) == 1000 + bonus &&
+              tt::combat_traits::settleDamage(boss, *catalog, samples, tactic, 0, 1000) == 750,
+          "Sima Yi did not apply 25% tactic reduction or Ma Chao lost his ATB attack bonus");
+    check(tt::combat_traits::adjustAtbDrain(boss, *catalog, 4, 6) == 3,
+          "Sima Yi Zhonghu did not halve incoming ATB drain");
     for(const unsigned kind:{3,67}){
         auto story=rules.prepareBattle(512,tt::FormationBattle{uint16_t(kind)},participants(),random);
         for(unsigned target=4;target<4u+story.clock.enemyCount;++target){
