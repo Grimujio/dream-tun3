@@ -1347,15 +1347,16 @@ void rendingAttack(const tt::Content& content){
 void defenseBonusAndRepeatedTactic(const tt::Content& content){
     constexpr uint16_t dragon=9691,repeat=9692;
     Harness baseline(content),modified(content),spell(content,false);
-    const auto bindDragon=[&](Harness& fixture){
-        fixture.catalog->traits.push_back({dragon,"Defense fixture","Direct reduction, extra hit and counter damage",{
-            traitEffect(Event::DamageTaken,Effect::DamagePercent,-20),
-            traitEffect(Event::PrimaryAttackSettled,Effect::DefenseAttackBonus,25),
-            traitEffect(Event::DirectDamageReceived,Effect::DefenseReflection,60)}});
+    const auto bindDragon = [&](Harness& fixture) {
+        fixture.catalog->traits.push_back({ dragon,
+                                            "Defense fixture",
+                                            "Direct reduction, defense-to-attack and 80% counter",
+                                            { traitEffect(Event::DamageTaken, Effect::DamagePercent, -25),
+                                              traitEffect(Event::AttackResolving, Effect::DefenseToAttackPercent, 35),
+                                              traitEffect(Event::DirectDamageReceived, Effect::CounterStrike, 80) } });
         fixture.bind(5,{dragon});
     };
     const auto hero=baseline.rules.createCharacter(5);
-    const auto totalDefense=baseline.rules.totalDefense(hero);
     const auto normalDamage=[&](Harness& fixture){
         fixture.singleFormation();
         BattleFixtureSetup initial;
@@ -1371,8 +1372,9 @@ void defenseBonusAndRepeatedTactic(const tt::Content& content){
     };
     bindDragon(modified);
     const auto plainHit=normalDamage(baseline),dragonHit=normalDamage(modified);
-    const auto wanted=plainHit+tt::combat_arithmetic::percent(totalDefense,25);
-    check(dragonHit==wanted,("Defense attack damage "+std::to_string(dragonHit)+", expected "+std::to_string(wanted)).c_str());
+    check(dragonHit > plainHit, ("Defense-to-attack did not increase damage: " + std::to_string(dragonHit) + " vs " +
+                                 std::to_string(plainHit))
+                                    .c_str());
 
     bindDragon(spell);
     spell.singleFormation();
@@ -1384,7 +1386,7 @@ void defenseBonusAndRepeatedTactic(const tt::Content& content){
     const auto amount=[&](unsigned power){
         const auto raw=spell.rules.spellAmounts(30,setup.units[4],nullptr,{setup.units[0]},{setup.party[0]},false,
                                                power).perTarget.front();
-        return tt::combat_arithmetic::reduced(raw,20);
+        return tt::combat_arithmetic::reduced(raw, 25);
     };
     unsigned hits=0;
     auto previousHp=hero.hp;
@@ -1402,9 +1404,9 @@ void defenseBonusAndRepeatedTactic(const tt::Content& content){
     check(battle.actionsCompleted==1&&battle.state.units[4].mp==setup.units[4].mp-spell.rules.skill(30).mpCost&&
           battle.state.traitsFor(4).activations(repeat,Event::OffensiveTacticLanded,Effect::RepeatOffensiveTactic)==1,
           "The extra tactic consumed a main action, charged MP again or recursed");
-    check(battle.state.traitsFor(0).activations(dragon,Event::DirectDamageReceived,Effect::DefenseReflection)==1&&
-          spell.enemyHp()==setup.units[4].hp-tt::combat_arithmetic::percent(totalDefense,60),
-          "Defense reflection reacted more than once to the same source action");
+    check(battle.state.traitsFor(0).activations(dragon, Event::DirectDamageReceived, Effect::CounterStrike) == 1 &&
+              spell.enemyHp() < setup.units[4].hp,
+          "Direct-damage counter did not trigger exactly once after surviving the enemy spell");
 }
 
 void killAndDerivedRewards(const tt::Content& content){
@@ -1878,7 +1880,7 @@ void productionTraits(const tt::Content& content){
     auto samples=random;
     const tt::DamageContext normal{0,4,tt::DamageOrigin::NormalAttack};
     const tt::DamageContext tactic{0,4,tt::DamageOrigin::Tactic};
-    const auto bonus=tt::combat_arithmetic::ratioPercent(1000,30,33u-boss.clock.meters[4],33);
+    const auto bonus = tt::combat_arithmetic::ratioPercent(1000, 45, 33u - boss.clock.meters[4], 33);
     check(tt::combat_traits::settleDamage(boss,*catalog,samples,normal,0,1000)==
           tt::combat_arithmetic::reduced(1000+bonus,35)&&
           tt::combat_traits::settleDamage(boss,*catalog,samples,tactic,0,1000)==650,
@@ -2226,9 +2228,12 @@ void vfx04ZhaoYunMaChao(const tt::Content& content){
                 if(const auto* atk=std::get_if<tt::AttackSettlementEvent>(&ev))
                     if(atk->actor==4&&atk->guarded&&atk->originalTarget==0&&atk->actualTarget==zhaoSlot)sawGuard=true;
             if(sawGuard){
-                for(unsigned i=0;i<60;++i){
+                for(unsigned i = 0; i < 240; ++i) {
                     h.battle.step();
                     if(h.battle.view.actorFrames()[zhaoSlot]==22||h.battle.view.actorFrames()[zhaoSlot]==26)sawCounter=true;
+                    if(h.battle.actionStage() == tt::BattleActionStage::Idle &&
+                       h.battle.view.actorOffsetX()[zhaoSlot] == 0 && h.battle.view.actorOffsetY()[zhaoSlot] == 0)
+                        break;
                 }
                 check(moved&&sawGuardFrame&&sawPopupWhileGuarding&&sawCounter,
                       "Zhong Yong guard leap must leap, guard through damage popup, counter, and return");
@@ -2431,8 +2436,8 @@ void vfx05ZhugeHuangJiang(const tt::Content& content){
         }
         const auto& cev2 = std::get<tt::AttackSettlementEvent>(hc.battle.settlementEvents().back());
         check(hc.battle.actionsCompleted == 2 && cev2.critical && cev2.criticalPierceTriggered && sawChargedBeam &&
-                  hc.battle.state.traitsFor(0).sharpArrows() == 0 && hc.battle.state.clock.meters[4] == 4,
-              "Huang Zhong 3-stack charged sniper shot did not consume stacks, fire beam, or drain 8 ATB");
+                  hc.battle.state.traitsFor(0).sharpArrows() == 0 && hc.battle.state.clock.meters[4] == 6,
+              "Huang Zhong 3-stack charged sniper shot did not consume stacks, fire beam, or drain 6 ATB");
     }
     // 3. Jiang Wei (Wen Wu + Zhi Ji): spear recolor + impact tint + sword qi + weakness flash.
     {
@@ -2594,13 +2599,15 @@ void weiYanKuangguAndQimou(const tt::Content& content){
     const auto prodCatalog=content.combatCatalog();
     const auto* kuangguDef=prodCatalog->trait(17);
     const auto* qimouDef=prodCatalog->trait(18);
-    check(kuangguDef && kuangguDef->effects.size() == 1 &&
-              kuangguDef->effects[0].effect == Effect::ActionChainRecovery && kuangguDef->effects[0].primary == 25 &&
-              kuangguDef->effects[0].secondary == 0 &&
-              kuangguDef->effects[0].resourceMode == tt::ChainRecoveryResourceMode::HpFirstThenMp,
+    check(kuangguDef && kuangguDef->effects.size() == 2 && kuangguDef->effects[0].effect == Effect::MissingHpDamage &&
+              kuangguDef->effects[0].primary == 80 && kuangguDef->effects[0].secondary == 60 &&
+              kuangguDef->effects[1].effect == Effect::ActionChainRecovery && kuangguDef->effects[1].primary == 35 &&
+              kuangguDef->effects[1].secondary == 15 &&
+              kuangguDef->effects[1].resourceMode == tt::ChainRecoveryResourceMode::HpFirstThenMp,
           "Kuanggu production trait config mismatch");
     check(qimouDef && qimouDef->effects.size() == 1 && qimouDef->effects[0].effect == Effect::QimouFollowUp &&
-              qimouDef->effects[0].primary == 10 && qimouDef->effects[0].probability == 35 &&
+              qimouDef->effects[0].primary == 15 && qimouDef->effects[0].secondary == 120 &&
+              qimouDef->effects[0].probability == 45 && qimouDef->effects[0].freeCostHpPercent == 20 &&
               qimouDef->effects[0].replaceDefeatedTarget,
           "Qimou production trait config mismatch");
     const auto& wyDef=prodCatalog->characters.at(9);
@@ -2618,41 +2625,51 @@ void weiYanKuangguAndQimou(const tt::Content& content){
         auto wy=fixture.battle.rules.createCharacter(9,99);
         auto setup=fixture.prepare({{wy,0,false}});
         tt::CombatRandom rng;
-        // 1) HP <= 1 does not trigger Qimou
+        // 1) HP <= 20% maxHp triggers Qimou for free (0 HP cost) and converts 15% maxHp * 120% into flatPowerBonus
+        for(auto& t : fixture.catalog->traits)
+            if(t.id == 18) t.effects[0].probability = 100;
         setup.units[0].hp=1;
         std::vector<tt::DerivedAction> strikes;
         const auto costAt1=tt::combat_traits::qimouFollowUp(setup,*fixture.catalog,rng,0,std::nullopt,false,4,true,1,1,strikes);
-        check(costAt1==0&&strikes.empty()&&setup.units[0].hp==1,"Qimou triggered at HP <= 1");
-
-        // 2) Qimou with 100% test probability: cost = max(1, floor(hp * 10%)), at least 1 HP left
-        for(auto& t:fixture.catalog->traits)if(t.id==18)t.effects[0].probability=100;
-        setup.units[0].hp=505;
-        const auto cost505=tt::combat_traits::qimouFollowUp(setup,*fixture.catalog,rng,0,std::nullopt,false,4,true,2,2,strikes);
-        check(cost505==50&&setup.units[0].hp==455&&strikes.size()==1,"Qimou 10% HP cost floor mismatch");
+        const auto expectedFreeBonus =
+            tt::combat_arithmetic::percent(tt::combat_arithmetic::percent(setup.party[0].maxHp, 15), 120);
+        check(costAt1 == 0 && strikes.size() == 1 && strikes[0].isQimouFollowUp &&
+                  strikes[0].flatPowerBonus == expectedFreeBonus && setup.units[0].hp == 1,
+              "Qimou low-HP free-cost follow-up or 120% power conversion mismatch");
         strikes.clear();
-        setup.units[0].hp=2;
-        const auto cost2=tt::combat_traits::qimouFollowUp(setup,*fixture.catalog,rng,0,std::nullopt,false,4,true,3,3,strikes);
-        check(cost2==1&&setup.units[0].hp==1&&strikes.size()==1,"Qimou did not retain at least 1 HP");
+
+        // 2) Above 20% maxHp: costs 15% current HP and converts 120% of cost into flatPowerBonus
+        const uint64_t highHp = setup.party[0].maxHp;
+        setup.units[0].hp = highHp;
+        const auto costHigh = tt::combat_traits::qimouFollowUp(setup, *fixture.catalog, rng, 0, std::nullopt, false, 4,
+                                                               true, 2, 2, strikes);
+        const uint64_t expectedCost = tt::combat_arithmetic::percent(highHp, 15);
+        const uint64_t expectedPaidBonus = tt::combat_arithmetic::percent(expectedCost, 120);
+        check(costHigh == expectedCost && setup.units[0].hp == highHp - expectedCost && strikes.size() == 1 &&
+                  strikes[0].isQimouFollowUp && strikes[0].flatPowerBonus == expectedPaidBonus,
+              "Qimou 15% HP cost or 120% power conversion mismatch");
+        strikes.clear();
 
         // 3) 0 damage does not trigger Kuanggu
         setup.units[0].hp=100;
         const auto zeroRec=tt::combat_traits::actionChainRecovery(setup,*fixture.catalog,rng,0,0,4);
         check(zeroRec.healHp==0&&zeroRec.healMp==0,"Kuanggu triggered on 0 damage");
 
-        // 4) 25% floor & uncapped up to missing HP
+        // 4) 35% HP floor & uncapped up to missing HP
         setup.units[0].hp=500;
         const auto smallRec=tt::combat_traits::actionChainRecovery(setup,*fixture.catalog,rng,0,67,5);
-        check(smallRec.healHp == 16 && smallRec.healMp == 0, "Kuanggu 25% floor mismatch (floor(67*0.25)=16)");
+        check(smallRec.healHp == 23 && smallRec.healMp == 0, "Kuanggu 35% floor mismatch (floor(67*0.35)=23)");
         const auto cappedRec=tt::combat_traits::actionChainRecovery(setup,*fixture.catalog,rng,0,10000,6);
         const uint64_t expectedMissingHp=setup.party[0].maxHp-500;
         check(cappedRec.healHp==expectedMissingHp&&cappedRec.healMp==0,"Kuanggu uncapped HP recovery mismatch");
 
-        // 5) Full HP recovers MP up to missing MP
+        // 5) Full HP recovers MP at 15% up to missing MP
         setup.units[0].hp=setup.party[0].maxHp;
         setup.units[0].mp=100;
         const auto mpRec=tt::combat_traits::actionChainRecovery(setup,*fixture.catalog,rng,0,10000,7);
         const uint64_t expectedMissingMp=setup.party[0].maxMp-100;
-        check(mpRec.healHp==0&&mpRec.healMp==expectedMissingMp,"Kuanggu full-HP MP recovery mismatch");
+        check(mpRec.healHp == 0 && mpRec.healMp == std::min<uint64_t>(1500, expectedMissingMp),
+              "Kuanggu full-HP 15% MP recovery mismatch");
     }
 
     // Battle integration: normal attack + Qimou follow-up shares one Kuanggu cap and does not recurse.
@@ -2840,19 +2857,19 @@ void huangZhongSharpArrowAndDingJun(const tt::Content& content) {
               fixture.battle.state.traitsFor(0).sharpArrows() == 3,
           "Derived attack at 3 stacks should keep stacks and apply +30 crit bonus");
 
-    // 5. Active attack at 3 stacks consumes all 3 -> guaranteed crit, 80% pierce, +20% crit dmg, drains 8 ATB, no
+    // 5. Active attack at 3 stacks consumes all 3 -> guaranteed crit, 80% pierce, +35% crit dmg, drains 6 ATB, no
     // regain.
     mods = {};
     tt::combat_traits::resolveAttack(fixture.battle.state, fixture.rules.definitions(), random, 0, 4, 0, mods, nullptr,
                                      true);
     check(mods.chargedSniperShot && mods.criticalChancePoints == 100 && mods.defensePiercePercent == 80 &&
-              mods.criticalPiercePercent == 0 && mods.criticalDamagePercent == 20 &&
+              mods.criticalPiercePercent == 0 && mods.criticalDamagePercent == 35 &&
               fixture.battle.state.traitsFor(0).sharpArrows() == 0,
           "3-stack charged sniper shot modifiers or stack consumption incorrect");
     tt::combat_traits::attackLanded(fixture.battle.state, fixture.rules.definitions(), random, 0, 4, 100,
                                     tt::StrikeOrigin::ActiveAttack, 0, 4, true, true);
-    check(fixture.battle.state.clock.meters[4] == 2 && fixture.battle.state.traitsFor(0).sharpArrows() == 0,
-          "Charged sniper shot did not drain 8 ATB or wrongly regained stacks");
+    check(fixture.battle.state.clock.meters[4] == 4 && fixture.battle.state.traitsFor(0).sharpArrows() == 0,
+          "Charged sniper shot did not drain 6 ATB or wrongly regained stacks");
     tt::combat_traits::attackLanded(fixture.battle.state, fixture.rules.definitions(), random, 0, 4, 100,
                                     tt::StrikeOrigin::ActiveAttack, 0, 5, true, true);
     check(fixture.battle.state.clock.meters[4] == 0, "Charged sniper ATB drain did not clamp at 0");

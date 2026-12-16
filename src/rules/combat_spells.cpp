@@ -38,10 +38,11 @@ uint64_t CombatRules::elementalDamage(unsigned element,const CombatUnit& caster,
     return caster.ally?amount:equipmentDamage(*defender,target.hp,amount,true,element,half);
 }
 
-SpellAmounts CombatRules::spellAmounts(unsigned skill,const CombatUnit& caster,
-    const CharacterCombatData* character,const std::vector<CombatUnit>& targets,
-    const std::vector<CharacterCombatData>& targetCharacters,bool fromItem,unsigned powerPercent,
-    std::optional<uint64_t> itemPower) const {
+SpellAmounts CombatRules::spellAmounts(unsigned skill, const CombatUnit& caster, const CharacterCombatData* character,
+                                       const std::vector<CombatUnit>& targets,
+                                       const std::vector<CharacterCombatData>& targetCharacters, bool fromItem,
+                                       unsigned powerPercent, std::optional<uint64_t> itemPower,
+                                       uint64_t flatPowerBonus) const {
     if(targets.empty()||targets.size()>4)throw std::runtime_error("Invalid spell target count");
     const auto& definition=this->skill(skill);
     const bool heal=definition.operation==SkillOperation::Heal;
@@ -95,6 +96,7 @@ SpellAmounts CombatRules::spellAmounts(unsigned skill,const CombatUnit& caster,
             const unsigned scalePct = caster.ally ? definition.statScalePercent : 100u;
             base = checkedAdd(combat_arithmetic::percent(totalInt, scalePct), definition.offensivePower);
         }
+        if(flatPowerBonus) base = checkedAdd(base, flatPowerBonus);
         total = combat_arithmetic::percent(base, powerPercent);
         const unsigned splitRate = all ? (caster.ally ? allySplitRates : enemySplitRates).at(targets.size() - 1) : 100u;
         perTarget = combat_arithmetic::percent(total, splitRate);

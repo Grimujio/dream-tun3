@@ -34,8 +34,9 @@ void BattleRuntime::prepareAttack(unsigned actor) {
     // guard substitution on the defender side, before any power is computed.
     DamageModifiers resolved = actionModifiers;
     std::optional<uint16_t> guardTrait;
-    const unsigned substituted = combat_traits::resolveAttack(state, rules.definitions(), random, actor, target,
-                                                              elapsed, resolved, &guardTrait, !performing);
+    const unsigned substituted =
+        combat_traits::resolveAttack(state, rules.definitions(), random, actor, target, elapsed, resolved, &guardTrait,
+                                     !performing, combatantDefense(actor), combatantSpeed(actor));
     actionModifiers = resolved;
     attackOriginalTarget = target;
     attackGuarded = substituted != target;
@@ -49,6 +50,11 @@ void BattleRuntime::prepareAttack(unsigned actor) {
         else {
             const auto level = defender.ally ? state.party[substituted].level : rules.enemy(defender.enemyId).level;
             rules.enemyPower(unit, level, attempt, scratch, resolved.criticalChancePoints);
+        }
+        if(scratch.hit) {
+            if(resolved.flatAttackBonus) scratch.power = checkedAdd(scratch.power, resolved.flatAttackBonus);
+            if(performing && performing->action.flatPowerBonus)
+                scratch.power = checkedAdd(scratch.power, performing->action.flatPowerBonus);
         }
     };
     checkAttack(samples);
@@ -85,9 +91,44 @@ void BattleRuntime::applyAttackImpact(unsigned actor) {
     auto& defender = state.units[target];
     const auto beforeHp = defender.hp;
     if(scratch.hit) {
+        const bool wasSealed = state.traitsFor(target).sealed();
+        const uint8_t intimidateBefore = state.traitsFor(target).intimidate();
         combat_traits::sealOnNormalHit(state, rules.definitions(), random, actor, target, elapsed, actingSerial);
         if(!performing)
             combat_traits::applyIntimidateOnNormalHit(state, rules.definitions(), random, actor, target, elapsed);
+        // Apply newly triggered intimidate pierce / newly sealed speed-to-attack on this same hit.
+        const uint8_t intimidateAfter = state.traitsFor(target).intimidate();
+        if(intimidateAfter > intimidateBefore) {
+            const unsigned deltaStacks = unsigned(intimidateAfter - intimidateBefore);
+            for(const auto id : state.traitsFor(actor).bindings()) {
+                if(state.traitsFor(actor).sealed()) break;
+                const auto* def = rules.definitions().trait(id);
+                if(!def) continue;
+                for(const auto& eff : def->effectsFor(state.traitsFor(actor).usesBossEffects())) {
+                    if(eff.event == TraitEvent::DamageDealt && eff.effect == TraitEffectKind::IntimidateDamage &&
+                       eff.secondary > 0) {
+                        actionModifiers.defensePiercePercent =
+                            uint8_t(std::min<unsigned>(100u, unsigned(actionModifiers.defensePiercePercent) +
+                                                                 unsigned(eff.secondary) * deltaStacks));
+                    }
+                }
+            }
+        }
+        if(!wasSealed && state.traitsFor(target).sealed()) {
+            const uint64_t spd = combatantSpeed(actor);
+            for(const auto id : state.traitsFor(actor).bindings()) {
+                if(state.traitsFor(actor).sealed()) break;
+                const auto* def = rules.definitions().trait(id);
+                if(!def) continue;
+                for(const auto& eff : def->effectsFor(state.traitsFor(actor).usesBossEffects())) {
+                    if(eff.event == TraitEvent::AttackResolving &&
+                       eff.effect == TraitEffectKind::SpeedToAttackPercent && eff.secondary > 0) {
+                        scratch.power =
+                            checkedAdd(scratch.power, combat_arithmetic::percent(spd, unsigned(eff.primary)));
+                    }
+                }
+            }
+        }
         const DamageContext hit{
             actor,        target, performing ? DamageOrigin::DerivedAttack : DamageOrigin::NormalAttack,
             scratch.type, false,  performing ? std::nullopt : std::optional<unsigned>{ actingSerial }
@@ -181,28 +222,19 @@ void BattleRuntime::applyAttackImpact(unsigned actor) {
                                           actingSerial, traitReflected, effects.actions, &counterTraits);
             if(!defender.ally)
                 for(const auto tid : counterTraits) recordSettlementEvent(EnemyTraitTriggerEvent{ target, tid });
+            if(unit.ally != defender.ally && lost > 0)
+                combat_traits::directDamageCounter(state, rules.definitions(), random, target, actor, lost, elapsed,
+                                                   actingSerial, effects.actions);
         }
-        uint64_t guardCounterDamage = 0;
         if(traitReflected && unit.hp && !unit.outOfFight()) {
-            if(guardedActual && !defender.outOfFight())
-                guardCounterDamage += traitReflected;
-            else
-                change({ actor, traitReflected, CombatChange::DamageHp }, RecoverySource::None, target);
-        }
-        if(guardedActual && !defender.outOfFight()) {
-            const auto& source = state.units[actor];
-            if(lost && source.hp && !source.outOfFight() && !state.traitsFor(target).bindings().empty()) {
-                const auto reflected = combat_traits::defenseReflection(
-                    state, rules.definitions(), random, target, combatantDefense(target), elapsed, actingSerial);
-                if(reflected) guardCounterDamage += reflected;
-            }
-            if(guardCounterDamage) {
-                pendingGuardCounter = PendingGuardCounter{ target, actor, guardCounterDamage };
+            if(guardedActual && !defender.outOfFight()) {
+                pendingGuardCounter = PendingGuardCounter{ target, actor, traitReflected };
                 view.triggerGuardCounter(state, target);
+            } else {
+                change({ actor, traitReflected, CombatChange::DamageHp }, RecoverySource::None, target);
             }
-        } else {
-            applyDefenseReflection(actor, target, lost);
         }
+        if(guardedActual && !defender.outOfFight()) combat_traits::onGuardSurvived(state, rules.definitions(), target);
         if(effects.lifesteal && unit.hp && !unit.outOfFight())
             change({ actor, effects.lifesteal, CombatChange::HealHp });
         for(const auto& splash : effects.splashes) {
@@ -269,7 +301,7 @@ void BattleRuntime::resolveNormalAttackAftermath(const DamageContext& hit, uint6
     const bool showAftermathPopup = !view.hasDualPopupTrait(state, hit.attacker);
     uint64_t totalBonusLost = 0;
     const auto extra = combat_traits::bonusAfterNormalAttack(state, catalog, random, hit.attacker, hit.defender,
-                                                             totalStrength, combatantDefense(hit.attacker), elapsed);
+                                                             totalStrength, elapsed);
     if(extra) {
         const DamageContext bonus{ hit.attacker, hit.defender, DamageOrigin::AdditionalPhysical };
         const auto amount = combat_traits::settleDamage(state, catalog, random, bonus, elapsed, extra);
@@ -296,15 +328,11 @@ uint64_t BattleRuntime::combatantDefense(unsigned combatant) const {
     const auto& unit = state.units[combatant];
     return unit.ally ? rules.totalDefense(state.party[combatant]) : rules.enemy(unit.enemyId).defense;
 }
-void BattleRuntime::applyDefenseReflection(unsigned attacker, unsigned defender, uint64_t lost) {
-    const auto& target = state.units[defender];
-    const auto& source = state.units[attacker];
-    if(!lost || target.outOfFight() || source.outOfFight() || target.ally == source.ally ||
-       state.traitsFor(defender).bindings().empty())
-        return;
-    const auto reflected = combat_traits::defenseReflection(state, rules.definitions(), random, defender,
-                                                            combatantDefense(defender), elapsed, actingSerial);
-    if(reflected) change({ attacker, reflected, CombatChange::DamageHp }, RecoverySource::None, defender);
+uint64_t BattleRuntime::combatantSpeed(unsigned combatant) const {
+    const auto& unit = state.units[combatant];
+    return unit.ally ? combat_arithmetic::adjusted(state.party[combatant].speed,
+                                                   rules.equipmentStats(state.party[combatant]).speed)
+                     : rules.enemy(unit.enemyId).speed;
 }
 void BattleRuntime::applyAtbRewards() {
     for(unsigned combatant = 0; combatant < state.units.size(); ++combatant) {

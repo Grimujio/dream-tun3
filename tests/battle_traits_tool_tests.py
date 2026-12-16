@@ -230,8 +230,8 @@ class BattleTraitDocumentTests(unittest.TestCase):
     def test_defense_reaction_and_repeat_tactic_effects(self):
         data = traits()
         data['traits'][0] = {'id': 1, 'effects': [
-            {'event': 'primary_attack_settled', 'effect': 'defense_attack_bonus', 'primary': 25},
-            {'event': 'direct_damage_received', 'effect': 'defense_reflection', 'primary': 60},
+            {'event': 'attack_resolving', 'effect': 'defense_to_attack_percent', 'primary': 35},
+            {'event': 'direct_damage_received', 'effect': 'counter_strike', 'primary': 80},
         ]}
         data['traits'][1]['effects'][0].update(event='offensive_tactic_landed', effect='repeat_offensive_tactic', primary=50)
         validate(data)

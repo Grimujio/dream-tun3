@@ -46,6 +46,8 @@ bool inScope(const TraitEffect& definition,EffectScope scope){
         case Effect::CriticalChancePoints:
         case Effect::CriticalDamagePercent:
         case Effect::SharpArrowCritBonus:
+        case Effect::DefenseToAttackPercent:
+        case Effect::SpeedToAttackPercent:
         case Effect::ChargedSniperShot: return true;
         default:return false;
         }
@@ -172,6 +174,10 @@ bool damageCondition(const CombatSetup& state,const CombatCatalog& catalog,unsig
     case Effect::TargetLowHpDamage:return state.units[hit.defender].hp<=threshold(hit.defender);
     case Effect::TargetAilmentDamage:return state.units[hit.defender].ailment.present();
     case Effect::IntimidateDamage: return state.traitsFor(hit.defender).intimidate() > 0;
+    case Effect::SealedTargetDamage: return state.traitsFor(hit.defender).sealed();
+    case Effect::MissingHpDamage: return owner.hp < maxHp(state, catalog, holder);
+    case Effect::AtbDrainResistance:
+    case Effect::SealDurationCap: return false;
     case Effect::ElementalDamage:return matchesDamage(DamageFilter::Elemental,hit);
     case Effect::LoneOpponentDamage:
         return hit.origin!=DamageOrigin::Splash&&TargetPolicy{}.accepts(state,hit.attacker,hit.defender)&&
@@ -180,12 +186,19 @@ bool damageCondition(const CombatSetup& state,const CombatCatalog& catalog,unsig
     }
 }
 
-uint64_t scaleHit(const CombatSetup& state, unsigned holder, const DamageContext& hit, const TraitEffect& effect,
-                  uint64_t amount) {
+uint64_t scaleHit(const CombatSetup& state, const CombatCatalog& catalog, unsigned holder, const DamageContext& hit,
+                  const TraitEffect& effect, uint64_t amount) {
     using namespace combat_arithmetic;
     switch(effect.effect){
     case Effect::IntimidateDamage:
         return scaled(amount, int(effect.primary * state.traitsFor(hit.defender).intimidate()));
+    case Effect::MissingHpDamage: {
+        const auto maximum = maxHp(state, catalog, holder);
+        const auto missing = maximum > state.units[holder].hp ? maximum - state.units[holder].hp : 0;
+        const auto bonus =
+            std::min<uint64_t>(uint64_t(effect.secondary), mulDiv(missing, uint64_t(effect.primary), maximum));
+        return scaled(amount, int(bonus));
+    }
     case Effect::TargetAtbScaledDamage:{
         const unsigned full=CombatClock::fullMeter;
         const auto meter=state.clock.meters[hit.defender];
@@ -235,8 +248,48 @@ void battleStart(CombatSetup& state, const CombatCatalog& catalog, CombatRandom&
 
 unsigned resolveAttack(CombatSetup& state, const CombatCatalog& catalog, CombatRandom& random, unsigned attacker,
                        unsigned defender, unsigned elapsed, DamageModifiers& modifiers,
-                       std::optional<uint16_t>* guardTraitOut, bool activeAttack) {
+                       std::optional<uint16_t>* guardTraitOut, bool activeAttack, uint64_t attackerDefense,
+                       uint64_t attackerSpeed) {
+    // 1. Resolve guard substitution first so target-dependent attack modifiers inspect the actual defender.
+    unsigned result = defender;
+    const auto& initialTarget = state.units[defender];
+    if(initialTarget.ally != state.units[attacker].ally) {
+        const unsigned first = initialTarget.ally ? 0u : 4u;
+        for(unsigned i = 0; i < 4; ++i) {
+            const unsigned slot = first + i;
+            if(slot == attacker || slot == defender) continue;
+            const auto& unit = state.units[slot];
+            if(!unit.active || unit.unavailable()) continue;
+            bool substituted = false;
+            forEachTriggerWithId(
+                state, catalog, random, slot, TraitEvent::AttackResolving, elapsed, EffectScope::Guard,
+                [&](uint16_t traitId, const TraitEffect& definition) {
+                    if(definition.effect == Effect::GuardSubstitute) {
+                        substituted = true;
+                        if(guardTraitOut) *guardTraitOut = traitId;
+                    }
+                },
+                [&](const TraitEffect& effect) {
+                    return !substituted && unit.hp > combat_arithmetic::percent(maxHp(state, catalog, slot),
+                                                                                unsigned(effect.secondary));
+                },
+                [&](const TraitEffect& effect) {
+                    if(effect.lowHpGuardProbability &&
+                       initialTarget.hp <=
+                           combat_arithmetic::percent(maxHp(state, catalog, defender), unsigned(effect.primary)))
+                        return unsigned(*effect.lowHpGuardProbability);
+                    return unsigned(effect.probability);
+                });
+            if(substituted) {
+                result = slot;
+                break;
+            }
+        }
+    }
+
+    // 2. Resolve attacker per-strike modifiers against the final defender.
     const uint8_t sharpBefore = state.traitsFor(attacker).sharpArrows();
+    const bool defenderSealed = state.traitsFor(result).sealed();
     std::optional<TraitEffect> chargedSniper;
     forEachTrigger(
         state, catalog, random, attacker, TraitEvent::AttackResolving, elapsed, EffectScope::Modifiers,
@@ -245,6 +298,17 @@ unsigned resolveAttack(CombatSetup& state, const CombatCatalog& catalog, CombatR
                 const unsigned stacks = std::min<unsigned>(sharpBefore, unsigned(definition.secondary));
                 modifiers.criticalChancePoints = uint8_t(std::min<int64_t>(
                     100, int64_t(modifiers.criticalChancePoints) + int64_t(stacks) * definition.primary));
+                return;
+            }
+            if(definition.effect == Effect::DefenseToAttackPercent) {
+                modifiers.flatAttackBonus =
+                    checkedAdd(modifiers.flatAttackBonus,
+                               combat_arithmetic::percent(attackerDefense, unsigned(definition.primary)));
+                return;
+            }
+            if(definition.effect == Effect::SpeedToAttackPercent) {
+                modifiers.flatAttackBonus = checkedAdd(
+                    modifiers.flatAttackBonus, combat_arithmetic::percent(attackerSpeed, unsigned(definition.primary)));
                 return;
             }
             if(definition.effect == Effect::ChargedSniperShot) {
@@ -256,6 +320,7 @@ unsigned resolveAttack(CombatSetup& state, const CombatCatalog& catalog, CombatR
         [&](const TraitEffect& effect) {
             if(effect.effect == Effect::ChargedSniperShot)
                 return activeAttack && sharpBefore >= CombatantTraits::maxSharpArrowStacks;
+            if(effect.effect == Effect::SpeedToAttackPercent) return effect.secondary ? defenderSealed : activeAttack;
             return true;
         });
     if(chargedSniper) {
@@ -267,34 +332,76 @@ unsigned resolveAttack(CombatSetup& state, const CombatCatalog& catalog, CombatR
         modifiers.criticalPiercePercent = 0;
         modifiers.criticalDamagePercent += int32_t(chargedSniper->secondary);
     }
-    unsigned result=defender;
-    const auto& target=state.units[defender];
-    if(target.ally==state.units[attacker].ally)return result;
-    const unsigned first=target.ally?0u:4u;
-    for(unsigned i=0;i<4;++i){
-        const unsigned slot=first+i;
-        if(slot==attacker||slot==defender)continue;
-        const auto& unit=state.units[slot];
-        if(!unit.active||unit.unavailable())continue;
-        bool substituted=false;
-        // Guard selection considers only guard traits: neighboring attack
-        // modifiers must not be consumed by somebody else's action.
-        forEachTriggerWithId(state,catalog,random,slot,TraitEvent::AttackResolving,elapsed,EffectScope::Guard,[&](uint16_t traitId,const TraitEffect& definition){
-            if(definition.effect==Effect::GuardSubstitute){
-                substituted=true;
-                if(guardTraitOut)*guardTraitOut=traitId;
+    // Intimidate defense pierce (e.g. Zhang Fei Da He: 10% per stack).
+    const unsigned intimidateStacks = state.traitsFor(result).intimidate();
+    if(intimidateStacks) {
+        for(const auto& ready :
+            readyEffects(state.traitsFor(attacker), catalog, TraitEvent::DamageDealt, EffectScope::Any)) {
+            if(ready.effect->effect == Effect::IntimidateDamage && ready.effect->secondary > 0) {
+                const unsigned extra = unsigned(ready.effect->secondary) * intimidateStacks;
+                modifiers.defensePiercePercent =
+                    uint8_t(std::min<unsigned>(100u, unsigned(modifiers.defensePiercePercent) + extra));
             }
-        },[&](const TraitEffect& effect){
-            return !substituted&&unit.hp>combat_arithmetic::percent(maxHp(state,catalog,slot),unsigned(effect.secondary));
-        },[&](const TraitEffect& effect){
-            if(effect.lowHpGuardProbability&&
-               target.hp<=combat_arithmetic::percent(maxHp(state,catalog,defender),unsigned(effect.primary)))
-                return unsigned(*effect.lowHpGuardProbability);
-            return unsigned(effect.probability);
-        });
-        if(substituted){result=slot;break;}
+        }
     }
     return result;
+}
+
+unsigned resolveSingleTacticGuard(CombatSetup& state, const CombatCatalog& catalog, CombatRandom& random,
+                                  unsigned caster, unsigned defender, unsigned elapsed,
+                                  std::optional<uint16_t>* guardTraitOut) {
+    const auto& target = state.units[defender];
+    if(target.ally == state.units[caster].ally) return defender;
+    const unsigned first = target.ally ? 0u : 4u;
+    for(unsigned i = 0; i < 4; ++i) {
+        const unsigned slot = first + i;
+        if(slot == caster || slot == defender) continue;
+        const auto& unit = state.units[slot];
+        if(!unit.active || unit.unavailable()) continue;
+        bool substituted = false;
+        forEachTriggerWithId(
+            state, catalog, random, slot, TraitEvent::AttackResolving, elapsed, EffectScope::Guard,
+            [&](uint16_t traitId, const TraitEffect& definition) {
+                if(definition.effect == Effect::GuardSubstitute) {
+                    substituted = true;
+                    if(guardTraitOut) *guardTraitOut = traitId;
+                }
+            },
+            [&](const TraitEffect& effect) {
+                return !substituted && effect.guardSingleTactic &&
+                       unit.hp > combat_arithmetic::percent(maxHp(state, catalog, slot), unsigned(effect.secondary));
+            },
+            [&](const TraitEffect& effect) {
+                if(effect.lowHpGuardProbability &&
+                   target.hp <= combat_arithmetic::percent(maxHp(state, catalog, defender), unsigned(effect.primary)))
+                    return unsigned(*effect.lowHpGuardProbability);
+                return unsigned(effect.probability);
+            });
+        if(substituted) return slot;
+    }
+    return defender;
+}
+
+void onGuardSurvived(CombatSetup& state, const CombatCatalog& catalog, unsigned guardian) {
+    const auto& unit = state.units[guardian];
+    if(!unit.active || unit.outOfFight()) return;
+    for(const auto& ready :
+        readyEffects(state.traitsFor(guardian), catalog, TraitEvent::AttackResolving, EffectScope::Guard)) {
+        if(ready.effect->effect != Effect::GuardSubstitute) continue;
+        if(ready.effect->guardAtbReward) state.clock.adjustMeter(guardian, ready.effect->guardAtbReward);
+        if(ready.effect->guardAttackBoost)
+            state.traitsFor(guardian).setZhongyongAttackBoost(ready.effect->guardAttackBoost);
+    }
+}
+
+unsigned adjustAtbDrain(const CombatSetup& state, const CombatCatalog& catalog, unsigned target, unsigned points) {
+    if(!points) return 0;
+    unsigned resist = 0;
+    for(const auto& ready : readyEffects(state.traitsFor(target), catalog, TraitEvent::DamageTaken, EffectScope::Any)) {
+        if(ready.effect->effect == Effect::AtbDrainResistance)
+            resist = std::min(100u, resist + unsigned(ready.effect->primary));
+    }
+    return resist ? unsigned(combat_arithmetic::reduced(points, resist)) : points;
 }
 
 bool retryAttack(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
@@ -314,9 +421,20 @@ void sealOnNormalHit(CombatSetup& state,const CombatCatalog& catalog,CombatRando
        (!target.ally&&catalog.storySpecialEnemies.count(target.enemyId)))return;
     auto& traits=state.traitsFor(defender);
     if(!traits.canBeSealed())return;
+    unsigned durationCap = 0;
+    for(const auto& ready : readyEffects(traits, catalog, TraitEvent::DamageTaken, EffectScope::Any)) {
+        if(ready.effect->effect == Effect::SealDurationCap) {
+            const unsigned cap = unsigned(ready.effect->primary);
+            durationCap = durationCap ? std::min(durationCap, cap) : cap;
+        }
+    }
     forEachTrigger(
         state, catalog, random, attacker, TraitEvent::NormalAttackHit, elapsed, EffectScope::Any,
-        [&](const TraitEffect& effect) { traits.applySeal(source.ally, action, unsigned(effect.primary)); },
+        [&](const TraitEffect& effect) {
+            unsigned turns = unsigned(effect.primary);
+            if(durationCap) turns = std::min(turns, durationCap);
+            traits.applySeal(source.ally, action, turns);
+        },
         [&](const TraitEffect& effect) { return effect.effect == Effect::SealCombatTraits && traits.canBeSealed(); });
 }
 
@@ -360,17 +478,19 @@ uint64_t settleDamage(CombatSetup& state,const CombatCatalog& catalog,CombatRand
             for(const auto& ready:readyEffects(state.traitsFor(combatant),catalog,TraitEvent::AllyActiveAttack,EffectScope::Any))
                 bonus+=unsigned(ready.effect->primary);
         }
-        bonus+=state.traitsFor(hit.attacker).consumeAttackBoost(*hit.activeAction);
-        amount=checkedAdd(amount,combat_arithmetic::percent(amount,bonus));
-        shadowBase=checkedAdd(shadowBase,combat_arithmetic::percent(shadowBase,bonus));
+        bonus += state.traitsFor(hit.attacker).consumeAttackBoost(*hit.activeAction);
+        if(hit.origin == DamageOrigin::NormalAttack)
+            bonus += state.traitsFor(hit.attacker).consumeZhongyongAttackBoost();
+        amount = checkedAdd(amount, combat_arithmetic::percent(amount, bonus));
+        shadowBase = checkedAdd(shadowBase, combat_arithmetic::percent(shadowBase, bonus));
     }
     const auto apply = [&](unsigned holder, TraitEvent event) {
         forEachTriggerWithId(
             state, catalog, random, holder, event, elapsed, EffectScope::Any,
             [&](uint16_t traitId, const TraitEffect& effect) {
-                amount = scaleHit(state, holder, hit, effect, amount);
-                if(effect.effect!=Effect::TargetAtbScaledDamage)
-                    shadowBase = scaleHit(state, holder, hit, effect, shadowBase);
+                amount = scaleHit(state, catalog, holder, hit, effect, amount);
+                if(effect.effect != Effect::TargetAtbScaledDamage)
+                    shadowBase = scaleHit(state, catalog, holder, hit, effect, shadowBase);
                 if(detail&&event==TraitEvent::DamageTaken&&!state.units[holder].ally&&
                    effect.effect==Effect::DamagePercent&&effect.maxUses==1)
                     detail->triggeredEnemyTraits.push_back(traitId);
@@ -456,17 +576,12 @@ bool willDetonateIntimidate(const CombatSetup& state, const CombatCatalog& catal
 }
 
 uint64_t bonusAfterNormalAttack(CombatSetup& state, const CombatCatalog& catalog, CombatRandom& random,
-                                unsigned attacker, unsigned defender, uint64_t totalStrength, uint64_t totalDefense,
-                                unsigned elapsed) {
+                                unsigned attacker, unsigned defender, uint64_t totalStrength, unsigned elapsed) {
     uint64_t damage = 0;
     const auto remaining = state.units[defender].hp;
     forEachTrigger(
         state, catalog, random, attacker, TraitEvent::PrimaryAttackSettled, elapsed, EffectScope::Any,
         [&](const TraitEffect& effect) {
-            if(effect.effect == Effect::DefenseAttackBonus) {
-                damage = checkedAdd(damage, combat_arithmetic::percent(totalDefense, unsigned(effect.primary)));
-                return;
-            }
             if(effect.effect == Effect::IntimidateDetonate) {
                 state.traitsFor(defender).clearIntimidate();
                 const auto amount = combat_arithmetic::percent(remaining, unsigned(effect.primary));
@@ -475,7 +590,6 @@ uint64_t bonusAfterNormalAttack(CombatSetup& state, const CombatCatalog& catalog
             }
         },
         [&](const TraitEffect& effect) {
-            if(effect.effect == Effect::DefenseAttackBonus) return true;
             return effect.effect == Effect::IntimidateDetonate && remaining > 0 &&
                    state.traitsFor(defender).intimidate() >= CombatantTraits::maxIntimidateStacks;
         });
@@ -504,14 +618,17 @@ bool executeAfterNormalAttack(CombatSetup& state,const CombatCatalog& catalog,Co
     return execute;
 }
 
-uint64_t defenseReflection(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
-                           unsigned defender,uint64_t totalDefense,unsigned elapsed,unsigned sourceAction){
-    uint64_t reflected=0;
-    forEachTrigger(state,catalog,random,defender,TraitEvent::DirectDamageReceived,elapsed,EffectScope::Any,
-        [&](const TraitEffect& effect){
-            reflected=checkedAdd(reflected,combat_arithmetic::percent(totalDefense,unsigned(effect.primary)));
-        },AllEffects{},DeclaredChance{},sourceAction);
-    return reflected;
+void directDamageCounter(CombatSetup& state, const CombatCatalog& catalog, CombatRandom& random, unsigned defender,
+                         unsigned attacker, uint64_t lost, unsigned elapsed, unsigned serial,
+                         std::vector<DerivedAction>& strikes) {
+    if(!lost || state.units[defender].outOfFight() || state.units[attacker].outOfFight()) return;
+    forEachTrigger(
+        state, catalog, random, defender, TraitEvent::DirectDamageReceived, elapsed, EffectScope::Any,
+        [&](const TraitEffect& definition) {
+            strikes.push_back({ StrikeOrigin::Counter, defender, attacker, StrikeTargetPolicy::RequireOriginal,
+                                definition.primary ? unsigned(definition.primary) : 100, serial, std::nullopt });
+        },
+        [](const TraitEffect& effect) { return effect.effect == Effect::CounterStrike; }, DeclaredChance{}, serial);
 }
 
 void repeatOffensiveTactic(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
@@ -544,10 +661,12 @@ NormalAttackEffects attackLanded(CombatSetup& state, const CombatCatalog& catalo
                 result.triggeredTraits.push_back(traitId);
                 break;
             case Effect::DrainAtb:
-            case Effect::ChargedSniperDrainAtb:
-                state.clock.adjustMeter(defender, -definition.primary);
+            case Effect::ChargedSniperDrainAtb: {
+                const unsigned drain = adjustAtbDrain(state, catalog, defender, unsigned(definition.primary));
+                if(drain) state.clock.adjustMeter(defender, -int(drain));
                 result.triggeredTraits.push_back(traitId);
                 break;
+            }
             case Effect::GainSharpArrow:
                 state.traitsFor(attacker).addSharpArrows(uint8_t(critical ? definition.secondary : definition.primary));
                 break;
@@ -791,19 +910,42 @@ uint64_t qimouFollowUp(CombatSetup& state,const CombatCatalog& catalog,CombatRan
                        std::optional<unsigned> target,bool hasEligibleTarget,unsigned elapsed,
                        unsigned serial,std::vector<DerivedAction>& strikes){
     auto& unit=state.units[actor];
-    if(unit.actionInterrupted()||unit.unavailable()||unit.hp<=1||!hasEligibleTarget)return 0;
+    if(unit.actionInterrupted() || unit.unavailable() || !unit.hp || !hasEligibleTarget) return 0;
+    const uint64_t maximum = maxHp(state, catalog, actor);
     uint64_t hpCost=0;
-    forEachTrigger(state,catalog,random,actor,TraitEvent::ActionEnd,elapsed,EffectScope::Any,[&](const TraitEffect& definition){
-        if(definition.effect!=Effect::QimouFollowUp||unit.hp<=1||hpCost)return;
-        const auto rawCost = std::max<uint64_t>(1, combat_arithmetic::percent(unit.hp, unsigned(definition.primary)));
-        hpCost=std::min(rawCost,unit.hp-1);
-        unit.hp-=hpCost;
-        const auto policy=target?(definition.replaceDefeatedTarget?StrikeTargetPolicy::ReplaceOriginal:StrikeTargetPolicy::RequireOriginal)
-                                :StrikeTargetPolicy::ChooseTarget;
-        strikes.push_back({StrikeOrigin::FollowUp,actor,target,policy,100,serial,skill,isSpecial});
-    },[&](const TraitEffect& effect){
-        return effect.effect==Effect::QimouFollowUp;
-    });
+    bool triggered = false;
+    forEachTrigger(
+        state, catalog, random, actor, TraitEvent::ActionEnd, elapsed, EffectScope::Any,
+        [&](const TraitEffect& definition) {
+            if(definition.effect != Effect::QimouFollowUp || triggered) return;
+            const bool freeCost = definition.freeCostHpPercent > 0 &&
+                                  unit.hp <= combat_arithmetic::percent(maximum, definition.freeCostHpPercent);
+            if(!freeCost && unit.hp <= 1) return;
+            uint64_t basisHp = 0;
+            if(freeCost) {
+                basisHp = combat_arithmetic::percent(maximum, unsigned(definition.primary));
+            } else {
+                const auto rawCost =
+                    std::max<uint64_t>(1, combat_arithmetic::percent(unit.hp, unsigned(definition.primary)));
+                hpCost = std::min(rawCost, unit.hp - 1);
+                unit.hp -= hpCost;
+                basisHp = hpCost;
+            }
+            const uint64_t flatBonus =
+                definition.secondary ? combat_arithmetic::percent(basisHp, unsigned(definition.secondary)) : 0;
+            const auto policy = target ? (definition.replaceDefeatedTarget ? StrikeTargetPolicy::ReplaceOriginal
+                                                                           : StrikeTargetPolicy::RequireOriginal)
+                                       : StrikeTargetPolicy::ChooseTarget;
+            strikes.push_back(
+                { StrikeOrigin::FollowUp, actor, target, policy, 100, serial, skill, isSpecial, true, flatBonus });
+            triggered = true;
+        },
+        [&](const TraitEffect& effect) {
+            if(effect.effect != Effect::QimouFollowUp) return false;
+            const bool freeCost = effect.freeCostHpPercent > 0 &&
+                                  unit.hp <= combat_arithmetic::percent(maximum, effect.freeCostHpPercent);
+            return freeCost || unit.hp > 1;
+        });
     return hpCost;
 }
 
@@ -827,10 +969,10 @@ ActionChainRecoveryResult actionChainRecovery(CombatSetup& state,const CombatCat
         const uint64_t current=recoverMp?unit.mp:unit.hp;
         const uint64_t missing=selectedMax>current?selectedMax-current:0;
         if(!missing)return;
-        const auto recovery = combat_arithmetic::percent(totalDirectDamage, unsigned(definition.primary));
-        const uint64_t uncapped=std::min(recovery,missing);
-        const auto cap = combat_arithmetic::ratioPercent(selectedMax, 100, uint64_t(definition.secondary), 1000);
-        const auto actual = definition.secondary ? std::min(uncapped, cap) : uncapped;
+        const unsigned rate =
+            (recoverMp && definition.secondary) ? unsigned(definition.secondary) : unsigned(definition.primary);
+        const auto recovery = combat_arithmetic::percent(totalDirectDamage, rate);
+        const auto actual = std::min(recovery, missing);
         if(!actual)return;
         if(recoverMp)result.healMp=checkedAdd(result.healMp,actual);
         else result.healHp=checkedAdd(result.healHp,actual);

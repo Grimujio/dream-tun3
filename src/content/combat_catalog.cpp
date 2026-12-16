@@ -470,8 +470,12 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
         { "gain_sharp_arrow", TraitEffectKind::GainSharpArrow },
         { "charged_sniper_shot", TraitEffectKind::ChargedSniperShot },
         { "charged_sniper_drain_atb", TraitEffectKind::ChargedSniperDrainAtb },
-        { "defense_attack_bonus", TraitEffectKind::DefenseAttackBonus },
-        { "defense_reflection", TraitEffectKind::DefenseReflection },
+        { "defense_to_attack_percent", TraitEffectKind::DefenseToAttackPercent },
+        { "speed_to_attack_percent", TraitEffectKind::SpeedToAttackPercent },
+        { "sealed_target_damage", TraitEffectKind::SealedTargetDamage },
+        { "missing_hp_damage", TraitEffectKind::MissingHpDamage },
+        { "atb_drain_resistance", TraitEffectKind::AtbDrainResistance },
+        { "seal_duration_cap", TraitEffectKind::SealDurationCap },
         { "repeat_offensive_tactic", TraitEffectKind::RepeatOffensiveTactic },
         { "ally_health_recovery", TraitEffectKind::AllyHealthRecovery },
         { "tactic_health_recovery", TraitEffectKind::TacticHealthRecovery },
@@ -526,10 +530,12 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
         const int64_t primaryMaximum = definition.effect == Kind::SurviveLethalDamage ? INT64_MAX
                                        : definition.effect == Kind::SealCombatTraits  ? UINT32_MAX
                                                                                       : 100;
-        const int64_t secondaryMaximum =
-            definition.effect == Kind::HealAttackBoost ? UINT32_MAX
-            : definition.effect == Kind::ActionChainRecovery || definition.effect == Kind::IntimidateDetonate ? 1000
-                                                                                                              : 100;
+        const int64_t secondaryMaximum = definition.effect == Kind::HealAttackBoost ? UINT32_MAX
+                                         : definition.effect == Kind::ActionChainRecovery ||
+                                                 definition.effect == Kind::IntimidateDetonate ||
+                                                 definition.effect == Kind::QimouFollowUp
+                                             ? 1000
+                                             : 100;
         if(primary < (damageEvent ? -100 : 0) || primary > primaryMaximum || secondary < 0 ||
            secondary > secondaryMaximum)
             throw std::runtime_error("Battle trait effect parameter outside its semantic range");
@@ -574,8 +580,14 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
         }
         if(definition.effect==TraitEffectKind::ActionChainRecovery&&(primary<1||primary>100||secondary<0||secondary>1000))
             throw std::runtime_error("Invalid action chain recovery ratio or cap");
-        if(definition.effect==TraitEffectKind::QimouFollowUp&&(primary<1||primary>100))
-            throw std::runtime_error("Invalid Qimou HP cost percentage");
+        if(definition.effect == TraitEffectKind::QimouFollowUp &&
+           (primary < 1 || primary > 100 || secondary < 0 || secondary > 1000))
+            throw std::runtime_error("Invalid Qimou HP cost or power conversion percentage");
+        if(row.contains("free_cost_hp_percent")) {
+            if(definition.effect != TraitEffectKind::QimouFollowUp)
+                throw std::runtime_error("free_cost_hp_percent is only valid on qimou_follow_up");
+            definition.freeCostHpPercent = uint8_t(json_checks::bounded(row.at("free_cost_hp_percent"), 100));
+        }
         const auto probability = readUnsigned("probability", 100, 100);
         if(row.contains("low_hp_guard_probability")){
             const auto& value=row.at("low_hp_guard_probability");
@@ -584,6 +596,21 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
                 throw std::runtime_error("Invalid low-HP guard chance or threshold");
             definition.lowHpGuardProbability=value.get<uint8_t>();
         }
+        if(row.contains("guard_single_tactic")) {
+            if(definition.effect != TraitEffectKind::GuardSubstitute || !row.at("guard_single_tactic").is_boolean())
+                throw std::runtime_error("guard_single_tactic is only valid on guard_substitute");
+            definition.guardSingleTactic = row.at("guard_single_tactic");
+        }
+        if(row.contains("guard_atb_reward")) {
+            if(definition.effect != TraitEffectKind::GuardSubstitute)
+                throw std::runtime_error("guard_atb_reward is only valid on guard_substitute");
+            definition.guardAtbReward = uint8_t(json_checks::bounded(row.at("guard_atb_reward"), 33));
+        }
+        if(row.contains("guard_attack_boost")) {
+            if(definition.effect != TraitEffectKind::GuardSubstitute)
+                throw std::runtime_error("guard_attack_boost is only valid on guard_substitute");
+            definition.guardAttackBoost = uint8_t(json_checks::bounded(row.at("guard_attack_boost"), 100));
+        }
         if(definition.effect==TraitEffectKind::GuardSubstitute&&(secondary<0||secondary>100))
             throw std::runtime_error("Invalid protector HP threshold");
         if(definition.effect==TraitEffectKind::SplashAttack&&(primary<1||primary>100||secondary<1||secondary>3))
@@ -591,8 +618,9 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
         if(definition.effect == TraitEffectKind::ApplyIntimidate &&
            (primary < 1 || primary > 3 || secondary < primary || secondary > 3))
             throw std::runtime_error("Invalid intimidate stack parameters");
-        if(definition.effect == TraitEffectKind::IntimidateDamage && (primary < 1 || primary > 100))
-            throw std::runtime_error("Invalid intimidate damage percentage");
+        if(definition.effect == TraitEffectKind::IntimidateDamage &&
+           (primary < 1 || primary > 100 || secondary < 0 || secondary > 100))
+            throw std::runtime_error("Invalid intimidate damage or defense pierce percentage");
         if(definition.effect == TraitEffectKind::IntimidateDetonate &&
            (primary < 1 || primary > 100 || secondary < 1 || secondary > 1000))
             throw std::runtime_error("Invalid intimidate detonate parameters");
@@ -616,9 +644,18 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
             throw std::runtime_error("Invalid charged sniper shot parameters");
         if(definition.effect == TraitEffectKind::ChargedSniperDrainAtb && (primary < 1 || primary > 33))
             throw std::runtime_error("Invalid charged sniper ATB drain");
-        if((definition.effect==TraitEffectKind::DefenseAttackBonus||definition.effect==TraitEffectKind::DefenseReflection||
-            definition.effect==TraitEffectKind::RepeatOffensiveTactic)&&(primary<1||primary>100))
-            throw std::runtime_error("Invalid defense or tactic power rate");
+        if((definition.effect == TraitEffectKind::RepeatOffensiveTactic ||
+            definition.effect == TraitEffectKind::DefenseToAttackPercent ||
+            definition.effect == TraitEffectKind::SpeedToAttackPercent ||
+            definition.effect == TraitEffectKind::SealedTargetDamage ||
+            definition.effect == TraitEffectKind::MissingHpDamage ||
+            definition.effect == TraitEffectKind::AtbDrainResistance) &&
+           (primary < 1 || primary > 100))
+            throw std::runtime_error("Invalid trait percentage");
+        if(definition.effect == TraitEffectKind::MissingHpDamage && (secondary < 1 || secondary > 100))
+            throw std::runtime_error("Invalid missing HP damage cap");
+        if(definition.effect == TraitEffectKind::SealDurationCap && (primary < 1 || primary > 10))
+            throw std::runtime_error("Invalid seal duration cap");
         const auto maxUses = readUnsigned("max_uses", 0, UINT32_MAX);
         if(definition.effect==TraitEffectKind::SurviveLethalDamage&&(primary<1||maxUses!=1))
             throw std::runtime_error("Lethal damage protection needs retained HP and exactly one use");
@@ -675,7 +712,9 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
             case TraitEffectKind::PoisonOnHit:
             case TraitEffectKind::DrainSpecialGauge:return definition.event==TraitEvent::AttackLanded;
             case TraitEffectKind::SplashAttack:return definition.event==TraitEvent::AttackLanded;
-            case TraitEffectKind::CounterStrike:return definition.event==TraitEvent::AttackReceived;
+            case TraitEffectKind::CounterStrike:
+                return definition.event == TraitEvent::AttackReceived ||
+                       definition.event == TraitEvent::DirectDamageReceived;
             case TraitEffectKind::GuardSubstitute:return definition.event==TraitEvent::AttackResolving;
             case TraitEffectKind::RefundKillAtb:return definition.event==TraitEvent::EnemyDown;
             case TraitEffectKind::LifestealPercent:return definition.event==TraitEvent::AttackLanded;
@@ -702,26 +741,30 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
                 return definition.event == TraitEvent::BattleStart || definition.event == TraitEvent::NormalAttackHit ||
                        definition.event == TraitEvent::EnemyDown;
             case TraitEffectKind::IntimidateDetonate:
-            case TraitEffectKind::DefenseAttackBonus:
             case TraitEffectKind::ExecuteThreshold: return definition.event == TraitEvent::PrimaryAttackSettled;
-            case TraitEffectKind::DefenseReflection:return definition.event==TraitEvent::DirectDamageReceived;
             case TraitEffectKind::RepeatOffensiveTactic:return definition.event==TraitEvent::OffensiveTacticLanded;
             case TraitEffectKind::DamagePercent:
             case TraitEffectKind::OwnerLowHpDamage:return damageEvent;
             case TraitEffectKind::FormationDamage:
-            case TraitEffectKind::OwnerHighHpDamage:return definition.event==TraitEvent::DamageTaken;
+            case TraitEffectKind::OwnerHighHpDamage:
+            case TraitEffectKind::AtbDrainResistance:
+            case TraitEffectKind::SealDurationCap: return definition.event == TraitEvent::DamageTaken;
             case TraitEffectKind::OwnerHpAtMostDamage:
             case TraitEffectKind::TargetLowHpDamage:
             case TraitEffectKind::TargetAilmentDamage:
             case TraitEffectKind::TargetAtbScaledDamage:
             case TraitEffectKind::LoneOpponentDamage:
             case TraitEffectKind::IntimidateDamage:
+            case TraitEffectKind::SealedTargetDamage:
+            case TraitEffectKind::MissingHpDamage:
             case TraitEffectKind::ElementalDamage:return definition.event==TraitEvent::DamageDealt;
             case TraitEffectKind::CappedDefensePierce:
             case TraitEffectKind::CriticalDefensePierce:
             case TraitEffectKind::CriticalChancePoints:
             case TraitEffectKind::CriticalDamagePercent:
             case TraitEffectKind::SharpArrowCritBonus:
+            case TraitEffectKind::DefenseToAttackPercent:
+            case TraitEffectKind::SpeedToAttackPercent:
             case TraitEffectKind::ChargedSniperShot: return definition.event == TraitEvent::AttackResolving;
             case TraitEffectKind::GainSharpArrow:
             case TraitEffectKind::ChargedSniperDrainAtb: return definition.event == TraitEvent::AttackLanded;

@@ -187,8 +187,8 @@ private:
                                 bool* weaknessOut=nullptr,uint64_t* lostOut=nullptr);
     void resolveNormalAttackAftermath(const DamageContext& hit,uint64_t totalStrength,
                                       uint64_t* bonusLostOut=nullptr,bool* executedOut=nullptr);
-    void applyDefenseReflection(unsigned attacker,unsigned defender,uint64_t lost);
     uint64_t combatantDefense(unsigned combatant) const;
+    uint64_t combatantSpeed(unsigned combatant) const;
     void stepCast(unsigned actor);
     void stepActionRecovery(unsigned actor);
     void stepEscape(unsigned actor);

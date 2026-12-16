@@ -68,7 +68,7 @@
     {
       "id": 5,
       "name": "大喝",
-      "description": "开场威慑1名敌人施加1层震慑；主动普攻命中前叠加1层震慑（上限3层）；物理伤害对震慑目标每层+12%。",
+      "description": "开场及主动普攻命中前对目标施加1层震慑（上限3层）；物理伤害每层+12%并无视目标10%物防。",
       "effects": [
         {
           "event": "battle_start",
@@ -86,6 +86,7 @@
           "event": "damage_dealt",
           "effect": "intimidate_damage",
           "primary": 12,
+          "secondary": 10,
           "damage_filter": "physical"
         }
       ]
@@ -161,38 +162,41 @@
     {
       "id": 9,
       "name": "龙胆",
-      "description": "直接伤害减免20%；主动普攻附加总防御35%伤害；受直接攻击存活后反伤总防御60%。",
+      "description": "直接伤害减免25%；发动普攻（含反击）将总物防35%计入本次攻击力；受敌方直接攻击存活后立即以80%威力反击普攻。",
       "effects": [
         {
           "event": "damage_taken",
           "effect": "damage_percent",
-          "primary": -20,
+          "primary": -25,
           "damage_filter": "any_direct"
         },
         {
-          "event": "primary_attack_settled",
-          "effect": "defense_attack_bonus",
+          "event": "attack_resolving",
+          "effect": "defense_to_attack_percent",
           "primary": 35
         },
         {
           "event": "direct_damage_received",
-          "effect": "defense_reflection",
-          "primary": 60
+          "effect": "counter_strike",
+          "primary": 80
         }
       ]
     },
     {
       "id": 10,
       "name": "忠勇",
-      "description": "自身HP>40%时50%概率援护队友受到的单体物理攻击；队友HP≤30%时75%。",
+      "description": "自身HP>35%时60%概率援护队友受到的单体物理攻击或单体攻击计策；队友HP≤35%时提升至85%；援护存活后+6点ATB并使下次主动普攻伤害+30%。",
       "effects": [
         {
           "event": "attack_resolving",
           "effect": "guard_substitute",
-          "primary": 30,
-          "secondary": 40,
-          "probability": 50,
-          "low_hp_guard_probability": 75
+          "primary": 35,
+          "secondary": 35,
+          "probability": 60,
+          "low_hp_guard_probability": 85,
+          "guard_single_tactic": true,
+          "guard_atb_reward": 6,
+          "guard_attack_boost": 30
         }
       ]
     },
@@ -223,7 +227,7 @@
     {
       "id": 12,
       "name": "定军",
-      "description": "普攻无视35%物理防御，会心时无视55%；持有3层锐矢时，下次主动普攻消耗全部层数：必定会心、无视80%物理防御、会心伤害+20%并击退目标8点ATB。",
+      "description": "普攻无视35%物防，会心时无视55%；持有3层锐矢时下次主动普攻触发定军一箭：必会心、无视80%物防、会心伤害+35%、命中后清空层数并击退6点ATB。",
       "effects": [
         {
           "event": "attack_resolving",
@@ -235,28 +239,33 @@
           "event": "attack_resolving",
           "effect": "charged_sniper_shot",
           "primary": 80,
-          "secondary": 20
+          "secondary": 35
         },
         {
           "event": "attack_landed",
           "effect": "charged_sniper_drain_atb",
-          "primary": 8
+          "primary": 6
         }
       ]
     },
     {
       "id": 13,
       "name": "奔袭",
-      "description": "开场免费普攻；普攻增伤=30%×(1-目标ATB/33)。",
+      "description": "开场免费普攻；主动普攻将总速度50%计入本次攻击力；普攻增伤=45%×(1-目标ATB/33)。",
       "effects": [
         {
           "event": "battle_start",
           "effect": "free_strike"
         },
         {
+          "event": "attack_resolving",
+          "effect": "speed_to_attack_percent",
+          "primary": 50
+        },
+        {
           "event": "damage_dealt",
           "effect": "target_atb_scaled_damage",
-          "primary": 30,
+          "primary": 45,
           "damage_filter": "physical"
         }
       ]
@@ -264,13 +273,25 @@
     {
       "id": 14,
       "name": "铁骑",
-      "description": "普攻命中40%概率封锁目标全部战斗特性3回合，本击生效。",
+      "description": "普攻命中50%概率封锁目标全部战斗特性3回合，本击生效；攻击特性已被封锁的目标时额外将总速度30%计入攻击力且物理伤害+20%。",
       "effects": [
         {
           "event": "normal_attack_hit",
           "effect": "seal_combat_traits",
           "primary": 3,
-          "probability": 40
+          "probability": 50
+        },
+        {
+          "event": "attack_resolving",
+          "effect": "speed_to_attack_percent",
+          "primary": 30,
+          "secondary": 1
+        },
+        {
+          "event": "damage_dealt",
+          "effect": "sealed_target_damage",
+          "primary": 20,
+          "damage_filter": "physical"
         }
       ]
     },
@@ -303,13 +324,20 @@
     {
       "id": 17,
       "name": "狂骨",
-      "description": "主动行动链结束后按对敌实际总伤害的25%回复HP（满HP时回MP）。",
+      "description": "每损失1%最大HP物理与计策伤害+0.8%（上限+60%）；主动行动链结束后按对敌实际总伤害35%回复HP，满HP时按15%回复MP。",
       "effects": [
+        {
+          "event": "damage_dealt",
+          "effect": "missing_hp_damage",
+          "primary": 80,
+          "secondary": 60,
+          "damage_filter": "physical_or_tactic"
+        },
         {
           "event": "action_end",
           "effect": "action_chain_recovery",
-          "primary": 25,
-          "secondary": 0,
+          "primary": 35,
+          "secondary": 15,
           "resource_mode": "hp_first_then_mp"
         }
       ]
@@ -317,13 +345,15 @@
     {
       "id": 18,
       "name": "奇谋",
-      "description": "主动普攻或非回复计策成功后35%概率消耗当前10%HP，免MP完整追加执行一次原行动。",
+      "description": "主动普攻或非回复计策成功后45%概率消耗当前15%HP（≤20%最大HP时免耗），免MP完整追加执行1次原行动，并将消耗HP的120%附加到攻/法威力。",
       "effects": [
         {
           "event": "action_end",
           "effect": "qimou_follow_up",
-          "primary": 10,
-          "probability": 35,
+          "primary": 15,
+          "secondary": 120,
+          "probability": 45,
+          "free_cost_hp_percent": 20,
           "replace_defeated_target": true
         }
       ]

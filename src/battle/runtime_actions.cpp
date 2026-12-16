@@ -92,8 +92,20 @@ void BattleRuntime::resolvePendingSkill() {
         return;
     }
     const auto power = performing ? performing->action.powerPercent : 100;
+    const uint64_t flatBonus = performing ? performing->action.flatPowerBonus : 0;
     const auto& skill = rules.skill(pending.skill);
     const auto& caster = state.units[pending.actor];
+    std::optional<unsigned> tacticGuardian;
+    if(!pending.fromItem && skill.operation == SkillOperation::ElementalDamage && policy.shape == TargetShape::Single &&
+       pending.targets.size() == 1) {
+        const unsigned original = pending.targets.front();
+        const unsigned guarded = combat_traits::resolveSingleTacticGuard(state, rules.definitions(), random,
+                                                                         pending.actor, original, elapsed);
+        if(guarded != original) {
+            pending.targets.front() = guarded;
+            tacticGuardian = guarded;
+        }
+    }
     std::optional<uint64_t> itemPower;
     if(pending.fromItem && caster.ally && skill.operation == SkillOperation::ElementalDamage) {
         const auto& character = state.party[pending.actor];
@@ -103,7 +115,7 @@ void BattleRuntime::resolvePendingSkill() {
                                                    skill.offensivePower, intelligence);
     }
     auto result = rules.resolveSkill(state, pending.actor, pending.skill, pending.targets, random, pending.fromItem,
-                                     power, itemPower);
+                                     power, itemPower, flatBonus);
     std::optional<SpellResolution> baseResult;
     if(pending.fromItem && skill.operation == SkillOperation::ElementalDamage && itemPower &&
        *itemPower > skill.offensivePower)
@@ -161,9 +173,14 @@ void BattleRuntime::resolvePendingSkill() {
             if(splitSkill) view.popup(state, effect.target, basePart > 0 ? basePart : effect.amount, 1);
             skillEvent.targets.push_back({ effect.target, basePart, bonusPart, weakness });
             if(lost && !damagedTarget) damagedTarget = effect.target;
-            if(!state.units[effect.target].outOfFight())
+            if(!state.units[effect.target].outOfFight()) {
                 landedTargets.push_back({ effect.target, lost && effect.amount < before });
-            applyDefenseReflection(pending.actor, effect.target, lost);
+                if(tacticGuardian && *tacticGuardian == effect.target)
+                    combat_traits::onGuardSurvived(state, rules.definitions(), effect.target);
+                if(state.units[pending.actor].ally != state.units[effect.target].ally && lost > 0)
+                    combat_traits::directDamageCounter(state, rules.definitions(), random, effect.target, pending.actor,
+                                                       lost, elapsed, actingSerial, derivedActions);
+            }
         }
     }
     if(damagedTarget && !performing && origin == DamageOrigin::Tactic && skill.element) {

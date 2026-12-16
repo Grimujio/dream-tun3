@@ -22,9 +22,9 @@ bool CombatRules::escapeRoll(uint64_t level, uint64_t opponent, uint8_t penalty,
                       random.effectChancePercent());
 }
 SpellResolution CombatRules::resolveSkill(CombatSetup& state, unsigned casterSlot, unsigned skill,
-                                                  const std::vector<unsigned>& targets, CombatRandom& random,
-                                                  bool fromItem, unsigned powerPercent,
-                                                  std::optional<uint64_t> itemPower) const {
+                                          const std::vector<unsigned>& targets, CombatRandom& random, bool fromItem,
+                                          unsigned powerPercent, std::optional<uint64_t> itemPower,
+                                          uint64_t flatPowerBonus) const {
     if(casterSlot>=8||!state.units[casterSlot].active)throw std::runtime_error("Inactive spell caster");
     if(targets.empty()||targets.size()>4)throw std::runtime_error("Invalid spell targets");
     const auto policy=skillTargetPolicy(skill);
@@ -39,8 +39,8 @@ SpellResolution CombatRules::resolveSkill(CombatSetup& state, unsigned casterSlo
     if(operation==SkillOperation::Heal||operation==SkillOperation::ElementalDamage){
         std::vector<CombatUnit> units;std::vector<CharacterCombatData> characters;
         for(auto slot:targets){units.push_back(state.units[slot]);if(state.units[slot].ally)characters.push_back(character(slot));}
-        auto amounts=spellAmounts(skill,caster,caster.ally?&character(casterSlot):nullptr,units,characters,fromItem,
-                                  powerPercent,itemPower);
+        auto amounts = spellAmounts(skill, caster, caster.ally ? &character(casterSlot) : nullptr, units, characters,
+                                    fromItem, powerPercent, itemPower, flatPowerBonus);
         if(operation==SkillOperation::ElementalDamage&&definition.element)result.baseElementalDamage=amounts.unsplit;
         for(unsigned i=0;i<targets.size();++i)if(amounts.perTarget[i])
             result.changes.push_back({targets[i],amounts.perTarget[i],

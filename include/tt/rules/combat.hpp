@@ -188,9 +188,11 @@ public:
     std::vector<unsigned> specialSkills(const CharacterCombatData& character) const;
     CharacterGrowth gainExperience(const CharacterCombatData& character,uint64_t share) const;
     bool settle(CombatUnit& unit,CharacterCombatData* character,uint64_t amount,CombatChange kind) const;
-    SpellAmounts spellAmounts(unsigned skill,const CombatUnit& caster,const CharacterCombatData* character,
-        const std::vector<CombatUnit>& targets,const std::vector<CharacterCombatData>& targetCharacters,
-        bool fromItem=false,unsigned powerPercent=100,std::optional<uint64_t> itemPower={}) const;
+    SpellAmounts spellAmounts(unsigned skill, const CombatUnit& caster, const CharacterCombatData* character,
+                              const std::vector<CombatUnit>& targets,
+                              const std::vector<CharacterCombatData>& targetCharacters, bool fromItem = false,
+                              unsigned powerPercent = 100, std::optional<uint64_t> itemPower = {},
+                              uint64_t flatPowerBonus = 0) const;
     std::optional<uint64_t> meanLivingLevel(const CombatSetup& state, bool allies) const;
     bool escapeRoll(uint64_t level, uint64_t opponent, uint8_t penalty, CombatRandom& random) const;
     AilmentAttempt tryAilment(CombatSetup& state,unsigned caster,unsigned target,SkillOperation operation,
@@ -198,7 +200,8 @@ public:
     TargetPolicy skillTargetPolicy(unsigned skill) const;
     SpellResolution resolveSkill(CombatSetup& state, unsigned caster, unsigned skill,
                                  const std::vector<unsigned>& targets, CombatRandom& random, bool fromItem = false,
-                                 unsigned powerPercent = 100, std::optional<uint64_t> itemPower = {}) const;
+                                 unsigned powerPercent = 100, std::optional<uint64_t> itemPower = {},
+                                 uint64_t flatPowerBonus = 0) const;
     CombatSetup prepareBattle(uint16_t map, BattleSelection selection,
                               const std::vector<BattleParticipant>& participants, CombatRandom& random,
                               BattleDifficulty difficulty = BattleDifficulty::Easy) const;

@@ -38,7 +38,14 @@
 - [x] **COMBAT-SCALE-04**：现代尺度特性数值收口与功能型计策同步核查 `[DONE]`
   - **完成摘要**：我方特性收口：`5 大喝` 震慑物理增伤 `+10% -> +12%/层`、`6 宕渠` 引爆真伤 `9% -> 10%` 剩余当前 HP（上限 `300%` 总力量）、`9 龙胆` 物防转攻 `25% -> 35%`，同步更新 `player_traits_16.csv` 与 `sources.json` 哈希（注：敌方名将专属特性 `139/149/153/155` 与旧版 `14 铁骑`/`18 奇谋` 多余补丁在当前代码库均不存在，按实况不强行引入）；功能型计策落地：计时 Buff/Debuff 支持续期重置为 3 次、`18 激力计` MP 降至 20、`15 夺气计` 取消 999 免疫改为单次上限 60 MP、中毒扣血改为目标最大 HP `3%`（Boss `1.5%`，保底 20）；`battle_traits_tool_tests.py`（33/33）、`resource_build.py validate` 与 5 项核心 CTest 全通过。
 
-- [ ] **COMBAT-SCALE-05**：全量资源编译、旧档兼容验收、格式检查与候选包同步
+- [x] **TRAITS-75-01**：我方主角团 18 条特性终稿落地（ID 1–18，ID 6 保持「宕渠」）`[DONE]`
+  - **完成摘要**：清理废弃枚举 `DefenseAttackBonus`/`DefenseReflection`（保留 `HitReroll`）；新增 6 个原子特性与运行态字段；完整落地我方 18 条终稿特性（5 大喝增伤 12% + 破甲 10%/层、6 宕渠、9 龙胆 25% 减伤 + 35% 防入攻 + 80% 反击、10 忠勇 60%/85% 援护物理与单体攻计 + 回 6 ATB + 下次普攻 +30%、12 定军 +35% 暴伤 & 退 6 ATB、13 奔袭 50% 速入攻 + 45% 低 ATB 增伤、14 铁骑 50% 封锁 + 封锁目标额外 30% 速入攻 & +20% 物伤、17 狂骨损血最高 +60% + 35% HP / 15% MP 吸血、18 奇谋 45% 耗 15% HP（≤20% 免耗）追击并转 120% 威力）；`battle_traits_tool_tests.py`（33/33）、`equipment_effect`/`battle_traits`/`battle_session_domain` 及格式/依赖检查全通过。
+
+- [ ] **TRAITS-75-02**：敌方名将专属特性 22 条（ID 136–157）与 `enemies.json` 分配落地
+  - **改动白名单**：`include/tt/rules/combat_traits.hpp`、`src/rules/combat_traits.cpp`、`src/content/combat_catalog.cpp`、`tools/combat_compiler.py`、`editable_assets/documents/json/battle_traits.json`、`editable_assets/enemies/enemies.json`、`tests/battle_trait_design.py`、`tests/fixtures/battle_traits/*`、`tests/battle_traits_tests.cpp`、`tests/battle_traits_tool_tests.py`。
+  - **核心内容**：新增「受退条效果减半」与「特性封锁持续时间固定为 1 回合」两个原子特性效果；在 `battle_traits.json` 新增 ID 136–157 共 22 条名将专属特性（全表共 75 条）；在 `enemies.json` 中分配给对应名将并确保 `story_special`（28/29/30/129/130）保持 `traits: []`；更新夹具与测试全通过。
+
+- [ ] **COMBAT-SCALE-05**：全量资源编译、旧档兼容验收、渲染基线更新、格式检查与候选包同步
   - **改动白名单**：`build/release-check/candidate/`、受影响构建产物与测试夹具（按需更新）。
   - **核心内容**：
     1. 执行全量资源构建与校验（`python tools/resource_build.py build` / `validate`），确认无警告或 schema 报错。

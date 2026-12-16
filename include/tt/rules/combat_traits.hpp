@@ -82,8 +82,12 @@ enum class TraitEffectKind : uint8_t {
     GainSharpArrow,
     ChargedSniperShot,
     ChargedSniperDrainAtb,
-    DefenseAttackBonus,
-    DefenseReflection,
+    DefenseToAttackPercent, // Add % of total physical defense into attack power
+    SpeedToAttackPercent,   // Add % of total speed into attack power (secondary=1: only vs sealed target)
+    SealedTargetDamage,     // Bonus physical damage vs targets whose traits are sealed
+    MissingHpDamage,        // Bonus damage proportional to missing HP%, capped at secondary%
+    AtbDrainResistance,     // Reduce incoming ATB drain by primary%
+    SealDurationCap,        // Cap incoming trait seal duration to primary allied actions
     RepeatOffensiveTactic,
     AllyHealthRecovery,
     TacticHealthRecovery,
@@ -132,6 +136,10 @@ struct TraitEffect {
     DamageFilter damageFilter=DamageFilter::AnyDirect;
     bool replaceDefeatedTarget=false;
     std::optional<uint8_t> lowHpGuardProbability;
+    bool guardSingleTactic = false;
+    uint8_t guardAtbReward = 0;
+    uint8_t guardAttackBoost = 0;
+    uint8_t freeCostHpPercent = 0;
     uint32_t bossStrengthMultiplier = 0;
     ChainRecoveryResourceMode resourceMode=ChainRecoveryResourceMode::HpFirstThenMp;
 };
@@ -204,6 +212,13 @@ public:
         sharpArrowStacks = uint8_t(next < limit ? next : limit);
     }
     void clearSharpArrows() { sharpArrowStacks = 0; }
+    unsigned zhongyongAttackBoostPercent() const { return zhongyongAttackBoost; }
+    void setZhongyongAttackBoost(unsigned percent) { zhongyongAttackBoost = percent; }
+    unsigned consumeZhongyongAttackBoost() {
+        const auto value = zhongyongAttackBoost;
+        zhongyongAttackBoost = 0;
+        return value;
+    }
     bool sealed() const {return seal.has_value();}
     bool canBeSealed() const {return !seal&&!waitingForRecoveryAction;}
     void applySeal(bool sourceIsAlly,unsigned sourceAction,unsigned alliedActions);
@@ -227,6 +242,7 @@ private:
     uint64_t storedNormalDamage=0;
     uint8_t intimidateStacks = 0;
     uint8_t sharpArrowStacks = 0;
+    unsigned zhongyongAttackBoost = 0;
     std::optional<Seal> seal;
     bool waitingForRecoveryAction=false;
 };
@@ -249,6 +265,7 @@ struct DamageModifiers {
     int32_t criticalDamagePercent=0;
     unsigned physicalDefensePercent=0;
     bool chargedSniperShot = false;
+    uint64_t flatAttackBonus = 0;
 };
 
 enum class StrikeOrigin : uint8_t {ActiveAttack,Opening,Counter,FollowUp,AfterAction};
@@ -264,6 +281,8 @@ struct DerivedAction {
     unsigned sourceSerial=0;
     std::optional<unsigned> tactic;
     bool isSpecial=false;
+    bool isQimouFollowUp = false;
+    uint64_t flatPowerBonus = 0;
 };
 struct ActionChainRecoveryResult {
     uint64_t healHp=0;
@@ -308,7 +327,16 @@ void battleStart(CombatSetup& state, const CombatCatalog& catalog, CombatRandom&
 // modifiers into the given settlement context.
 unsigned resolveAttack(CombatSetup& state, const CombatCatalog& catalog, CombatRandom& random, unsigned attacker,
                        unsigned defender, unsigned elapsed, DamageModifiers& modifiers,
-                       std::optional<uint16_t>* guardTraitOut = nullptr, bool activeAttack = true);
+                       std::optional<uint16_t>* guardTraitOut = nullptr, bool activeAttack = true,
+                       uint64_t attackerDefense = 0, uint64_t attackerSpeed = 0);
+unsigned resolveSingleTacticGuard(CombatSetup& state, const CombatCatalog& catalog, CombatRandom& random,
+                                  unsigned caster, unsigned defender, unsigned elapsed,
+                                  std::optional<uint16_t>* guardTraitOut = nullptr);
+void onGuardSurvived(CombatSetup& state, const CombatCatalog& catalog, unsigned guardian);
+void directDamageCounter(CombatSetup& state, const CombatCatalog& catalog, CombatRandom& random, unsigned defender,
+                         unsigned attacker, uint64_t lost, unsigned elapsed, unsigned serial,
+                         std::vector<DerivedAction>& strikes);
+unsigned adjustAtbDrain(const CombatSetup& state, const CombatCatalog& catalog, unsigned target, unsigned points);
 bool retryAttack(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                  unsigned attacker,unsigned elapsed);
 void sealOnNormalHit(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
@@ -327,12 +355,9 @@ uint64_t protectFromLethalDamage(CombatSetup& state,const CombatCatalog& catalog
 bool willDetonateIntimidate(const CombatSetup& state, const CombatCatalog& catalog, unsigned attacker,
                             unsigned defender);
 uint64_t bonusAfterNormalAttack(CombatSetup& state, const CombatCatalog& catalog, CombatRandom& random,
-                                unsigned attacker, unsigned defender, uint64_t totalStrength, uint64_t totalDefense,
-                                unsigned elapsed);
+                                unsigned attacker, unsigned defender, uint64_t totalStrength, unsigned elapsed);
 bool executeAfterNormalAttack(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                               unsigned attacker,unsigned defender,uint64_t totalStrength,unsigned elapsed);
-uint64_t defenseReflection(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
-                           unsigned defender,uint64_t totalDefense,unsigned elapsed,unsigned sourceAction);
 void repeatOffensiveTactic(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                            unsigned caster,unsigned tactic,std::optional<unsigned> target,unsigned elapsed,
                            unsigned sourceAction,std::vector<DerivedAction>& actions,

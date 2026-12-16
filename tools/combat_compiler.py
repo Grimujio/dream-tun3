@@ -28,7 +28,8 @@ TRAIT_EFFECTS = {
     "survive_lethal_damage", "splash_attack", "lone_opponent_damage",
     "apply_intimidate", "intimidate_damage", "intimidate_detonate", "execute_threshold",
     "sharp_arrow_crit_bonus", "gain_sharp_arrow", "charged_sniper_shot", "charged_sniper_drain_atb",
-    "defense_attack_bonus", "defense_reflection", "repeat_offensive_tactic",
+    "defense_to_attack_percent", "speed_to_attack_percent", "sealed_target_damage",
+    "missing_hp_damage", "atb_drain_resistance", "seal_duration_cap", "repeat_offensive_tactic",
     "ally_health_recovery", "tactic_health_recovery", "item_recovery", "wound", "tactic_mp_reduction",
     "team_active_damage", "heal_attack_boost", "item_attack_power",
     "weaken_next_tactic", "exchange_attack_element",
@@ -41,7 +42,7 @@ TRAIT_EFFECTS = {
 TRAIT_EFFECT_EVENTS = {
     "free_strike": {"battle_start", "action_end"},
     "combo_strike": {"attack_landed"},
-    "counter_strike": {"attack_received"},
+    "counter_strike": {"attack_received", "direct_damage_received"},
     "guard_substitute": {"attack_resolving"},
     "lifesteal_percent": {"attack_landed"},
     "reflect_percent": {"attack_received"},
@@ -71,8 +72,12 @@ TRAIT_EFFECT_EVENTS = {
     "gain_sharp_arrow": {"attack_landed"},
     "charged_sniper_shot": {"attack_resolving"},
     "charged_sniper_drain_atb": {"attack_landed"},
-    "defense_attack_bonus": {"primary_attack_settled"},
-    "defense_reflection": {"direct_damage_received"},
+    "defense_to_attack_percent": {"attack_resolving"},
+    "speed_to_attack_percent": {"attack_resolving"},
+    "sealed_target_damage": {"damage_dealt"},
+    "missing_hp_damage": {"damage_dealt"},
+    "atb_drain_resistance": {"damage_taken"},
+    "seal_duration_cap": {"damage_taken"},
     "repeat_offensive_tactic": {"offensive_tactic_landed"},
     "ally_health_recovery": {"heal_cast"},
     "tactic_health_recovery": {"heal_cast"},
@@ -788,7 +793,7 @@ def validate_effect(entry, path):
         raise ValueError(f"{path}/probability: expected 1..100")
     damage_event = event in {"damage_dealt", "damage_taken"}
     primary_maximum = {"survive_lethal_damage": (1 << 63) - 1, "seal_combat_traits": 0xFFFF_FFFF}.get(effect, 100)
-    secondary_maximum = {"intimidate_detonate": 1000,
+    secondary_maximum = {"intimidate_detonate": 1000, "qimou_follow_up": 1000,
                          "heal_attack_boost": 0xFFFF_FFFF, "action_chain_recovery": 1000}.get(effect, 100)
     number(entry.get("primary", 0), primary_maximum, f"{path}/primary", -100 if damage_event else 0)
     number(entry.get("secondary", 0), secondary_maximum, f"{path}/secondary")
@@ -831,6 +836,12 @@ def validate_effect(entry, path):
             raise ValueError(f"{path}/primary: expected a positive protected HP threshold")
     if effect == "guard_substitute":
         number(entry.get("secondary", 0), 100, f"{path}/secondary")
+        if "guard_single_tactic" in entry and type(entry["guard_single_tactic"]) is not bool:
+            raise ValueError(f"{path}/guard_single_tactic: expected a boolean")
+        if "guard_atb_reward" in entry:
+            number(entry["guard_atb_reward"], 33, f"{path}/guard_atb_reward")
+        if "guard_attack_boost" in entry:
+            number(entry["guard_attack_boost"], 100, f"{path}/guard_attack_boost")
     if effect == "splash_attack":
         if not number(entry.get("primary", 0), 100, f"{path}/primary") or not number(entry.get("secondary", 0), 3, f"{path}/secondary"):
             raise ValueError(f"{path}: expected positive splash power and target count")
@@ -842,6 +853,7 @@ def validate_effect(entry, path):
     if effect == "intimidate_damage":
         if not number(entry.get("primary", 0), 100, f"{path}/primary"):
             raise ValueError(f"{path}/primary: expected a positive intimidate damage percentage")
+        number(entry.get("secondary", 0), 100, f"{path}/secondary")
     if effect == "intimidate_detonate":
         if not number(entry.get("primary", 0), 100, f"{path}/primary") or not number(entry.get("secondary", 0), 1000, f"{path}/secondary"):
             raise ValueError(f"{path}: expected positive detonate HP percentage and strength cap percentage")
@@ -866,9 +878,14 @@ def validate_effect(entry, path):
     if effect == "charged_sniper_drain_atb":
         if not number(entry.get("primary", 0), 33, f"{path}/primary"):
             raise ValueError(f"{path}/primary: expected a positive gauge adjustment")
-    if effect in {"defense_attack_bonus", "defense_reflection", "repeat_offensive_tactic"}:
+    if effect in {"repeat_offensive_tactic", "defense_to_attack_percent", "speed_to_attack_percent",
+                  "sealed_target_damage", "missing_hp_damage", "atb_drain_resistance"}:
         if not number(entry.get("primary", 0), 100, f"{path}/primary"):
             raise ValueError(f"{path}/primary: expected a positive percentage")
+    if effect == "missing_hp_damage" and not number(entry.get("secondary", 0), 100, f"{path}/secondary"):
+        raise ValueError(f"{path}/secondary: expected a positive missing HP damage cap")
+    if effect == "seal_duration_cap" and not number(entry.get("primary", 0), 10, f"{path}/primary", 1):
+        raise ValueError(f"{path}/primary: expected a positive seal duration cap")
     if effect in {"ally_health_recovery", "tactic_health_recovery", "item_recovery", "wound", "tactic_mp_reduction"}:
         if not number(entry.get("primary", 0), 100, f"{path}/primary"):
             raise ValueError(f"{path}/primary: expected a positive percentage")
@@ -902,6 +919,9 @@ def validate_effect(entry, path):
     if effect == "qimou_follow_up":
         if not number(entry.get("primary", 0), 100, f"{path}/primary"):
             raise ValueError(f"{path}/primary: expected a positive HP cost percentage")
+        number(entry.get("secondary", 0), 1000, f"{path}/secondary")
+        if "free_cost_hp_percent" in entry:
+            number(entry["free_cost_hp_percent"], 100, f"{path}/free_cost_hp_percent")
     if effect == "seal_combat_traits" and entry.get("primary", 0) < 1:
         raise ValueError(f"{path}/primary: trait seal needs a positive allied action limit")
     number(entry.get("max_uses", 0), 0xFFFF_FFFF, path + "/max_uses")
