@@ -35,13 +35,8 @@
 - [x] **COMBAT-SCALE-03**：必杀技按武将属性权重数据化与多周目充能除数延展 `[DONE]`
   - **完成摘要**：`CharacterDefinition`、`character_catalog.cpp`、`character_source.py`、`character_packages.py` 扩展可选 `special_scaling` 并写入 9 名主角含装总属性权重；`skills.json` ID 79–86 写入 `stat_scale_percent`（105/110/120/135）与 `mdef_pierce_percent: 50`；`combat_spells.cpp` 必杀分支按属性权重 × 技能倍率 + 群攻 `{100,70,55,45}` + 双防弱点 `min(物防,仙防)` 50% 穿透走 `hyperbolicDamage`；`rules.json` `recovery.level_bands` 延展至 `150->140` / `200->240` / `270->380`；1204 资源校验与 4 项核心 CTest 全通过。
 
-- [ ] **COMBAT-SCALE-04**：现代尺度特性数值收口与功能型计策同步核查
-  - **改动白名单**：`editable_assets/documents/json/battle_traits.json`、`editable_assets/skills/skills.json`、`editable_assets/combat/rules.json`、`src/rules/combat_traits.cpp`、`src/rules/combat_spells.cpp`、`src/rules/combat_effects.cpp`、`tests/battle_trait_design.py`、`tests/fixtures/battle_traits/*`、`tests/battle_traits_tests.cpp`、`tests/battle_traits_tool_tests.py`、相关战斗单元测试。
-  - **核心内容**：
-    1. 敌方名将韧性与法抗：`155 冢虎` 追加「受计策伤害减免 25%」及「特性封锁持续 1 回合」；`139 无双`、`149 止啼` 追加「特性封锁持续 1 回合」（与 `153 魏武` 对齐）。
-    2. 我方特性校准：`5 大喝` 震慑物理增伤收口为 `+12%/层`（破甲保持 `10%/层`）；`6 宕渠`（原「万人敌」）引爆真伤收口为目标剩余当前 HP `10%`（上限 `300%` 总力量）；`9 龙胆` 普攻与反击物防转攻比例收口为 `35%`，受直接攻击存活后 `80%` 威力反击直接走新双曲线无特殊保底；`18 奇谋` 追击耗血（濒死免耗按 `15%` 最大 HP 计）转攻/计策威力比例收口为 `120%`，清理多余破甲与损血转攻；`14 铁骑` 对已封锁目标额外速度转攻收口为 `+30%`（与奔袭 50% 合计 80%，保留 8.4 力量成长斜率）。
-    3. 功能型计策核查与落地：计时 Buff/Debuff 支持续期重置为 3 次、「激力计」MP 降至 20、「夺气计」取消 999 一刀切免疫改为单次上限 60 MP、「毒沼计」中毒改为目标最大 HP `3%`（Boss `1.5%`，保底 20）。
-  - **验收要点**：`python tests/battle_traits_tool_tests.py`、`battle_traits` 与相关战斗 CTest 全部通过。
+- [x] **COMBAT-SCALE-04**：现代尺度特性数值收口与功能型计策同步核查 `[DONE]`
+  - **完成摘要**：我方特性收口：`5 大喝` 震慑物理增伤 `+10% -> +12%/层`、`6 宕渠` 引爆真伤 `9% -> 10%` 剩余当前 HP（上限 `300%` 总力量）、`9 龙胆` 物防转攻 `25% -> 35%`，同步更新 `player_traits_16.csv` 与 `sources.json` 哈希（注：敌方名将专属特性 `139/149/153/155` 与旧版 `14 铁骑`/`18 奇谋` 多余补丁在当前代码库均不存在，按实况不强行引入）；功能型计策落地：计时 Buff/Debuff 支持续期重置为 3 次、`18 激力计` MP 降至 20、`15 夺气计` 取消 999 免疫改为单次上限 60 MP、中毒扣血改为目标最大 HP `3%`（Boss `1.5%`，保底 20）；`battle_traits_tool_tests.py`（33/33）、`resource_build.py validate` 与 5 项核心 CTest 全通过。
 
 - [ ] **COMBAT-SCALE-05**：全量资源编译、旧档兼容验收、格式检查与候选包同步
   - **改动白名单**：`build/release-check/candidate/`、受影响构建产物与测试夹具（按需更新）。

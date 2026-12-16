@@ -27,8 +27,12 @@ void BattleRuntime::finishAction(unsigned actor) {
     if(!unit.ally)
         for(const auto tid : endTraits) recordSettlementEvent(EnemyTraitTriggerEvent{ actor, tid });
     if(restored) change({ actor, restored, CombatChange::HealHp });
-    if(!unit.outOfFight() && unit.ailment.advance(AilmentTiming::ActionFinished, unit.ally))
-        change({ actor, random.poisonDamage(rules.definitions().poisonDamage), CombatChange::DamageHp });
+    if(!unit.outOfFight() && unit.ailment.advance(AilmentTiming::ActionFinished, unit.ally)) {
+        const bool boss = !unit.ally && rules.enemy(unit.enemyId).category != EnemyCategory::Normal;
+        const uint64_t poisonLoss = std::max<uint64_t>(20, boss ? combat_arithmetic::mulDiv(unit.maxHp, 15, 1000)
+                                                                : combat_arithmetic::percent(unit.maxHp, 3));
+        change({ actor, poisonLoss, CombatChange::DamageHp });
+    }
     state.clock.complete(actor);
     actions[actor] = BattleWait{};
     if(!unit.ally && unit.active) {

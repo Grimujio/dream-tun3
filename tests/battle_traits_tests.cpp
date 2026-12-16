@@ -2748,23 +2748,23 @@ void zhangFeiIntimidateAndWanRenDi(const tt::Content& content) {
     const unsigned otherSlot = stacks4 ? 5u : 4u;
     check(fixture.battle.render().size() == 320 * 224, "Failed to render Zhang Fei opening roar and she1 badge");
 
-    // 2. Intimidate damage scales +10% / +20% / +30% on physical hits.
+    // 2. Intimidate damage scales +12% / +24% / +36% on physical hits.
     tt::CombatRandom random;
     auto dmgState = fixture.battle.state;
     dmgState.traitsFor(4).clearIntimidate();
     dmgState.traitsFor(4).applyIntimidate(1);
     check(tt::combat_traits::settleDamage(dmgState, fixture.rules.definitions(), random,
-                                          { 0, 4, tt::DamageOrigin::NormalAttack }, 0, 1000) == 1100,
-          "1 stack of Intimidate did not grant +10% physical damage");
+                                          { 0, 4, tt::DamageOrigin::NormalAttack }, 0, 1000) == 1120,
+          "1 stack of Intimidate did not grant +12% physical damage");
     dmgState.traitsFor(4).applyIntimidate(1);
     check(tt::combat_traits::settleDamage(dmgState, fixture.rules.definitions(), random,
-                                          { 0, 4, tt::DamageOrigin::NormalAttack }, 0, 1000) == 1200,
-          "2 stacks of Intimidate did not grant +20% physical damage");
+                                          { 0, 4, tt::DamageOrigin::NormalAttack }, 0, 1000) == 1240,
+          "2 stacks of Intimidate did not grant +24% physical damage");
     dmgState.traitsFor(4).applyIntimidate(5); // capped at 3
     check(dmgState.traitsFor(4).intimidate() == 3 &&
               tt::combat_traits::settleDamage(dmgState, fixture.rules.definitions(), random,
-                                              { 0, 4, tt::DamageOrigin::NormalAttack }, 0, 1000) == 1300,
-          "3 stacks of Intimidate did not cap at 3 or grant +30% physical damage");
+                                              { 0, 4, tt::DamageOrigin::NormalAttack }, 0, 1000) == 1360,
+          "3 stacks of Intimidate did not cap at 3 or grant +36% physical damage");
 
     // 3. Active attack stacks +1 before damage; 2nd active attack hits 3 stacks and detonates, clearing to 0.
     fixture.pauseAll();

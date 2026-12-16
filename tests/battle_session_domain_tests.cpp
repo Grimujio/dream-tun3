@@ -278,8 +278,9 @@ void statusesAndModifiers(const tt::Content& content) {
     check(enemy.haste == 2 && enemy.slow == 2 && setup.clock.ready(4), "Speed modifiers did not expire on readiness");
     for(size_t i = 0; i < skills.size(); ++i) {
         rules.resolveSkill(setup, i % 2 ? 0 : 4, skills[i], { 4 }, random);
-        check(enemy.*counters[i] == 2, "A repeated modifier refreshed its remaining uses");
+        check(enemy.*counters[i] == 3, "A repeated modifier did not refresh its remaining uses to 3");
     }
+    check(rules.skill(18).mpCost == 20, "Jili (skill 18) MP cost was not lowered to 20");
 }
 
 void groupSkillPotency(const tt::Content& content) {
@@ -988,9 +989,10 @@ void independentEnemyEffectLimitsAndBands(const tt::Content& content) {
             auto applied = setup;
             const bool health = ability == drainHealth;
             const auto before = health ? applied.units[victim].hp : applied.units[victim].mp;
+            const auto expectedDrain = health ? before * 30 / 100 : std::min<uint64_t>(before * 30 / 100, 60);
             check(event.changes.size() == 2 && event.changes.front().target == actor &&
-                      event.changes.back().target == victim && event.changes.back().amount == before * 30 / 100,
-                  "The single-target drain did not route thirty percent to the intended victim");
+                      event.changes.back().target == victim && event.changes.back().amount == expectedDrain,
+                  "The single-target drain did not route thirty percent (capped at 60 MP) to the intended victim");
             const auto& damage = event.changes.back();
             rules.settle(applied.units[victim], nullptr, damage.amount, damage.kind);
             check((health ? applied.units[victim].hp : applied.units[victim].mp) == before - damage.amount,
@@ -1017,7 +1019,16 @@ void independentEnemyEffectLimitsAndBands(const tt::Content& content) {
             check(battle.units[target].hp == amount && battle.units[target].mp == amount,
                   "Expected the wounded target to keep its authored resource ceilings");
             checkEffect(battle, drainHealth, false, caster, target, allowed ? drainChance : 0, hitSeed);
-            checkEffect(battle, drainMana, false, caster, target, allowed ? drainChance : 0, hitSeed);
+            // DrainMana no longer blocks on the 999 MP threshold; it caps each drain at 60 MP.
+            checkEffect(battle, drainMana, false, caster, target, drainChance, hitSeed);
+            {
+                auto capState = battle;
+                tt::CombatRandom capRandom(hitSeed);
+                const auto capResult = rules.resolveSkill(capState, caster, drainMana, { target }, capRandom);
+                check(capResult.misses.empty() && capResult.changes.size() == 2 && capResult.changes[0].amount == 60 &&
+                          capResult.changes[1].amount == 60,
+                      "DrainMana did not cap single-cast MP drain at 60");
+            }
             checkEffect(battle, assassination, false, caster, target, allowed ? koChance : 0, hitSeed);
             checkEffect(battle, assassination, true, caster, target, allowed ? koChance : 0, hitSeed);
             rules.settle(battle.units[target], nullptr, 1, tt::CombatChange::DamageHp);

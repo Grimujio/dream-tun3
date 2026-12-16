@@ -68,7 +68,7 @@
     {
       "id": 5,
       "name": "大喝",
-      "description": "开场威慑1名敌人施加1层震慑；主动普攻命中前叠加1层震慑（上限3层）；物理伤害对震慑目标每层+10%。",
+      "description": "开场威慑1名敌人施加1层震慑；主动普攻命中前叠加1层震慑（上限3层）；物理伤害对震慑目标每层+12%。",
       "effects": [
         {
           "event": "battle_start",
@@ -85,7 +85,7 @@
         {
           "event": "damage_dealt",
           "effect": "intimidate_damage",
-          "primary": 10,
+          "primary": 12,
           "damage_filter": "physical"
         }
       ]
@@ -93,12 +93,12 @@
     {
       "id": 6,
       "name": "宕渠",
-      "description": "主动普攻结算后，若目标达3层震慑则清空层数并造成剩余HP9%真伤（上限300%总力量）；残血普通怪≤15%HP或Boss≤5%HP且≤4倍总力量时斩杀；击杀回10点ATB并对余敌施加1层震慑。",
+      "description": "主动普攻结算后，若目标达3层震慑则清空层数并造成剩余HP10%真伤（上限300%总力量）；残血普通怪≤15%HP或Boss≤5%HP且≤4倍总力量时斩杀；击杀回10点ATB并对余敌施加1层震慑。",
       "effects": [
         {
           "event": "primary_attack_settled",
           "effect": "intimidate_detonate",
-          "primary": 9,
+          "primary": 10,
           "secondary": 300
         },
         {
@@ -161,7 +161,7 @@
     {
       "id": 9,
       "name": "龙胆",
-      "description": "直接伤害减免20%；主动普攻附加总防御25%伤害；受直接攻击存活后反伤总防御60%。",
+      "description": "直接伤害减免20%；主动普攻附加总防御35%伤害；受直接攻击存活后反伤总防御60%。",
       "effects": [
         {
           "event": "damage_taken",
@@ -172,7 +172,7 @@
         {
           "event": "primary_attack_settled",
           "effect": "defense_attack_bonus",
-          "primary": 25
+          "primary": 35
         },
         {
           "event": "direct_damage_received",

@@ -61,7 +61,7 @@ SpellResolution CombatRules::resolveSkill(CombatSetup& state, unsigned casterSlo
             else if(modifier==SkillModifier::DefenseBoost)count=&unit.defenseBoost;else if(modifier==SkillModifier::DefenseWeaken)count=&unit.defenseWeaken;
             else if(modifier==SkillModifier::Haste)count=&unit.haste;else if(modifier==SkillModifier::Slow)count=&unit.slow;
             if(!count)throw std::runtime_error("Unknown timed statistic");
-            if(!*count)*count=3;
+            *count = 3;
         }
         return result;
     }
@@ -93,13 +93,15 @@ SpellResolution CombatRules::resolveSkill(CombatSetup& state, unsigned casterSlo
             const auto& immunity = enemy(target.enemyId).effectImmunities;
             const auto& limits = catalog->enemyEffectLimits;
             const auto& limit = drainHealth ? limits.drainHealth : limits.drainMana;
-            blocked = (drainHealth ? immunity.drainHealth : immunity.drainMana) || (limit && amount > *limit);
+            blocked =
+                (drainHealth ? immunity.drainHealth : immunity.drainMana) || (drainHealth && limit && amount > *limit);
         }
         if(blocked || !escapeRoll(casterLevel(), targetLevel(slot), 0, random)) {
             result.misses.push_back(slot);
             return result;
         }
         amount = combat_arithmetic::percent(amount, 30);
+        if(!drainHealth) amount = std::min<uint64_t>(amount, 60);
         if(operation == SkillOperation::DrainHealth && target.ally && !caster.ally)
             amount = equipmentDamage(character(slot), target.hp, amount, true);
         result.changes.push_back(

@@ -189,7 +189,7 @@
       "name": "激力计",
       "description": "增加我方一人攻击力",
       "category": "support",
-      "mp_cost": 38,
+      "mp_cost": 20,
       "all_targets": false,
       "operation": "timed_modifier",
       "learnable": true,
