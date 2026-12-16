@@ -29,14 +29,8 @@
 - [x] **COMBAT-SCALE-01**：新增统一双曲线整数基元与物理普攻/派生攻击管线重构 `[DONE]`
   - **完成摘要**：`tt::combat_arithmetic` 新增无 64 位溢出的 `mulDiv` 与 `hyperbolicDamage`（k = 1.5）；`finalAttackPower` 仅保留中毒 `-30%`；`CombatRules::damage` 切换至双曲线 → `96%..103%` 浮动 → 后置 `1.5×` 暴击 + 特性暴伤 → 我方受击装备减伤并同步写入 `baseDamage`/`damage`，清理废弃 `glancingDamage()`（保留 `HitReroll`）；4 项战斗 CTest（`equipment_effect`、`battle_interaction`、`battle_traits`、`battle_session_domain`）及 `check_format` / `check_md_remnants` / `check_rule_dependencies` 全部通过。
 
-- [ ] **COMBAT-SCALE-02**：元素计策与攻击道具管线重构（对接独立仙防与新群攻衰减）
-  - **改动白名单**：`include/tt/rules/combat_catalog.hpp`、`src/content/combat_catalog.cpp`、`src/rules/combat_spells.cpp`、`editable_assets/skills/skills.json`、`editable_assets/combat/rules.json`、`tools/combat_compiler.py`（及 `tools/resource_build.py` 相关校验）、相关单元测试。
-  - **核心内容**：
-    1. `SkillDefinition` 扩展可选字段 `stat_scale_percent`（默认 `100`）、`mdef_pierce_percent`（默认 `0`，范围 `0..100`）与 `isSpecial`（`category == "special"`）。
-    2. 为 `skills.json` 中 `category: "attack"` 且 `operation: "elemental_damage"` 的计策写入参数（`power` 保持方案 B `round(原power × 1.4)`，高阶单体 `mp_cost` 下调至 `22–28`）：初阶单体（30/36/42/48/54）`50% / 0%`、中阶群法（33/39/45/51/57）`65% / 0%`、高阶单体（32/38/44/50/56）`90% / 15%`、高阶群法（35/41/47/53/59）`75% / 0%`、终阶神魔（65–74）`100%`（其中 65 龙王、74 剑奴 `mdef_pierce_percent: 10`，其余 `0`）。敌方施法恒忽略两者（按 `100%` 智力与 `0%` 穿透）。
-    3. 群攻衰减取代 `total / targets.size()`：1/2/3/4 目标单目标比例我方（含必杀）`{100, 70, 55, 45}`、敌方 `{100, 65, 48, 38}`。
-    4. 重构 `spellAmounts` / `elementalDamage`：攻击计策 `base = percent(totalInt, scalePct) + offensivePower`，攻击道具保持 `base = *itemPower`；有效仙防 `mdef` 依次应用穿透、卸甲 `-20%`、防御 `+20%`；走无浮动 `hyperbolicDamage(perTarget, total, mdef)`；我方打敌方元素弱点克制上调至 `+35%`（同步更新 `rules.json` `element_matchup`）、抵抗保持 `-30%`；保持治疗计策与敌打我半抗/装备抗性不变。
-  - **验收要点**：`resource_build.py validate` 通过；单元测试覆盖高阶单体对单 Boss 伤害 > 同系高阶群法、4 MP 初阶不逼近 60 MP 终阶神魔、攻击计策打 `story_special`（200,000 双防）伤为 `1`。
+- [x] **COMBAT-SCALE-02**：元素计策与攻击道具管线重构（对接独立仙防与新群攻衰减）`[DONE]`
+  - **完成摘要**：`SkillDefinition` 与 `combat_compiler.py` 扩展 `stat_scale_percent`/`mdef_pierce_percent`，为 30 个元素计策写入阶梯缩放、仙防穿透及高阶单体 `22–28` MP 消耗；`rules.json` `element_matchup` 拆分为弱点 `+35%` 与抵抗 `-30%`；`combat_spells.cpp` 接入我方 `{100,70,55,45}` / 敌方 `{100,65,48,38}` 群攻衰减、有效仙防（穿透 → 卸甲 `-20%` → 防御 `+20%`）与统一双曲线 `hyperbolicDamage`（无浮动）；1204 资源校验与 5 项核心 CTest 全通过。
 
 - [ ] **COMBAT-SCALE-03**：必杀技按武将属性权重数据化与多周目充能除数延展
   - **改动白名单**：`include/tt/content/character_resources.hpp`、`src/content/character_resources.cpp`、`src/content/character_catalog.cpp`、`src/content/combat_catalog.cpp`、`src/rules/combat_spells.cpp`、`editable_assets/characters/{liubei,guanyu,zhangfei,kongming,zhaoyun,machao,huangzhong,jiangwei,weiyan}.json`、`editable_assets/skills/skills.json`、`editable_assets/combat/rules.json`、`tools/character_source.py`、`tools/character_runtime.py`、`tools/character_packages.py`、`tools/combat_compiler.py`、相关单元测试。

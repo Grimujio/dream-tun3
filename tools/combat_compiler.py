@@ -118,7 +118,8 @@ SKILL_FIELDS = {"id", "name", "description", "category", "mp_cost", "all_targets
                 "presentation_skill"}
 # Fields a skill may carry beyond the common ones, by operation.
 OPERATION_FIELDS = {
-    "inspect_enemy": set(), "heal_hp": {"power"}, "elemental_damage": {"power", "element"},
+    "inspect_enemy": set(), "heal_hp": {"power"},
+    "elemental_damage": {"power", "element", "stat_scale_percent", "mdef_pierce_percent"},
     "cure_status": {"cured_status"}, "revive": {"full_revival"}, "smoke_escape": set(),
     "timed_modifier": {"modifier"}, "drain_hp": set(), "drain_mp": set(), "instant_ko": set(),
     "status_sleep": set(), "status_blind": set(), "status_poison": set(), "status_confusion": set(),
@@ -214,6 +215,10 @@ def compile_skills(source, documents):
         if operation == "elemental_damage":
             number(entry.get("power"), 0xFFFF_FFFF, f"{location}/power")
             named(entry.get("element"), ELEMENT_NAMES, f"{location}/element")
+            if "stat_scale_percent" in entry:
+                number(entry["stat_scale_percent"], 1000, f"{location}/stat_scale_percent")
+            if "mdef_pierce_percent" in entry:
+                number(entry["mdef_pierce_percent"], 100, f"{location}/mdef_pierce_percent")
         if operation == "timed_modifier":
             modifier = entry.get("modifier")
             if not isinstance(modifier, str) or modifier not in MODIFIERS:
@@ -497,10 +502,12 @@ def validate_rules(rules):
         if number(row["high_restart_bound"], 32, f"{at}/high_restart_bound") < low:
             raise ValueError(f"{at}: high_restart_bound is below low_restart_bound")
     bands(reset["bands"], "level_up_to", f"{location}/atb/enemy_action_reset/bands")
-    matchup = section(rules["element_matchup"], ("physical_defense_change_percent", "spell_damage_change_percent",
-                                                 "resisted", "weak"), f"{location}/element_matchup")
+    matchup = section(rules["element_matchup"], ("physical_defense_change_percent", "spell_weak_bonus_percent",
+                                                 "spell_resist_penalty_percent", "resisted", "weak"),
+                      f"{location}/element_matchup")
     number(matchup["physical_defense_change_percent"], 100, f"{location}/element_matchup/physical_defense_change_percent")
-    number(matchup["spell_damage_change_percent"], 100, f"{location}/element_matchup/spell_damage_change_percent")
+    number(matchup["spell_weak_bonus_percent"], 100, f"{location}/element_matchup/spell_weak_bonus_percent")
+    number(matchup["spell_resist_penalty_percent"], 100, f"{location}/element_matchup/spell_resist_penalty_percent")
     seen = {}
     for outcome in ELEMENT_OUTCOMES:
         if not isinstance(matchup[outcome], list):

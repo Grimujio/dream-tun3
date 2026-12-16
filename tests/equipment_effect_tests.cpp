@@ -134,10 +134,11 @@ void arithmeticBoundaries(const tt::CombatRules& rules){
     tt::CombatUnit spellTarget;
     spellTarget.active = true;
     spellTarget.enemyId = 1;
-    const auto spellTotal = tt::combat_arithmetic::adjusted(character.intelligence, rules.skill(30).offensivePower);
+    const auto& spellDef = rules.skill(30);
+    const auto spellTotal = tt::checkedAdd(
+        tt::combat_arithmetic::percent(character.intelligence, spellDef.statScalePercent), spellDef.offensivePower);
     const auto spellMDef = rules.enemy(spellTarget.enemyId).magicDefense;
-    const auto expectedSpell =
-        std::max<uint64_t>(1, tt::checkedMultiply(spellTotal, spellTotal) / tt::checkedAdd(spellTotal, spellMDef));
+    const auto expectedSpell = tt::combat_arithmetic::hyperbolicDamage(spellTotal, spellTotal, spellMDef);
     check(rules.spellAmounts(30, unit, &character, { spellTarget }, {}).perTarget.front() == expectedSpell,
           "Spell damage was truncated");
     auto veteran=rules.createCharacter(8,10000);
@@ -303,11 +304,11 @@ void weaponClassesAndElementMatchups(const tt::Content& content, const tt::Comba
     constexpr std::array<unsigned, 5> skills{ 54, 42, 36, 48, 30 };
     constexpr std::array<unsigned, 5> accessories{ 343, 345, 344, 350, 338 };
     constexpr std::array<std::array<uint64_t, 5>, 5> damage{ {
-        { 70, 130, 100, 100, 130 },
-        { 130, 70, 100, 100, 100 },
-        { 100, 100, 70, 130, 130 },
-        { 100, 100, 130, 70, 130 },
-        { 130, 100, 130, 130, 70 },
+        { 70, 135, 100, 100, 135 },
+        { 135, 70, 100, 100, 100 },
+        { 100, 100, 70, 135, 135 },
+        { 100, 100, 135, 70, 135 },
+        { 135, 100, 135, 135, 70 },
     } };
     auto zeroMDefCatalog = std::make_shared<tt::CombatCatalog>(rules.definitions());
     zeroMDefCatalog->enemy(1).magicDefense = 0;
@@ -427,39 +428,45 @@ void magicDefenseResolution(const tt::CombatRules& rules) {
     check(simaYiMDef > simaZhaoMDef && simaZhaoMDef > simaShiMDef, "Sima family magic_defense ladder violated");
     check(rules.enemy(28).magicDefense == 200000, "Story special magic_defense must be 200000");
 
-    const auto singleTotal = tt::combat_arithmetic::adjusted(
-        hero.intelligence, rules.equipmentStats(hero).intelligence + rules.skill(30).offensivePower);
-    const auto expectedSingle =
-        std::max<uint64_t>(1, tt::checkedMultiply(singleTotal, singleTotal) / tt::checkedAdd(singleTotal, simaYiMDef));
+    const auto heroInt = tt::combat_arithmetic::adjusted(hero.intelligence, rules.equipmentStats(hero).intelligence);
+    const auto singleTotal = tt::checkedAdd(tt::combat_arithmetic::percent(heroInt, rules.skill(30).statScalePercent),
+                                            rules.skill(30).offensivePower);
+    const auto expectedSingle = tt::combat_arithmetic::hyperbolicDamage(singleTotal, singleTotal, simaYiMDef);
     check(rules.spellAmounts(30, allyUnit, &hero, { enemyUnit }, {}).perTarget.front() == expectedSingle,
           "Single-target spell magic defense mitigation mismatch");
 
-    const auto groupTotal = tt::combat_arithmetic::adjusted(hero.intelligence, rules.equipmentStats(hero).intelligence +
-                                                                                   rules.skill(33).offensivePower);
+    const auto groupTotal = tt::checkedAdd(tt::combat_arithmetic::percent(heroInt, rules.skill(33).statScalePercent),
+                                           rules.skill(33).offensivePower);
     const auto expectedGroup2 =
-        std::max<uint64_t>(1, tt::checkedMultiply(groupTotal / 2, groupTotal) / tt::checkedAdd(groupTotal, simaYiMDef));
+        tt::combat_arithmetic::hyperbolicDamage(tt::combat_arithmetic::percent(groupTotal, 70), groupTotal, simaYiMDef);
     check(rules.spellAmounts(33, allyUnit, &hero, { enemyUnit, enemyUnit }, {}).perTarget.front() == expectedGroup2,
           "Group spell applied double suppression instead of using unsplit total");
 
-    // 3. Guard gives +20% magicDefense; defenseBoost/defenseWeaken/rear/poison do not affect magicDefense.
+    // 3. Guard gives +20% magicDefense; defenseWeaken lowers magicDefense by -20%; defenseBoost/rear/poison do not
+    // affect it.
     auto guardedEnemy = enemyUnit;
     guardedEnemy.guarding = true;
     const auto guardedEnemyMDef = tt::combat_arithmetic::boosted(simaYiMDef, 20);
-    const auto expectedGuarded = std::max<uint64_t>(1, tt::checkedMultiply(singleTotal, singleTotal) /
-                                                           tt::checkedAdd(singleTotal, guardedEnemyMDef));
+    const auto expectedGuarded = tt::combat_arithmetic::hyperbolicDamage(singleTotal, singleTotal, guardedEnemyMDef);
     check(rules.spellAmounts(30, allyUnit, &hero, { guardedEnemy }, {}).perTarget.front() == expectedGuarded,
           "Guard did not boost enemy magic_defense by +20%");
 
+    auto weakenedEnemy = enemyUnit;
+    weakenedEnemy.defenseWeaken = 3;
+    const auto expectedWeakened = tt::combat_arithmetic::hyperbolicDamage(
+        singleTotal, singleTotal, tt::combat_arithmetic::reduced(simaYiMDef, 20));
+    check(rules.spellAmounts(30, allyUnit, &hero, { weakenedEnemy }, {}).perTarget.front() == expectedWeakened,
+          "defenseWeaken did not lower enemy magic_defense by 20%");
+
     auto statusEnemy = enemyUnit;
     statusEnemy.defenseBoost = 3;
-    statusEnemy.defenseWeaken = 3;
     statusEnemy.rear = true;
     statusEnemy.ailment.apply(tt::CombatStatus::Poison, 3, 1);
     check(rules.spellAmounts(30, allyUnit, &hero, { statusEnemy }, {}).perTarget.front() == expectedSingle,
-          "Physical defense modifiers or poison leaked into magic_defense");
+          "Physical defense boost, rear, or poison leaked into magic_defense");
 
-    // 4. Attack item applies magicDefense; special skill completely ignores magicDefense.
-    const auto expectedItem = std::max<uint64_t>(1, tt::checkedMultiply(500, 500) / tt::checkedAdd(500, simaYiMDef));
+    // 4. Attack item applies magicDefense; special skill completely ignores magicDefense (until COMBAT-SCALE-03).
+    const auto expectedItem = tt::combat_arithmetic::hyperbolicDamage(500, 500, simaYiMDef);
     check(rules.spellAmounts(30, allyUnit, &hero, { enemyUnit }, {}, true, 100, 500).perTarget.front() == expectedItem,
           "Attack item did not apply magic_defense mitigation");
 
@@ -483,16 +490,14 @@ void magicDefenseResolution(const tt::CombatRules& rules) {
     check(rules.spellAmounts(30, allyUnit, &hero, { storySpecial }, {}).perTarget.front() == 1,
           "Attack spell against story_special did not clamp to minimum damage 1");
 
-    // 6. Enemy casting at ally: Guard +20% magicDefense; defenseBoost/rear/poison do not affect it.
+    // 6. Enemy casting at ally: Guard +20% magicDefense; defenseWeaken -20%; defenseBoost/rear/poison do not affect it.
     auto guardedAlly = allyUnit;
     guardedAlly.guarding = true;
     const auto enemyTotal = rules.enemy(138).intelligence + rules.skill(30).offensivePower;
     const auto allyMDef = rules.totalMagicDefense(hero);
-    const auto expectedAllyPlain =
-        std::max<uint64_t>(1, tt::checkedMultiply(enemyTotal, enemyTotal) / tt::checkedAdd(enemyTotal, allyMDef));
+    const auto expectedAllyPlain = tt::combat_arithmetic::hyperbolicDamage(enemyTotal, enemyTotal, allyMDef);
     const auto expectedAllyGuarded =
-        std::max<uint64_t>(1, tt::checkedMultiply(enemyTotal, enemyTotal) /
-                                  tt::checkedAdd(enemyTotal, tt::combat_arithmetic::boosted(allyMDef, 20)));
+        tt::combat_arithmetic::hyperbolicDamage(enemyTotal, enemyTotal, tt::combat_arithmetic::boosted(allyMDef, 20));
     check(rules.spellAmounts(30, enemyUnit, nullptr, { allyUnit }, { hero }).perTarget.front() == expectedAllyPlain,
           "Enemy spell against ally did not apply ally totalMagicDefense");
     check(rules.spellAmounts(30, enemyUnit, nullptr, { guardedAlly }, { hero }).perTarget.front() ==
@@ -500,11 +505,10 @@ void magicDefenseResolution(const tt::CombatRules& rules) {
           "Guard did not boost ally magic_defense by +20%");
     auto statusAlly = allyUnit;
     statusAlly.defenseBoost = 3;
-    statusAlly.defenseWeaken = 3;
     statusAlly.rear = true;
     statusAlly.ailment.apply(tt::CombatStatus::Poison, 3, 1);
     check(rules.spellAmounts(30, enemyUnit, nullptr, { statusAlly }, { hero }).perTarget.front() == expectedAllyPlain,
-          "Physical defense modifiers or rear/poison leaked into ally magic_defense");
+          "Physical defense boost or rear/poison leaked into ally magic_defense");
 }
 }
 int main(int argc,char** argv){try{

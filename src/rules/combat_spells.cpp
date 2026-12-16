@@ -31,8 +31,10 @@ uint64_t CombatRules::elementalDamage(unsigned element,const CombatUnit& caster,
         if(half)amount/=2;
     }
     const auto affinity=spellAffinity(element,caster,target,defender);
-    if(affinity==2)amount=combat_arithmetic::boosted(amount,30);
-    else if(affinity)amount=combat_arithmetic::reduced(amount,30);
+    if(affinity == 2)
+        amount = combat_arithmetic::boosted(amount, catalog->spellWeakBonusPercent);
+    else if(affinity)
+        amount = combat_arithmetic::reduced(amount, catalog->spellResistPenaltyPercent);
     return caster.ally?amount:equipmentDamage(*defender,target.hp,amount,true,element,half);
 }
 
@@ -54,6 +56,8 @@ SpellAmounts CombatRules::spellAmounts(unsigned skill,const CombatUnit& caster,
     }
     const bool all=skillTargetPolicy(skill).shape==TargetShape::Group;
     if(!all&&targets.size()!=1)throw std::runtime_error("Single-target spell has multiple targets");
+    static constexpr std::array<unsigned, 4> allySplitRates{ 100, 70, 55, 45 };
+    static constexpr std::array<unsigned, 4> enemySplitRates{ 100, 65, 48, 38 };
     uint64_t total, perTarget;
     if(heal) {
         // Battle healing includes signed equipment intelligence. Trait recovery is applied later.
@@ -62,12 +66,18 @@ SpellAmounts CombatRules::spellAmounts(unsigned skill,const CombatUnit& caster,
         total = recovery.total;
         perTarget = recovery.perTarget;
     } else {
-        const auto base =
-            itemPower && fromItem
-                ? *itemPower
-                : combat_arithmetic::adjusted(intelligence, equipmentIntelligence + definition.offensivePower);
+        uint64_t base = 0;
+        if(itemPower && fromItem) {
+            base = *itemPower;
+        } else {
+            const uint64_t totalInt =
+                caster.ally ? combat_arithmetic::adjusted(intelligence, equipmentIntelligence) : intelligence;
+            const unsigned scalePct = caster.ally ? definition.statScalePercent : 100u;
+            base = checkedAdd(combat_arithmetic::percent(totalInt, scalePct), definition.offensivePower);
+        }
         total = combat_arithmetic::percent(base, powerPercent);
-        perTarget = total / targets.size();
+        const unsigned splitRate = all ? (caster.ally ? allySplitRates : enemySplitRates).at(targets.size() - 1) : 100u;
+        perTarget = combat_arithmetic::percent(total, splitRate);
     }
     if(!heal && !caster.ally && targetCharacters.size() != targets.size())
         throw std::runtime_error("Missing spell target characters");
@@ -88,10 +98,11 @@ SpellAmounts CombatRules::spellAmounts(unsigned skill,const CombatUnit& caster,
             }
             if(applyMagicDefense) {
                 uint64_t magicDefense = target.ally ? totalMagicDefense(*defender) : enemy(target.enemyId).magicDefense;
+                if(caster.ally && !fromItem && definition.mdefPiercePercent)
+                    magicDefense = combat_arithmetic::reduced(magicDefense, definition.mdefPiercePercent);
+                if(target.defenseWeaken) magicDefense = combat_arithmetic::reduced(magicDefense, 20);
                 if(target.guarding) magicDefense = combat_arithmetic::boosted(magicDefense, 20);
-                const uint64_t denominator = checkedAdd(total, magicDefense);
-                const uint64_t mitigated = denominator ? checkedMultiply(perTarget, total) / denominator : 0;
-                value = std::max<uint64_t>(1, mitigated);
+                value = combat_arithmetic::hyperbolicDamage(perTarget, total, magicDefense);
             }
             value = elementalDamage(definition.element, caster, target, caster.ally ? nullptr : defender, value);
         }

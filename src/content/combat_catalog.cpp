@@ -44,6 +44,10 @@ SkillDefinition readSkill(const Json& row){
     if(skill.operation==SkillOperation::ElementalDamage){
         skill.offensivePower = unsigned(json_checks::bounded(row.at("power"), UINT32_MAX));
         skill.element = namedValue(row.at("element"), elementNames);
+        if(row.contains("stat_scale_percent"))
+            skill.statScalePercent = unsigned(json_checks::bounded(row.at("stat_scale_percent"), 1000));
+        if(row.contains("mdef_pierce_percent"))
+            skill.mdefPiercePercent = unsigned(json_checks::bounded(row.at("mdef_pierce_percent"), 100));
     }
     if(skill.operation==SkillOperation::Modifier)skill.modifier=namedValue(row.at("modifier"),modifiers);
     const bool ally=skill.operation==SkillOperation::Heal||skill.operation==SkillOperation::Revive||
@@ -357,6 +361,8 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
         throw std::runtime_error("Unknown combat element "+name);
     };
     const auto& matchup=rulesDoc.at("element_matchup");
+    spellWeakBonusPercent = unsigned(json_checks::bounded(matchup.at("spell_weak_bonus_percent"), 100));
+    spellResistPenaltyPercent = unsigned(json_checks::bounded(matchup.at("spell_resist_penalty_percent"), 100));
     elementalDefense.assign(5,Row(5,0));
     for(unsigned outcome=1;outcome<=2;++outcome)
         for(const auto& pair:matchup.at(outcome==1?"resisted":"weak"))

@@ -587,9 +587,9 @@ void intelligenceBoostsGroupAttackItem(const tt::Content& content){
     const auto intelligence=tt::combat_arithmetic::adjusted(scholar.intelligence,
         fixture.rules.equipmentStats(scholar).intelligence);
     const auto total = base + tt::combat_arithmetic::percent(base, 30) + intelligence;
+    const auto perTarget = tt::combat_arithmetic::percent(total, 70);
     const auto enemyMDef = fixture.rules.enemy(fixture.battle.state.units[4].enemyId).magicDefense;
-    const auto expected =
-        std::max<uint64_t>(1, tt::checkedMultiply(total / 2, total) / tt::checkedAdd(total, enemyMDef));
+    const auto expected = tt::combat_arithmetic::hyperbolicDamage(perTarget, total, enemyMDef);
     tt::Inventory bag(content);
     tt::test::installInventorySlots(bag,{{0,{groupItem,1}}});
     fixture.battle.bindInventory(bag);
@@ -665,8 +665,8 @@ void elementalAttackExchange(const tt::Content& content){
     const auto setup=fixture.prepare({{jiangWei,0,false}},0x5eed,initial);
     const auto base=fixture.rules.spellAmounts(33,setup.units[0],&setup.party[0],{setup.units[4],setup.units[5]},{},
                                                false).unsplit;
-    const auto withWeakness=[&](uint64_t amount){
-        const auto resisted=tt::combat_arithmetic::boosted(amount,30);
+    const auto withWeakness = [&](uint64_t amount) {
+        const auto resisted = tt::combat_arithmetic::boosted(amount, 35);
         return resisted+tt::combat_arithmetic::percent(resisted,25);
     };
     const auto attack=[&](bool cast){
@@ -681,7 +681,8 @@ void elementalAttackExchange(const tt::Content& content){
         return std::array<uint64_t,2>{before[0]-fixture.enemyHp(4),before[1]-fixture.enemyHp(5)};
     };
     const auto enemyMDef = fixture.rules.enemy(setup.units[4].enemyId).magicDefense;
-    const auto afterMDef = std::max<uint64_t>(1, tt::checkedMultiply(base / 2, base) / tt::checkedAdd(base, enemyMDef));
+    const auto afterMDef =
+        tt::combat_arithmetic::hyperbolicDamage(tt::combat_arithmetic::percent(base, 70), base, enemyMDef);
     const auto first=attack(true);
     const auto& traits=fixture.battle.state.traitsFor(0);
     check(traits.storedTacticMemory() && traits.storedTacticMemory()->baseDamage == base &&

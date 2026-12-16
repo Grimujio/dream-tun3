@@ -60,6 +60,7 @@ enum class EnemyCategory { Normal, Boss, StorySpecial };
 enum class BattleItemOperation { Unavailable, HealHealth, HealMana, HealBoth, ReviveFull, Skill };
 struct SkillDefinition {
     unsigned id = 0, mpCost = 0, healingPower = 0, offensivePower = 0, element = 0, visual = 0;
+    unsigned statScalePercent = 100, mdefPiercePercent = 0;
     SkillOperation operation = SkillOperation::Unavailable;
     SkillModifier modifier = SkillModifier::None;
     TargetPolicy targets;
@@ -186,6 +187,7 @@ struct CombatCatalog {
     EnemyEffectLimits enemyEffectLimits;
     PoisonDamageRange poisonDamage;
     std::vector<std::vector<unsigned>> elementalDefense, recoveryRows;
+    unsigned spellWeakBonusPercent = 35, spellResistPenaltyPercent = 30;
     std::vector<unsigned> enemyRecoveryLevels, recoveryLevels, recoveryDivisors, statusFrames;
     // Battle preparation resolves bindings from these definitions; tests may replace them per fixture.
     std::vector<TraitDefinition> traits;

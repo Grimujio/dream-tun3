@@ -302,8 +302,12 @@ void groupSkillPotency(const tt::Content& content) {
         const unsigned first = healing ? 0 : 4;
         const auto& caster = setup.party[0];
         const auto gear = rules.equipmentStats(caster);
-        const auto base = tt::combat_arithmetic::adjusted(
-            caster.intelligence, gear.intelligence + (healing ? definition.healingPower : definition.offensivePower));
+        const auto totalInt = tt::combat_arithmetic::adjusted(caster.intelligence, gear.intelligence);
+        const auto base =
+            healing ? tt::combat_arithmetic::adjusted(caster.intelligence, gear.intelligence + definition.healingPower)
+                    : tt::checkedAdd(tt::combat_arithmetic::percent(totalInt, definition.statScalePercent),
+                                     definition.offensivePower);
+        static constexpr std::array<unsigned, 4> allySplitRates{ 100, 70, 55, 45 };
         check(rules.skillTargetPolicy(skill).candidates(setup, 0) ==
                   std::vector<unsigned>{ first, first + 1, first + 2, first + 3 },
               "Group skill targeted the wrong side");
@@ -323,8 +327,11 @@ void groupSkillPotency(const tt::Content& content) {
             for(const auto& change : result.changes) {
                 const auto expected = [&]() -> uint64_t {
                     if(healing) return base / count;
-                    const auto mdef = rules.enemy(state.units[change.target].enemyId).magicDefense;
-                    return std::max<uint64_t>(1, tt::checkedMultiply(base / count, base) / tt::checkedAdd(base, mdef));
+                    const auto perTarget = tt::combat_arithmetic::percent(base, allySplitRates.at(count - 1));
+                    auto mdef = rules.enemy(state.units[change.target].enemyId).magicDefense;
+                    if(definition.mdefPiercePercent)
+                        mdef = tt::combat_arithmetic::reduced(mdef, definition.mdefPiercePercent);
+                    return tt::combat_arithmetic::hyperbolicDamage(perTarget, base, mdef);
                 }();
                 check(change.amount == expected &&
                           change.kind == (healing ? tt::CombatChange::HealHp : tt::CombatChange::DamageHp),
@@ -349,8 +356,11 @@ void groupSkillPotency(const tt::Content& content) {
         for(const auto& change : result.changes) {
             const auto expected = [&]() -> uint64_t {
                 if(healing) return base / 3;
-                const auto mdef = rules.enemy(casualty.units[change.target].enemyId).magicDefense;
-                return std::max<uint64_t>(1, tt::checkedMultiply(base / 3, base) / tt::checkedAdd(base, mdef));
+                const auto perTarget = tt::combat_arithmetic::percent(base, allySplitRates.at(2));
+                auto mdef = rules.enemy(casualty.units[change.target].enemyId).magicDefense;
+                if(definition.mdefPiercePercent)
+                    mdef = tt::combat_arithmetic::reduced(mdef, definition.mdefPiercePercent);
+                return tt::combat_arithmetic::hyperbolicDamage(perTarget, base, mdef);
             }();
             check(change.amount == expected, "Group skill divided through a defeated target");
         }
@@ -423,6 +433,75 @@ void hyperbolicPhysicalAndArithmeticContracts(const tt::Content& content) {
         check(attack.damage == 1 && random.enemyDecision(100) == following,
               "High-defense physical damage did not clamp to 1 or perturbed RNG stream");
     }
+}
+
+void spellMagicDefenseAndTierContracts(const tt::Content& content) {
+    auto catalog = std::make_shared<tt::CombatCatalog>(*content.combatCatalog());
+    const tt::CombatRules rules(catalog);
+    auto casterChar = rules.createCharacter(4, 270);
+    casterChar.equipment = {};
+    tt::CombatUnit allyCaster;
+    allyCaster.ally = allyCaster.active = true;
+
+    // Single boss with substantial magic defense (e.g. Lv.270 boss).
+    tt::CombatUnit boss;
+    boss.active = true;
+    boss.enemyId = 1;
+    boss.type = 0;
+    catalog->enemy(1).magicDefense = 1500;
+
+    const auto lowSingle = rules.spellAmounts(30, allyCaster, &casterChar, { boss }, {}).perTarget.front();
+    const auto highSingle = rules.spellAmounts(32, allyCaster, &casterChar, { boss }, {}).perTarget.front();
+    const auto highGroupSingle = rules.spellAmounts(35, allyCaster, &casterChar, { boss }, {}).perTarget.front();
+    const auto summonSingle = rules.spellAmounts(67, allyCaster, &casterChar, { boss }, {}).perTarget.front();
+    check(
+        highSingle > highGroupSingle,
+        "High single-target spell (90% + 15% pierce) did not beat same-element high group spell against a single boss");
+    check(summonSingle > lowSingle * 2, "60 MP summon did not clearly outscale 4 MP low-tier spell in late game");
+
+    // Defense weaken lowers mdef by 20%, guarding raises mdef by 20%.
+    auto weakenedBoss = boss;
+    weakenedBoss.defenseWeaken = 1;
+    auto guardingBoss = boss;
+    guardingBoss.guarding = true;
+    const auto vsWeakened = rules.spellAmounts(32, allyCaster, &casterChar, { weakenedBoss }, {}).perTarget.front();
+    const auto vsGuarding = rules.spellAmounts(32, allyCaster, &casterChar, { guardingBoss }, {}).perTarget.front();
+    check(vsWeakened > highSingle && highSingle > vsGuarding,
+          "defenseWeaken (-20%) or guarding (+20%) did not adjust effective magic defense");
+
+    // Element weakness (+35%) and resistance (-30%) against fire spell 32.
+    auto weakBoss = boss;
+    weakBoss.type = 1; // ice (weak to fire)
+    auto resistBoss = boss;
+    resistBoss.type = 5; // fire (resists fire)
+    const auto weakDmg = rules.spellAmounts(32, allyCaster, &casterChar, { weakBoss }, {}).perTarget.front();
+    const auto resistDmg = rules.spellAmounts(32, allyCaster, &casterChar, { resistBoss }, {}).perTarget.front();
+    check(weakDmg == tt::combat_arithmetic::boosted(highSingle, 35) &&
+              resistDmg == tt::combat_arithmetic::reduced(highSingle, 30),
+          "Elemental spell matchup did not apply +35% weakness / -30% resistance");
+
+    // Enemy caster ignores stat_scale_percent and mdef_pierce_percent (always 100% int, 0% pierce).
+    tt::CombatUnit enemyCaster;
+    enemyCaster.active = true;
+    enemyCaster.enemyId = 1;
+    catalog->enemy(1).intelligence = 600;
+    auto allyDefenderChar = rules.createCharacter(1, 50);
+    allyDefenderChar.equipment = {};
+    tt::CombatUnit allyDefender;
+    allyDefender.ally = allyDefender.active = true;
+    const auto enemyCast =
+        rules.spellAmounts(32, enemyCaster, nullptr, { allyDefender }, { allyDefenderChar }).perTarget.front();
+    const auto enemyBase = tt::checkedAdd(600, rules.skill(32).offensivePower);
+    const auto expectedEnemyCast =
+        tt::combat_arithmetic::hyperbolicDamage(enemyBase, enemyBase, rules.totalMagicDefense(allyDefenderChar));
+    check(enemyCast == expectedEnemyCast, "Enemy spell did not ignore stat_scale_percent and mdef_pierce_percent");
+
+    // Story-special 200,000 magic defense clamps early-game spell to 1.
+    auto earlyCaster = rules.createCharacter(4, 15);
+    earlyCaster.equipment = {};
+    catalog->enemy(1).magicDefense = 200'000;
+    check(rules.spellAmounts(32, allyCaster, &earlyCaster, { boss }, {}).perTarget.front() == 1,
+          "Spell damage against 200000 magic defense did not clamp to 1");
 }
 
 void enemyCommands(const tt::Content& content) {
@@ -1615,6 +1694,7 @@ int main(int argc, char** argv) {
         statusesAndModifiers(content);
         groupSkillPotency(content);
         hyperbolicPhysicalAndArithmeticContracts(content);
+        spellMagicDefenseAndTierContracts(content);
         enemyCommands(content);
         enemyCastSelectionDoesNotRetry(content);
         escapeUsesLivingMeanWithoutTruncation(content);

@@ -130,7 +130,8 @@
   },
   "element_matchup": {
     "physical_defense_change_percent": 20,
-    "spell_damage_change_percent": 30,
+    "spell_weak_bonus_percent": 35,
+    "spell_resist_penalty_percent": 30,
     "resisted": [
       {
         "attacker": "earth",
