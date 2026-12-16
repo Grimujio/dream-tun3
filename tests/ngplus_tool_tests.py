@@ -65,8 +65,9 @@ class PlaythroughTableTests(unittest.TestCase):
                 row = rows[(playthrough, identity)]
                 self.assertEqual(row["xp_reward"], 0)
                 self.assertEqual(row["gold_reward"], 0)
-                for name in ("hp", "attack", "defense", "speed"):
+                for name in ("hp", "attack", "defense", "magic_defense", "speed"):
                     self.assertGreater(row[name], 0)
+                self.assertEqual(row["magic_defense"], 200000)
 
     def test_wide_gold_rewards_survive_the_playthrough_csv(self):
         gold = (1 << 64) - 1
@@ -96,7 +97,7 @@ class PlaythroughTableTests(unittest.TestCase):
         keys = [(row["playthrough"], row["id"]) for row in self.document["enemies"]]
         self.assertEqual(keys, sorted(keys))
         self.assertEqual(set(self.document["enemies"][0]),
-                         {"playthrough", "id", "hp", "attack", "defense", "intelligence", "speed",
+                         {"playthrough", "id", "hp", "attack", "defense", "magic_defense", "intelligence", "speed",
                           "target_level", "xp_reward", "gold_reward"})
         validate_ngplus(self.document, self.enemies)
 

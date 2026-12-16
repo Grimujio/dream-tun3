@@ -756,6 +756,34 @@
           "priority": false
         }
       ]
+    },
+    "55": {
+      "name": "roar_a",
+      "parts": [
+        {
+          "file": "battle/frames/53.png",
+          "sha256": "9c49f025db4aa79afaee29e33ee884e584993e58945ab4c7afc0b599bb4df5ab",
+          "x": -20,
+          "y": -24,
+          "width": 56,
+          "height": 64,
+          "priority": false
+        }
+      ]
+    },
+    "56": {
+      "name": "roar_b",
+      "parts": [
+        {
+          "file": "battle/frames/54.png",
+          "sha256": "8c35bef2a8ae6452f93cb624151ff605481c0a886abcd2af14709acaa2457ed8",
+          "x": -18,
+          "y": 0,
+          "width": 48,
+          "height": 40,
+          "priority": false
+        }
+      ]
     }
   },
   "clips": {

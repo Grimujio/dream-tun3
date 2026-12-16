@@ -1,7 +1,6 @@
 #pragma once
 #include <array>
 #include <cstdint>
-#include <memory>
 #include <optional>
 #include <stdexcept>
 #include <vector>
@@ -20,7 +19,7 @@ inline EquipmentSlot equipmentSlotFromIndex(unsigned index) {
 }
 struct CharacterCombatData {
     uint32_t id = 0;
-    uint64_t level=1,intelligence=0,speed=0,maxHp=0,maxMp=0,strength=0,defense=0;
+    uint64_t level = 1, intelligence = 0, speed = 0, maxHp = 0, maxMp = 0, strength = 0, defense = 0, magicDefense = 0;
     uint64_t remainingXp=0,xp=0;
     uint64_t bonusHp = 0, bonusMp = 0, equipmentHp = 0;
     std::array<uint16_t,6> equipment{};
@@ -39,7 +38,7 @@ struct CharacterGrowth {
     bool restoreResources=false;
 };
 struct CharacterAttributes {
-    uint64_t maxHp=0,maxMp=0,strength=0,defense=0,intelligence=0,speed=0;
+    uint64_t maxHp = 0, maxMp = 0, strength = 0, defense = 0, intelligence = 0, speed = 0, magicDefense = 0;
 };
 enum class GrowthShape {Erf,Exponential,Logarithm,Square,Arctangent,HyperbolicTangent,Root,InverseSquare};
 struct CharacterStatGrowth {
@@ -47,22 +46,13 @@ struct CharacterStatGrowth {
     double initialSlope=0,acceleration=0,slopeAtFifteen=0,widthAfterFifteen=0,widthAfterMiddle=0;
     double growthAfterFifteen=0,growthAfterMiddle=0,growthAfterTail=0;
 };
-struct CharacterGrowthCurve;
-struct WeiYanV3GrowthRefs;
 struct CharacterGrowthCurve {
     GrowthShape shape{};
     uint64_t middleLevel = 0;
     uint64_t tailStartLevel = 0;
     double tailWidth=0;
-    std::array<CharacterStatGrowth,6> stats{};
-    std::shared_ptr<const WeiYanV3GrowthRefs> weiYanV3;
+    std::array<CharacterStatGrowth, 7> stats{};
     CharacterAttributes at(uint64_t level) const;
-};
-struct WeiYanV3GrowthRefs {
-    CharacterGrowthCurve jiangWei;
-    CharacterGrowthCurve huangZhong;
-    CharacterGrowthCurve liuBei;
-    CharacterGrowthCurve zhaoYun;
 };
 struct CharacterExperienceCurve {
     std::array<uint64_t,1000> requirements{};

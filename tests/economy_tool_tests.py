@@ -353,10 +353,16 @@ class EconomyCompilerTests(unittest.TestCase):
             item = equipment[int(row[0])]
             self.assertEqual(item['name'], row[1])
             attack, defense, intelligence, speed = map(int, row[9:13])
-            if item['type'] in ('armor', 'helmet'):
+            if item['type'] == 'helmet':
                 self.assertEqual([item['attack'], item['defense'], item['intelligence'], item['speed']],
                                  [attack, 0, intelligence, speed])
-                self.assertEqual(item['max_hp'], (defense * 6 + 2) // 5)
+                self.assertNotIn('max_hp', item)
+                self.assertEqual(item['magic_defense'], (defense * 6 + 2) // 5)
+            elif item['type'] == 'armor':
+                self.assertEqual([item['attack'], item['defense'], item['intelligence'], item['speed']],
+                                 [attack, 0, intelligence, speed])
+                self.assertNotIn('magic_defense', item)
+                self.assertEqual(item['max_hp'], round(((defense * 6 + 2) // 5) * 1.6))
             else:
                 self.assertEqual([item['attack'], item['defense'], item['intelligence'], item['speed']],
                                  [attack, defense, intelligence, speed])

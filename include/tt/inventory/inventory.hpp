@@ -61,7 +61,7 @@ struct ItemDefinition {
     ItemType type=ItemType::Medicine;
     GoldBalance price = 0;
     std::optional<GoldBalance> sellPrice;
-    uint32_t attack = 0, defense = 0;
+    uint32_t attack = 0, defense = 0, magicDefense = 0;
     int32_t intelligence = 0, speed = 0;
     unsigned hitRate = 0, criticalRate = 0, atbRatePercent = 0;
     ItemUseEffect use;

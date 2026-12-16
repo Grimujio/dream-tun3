@@ -88,10 +88,11 @@ std::string waveRamp(unsigned frames = 6) {
     return waveFile(waveFormat(44100, 1, 16) + chunk("data", samples));
 }
 // A constant level for a whole number of 60 Hz frames.
-std::string waveLevel(int16_t value, unsigned frames) {
+std::string waveLevel(int16_t value, unsigned frames, unsigned rate = 44100) {
     std::string samples;
-    for(unsigned i = 0; i < frames * 735; ++i) append16(samples, unsigned(uint16_t(value)));
-    return waveFile(waveFormat(44100, 1, 16) + chunk("data", samples));
+    const unsigned totalSamples = (frames * rate) / 60;
+    for(unsigned i = 0; i < totalSamples; ++i) append16(samples, unsigned(uint16_t(value)));
+    return waveFile(waveFormat(rate, 1, 16) + chunk("data", samples));
 }
 const std::string& waveManifest() {
     static const std::string manifest =
@@ -117,7 +118,9 @@ const std::string& soundCatalog() {
         R"({"id":10,"signal":null,"usage":"fixture","file":"assets/sfx/long3.wav"},)"
         R"({"id":11,"signal":null,"usage":"fixture","file":"assets/sfx/long4.wav"},)"
         R"({"id":12,"signal":null,"usage":"fixture","file":"assets/sfx/long5.wav"},)"
-        R"({"id":13,"signal":"door_open","usage":"fixture","file":"assets/sfx/long6.wav"}]})";
+        R"({"id":13,"signal":"door_open","usage":"fixture","file":"assets/sfx/long6.wav"},)"
+        R"({"id":14,"signal":null,"usage":"fixture","file":"assets/sfx/long_half_rate.wav"},)"
+        R"({"id":15,"signal":null,"usage":"fixture","file":"assets/sfx/a.wav"}]})";
     return catalog;
 }
 std::string replaced(std::string text, const std::string& from, const std::string& to) {
@@ -148,6 +151,7 @@ void writeWaveBundle(const tt::fs::path& root, const std::string& wave, const st
         { "assets/sfx/long4.wav", waveLevel(500, 10) },
         { "assets/sfx/long5.wav", waveLevel(500, 10) },
         { "assets/sfx/long6.wav", waveLevel(500, 10) },
+        { "assets/sfx/long_half_rate.wav", waveLevel(200, 10, 22050) },
         { "assets/sfx/silent.wav", waveLevel(0, 1) },
         { "assets/sfx/silent2.wav", waveLevel(0, 1) },
         { "assets/audio/manifest.json", manifest },
@@ -275,13 +279,14 @@ void testWaveLayer(const tt::fs::path& testOutput) {
     audio.render(both.data() + 735 * 2 * 2, 735 * 8);
     for(size_t i = 0; i < both.size(); ++i)
         check(int(music[i]) + int(effect[i]) == int(both[i]), "A music change cut a playing sound effect");
-    // A full set of voices keeps the newest requests.
+    // A full set of voices replaces the one closest to its end; ties evict oldest first.
     audio.stop();
     for(unsigned id : { 4u, 8u, 10u, 11u, 12u, 0u, 1u, 2u, 3u }) audio.play(tt::SoundCommand{ uint16_t(id) });
     std::vector<int16_t> burst(735 * 2);
     audio.render(burst.data(), 735);
     std::vector<int> expected(735 * 2, 0);
-    for(unsigned id : { 8u, 10u, 11u, 12u, 0u, 1u, 2u, 3u }) {
+    // Sound 0 and sound 2 have the shortest remaining time (2 frames); 0 is older so 0 is evicted.
+    for(unsigned id : { 4u, 8u, 10u, 11u, 12u, 1u, 2u, 3u }) {
         audio.stop();
         audio.play(tt::SoundCommand{ uint16_t(id) });
         std::vector<int16_t> one(735 * 2);
@@ -289,11 +294,39 @@ void testWaveLayer(const tt::fs::path& testOutput) {
         for(size_t i = 0; i < one.size(); ++i) expected[i] += one[i];
     }
     for(size_t i = 0; i < burst.size(); ++i)
-        check(burst[i] == expected[i], "A full set of voices dropped a newest sound");
+        check(burst[i] == expected[i], "A full set of voices did not evict the shortest oldest sound");
+    // Same-frame burst of 10 equal-length sounds evicts the oldest 2 in FIFO order.
+    audio.stop();
+    for(unsigned id : { 4u, 8u, 10u, 11u, 12u, 13u, 4u, 8u, 14u, 14u }) audio.play(tt::SoundCommand{ uint16_t(id) });
+    std::vector<int16_t> fifo(735 * 2);
+    audio.render(fifo.data(), 735);
+    // Remaining 8 voices: 6x 500 + 2x 200 = 3400.
+    for(size_t i = 0; i < fifo.size(); ++i)
+        check(fifo[i] == 3400, "Equal-length burst did not evict oldest voices in FIFO order");
+    // A long sound further along in sample position still has more time left than a nearly-finished short sound.
+    audio.stop();
+    for(unsigned id : { 4u, 8u, 10u, 11u, 12u, 13u, 14u }) audio.play(tt::SoundCommand{ uint16_t(id) });
+    rendered(735 * 2); // 7 long sounds now have 8 frames remaining (position 1470 at 44.1kHz, 735 at 22.05kHz).
+    audio.play(tt::SoundCommand{ 0 }); // 2-frame short sound (+1000)
+    rendered(735);                     // 7 long sounds have 7 frames left; sound 0 has 1 frame left.
+    audio.play(
+        tt::SoundCommand{ 1 }); // -1000: must evict sound 0, keeping all 7 long sounds (6*500 + 200 - 1000 = 2200).
+    std::vector<int16_t> remainingCheck(735 * 2);
+    audio.render(remainingCheck.data(), 735);
+    for(size_t i = 0; i < remainingCheck.size(); ++i)
+        check(remainingCheck[i] == 2200, "A nearly-finished short sound was not evicted before longer sounds");
+    // Two commands sharing one WAV produce identical output.
+    audio.stop();
+    audio.play(tt::SoundCommand{ 0 });
+    auto sharedA = rendered(735 * 2);
+    audio.stop();
+    audio.play(tt::SoundCommand{ 15 });
+    auto sharedB = rendered(735 * 2);
+    check(sharedA.first == sharedB.first, "Shared WAV commands did not render identically");
     audio.stop();
     bool unknown = false;
     try {
-        audio.play(tt::SoundCommand{ 14 });
+        audio.play(tt::SoundCommand{ 16 });
     } catch(const std::runtime_error&) { unknown = true; }
     check(unknown, "An unknown sound ID was accepted");
     audio.play(tt::SoundCommand{ 4 });
@@ -342,9 +375,15 @@ void testWaveLayer(const tt::fs::path& testOutput) {
     check(soundCatalogRejected(testOutput / "sounds-missing",
                                replaced(soundCatalog(), "assets/sfx/b.wav", "assets/sfx/absent.wav")),
           "Sound catalog with an undeclared file was accepted");
+    check(soundCatalogRejected(testOutput / "sounds-path",
+                               replaced(soundCatalog(), "assets/sfx/b.wav", "assets/audio/wave-test.wav")),
+          "Sound catalog pointing outside assets/sfx was accepted");
     check(signalOrderRejected(testOutput / "sounds-signal-order",
                               replaced(soundCatalog(), R"("confirm","cursor")", R"("cursor","confirm")")),
           "Sound catalog with a reordered signal list was accepted");
+    check(signalOrderRejected(testOutput / "sounds-duplicate-signal",
+                              replaced(soundCatalog(), R"("id":10,"signal":null)", R"("id":10,"signal":"confirm")")),
+          "Sound catalog with a duplicate signal was accepted");
     const auto odd = testOutput / "wave-odd";
     writeWaveBundle(odd, wave8MonoOdd());
     tt::Content oddData(odd);

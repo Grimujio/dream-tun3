@@ -1,5 +1,7 @@
 #include "tt/rules/combat.hpp"
+#include "tt/rules/checked_unsigned.hpp"
 #include "tt/rules/combat_arithmetic.hpp"
+#include <algorithm>
 #include <stdexcept>
 
 namespace tt {
@@ -67,14 +69,32 @@ SpellAmounts CombatRules::spellAmounts(unsigned skill,const CombatUnit& caster,
         total = combat_arithmetic::percent(base, powerPercent);
         perTarget = total / targets.size();
     }
-    if(!heal&&!caster.ally&&targetCharacters.size()!=targets.size())
+    if(!heal && !caster.ally && targetCharacters.size() != targets.size())
         throw std::runtime_error("Missing spell target characters");
+    const bool applyMagicDefense = !heal && (fromItem || !definition.special);
     SpellAmounts result;
-    result.unsplit=total;
-    for(unsigned i=0;i<targets.size();++i){
-        const auto& target=targets[i];auto value=perTarget;
-        if(heal){if(!all&&caster.ally&&target.outOfFight())value=0;}
-        else value=elementalDamage(definition.element,caster,target,caster.ally?nullptr:&targetCharacters[i],value);
+    result.unsplit = total;
+    size_t allyIndex = 0;
+    for(unsigned i = 0; i < targets.size(); ++i) {
+        const auto& target = targets[i];
+        auto value = perTarget;
+        if(heal) {
+            if(!all && caster.ally && target.outOfFight()) value = 0;
+        } else {
+            const CharacterCombatData* defender = nullptr;
+            if(target.ally) {
+                if(allyIndex >= targetCharacters.size()) throw std::runtime_error("Missing spell target characters");
+                defender = &targetCharacters[allyIndex++];
+            }
+            if(applyMagicDefense) {
+                uint64_t magicDefense = target.ally ? totalMagicDefense(*defender) : enemy(target.enemyId).magicDefense;
+                if(target.guarding) magicDefense = combat_arithmetic::boosted(magicDefense, 20);
+                const uint64_t denominator = checkedAdd(total, magicDefense);
+                const uint64_t mitigated = denominator ? checkedMultiply(perTarget, total) / denominator : 0;
+                value = std::max<uint64_t>(1, mitigated);
+            }
+            value = elementalDamage(definition.element, caster, target, caster.ally ? nullptr : defender, value);
+        }
         result.perTarget.push_back(value);
     }
     return result;

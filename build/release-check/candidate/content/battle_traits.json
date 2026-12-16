@@ -67,34 +67,57 @@
     },
     {
       "id": 5,
-      "name": "豪烈",
-      "description": "物理伤害按当前HP比例线性提高，满血+40%。",
+      "name": "大喝",
+      "description": "开场威慑1名敌人施加1层震慑；主动普攻命中前叠加1层震慑（上限3层）；物理伤害对震慑目标每层+10%。",
       "effects": [
         {
+          "event": "battle_start",
+          "effect": "apply_intimidate",
+          "primary": 1,
+          "secondary": 3
+        },
+        {
+          "event": "normal_attack_hit",
+          "effect": "apply_intimidate",
+          "primary": 1,
+          "secondary": 3
+        },
+        {
           "event": "damage_dealt",
-          "effect": "owner_hp_scaled_damage",
-          "primary": 40,
+          "effect": "intimidate_damage",
+          "primary": 10,
           "damage_filter": "physical"
         }
       ]
     },
     {
       "id": 6,
-      "name": "破军",
-      "description": "主动普攻基础伤害结算后，50%概率按目标剩余当前HP的6%造成额外伤害，上限为张飞总力量的300%；该附加伤害无视基础物理防御。基础伤害与附加伤害结算后，若目标剩余HP同时≤其最大HP的10%且≤张飞总力量的8倍，则斩杀。",
+      "name": "宕渠",
+      "description": "主动普攻结算后，若目标达3层震慑则清空层数并造成剩余HP9%真伤（上限300%总力量）；残血普通怪≤15%HP或Boss≤5%HP且≤4倍总力量时斩杀；击杀回10点ATB并对余敌施加1层震慑。",
       "effects": [
         {
           "event": "primary_attack_settled",
-          "effect": "remaining_hp_damage",
-          "primary": 6,
-          "secondary": 3,
-          "probability": 50
+          "effect": "intimidate_detonate",
+          "primary": 9,
+          "secondary": 300
         },
         {
           "event": "primary_attack_settled",
-          "effect": "execute_low_hp_target",
-          "primary": 10,
-          "secondary": 8
+          "effect": "execute_threshold",
+          "primary": 15,
+          "secondary": 5,
+          "boss_strength_multiplier": 4
+        },
+        {
+          "event": "enemy_down",
+          "effect": "refund_kill_atb",
+          "primary": 10
+        },
+        {
+          "event": "enemy_down",
+          "effect": "apply_intimidate",
+          "primary": 1,
+          "secondary": 3
         }
       ]
     },
@@ -176,29 +199,48 @@
     {
       "id": 11,
       "name": "烈弓",
-      "description": "普攻未命中时重判一次；会心概率+35个百分点。",
+      "description": "普攻会心概率+35个百分点；主动普攻命中获得1层锐矢（会心2层，上限3层），每层使自身会心概率额外+10个百分点。",
       "effects": [
-        {
-          "event": "attack_missed",
-          "effect": "hit_reroll"
-        },
         {
           "event": "attack_resolving",
           "effect": "critical_chance_points",
           "primary": 35
+        },
+        {
+          "event": "attack_resolving",
+          "effect": "sharp_arrow_crit_bonus",
+          "primary": 10,
+          "secondary": 3
+        },
+        {
+          "event": "attack_landed",
+          "effect": "gain_sharp_arrow",
+          "primary": 1,
+          "secondary": 2
         }
       ]
     },
     {
       "id": 12,
       "name": "定军",
-      "description": "普攻无视35%物理防御；会心时无视55%。",
+      "description": "普攻无视35%物理防御，会心时无视55%；持有3层锐矢时，下次主动普攻消耗全部层数：必定会心、无视80%物理防御、会心伤害+20%并击退目标8点ATB。",
       "effects": [
         {
           "event": "attack_resolving",
           "effect": "critical_defense_pierce",
           "primary": 35,
           "secondary": 55
+        },
+        {
+          "event": "attack_resolving",
+          "effect": "charged_sniper_shot",
+          "primary": 80,
+          "secondary": 20
+        },
+        {
+          "event": "attack_landed",
+          "effect": "charged_sniper_drain_atb",
+          "primary": 8
         }
       ]
     },

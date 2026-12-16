@@ -162,6 +162,7 @@ std::vector<uint32_t> BattleView::render(const CombatSetup& setup, bool windowDe
         int slotIndex=-1;
         bool isAfterimage=false;uint8_t afterimageAlpha=255;std::array<uint8_t,3> afterimageTint{140,190,235};
         std::string library{},frameKey{};
+        std::vector<uint32_t> tintPalette{};
     };
     std::vector<Sprite> sprites;
     for(unsigned slot=0;slot<8;++slot){const auto& unit=setup.units[slot];bool ghost=koPending[slot]||koTicks[slot];if((!unit.active&&!ghost)||!frameIds[slot]||(layer&&(layer->partyHidden[slot]||(layer->effectCasterHidden&&slot==layer->effectCaster))))continue;unsigned age=koTicks[slot]?49-koTicks[slot]:0;if(koTicks[slot]&&(age>=48||(age>=28&&((((age-28)/2)&1)==0))))continue;
@@ -221,6 +222,8 @@ std::vector<uint32_t> BattleView::render(const CombatSetup& setup, bool windowDe
                 if(const auto mark=setup.traitsFor(other).tacticMark();mark&&mark->target==slot)marked=true;
             }
             if(marked)slotIcons.push_back({0,"po"});
+            if(const uint8_t stacks = setup.traitsFor(slot).intimidate(); stacks >= 1 && stacks <= 3)
+                slotIcons.push_back({ 0, "she" + std::to_string(stacks) });
         }
         if(slotIcons.empty())continue;
         const auto box=bounds(setup,slot);
@@ -236,7 +239,34 @@ std::vector<uint32_t> BattleView::render(const CombatSetup& setup, bool windowDe
                 sprites.push_back({0,0,startX+int(idx)*18,iconY,iconDepth,false,false,0,std::nullopt,false,false,-1,false,255,{},"__trait_status_icons__",entry.key});
         }
     }
-    for(unsigned slot=0;slot<8;++slot){const auto& effect=effects[slot];if(effect.active){const int effDepth=guardLeaps[slot].phase!=GuardLeapState::Phase::Inactive?std::max(effect.depth,281):effect.depth;const std::string fkey=effect.library==effectSpritesLibrary?"hit_"+std::to_string(effect.kind)+"/"+std::to_string(effect.frame):std::string{};sprites.push_back({effect.frame,0,effect.x,effect.y,effDepth,false,false,0,std::nullopt,false,false,-1,false,255,{},effect.library,fkey});}}
+    for(unsigned slot = 0; slot < 8; ++slot) {
+        const auto& effect = effects[slot];
+        if(effect.active) {
+            const int effDepth =
+                guardLeaps[slot].phase != GuardLeapState::Phase::Inactive ? std::max(effect.depth, 281) : effect.depth;
+            const std::string fkey = effect.library == effectSpritesLibrary
+                                         ? "hit_" + std::to_string(effect.kind) + "/" + std::to_string(effect.frame)
+                                         : std::string{};
+            sprites.push_back({ effect.frame,
+                                0,
+                                effect.x,
+                                effect.y,
+                                effDepth,
+                                false,
+                                false,
+                                0,
+                                std::nullopt,
+                                false,
+                                false,
+                                -1,
+                                false,
+                                255,
+                                {},
+                                effect.library,
+                                fkey,
+                                effect.tintPalette });
+        }
+    }
     if(layer){
         const std::string group=layer->effectSpriteGroup();
         for(const auto& particle:layer->particles)if(particle.frame&&!particle.delay&&!particle.hidden){
@@ -265,22 +295,34 @@ std::vector<uint32_t> BattleView::render(const CombatSetup& setup, bool windowDe
         const auto& images=(sprite.library=="__trait_status_icons__"&&traitStatusBank)?*traitStatusBank:characterBanks.at(sprite.library);
             const std::string fkey=sprite.frameKey.empty()?std::to_string(sprite.frame):sprite.frameKey;
             const auto& colors=dynamicColors;
-            const BattleTraitArt::WeaponRecolor* weaponRecolor = nullptr;
-            const std::array<int,4>* weaponRect=nullptr;
-            unsigned weaponElement=0;
-            if(!sprite.isAfterimage&&sprite.slotIndex>=0&&sprite.slotIndex<8&&setup.units[size_t(sprite.slotIndex)].ally){
-                const unsigned sidx=unsigned(sprite.slotIndex);
-                unsigned elem=attackWeaponElement[sidx];
-                if(!elem)if(const auto mem=setup.traitsFor(sidx).storedTacticMemory())elem=mem->element;
-                if(elem&&elem<6){
-                    const auto found=weaponRecolors.find(setup.party[sidx].id);
-                    if(found!=weaponRecolors.end())for(const auto& spec:found->second){
-                        if(!spec.elementPresent[elem])continue;
-                        const auto rect=spec.frameRects.find(fkey);
-                        if(rect!=spec.frameRects.end()){
-                            weaponRecolor=&spec;weaponRect=&rect->second;weaponElement=elem;break;
-                        }else if(modes[sidx]=="idle"){
-                            weaponRecolor=&spec;weaponRect=&spec.cropRect;weaponElement=elem;break;
+            const std::vector<uint32_t>* weaponPalette = nullptr;
+            const std::array<int, 4>* weaponRect = nullptr;
+            if(!sprite.isAfterimage && sprite.slotIndex >= 0 && sprite.slotIndex < 8 &&
+               setup.units[size_t(sprite.slotIndex)].ally) {
+                const unsigned sidx = unsigned(sprite.slotIndex);
+                unsigned elem = attackWeaponElement[sidx];
+                if(!elem)
+                    if(const auto mem = setup.traitsFor(sidx).storedTacticMemory()) elem = mem->element;
+                const unsigned tier =
+                    attackWeaponTier[sidx] ? attackWeaponTier[sidx] : unsigned(setup.traitsFor(sidx).sharpArrows());
+                const auto found = weaponRecolors.find(setup.party[sidx].id);
+                if(found != weaponRecolors.end()) {
+                    for(const auto& spec : found->second) {
+                        const std::vector<uint32_t>* candidatePal = nullptr;
+                        if(elem && elem < 6 && spec.elementPresent[elem])
+                            candidatePal = &spec.elementPalettes[elem];
+                        else if(tier >= 1 && tier < 4 && spec.tierPresent[tier])
+                            candidatePal = &spec.tierPalettes[tier];
+                        if(!candidatePal || candidatePal->empty()) continue;
+                        const auto rect = spec.frameRects.find(fkey);
+                        if(rect != spec.frameRects.end()) {
+                            weaponPalette = candidatePal;
+                            weaponRect = &rect->second;
+                            break;
+                        } else if(modes[sidx] == "idle") {
+                            weaponPalette = candidatePal;
+                            weaponRect = &spec.cropRect;
+                            break;
                         }
                     }
                 }
@@ -304,11 +346,11 @@ std::vector<uint32_t> BattleView::render(const CombatSetup& setup, bool windowDe
                         if(!sprite.isAfterimage) occupied[at] = true;
                         if(priority[unsigned(dy) / scale * 256 + unsigned(dx) / scale] && !part.priority) continue;
                         uint32_t value = images.color(part, x, y, colors, images.isPureRgba() ? partyBrightness : 0);
-                        if(weaponRecolor && weaponRect && value != 0) {
+                        if(weaponPalette && weaponRect && value != 0) {
                             const auto& rect = *weaponRect;
                             const int rx = rect[0], ry = rect[1], rw = rect[2], rh = rect[3];
                             if(int(x) >= rx && int(x) < rx + rw && int(y) >= ry && int(y) < ry + rh) {
-                                const auto& epal = weaponRecolor->elementPalettes[weaponElement];
+                                const auto& epal = *weaponPalette;
                                 const unsigned lum =
                                     (unsigned(uint8_t(value >> 16)) * 77 + unsigned(uint8_t(value >> 8)) * 150 +
                                      unsigned(uint8_t(value)) * 29) >>
@@ -318,6 +360,15 @@ std::vector<uint32_t> BattleView::render(const CombatSetup& setup, bool windowDe
                                 if((weaponBreathTicks >> 4) & 1) { word = approachColor(word, opaqueWhite); }
                                 value = word;
                             }
+                        }
+                        if(!sprite.tintPalette.empty() && value != 0) {
+                            const auto& tpal = sprite.tintPalette;
+                            const unsigned lum =
+                                (unsigned(uint8_t(value >> 16)) * 77 + unsigned(uint8_t(value >> 8)) * 150 +
+                                 unsigned(uint8_t(value)) * 29) >>
+                                8;
+                            const size_t idx = std::min<size_t>(tpal.size() - 1, lum * tpal.size() / 256);
+                            value = tpal.at(idx);
                         }
                         if(sprite.recolor) {
                             // Baked frames carry their palette place as the role; a pure colour picture
@@ -447,6 +498,27 @@ void BattleView::renderTransientVfx(std::vector<uint32_t>& pixels, unsigned scal
                             const unsigned a=images.rgba(part,x,y)>>24;
                             if(!a)continue;
                             plot(left+int(x),top+int(y),c1,a);
+                        }
+                }
+            }
+            break;
+        }
+        case TransientVfxSpec::Kind::ImpactTintBw: {
+            if(!s.library.empty() && !s.frames.empty() && characterBanks.count(s.library)) {
+                const auto& images = characterBanks.at(s.library);
+                const unsigned fid =
+                    s.frames.at(std::min<size_t>(s.frames.size() - 1, item.age * s.frames.size() / dur));
+                for(const auto& part : images.frame(std::to_string(fid)).parts) {
+                    const int left = cx - int(part.width) / 2, top = cy - int(part.height) / 2;
+                    for(unsigned y = 0; y < part.height; ++y)
+                        for(unsigned x = 0; x < part.width; ++x) {
+                            const uint32_t rgba = images.rgba(part, x, y);
+                            const unsigned a = rgba >> 24;
+                            if(!a) continue;
+                            const unsigned r = (rgba >> 16) & 255u, g = (rgba >> 8) & 255u, b = rgba & 255u;
+                            const unsigned lum = (r * 77u + g * 150u + b * 29u) >> 8;
+                            const uint32_t bw = lum < 95u ? 0x181818u : (lum < 175u ? 0xb8b8b8u : 0xffffffu);
+                            plot(left + int(x), top + int(y), bw, a);
                         }
                 }
             }

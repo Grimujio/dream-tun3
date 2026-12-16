@@ -65,6 +65,7 @@ struct SkillDefinition {
     TargetPolicy targets;
     std::optional<unsigned> curedStatus;
     bool fullRevival = false;
+    bool special = false;
 };
 struct EnemyAiWeights {
     unsigned attack = 100, wait = 0, escape = 0, cast = 0;
@@ -86,7 +87,8 @@ struct EnemyDrop : EnemyReward {
     unsigned chance = 0;
 };
 struct EnemyDefinition {
-    unsigned id = 0, hp = 0, maxMp = 0, attack = 0, defense = 0, intelligence = 0, speed = 0, level = 0, element = 0;
+    unsigned id = 0, hp = 0, maxMp = 0, attack = 0, defense = 0, magicDefense = 0, intelligence = 0, speed = 0,
+             level = 0, element = 0;
     unsigned effectBand = 0;
     EnemyEffectImmunities effectImmunities;
     unsigned hitRate = 0, criticalRate = 0, xpReward = 0;
@@ -104,7 +106,7 @@ struct EnemyDefinition {
     std::optional<EnemyReward> firstWin;
 };
 struct EquipmentBattleDefinition {
-    uint32_t attack = 0, defense = 0;
+    uint32_t attack = 0, defense = 0, magicDefense = 0;
     int32_t intelligence = 0, speed = 0;
     uint64_t maxHp = 0;
     unsigned atbRatePercent = 0, hitRate = 0, criticalRate = 0;

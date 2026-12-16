@@ -7,6 +7,7 @@ class ResourceBundle;
 // Music and sound effects play from audio files through one multi-track mixer.
 class AudioEngine {
 public:
+    static constexpr unsigned sampleRate = 44100;
     explicit AudioEngine(const ResourceBundle& resources);
     ~AudioEngine();
     AudioEngine(const AudioEngine&)=delete;

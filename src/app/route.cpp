@@ -264,8 +264,8 @@ struct Route {
             const auto found = std::find_if(afterRecords.begin(), afterRecords.end(),
                                             [id](const tt::Json& row) { return row.at("id").get<unsigned>() == id; });
             if(found == afterRecords.end()) throw std::runtime_error("Next playthrough lost a character record");
-            for(const char* field : { "level", "intelligence", "speed", "strength", "defense", "remaining_xp", "xp",
-                                      "bonus_hp", "bonus_mp", "equipment", "tactics" }) {
+            for(const char* field : { "level", "intelligence", "speed", "strength", "defense", "magic_defense",
+                                      "remaining_xp", "xp", "bonus_hp", "bonus_mp", "equipment", "tactics" }) {
                 if(before.at(field) != found->at(field))
                     throw std::runtime_error("Next playthrough changed character inheritance field " +
                                              std::string(field));

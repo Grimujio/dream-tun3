@@ -4,7 +4,9 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdint>
 #include <cstring>
+#include <limits>
 #include <map>
 #include <stdexcept>
 #include <string>
@@ -28,20 +30,30 @@ struct AudioEngine::Impl {
     struct Voice {
         const Wave* wave = nullptr;
         double position = 0;
+        uint64_t sequence = 0;
+    };
+    struct CachedMusic {
+        Wave wave;
+        uint64_t lastUsed = 0;
     };
     // Sound effects never preempt each other or the music: every request starts
     // its own voice, and only a full set of voices replaces the one closest to
     // its end.
     static constexpr std::size_t voiceCount = 8;
+    // Keep the most recent tracks warm (e.g. field, battle, victory) without
+    // retaining every decoded music file in memory for the whole session.
+    static constexpr std::size_t musicCacheLimit = 3;
     ResourceBundle resources;
     std::map<MusicId, MusicEntry> tracks;
-    std::map<MusicId, Wave> musicCache;
+    std::map<MusicId, CachedMusic> musicCache;
+    uint64_t musicUseCounter = 0;
     std::vector<std::string> sounds;
-    std::map<unsigned, Wave> soundCache;
+    std::map<std::string, Wave> soundCache;
     const Wave* music = nullptr;
     double musicPosition = 0;
     std::optional<MusicId> current;
     std::array<Voice, voiceCount> voices{};
+    uint64_t nextVoiceSequence = 0;
     explicit Impl(const ResourceBundle& bundle) : resources(bundle) {
         readTracks();
         readSounds();
@@ -53,6 +65,14 @@ struct AudioEngine::Impl {
            !resources.contains("assets/audio/" + name))
             throw ResourceError("Invalid audio resource reference: " + name);
         return "assets/audio/" + name;
+    }
+    std::string soundFile(const Json& field) const {
+        const auto name = field.get<std::string>();
+        const auto path = fs::u8path(name);
+        if(name.empty() || path.parent_path() != fs::u8path("assets/sfx") || path.filename().empty() ||
+           path.filename() == "." || path.filename() == ".." || path.extension() != ".wav" || !resources.contains(name))
+            throw ResourceError("Invalid sound resource reference: " + name);
+        return name;
     }
     static unsigned little16(const char* data) {
         return unsigned(uint8_t(data[0])) | (unsigned(uint8_t(data[1])) << 8);
@@ -139,16 +159,19 @@ struct AudioEngine::Impl {
         if(musicPosition >= size)
             musicPosition = music->loopStart + std::fmod(musicPosition - size, size - music->loopStart);
         const auto result = interpolate(*music, musicPosition, size_t(music->loopStart));
-        musicPosition += double(music->sampleRate) / 44100.0;
+        musicPosition += double(music->sampleRate) / double(AudioEngine::sampleRate);
         return result;
     }
     static std::pair<int, int> voiceSample(Voice& voice) {
         const auto result = interpolate(*voice.wave, voice.position, voice.wave->frames.size() - 1);
-        voice.position += double(voice.wave->sampleRate) / 44100.0;
+        voice.position += double(voice.wave->sampleRate) / double(AudioEngine::sampleRate);
         return result;
     }
     static bool finished(const Voice& voice) {
         return !voice.wave || voice.position >= double(voice.wave->frames.size());
+    }
+    static double remainingSeconds(const Voice& voice) {
+        return (double(voice.wave->frames.size()) - voice.position) / double(voice.wave->sampleRate);
     }
     void readTracks() {
         using json_checks::bounded;
@@ -177,11 +200,10 @@ struct AudioEngine::Impl {
             if(document.at("schema") != 1 || !rows.is_array() || rows.empty())
                 throw std::runtime_error("Invalid sound catalog");
             for(const auto& row : rows) {
-                if(!row.at("id").is_number_unsigned() || row.at("id").get<std::size_t>() != sounds.size())
+                if(!row.at("id").is_number_unsigned() || row.at("id").get<std::size_t>() != sounds.size() ||
+                   sounds.size() > std::numeric_limits<uint16_t>::max())
                     throw std::runtime_error("Sound IDs must be 0..n-1 in order");
-                const auto name = row.at("file").get<std::string>();
-                if(!resources.contains(name)) throw std::runtime_error("Undeclared sound file " + name);
-                sounds.push_back(name);
+                sounds.push_back(soundFile(row.at("file")));
             }
         } catch(const Json::exception& error) {
             throw ResourceError(source + ": " + error.what());
@@ -197,28 +219,40 @@ struct AudioEngine::Impl {
             wave.loopStart = double(found->second.loopFrame) * double(wave.sampleRate) / 60.0;
             if(wave.loopStart >= double(wave.frames.size()))
                 throw ResourceError(found->second.resource + ": loop frame is outside the track");
-            cached = musicCache.emplace(id, std::move(wave)).first;
+            if(musicCache.size() >= musicCacheLimit) {
+                auto oldest = musicCache.begin();
+                for(auto it = std::next(oldest); it != musicCache.end(); ++it)
+                    if(it->second.lastUsed < oldest->second.lastUsed) oldest = it;
+                if(music == &oldest->second.wave) music = nullptr;
+                musicCache.erase(oldest);
+            }
+            cached = musicCache.emplace(id, CachedMusic{ std::move(wave), 0 }).first;
         }
-        music = &cached->second;
+        cached->second.lastUsed = ++musicUseCounter;
+        music = &cached->second.wave;
         musicPosition = 0;
         current = id;
     }
     void start(SoundCommand command) {
         if(command.id >= sounds.size()) throw std::runtime_error("Unknown sound ID " + std::to_string(command.id));
-        auto cached = soundCache.find(command.id);
+        const auto& resource = sounds[command.id];
+        auto cached = soundCache.find(resource);
         if(cached == soundCache.end())
-            cached =
-                soundCache.emplace(command.id, readWave(resources.bytes(sounds[command.id]), sounds[command.id])).first;
+            cached = soundCache.emplace(resource, readWave(resources.bytes(resource), resource)).first;
         Voice* target = &voices[0];
         for(auto& voice : voices) {
             if(finished(voice)) {
                 target = &voice;
                 break;
             }
-            if(voice.position > target->position) target = &voice;
+            const double voiceLeft = remainingSeconds(voice);
+            const double targetLeft = remainingSeconds(*target);
+            if(voiceLeft < targetLeft || (voiceLeft == targetLeft && voice.sequence < target->sequence))
+                target = &voice;
         }
         target->wave = &cached->second;
         target->position = 0;
+        target->sequence = ++nextVoiceSequence;
     }
 };
 AudioEngine::AudioEngine(const ResourceBundle& resources) : impl(std::make_unique<Impl>(resources)) {}

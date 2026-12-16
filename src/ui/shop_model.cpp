@@ -52,13 +52,20 @@ ShopPresentation WorldSession::shopPresentation() const {
             const int current=currentDef?currentDef->attack:0;
             actor.comparison=value==current?ShopComparison::Same:
                 value>current?ShopComparison::Increase:ShopComparison::Decrease;
-        }else if(slot<=3){
+        } else if(slot == 2) {
+            const auto* currentDef = equipment[slot] ? inventory.itemDefinition(equipment[slot]) : nullptr;
+            const int value = int(selectedDef->magicDefense);
+            const int current = currentDef ? int(currentDef->magicDefense) : 0;
+            actor.comparison = value == current  ? ShopComparison::Same
+                               : value > current ? ShopComparison::Increase
+                                                 : ShopComparison::Decrease;
+        } else if(slot <= 3) {
             const auto* currentDef=equipment[slot]?inventory.itemDefinition(equipment[slot]):nullptr;
             const int value=selectedDef->defense;
             const int current=currentDef?currentDef->defense:0;
             actor.comparison=value==current?ShopComparison::Same:
                 value>current?ShopComparison::Increase:ShopComparison::Decrease;
-        }else{
+        } else {
             if(result.selected!=equipment[4]&&result.selected!=equipment[5])continue;
             actor.comparison=ShopComparison::Same;
         }

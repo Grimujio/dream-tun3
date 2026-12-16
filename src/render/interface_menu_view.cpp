@@ -188,15 +188,15 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
         summary(actorSeat, 19, 2);
         v.map(a.statusMap, 12, 17, 14, 8);
         v.map(a.statusLeft, 8, 17, 3, 8);
-        v.clear(14, 20, 16, 2);
+        v.clear(14, 8, 16, 14);
         const auto gear = c->equipmentStats;
-        const uint64_t base[] = { c->strength, c->defense, c->intelligence, c->speed };
-        const int64_t contributions[] = { gear.attack, gear.defense, gear.intelligence, gear.speed };
-        for(unsigned i = 0; i < 4; ++i) {
-            v.number(base[i], 3, 23, 8 + i * 3);
+        const uint64_t base[] = { c->strength, c->defense, c->magicDefense, c->intelligence, c->speed };
+        const int64_t contributions[] = { gear.attack, gear.defense, gear.magicDefense, gear.intelligence, gear.speed };
+        for(unsigned i = 0; i < 5; ++i) {
+            v.number(base[i], 3, 23, 8 + i * 2);
             const auto amount = uint64_t(std::abs(contributions[i]));
-            v.number(amount, 3, 29, 8 + i * 3, contributions[i] < 0 ? 1 : 0);
-            if(contributions[i] < 0) v.map(a.minus, 1, 2, amount < 100 ? 27 : 26, 8 + i * 3);
+            v.number(amount, 3, 29, 8 + i * 2, contributions[i] < 0 ? 1 : 0);
+            if(contributions[i] < 0) v.map(a.minus, 1, 2, amount < 100 ? 27 : 26, 8 + i * 2);
         }
         v.number(c->remainingXp, 5, 29, 23);
         v.text(assets->cashSkillNames.at(11), a.textTileBase);
@@ -268,7 +268,6 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
         v.frame(1, 9, 29, 3);
         v.frame(1, 13, 29, 13);
         v.map(a.equipment, 20, 6, 4, 2);
-        v.map(a.attributes, 10, 11, 17, 14);
         v.map(a.description, 28, 2, 2, 10);
         for(unsigned i = 0; i < 6; ++i) {
             unsigned id = c->equipmentItems[i];
@@ -277,38 +276,53 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
             v.name(id, 0x358 + i * 16);
             if(id && type && type <= 12) v.map(s.icons, 2, 2, a.iconXy[i * 2], a.iconXy[i * 2 + 1], (type - 1) * 4);
         }
-        const auto gear = c->equipmentStats;
-        const int64_t contributions[] = { gear.attack, gear.defense, gear.intelligence, gear.speed };
-        for(unsigned i = 0; i < 4; ++i) {
-            const auto amount = uint64_t(std::abs(contributions[i]));
-            v.number(amount, 3, 25, 14 + i * 3, contributions[i] < 0 ? 1 : 0);
-            if(contributions[i] < 0) v.map(a.minus, 1, 2, amount < 100 ? 23 : 22, 14 + i * 3);
-        }
         arrowX = a.cursorXy[menu.field * 2];
         arrowY = a.cursorXy[menu.field * 2 + 1];
         unsigned id = c->equipmentItems[menu.field];
         if((menu.stage != MenuStage::Overview)) {
             const auto& rows = c->equipmentOptions;
-            v.map(a.candidateMap, 8, 12, 5, 14);
+            v.map(a.candidateMap, 8, 12, 4, 14);
             for(unsigned i = 0; i < 6 && menu.first + i < rows.size(); ++i)
-                if(rows[menu.first + i])
-                    v.item(rows[menu.first + i]->item, rows[menu.first + i]->quantity, a.textTileBase + i * 16, 3,
-                           14 + i * 2);
+                if(rows[menu.first + i]) {
+                    const unsigned optId = rows[menu.first + i]->item;
+                    const unsigned optQty = rows[menu.first + i]->quantity;
+                    v.name(optId, a.textTileBase + i * 16);
+                    const auto iconIt = this->assets->itemIcons.find(optId);
+                    const unsigned type = iconIt != this->assets->itemIcons.end() ? iconIt->second : 0;
+                    if(optId && type && type <= 12) v.map(s.icons, 2, 2, 2, 14 + i * 2, (type - 1) * 4);
+                    if(optQty) v.number(optQty, 2, 13, 14 + i * 2, 0, true);
+                }
             if(menu.row < rows.size()) {
                 const auto entry = rows[menu.row];
                 id = entry ? entry->item : 0;
-                const auto candidate = c->equipmentPreview ? *c->equipmentPreview : gear;
-                const int64_t values[] = { candidate.attack, candidate.defense, candidate.intelligence,
-                                           candidate.speed },
-                              current[] = { gear.attack, gear.defense, gear.intelligence, gear.speed };
-                for(unsigned i = 0; i < 4; ++i) {
-                    const auto amount = uint64_t(std::abs(values[i]));
-                    v.number(amount, 3, 29, 14 + i * 3, values[i] < current[i] ? 1 : values[i] > current[i] ? 2 : 0);
-                    if(values[i] < 0) v.map(a.minus, 1, 2, amount < 100 ? 27 : 26, 14 + i * 3);
-                }
             }
-            arrowX = 8;
+            arrowX = 0;
             arrowY = 112 + int(menu.row - menu.first) * 16;
+        }
+        const auto& gear = c->equipmentStats;
+        const bool previewing = menu.stage != MenuStage::Overview && menu.row < c->equipmentOptions.size();
+        const auto shown = (previewing && c->equipmentPreview) ? *c->equipmentPreview : gear;
+        const int64_t currentValues[8] = {
+            gear.attack, gear.defense,          gear.magicDefense,          gear.intelligence,
+            gear.speed,  int64_t(gear.hitRate), int64_t(gear.criticalRate), int64_t(gear.maxHp),
+        };
+        const int64_t shownValues[8] = {
+            shown.attack, shown.defense,          shown.magicDefense,          shown.intelligence,
+            shown.speed,  int64_t(shown.hitRate), int64_t(shown.criticalRate), int64_t(shown.maxHp),
+        };
+        for(unsigned idx = 0; idx < 8; ++idx) {
+            const int col = int(idx / 4);
+            const int row = int(idx % 4);
+            const int right = col == 0 ? 20 : 29;
+            const int tileY = 14 + row * 3;
+            const int64_t value = shownValues[idx];
+            const uint64_t amount = value < 0 ? uint64_t(-(value + 1)) + 1 : uint64_t(value);
+            const unsigned bank = previewing ? (value < currentValues[idx]   ? 1u
+                                                : value > currentValues[idx] ? 2u
+                                                                             : 0u)
+                                             : (value < 0 ? 1u : 0u);
+            v.number(amount, 3, right, tileY, bank);
+            if(value < 0) v.map(a.minus, 1, 2, amount < 100 ? right - 2 : right - 3, tileY);
         }
         const auto selectedMaxHp = menu.field < c->equipmentMaxHp.size() ? c->equipmentMaxHp[menu.field] : 0;
         if(selectedMaxHp)
@@ -452,6 +466,18 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
         for(const unsigned char character : equipmentHpLabel) glyphs.push_back(character);
         panelText(content, out, GlyphListView(glyphs), 48, 80, v.palette[2]);
     }
+    if(menu.page == MenuPage::Equipment && c) {
+        static constexpr const char* equipLabels[8] = {
+            "攻击", "防御", "仙防", "智力", "速度", "命中", "会心", "生命",
+        };
+        for(unsigned idx = 0; idx < 8; ++idx) {
+            const int col = int(idx / 4);
+            const int row = int(idx % 4);
+            const int labelX = col == 0 ? 144 : 216;
+            const int y = (14 + row * 3) * 8;
+            panelUtf8Line(content, out, equipLabels[idx], labelX, y, labelX + 32, v.palette[2]);
+        }
+    }
     if(isRecordPage(menu.page))
         for(unsigned slot = 0; slot < 3; ++slot) {
             const auto& record = menu.recordPreviews[slot];
@@ -461,6 +487,15 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
         }
     if(menu.page == MenuPage::Status && c) {
         if(menu.stage == MenuStage::Overview) {
+            static constexpr const char* statusLabels[5] = { "攻击", "防御", "仙防", "智力", "速度" };
+            const auto& gear = c->equipmentStats;
+            const int64_t contributions[] = { gear.attack, gear.defense, gear.magicDefense, gear.intelligence,
+                                              gear.speed };
+            for(unsigned i = 0; i < 5; ++i) {
+                const int y = 64 + int(i) * 16;
+                panelUtf8Line(content, out, statusLabels[i], 144, y, 180, v.palette[2]);
+                if(contributions[i] >= 0) panelUtf8Line(content, out, "+", 228, y, 240, v.palette[2]);
+            }
             panelUtf8Line(content, out, "特性", 144, 160, 176, v.palette[2]);
             for(size_t i = 0; i < std::min<size_t>(2, c->traits.size()); ++i) {
                 const auto& trait = c->traits[i];

@@ -47,14 +47,23 @@ EquipmentStats CombatRules::equipmentStats(const CharacterCombatData& character)
         result.maxHp = checkedAdd(result.maxHp, gear.maxHp);
         result.attack+=gear.attack;
         result.defense+=gear.defense;
+        result.magicDefense += gear.magicDefense;
         result.intelligence+=gear.intelligence;
         result.speed+=gear.speed;
         result.atbRatePercent += gear.atbRatePercent;
+    }
+    if(character.equipment[0]) {
+        const auto& weapon = equipment(character.equipment[0]);
+        result.hitRate = weapon.hitRate;
+        result.criticalRate = weapon.criticalRate;
     }
     return result;
 }
 uint64_t CombatRules::totalDefense(const CharacterCombatData& character) const {
     return combat_arithmetic::adjusted(character.defense,equipmentStats(character).defense);
+}
+uint64_t CombatRules::totalMagicDefense(const CharacterCombatData& character) const {
+    return combat_arithmetic::adjusted(character.magicDefense, equipmentStats(character).magicDefense);
 }
 namespace {
 using namespace combat_arithmetic;

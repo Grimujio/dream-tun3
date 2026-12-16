@@ -23,6 +23,7 @@ bool traitHas(const BattleTraitArt& trait, std::string_view key) {
     if(key == "screen_shake") return trait.screenShake.has_value();
     if(key == "kill_flash_frames") return trait.hasKillFlashFrames;
     if(key == "weapon_recolor") return trait.weaponRecolor.has_value();
+    if(key == "opening_clip") return trait.openingClip.has_value();
     return false;
 }
 } // namespace
@@ -43,6 +44,16 @@ const BattleTraitArt* BattleView::findTraitSpec(const CombatSetup& setup, unsign
 }
 void BattleView::attackImpact(const CombatSetup& setup, unsigned actor, unsigned target) {
     hit(setup, target, normalHitKind(setup, actor));
+    if(actor < 8 && setup.units[actor].ally) {
+        const unsigned tier =
+            attackWeaponTier[actor] ? attackWeaponTier[actor] : unsigned(setup.traitsFor(actor).sharpArrows());
+        if(tier >= 1 && tier < 4) {
+            if(const auto* wrSpec = findTraitSpec(setup, actor, "weapon_recolor");
+               wrSpec && wrSpec->weaponRecolor->tierPresent[tier]) {
+                effects.at(target).tintPalette = wrSpec->weaponRecolor->tierPalettes[tier];
+            }
+        }
+    }
 }
 void BattleView::splashImpact(const CombatSetup& setup, unsigned actor, unsigned target) {
     if(!setup.units.at(actor).ally) {
@@ -103,13 +114,15 @@ bool BattleView::beginItemCast(const CombatSetup& setup, unsigned slot) {
     if(spec->itemCastTintFrames) triggerTargetFlash(slot, spec->itemCastTintFrames, spec->itemCastTintColor, 180);
     return true;
 }
-void BattleView::beginAttackLeap(const CombatSetup& setup, unsigned actor, bool openingStrike, unsigned targetSlot) {
+void BattleView::beginAttackLeap(const CombatSetup& setup, unsigned actor, bool openingStrike, unsigned targetSlot,
+                                 unsigned weaponTier) {
     activeDash.at(actor) = {};
     if(actor < 8 && guardLeaps[actor].phase != GuardLeapState::Phase::Inactive) {
         guardLeaps[actor] = {};
         offsetX[actor] = offsetY[actor] = 0;
     }
     if(actor >= 8 || !setup.units[actor].ally) return;
+    attackWeaponTier.at(actor) = weaponTier;
     if(const auto mem = setup.traitsFor(actor).storedTacticMemory()) attackWeaponElement.at(actor) = mem->element;
     const auto* spec = findTraitSpec(setup, actor, "dash");
     if(!spec) return;
@@ -149,6 +162,35 @@ bool BattleView::consumeGuardCounterHit(unsigned guardSlot) {
     if(guardSlot >= 8 || !guardCounterHit[guardSlot]) return false;
     guardCounterHit[guardSlot] = false;
     return true;
+}
+void BattleView::openingIntimidate(const CombatSetup& setup, unsigned actor, unsigned target) {
+    if(actor >= 8 || target >= 8 || !setup.units[actor].ally || !setup.units[target].active) return;
+    const auto* spec = findTraitSpec(setup, actor, "opening_clip");
+    if(!spec) return;
+    pose(setup, actor, "opening");
+    if(spec->overlayBurst) {
+        const auto& ob = *spec->overlayBurst;
+        if((ob.kind == "impact_tint_bw" || ob.kind == "impact_tint") && !ob.frames.empty()) {
+            const auto box = bounds(setup, target);
+            TransientVfxSpec vfx;
+            vfx.kind =
+                ob.kind == "impact_tint_bw" ? TransientVfxSpec::Kind::ImpactTintBw : TransientVfxSpec::Kind::ImpactTint;
+            vfx.x = box[0] + box[2] / 2;
+            vfx.y = box[1] + box[3] / 2;
+            vfx.depth = box[1] + (box[3] + 1);
+            vfx.delay = ob.delayFrames;
+            vfx.duration = ob.durationFrames;
+            vfx.colorPrimary = ob.palette.empty() ? 0xffffff : ob.palette.at(0);
+            vfx.colorSecondary = ob.palette.size() > 1 ? ob.palette.at(1) : 0xffffff;
+            vfx.library = frameLibraries.at(actor);
+            vfx.frames = ob.frames;
+            spawnTransientVfx(std::move(vfx));
+        }
+    }
+    if(spec->screenShake) triggerBattleShake(spec->screenShake->amplitude, spec->screenShake->frames);
+    if(spec->targetFlash)
+        triggerTargetFlash(target, spec->targetFlash->frames, spec->targetFlash->color,
+                           uint8_t(spec->targetFlash->alpha));
 }
 void BattleView::beginTraitAttack(const CombatSetup& setup, unsigned actor, bool bonusTriggered) {
     activeAttackFollowThrough.at(actor) = false;
@@ -193,6 +235,16 @@ void BattleView::attackTraitAftermath(const CombatSetup& setup, unsigned actor, 
                 vfx.duration = ob.durationFrames;
                 vfx.colorPrimary = pal.at(0);
                 vfx.colorSecondary = pal.size() > 1 ? pal.at(1) : 0xffffff;
+                const unsigned tier =
+                    attackWeaponTier[actor] ? attackWeaponTier[actor] : unsigned(setup.traitsFor(actor).sharpArrows());
+                if(tier >= 1 && tier < 4) {
+                    if(const auto* wrSpec = findTraitSpec(setup, actor, "weapon_recolor");
+                       wrSpec && wrSpec->weaponRecolor->tierPresent[tier]) {
+                        const auto& tpal = wrSpec->weaponRecolor->tierPalettes[tier];
+                        if(!tpal.empty()) vfx.colorPrimary = tpal.back();
+                        vfx.colorSecondary = tpal.size() > 1 ? tpal.front() : 0xffffff;
+                    }
+                }
                 spawnTransientVfx(std::move(vfx));
             }
         }
@@ -293,6 +345,16 @@ void BattleView::skillTraitAftermath(const CombatSetup& setup, unsigned actor, b
                 vfx.duration = ob.durationFrames;
                 vfx.colorPrimary = pal.at(0);
                 vfx.colorSecondary = pal.size() > 1 ? pal.at(1) : 0xffffff;
+                const unsigned tier =
+                    attackWeaponTier[actor] ? attackWeaponTier[actor] : unsigned(setup.traitsFor(actor).sharpArrows());
+                if(tier >= 1 && tier < 4) {
+                    if(const auto* wrSpec = findTraitSpec(setup, actor, "weapon_recolor");
+                       wrSpec && wrSpec->weaponRecolor->tierPresent[tier]) {
+                        const auto& tpal = wrSpec->weaponRecolor->tierPalettes[tier];
+                        if(!tpal.empty()) vfx.colorPrimary = tpal.back();
+                        vfx.colorSecondary = tpal.size() > 1 ? tpal.front() : 0xffffff;
+                    }
+                }
                 spawnTransientVfx(std::move(vfx));
             }
         }

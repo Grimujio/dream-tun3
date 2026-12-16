@@ -317,7 +317,7 @@
    "all_targets": false,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 13,
+   "power": 18,
    "element": "fire"
   },
   {
@@ -329,7 +329,7 @@
    "all_targets": false,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 140,
+   "power": 196,
    "element": "fire"
   },
   {
@@ -341,7 +341,7 @@
    "all_targets": true,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 58,
+   "power": 81,
    "element": "fire"
   },
   {
@@ -353,7 +353,7 @@
    "all_targets": true,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 235,
+   "power": 329,
    "element": "fire"
   },
   {
@@ -365,7 +365,7 @@
    "all_targets": false,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 23,
+   "power": 32,
    "element": "thunder"
   },
   {
@@ -377,7 +377,7 @@
    "all_targets": false,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 178,
+   "power": 249,
    "element": "thunder"
   },
   {
@@ -389,7 +389,7 @@
    "all_targets": true,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 88,
+   "power": 123,
    "element": "thunder"
   },
   {
@@ -401,7 +401,7 @@
    "all_targets": true,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 220,
+   "power": 308,
    "element": "thunder"
   },
   {
@@ -413,7 +413,7 @@
    "all_targets": false,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 40,
+   "power": 56,
    "element": "earth"
   },
   {
@@ -425,7 +425,7 @@
    "all_targets": false,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 152,
+   "power": 213,
    "element": "earth"
   },
   {
@@ -437,7 +437,7 @@
    "all_targets": true,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 75,
+   "power": 105,
    "element": "earth"
   },
   {
@@ -449,7 +449,7 @@
    "all_targets": true,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 288,
+   "power": 403,
    "element": "earth"
   },
   {
@@ -461,7 +461,7 @@
    "all_targets": false,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 9,
+   "power": 13,
    "element": "wind"
   },
   {
@@ -473,7 +473,7 @@
    "all_targets": false,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 120,
+   "power": 168,
    "element": "wind"
   },
   {
@@ -485,7 +485,7 @@
    "all_targets": true,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 45,
+   "power": 63,
    "element": "wind"
   },
   {
@@ -497,7 +497,7 @@
    "all_targets": true,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 214,
+   "power": 300,
    "element": "wind"
   },
   {
@@ -509,7 +509,7 @@
    "all_targets": false,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 17,
+   "power": 24,
    "element": "ice"
   },
   {
@@ -521,7 +521,7 @@
    "all_targets": false,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 93,
+   "power": 130,
    "element": "ice"
   },
   {
@@ -533,7 +533,7 @@
    "all_targets": true,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 50,
+   "power": 70,
    "element": "ice"
   },
   {
@@ -545,7 +545,7 @@
    "all_targets": true,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 183,
+   "power": 256,
    "element": "ice"
   },
   {
@@ -557,7 +557,7 @@
    "all_targets": true,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 450,
+   "power": 630,
    "element": "none"
   },
   {
@@ -569,7 +569,7 @@
    "all_targets": true,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 230,
+   "power": 322,
    "element": "none"
   },
   {
@@ -581,7 +581,7 @@
    "all_targets": true,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 500,
+   "power": 700,
    "element": "fire"
   },
   {
@@ -593,7 +593,7 @@
    "all_targets": true,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 200,
+   "power": 280,
    "element": "thunder"
   },
   {
@@ -605,7 +605,7 @@
    "all_targets": true,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 400,
+   "power": 560,
    "element": "fire"
   },
   {
@@ -617,7 +617,7 @@
    "all_targets": true,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 300,
+   "power": 420,
    "element": "earth"
   },
   {
@@ -629,7 +629,7 @@
    "all_targets": true,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 150,
+   "power": 210,
    "element": "ice"
   },
   {
@@ -641,7 +641,7 @@
    "all_targets": true,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 180,
+   "power": 252,
    "element": "wind"
   },
   {
@@ -653,7 +653,7 @@
    "all_targets": true,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 138,
+   "power": 193,
    "element": "wind"
   },
   {
@@ -665,7 +665,7 @@
    "all_targets": true,
    "operation": "elemental_damage",
    "learnable": true,
-   "power": 380,
+   "power": 532,
    "element": "none"
   },
   {

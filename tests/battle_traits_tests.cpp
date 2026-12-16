@@ -575,7 +575,10 @@ void intelligenceBoostsGroupAttackItem(const tt::Content& content){
     const auto base=fixture.rules.skill(itemSkill).offensivePower;
     const auto intelligence=tt::combat_arithmetic::adjusted(scholar.intelligence,
         fixture.rules.equipmentStats(scholar).intelligence);
-    const auto expected=(base+tt::combat_arithmetic::percent(base,30)+intelligence)/2;
+    const auto total = base + tt::combat_arithmetic::percent(base, 30) + intelligence;
+    const auto enemyMDef = fixture.rules.enemy(fixture.battle.state.units[4].enemyId).magicDefense;
+    const auto expected =
+        std::max<uint64_t>(1, tt::checkedMultiply(total / 2, total) / tt::checkedAdd(total, enemyMDef));
     tt::Inventory bag(content);
     tt::test::installInventorySlots(bag,{{0,{groupItem,1}}});
     fixture.battle.bindInventory(bag);
@@ -666,10 +669,13 @@ void elementalAttackExchange(const tt::Content& content){
         });
         return std::array<uint64_t,2>{before[0]-fixture.enemyHp(4),before[1]-fixture.enemyHp(5)};
     };
+    const auto enemyMDef = fixture.rules.enemy(setup.units[4].enemyId).magicDefense;
+    const auto afterMDef = std::max<uint64_t>(1, tt::checkedMultiply(base / 2, base) / tt::checkedAdd(base, enemyMDef));
     const auto first=attack(true);
     const auto& traits=fixture.battle.state.traitsFor(0);
-    check(traits.storedTacticMemory()&&traits.storedTacticMemory()->baseDamage==base&&traits.storedTacticMemory()->element==skill.element&&
-          first[0]==withWeakness(base/2)&&first[1]==first[0],
+    check(traits.storedTacticMemory() && traits.storedTacticMemory()->baseDamage == base &&
+              traits.storedTacticMemory()->element == skill.element && first[0] == withWeakness(afterMDef) &&
+              first[1] == first[0],
           "The stored tactic included final affinity, trait damage or the group divisor");
     const auto normal=attack(false);
     const auto normalBase=traits.storedNormalAttackDamage();
@@ -677,7 +683,7 @@ void elementalAttackExchange(const tt::Content& content){
           normal[0]==normalBase+withWeakness(tt::combat_arithmetic::percent(base,25))&&normal[1]==0,
           "The follow-up on a normal attack reused final damage or applied the bonus more than once");
     const auto group=attack(true);
-    const auto expected=withWeakness(base/2)+withWeakness(tt::combat_arithmetic::percent(normalBase,25)/2);
+    const auto expected = withWeakness(afterMDef) + withWeakness(tt::combat_arithmetic::percent(normalBase, 25) / 2);
     check(traits.storedNormalAttackDamage()==0&&group[0]==expected&&group[1]==expected,
           "The stored normal damage was not consumed and split once before elemental settlement");
 }
@@ -1255,59 +1261,71 @@ void postDamageEffects(const tt::Content& content){
 
 void rendingAttack(const tt::Content& content){
     constexpr uint16_t rend=9689,stubborn=9690;
-    const auto hit=[](Harness& fixture,uint64_t targetHp){
+    const auto hit = [](Harness& fixture, uint64_t targetHp, uint8_t initialStacks = 3) {
         fixture.singleFormation();
         BattleFixtureSetup initial;
-        initial.enemyHp=targetHp;
-        const auto hero=fixture.character(3);
-        check(hero.level==5000,"Rending attack fixture uses level-5000 Zhang Fei");
-        fixture.prepare({{hero,0,false}},0x5eed,initial);
-        bool submitted=false;
-        fixture.run([&]{
-            if(!submitted&&!fixture.battle.readyAllies().empty())submitted=fixture.battleCommand(0,4);
-            return submitted&&fixture.enemyHp()<targetHp;
+        initial.enemyHp = targetHp;
+        const auto hero = fixture.character(3);
+        check(hero.level == 5000, "Rending attack fixture uses level-5000 Zhang Fei");
+        fixture.prepare({ { hero, 0, false } }, 0x5eed, initial);
+        if(initialStacks) fixture.battle.state.traitsFor(4).applyIntimidate(initialStacks);
+        bool submitted = false;
+        fixture.run([&] {
+            if(!submitted && !fixture.battle.readyAllies().empty()) submitted = fixture.battleCommand(0, 4);
+            return submitted && fixture.enemyHp() < targetHp;
         });
         return fixture.enemyHp();
     };
-    const auto bind=[&](Harness& fixture){
-        fixture.catalog->traits.push_back({rend,"Rending fixture","Capped follow-on and low-health execution",{
-            traitEffect(Event::PrimaryAttackSettled,Effect::RemainingHpDamage,3,2),
-            traitEffect(Event::PrimaryAttackSettled,Effect::ExecuteLowHpTarget,10,8)}});
-        fixture.bind(3,{rend});
+    const auto bind = [&](Harness& fixture) {
+        auto exec = traitEffect(Event::PrimaryAttackSettled, Effect::ExecuteThreshold, 15, 5);
+        exec.bossStrengthMultiplier = 4;
+        fixture.catalog->traits.push_back(
+            { rend,
+              "Rending fixture",
+              "Intimidate detonation and threshold execution",
+              { traitEffect(Event::PrimaryAttackSettled, Effect::IntimidateDetonate, 9, 300), exec } });
+        fixture.bind(3, { rend });
     };
-    Harness baseline(content),capped(content),normal(content),story(content),protectedTarget(content);
-    constexpr uint64_t highHp=1000000000;
-    const auto primary=highHp-hit(baseline,highHp);
+    Harness baseline(content), capped(content), normal(content), story(content), protectedTarget(content);
+    constexpr uint64_t highHp = 1000000000;
+    const auto primary = highHp - hit(baseline, highHp, 0);
     bind(capped);
-    const auto hero=capped.character(3);
-    const auto strength=hero.strength+capped.rules.equipmentStats(hero).attack;
-    check(hit(capped,highHp)==highHp-primary-strength*2,"Remaining-HP bonus did not stop at twice total strength");
-    const auto woundedHp=primary+primary/20;
+    const auto hero = capped.character(3);
+    const auto strength = hero.strength + capped.rules.equipmentStats(hero).attack;
+    check(hit(capped, highHp, 3) == highHp - primary - strength * 3 &&
+              capped.battle.state.traitsFor(4).intimidate() == 0,
+          "Intimidate detonation did not cap at 300% total strength or clear stacks");
+    const auto woundedHp = primary + primary / 10;
     bind(normal);
-    check(hit(normal,woundedHp)==0,"Execution did not resolve below both thresholds");
+    check(hit(normal, woundedHp, 0) == 0, "Normal enemy execution did not resolve below 15% max HP");
     bind(story);
-    for(const auto& enemy:story.catalog->enemies)story.catalog->storySpecialEnemies.insert(enemy.id);
-    const auto remaining=woundedHp-primary;
-    check(hit(story,woundedHp)==remaining-remaining*3/100,
-          "A story-special enemy was executed or lost its ordinary remaining-HP damage");
-    auto thresholdFixture=story.battle.state;
-    auto unprotectedCatalog=*story.catalog;
-    unprotectedCatalog.storySpecialEnemies.clear();
-    const auto afterBonus=story.enemyHp();
-    const auto minimumStrength=(afterBonus+7)/8;
+    for(const auto& enemy : story.catalog->enemies) story.catalog->storySpecialEnemies.insert(enemy.id);
+    const auto remaining = woundedHp - primary;
+    check(hit(story, woundedHp, 3) == remaining - remaining * 9 / 100,
+          "A story-special enemy was executed or lost its intimidate detonation damage");
+    auto thresholdFixture = story.battle.state;
+    auto bossCatalog = *story.catalog;
+    bossCatalog.storySpecialEnemies.clear();
+    bossCatalog.enemy(thresholdFixture.units[4].enemyId).category = tt::EnemyCategory::Boss;
+    thresholdFixture.units[4].hp = tt::combat_arithmetic::percent(woundedHp, 5);
+    const auto minimumStrength = (thresholdFixture.units[4].hp + 3) / 4;
     tt::CombatRandom random;
-    check(!tt::combat_traits::executeAfterNormalAttack(thresholdFixture,unprotectedCatalog,random,0,4,minimumStrength-1,0)&&
-          tt::combat_traits::executeAfterNormalAttack(thresholdFixture,unprotectedCatalog,random,0,4,minimumStrength,0),
-          "Execution did not enforce the eight-times-strength threshold");
-    auto healthyTarget=capped.battle.state;
-    check(!tt::combat_traits::executeAfterNormalAttack(healthyTarget,capped.rules.definitions(),random,0,4,
-          std::numeric_limits<uint64_t>::max(),0),"Execution ignored the maximum HP threshold");
+    check(!tt::combat_traits::executeAfterNormalAttack(thresholdFixture, bossCatalog, random, 0, 4, minimumStrength - 1,
+                                                       0) &&
+              tt::combat_traits::executeAfterNormalAttack(thresholdFixture, bossCatalog, random, 0, 4, minimumStrength,
+                                                          0),
+          "Boss execution did not enforce the four-times-strength threshold");
+    auto healthyTarget = capped.battle.state;
+    check(!tt::combat_traits::executeAfterNormalAttack(healthyTarget, capped.rules.definitions(), random, 0, 4,
+                                                       std::numeric_limits<uint64_t>::max(), 0),
+          "Execution ignored the maximum HP threshold");
     bind(protectedTarget);
-    auto survive=traitEffect(Event::LethalDamage,Effect::SurviveLethalDamage,1);
-    survive.maxUses=1;
-    protectedTarget.catalog->traits.push_back({stubborn,"Survival fixture","First lethal attack",{survive}});
-    for(const auto& enemy:protectedTarget.catalog->enemies)protectedTarget.catalog->enemyTraits[enemy.id]={stubborn};
-    check(hit(protectedTarget,woundedHp)==1&&protectedTarget.battle.xpReward==0,
+    auto survive = traitEffect(Event::LethalDamage, Effect::SurviveLethalDamage, 1);
+    survive.maxUses = 1;
+    protectedTarget.catalog->traits.push_back({ stubborn, "Survival fixture", "First lethal attack", { survive } });
+    for(const auto& enemy : protectedTarget.catalog->enemies)
+        protectedTarget.catalog->enemyTraits[enemy.id] = { stubborn };
+    check(hit(protectedTarget, woundedHp, 0) == 1 && protectedTarget.battle.xpReward == 0,
           "Execution skipped first-lethal protection or credited rewards early");
 }
 
@@ -1605,12 +1623,11 @@ void conditionalDamage(const tt::Content& content){
     fixture.doubleFormation();
     auto rage=traitEffect(Event::DamageDealt,Effect::OwnerHpAtMostDamage,25,50);
     rage.damageFilter=tt::DamageFilter::Physical;
-    auto strength=traitEffect(Event::DamageDealt,Effect::OwnerHpScaledDamage,40);
-    strength.damageFilter=tt::DamageFilter::Physical;
     auto caution=traitEffect(Event::DamageTaken,Effect::OwnerHighHpDamage,-40,50);
     caution.damageFilter=tt::DamageFilter::PhysicalOrTactic;
     const auto timid=traitEffect(Event::DamageTaken,Effect::OwnerLowHpDamage,-15,30);
-    fixture.catalog->traits.push_back({health,"Health fixture","Before-impact thresholds", {rage,strength,caution,timid}});
+    fixture.catalog->traits.push_back(
+        { health, "Health fixture", "Before-impact thresholds", { rage, caution, timid } });
     fixture.catalog->traits.push_back({element,"Element fixture","Attack-only weakness bonus", {
         traitEffect(Event::DamageDealt,Effect::ElementalDamage,10,15)}});
     fixture.catalog->traits.push_back({formation,"Formation fixture","Living companions", {
@@ -1635,7 +1652,7 @@ void conditionalDamage(const tt::Content& content){
         return tt::combat_traits::settleDamage(state,fixture.rules.definitions(),random,hit,0,1000);
     };
     const tt::DamageContext physical{0,4,tt::DamageOrigin::NormalAttack};
-    check(resolve(half,physical)==1200&&resolve(above,physical)==960,
+    check(resolve(half, physical) == 1000 && resolve(above, physical) == 800,
           "Physical bonuses did not use the attacker's current HP before the hit");
     const tt::DamageContext weak{0,4,tt::DamageOrigin::Tactic,5,true};
     const tt::DamageContext neutral{0,4,tt::DamageOrigin::Tactic,5,false};
@@ -1914,7 +1931,9 @@ void structuredSettlementEvents(const tt::Content& content){
         h.catalog->traits.push_back(trait(9503,Event::AttackMissed,Effect::HitReroll));
         h.catalog->traits.push_back(trait(9504,Event::AttackResolving,Effect::CriticalDefensePierce,35,55));
         h.catalog->traits.push_back(trait(9505,Event::DamageDealt,Effect::TargetAtbScaledDamage,30));
-        h.catalog->traits.push_back(trait(9506,Event::PrimaryAttackSettled,Effect::ExecuteLowHpTarget,10,8));
+        auto execTrait = traitEffect(Event::PrimaryAttackSettled, Effect::ExecuteThreshold, 15, 5);
+        execTrait.bossStrengthMultiplier = 4;
+        h.catalog->traits.push_back({ 9506, "Execute fixture", "Threshold execution", { execTrait } });
         h.bind(1,{9503,9504});
         h.bind(3,{9505,9506}); // level 5000 Zhang Fei via h.character(3)
         h.bind(5,{9502});
@@ -2073,39 +2092,47 @@ void vfx03LiuGuanZhang(const tt::Content& content){
         }
         check(testedCombo,"Could not observe Wu Sheng combo + target replacement within seed range");
     }
-    // 3. Zhang Fei (Hao Lie + Po Jun): normal attack vs 50% bonus vs low-HP execute.
+    // 3. Zhang Fei (Da He + Wan Ren Di): plain attack (<3 stacks) vs 3-stack detonate VFX vs low-HP execute.
     {
-        bool sawPlain=false,sawBonus=false;
-        for(uint32_t seed=1;seed<40&&(!sawPlain||!sawBonus);++seed){
-            Harness h(content,false);
-            h.catalog->traits=content.combatCatalog()->traits;
-            h.bind(3,{5,6});
-            auto zhangfei=h.character(3); // level 5000
-            BattleFixtureSetup fx;fx.enemyHp=10000000;
-            auto setup=h.prepare({{zhangfei,0,false}},seed,fx);
-            h.battle.beginPrepared(setup,tt::CombatRandom(uint16_t(seed)));
-            h.runOpening();h.pauseAll();h.ready(0);
-            check(h.battle.command({0,tt::BattleAttack{4}}),"Could not queue Zhang Fei attack");
-            bool hadVfx=false,hadShake=false,hadDual=false;
-            for(unsigned i=0;i<500&&h.battle.actionsCompleted==0;++i){
+        for(const bool detonate : { false, true }) {
+            Harness h(content, false);
+            h.catalog->traits = content.combatCatalog()->traits;
+            h.singleFormation();
+            h.bind(3, { 5, 6 });
+            auto zhangfei = h.character(3); // level 5000
+            BattleFixtureSetup fx;
+            fx.enemyHp = 10000000;
+            auto setup = h.prepare({ { zhangfei, 0, false } }, 1, fx);
+            h.battle.beginPrepared(setup, tt::CombatRandom(uint16_t(1)));
+            h.runOpening();
+            h.pauseAll();
+            check(h.battle.view.transientVfxCount() > 0 && h.battle.view.hasTargetFlash(4) &&
+                      h.battle.view.battleShakeOffsetY() != 0,
+                  "Zhang Fei opening Da He roar did not trigger VFX, flash, and shake");
+            h.settle(60);
+            if(detonate) h.battle.state.traitsFor(4).applyIntimidate(1); // 1 from opening + 1 = 2; hit reaches 3
+            h.ready(0);
+            check(h.battle.command({ 0, tt::BattleAttack{ 4 } }), "Could not queue Zhang Fei attack");
+            bool hadVfx = false, hadShake = false, hadDual = false;
+            for(unsigned i = 0; i < 500 && h.battle.actionsCompleted == 0; ++i) {
                 h.battle.step();
-                if(h.battle.view.transientVfxCount()>0)hadVfx=true;
-                if(h.battle.view.battleShakeOffsetY()!=0)hadShake=true;
-                if(h.battle.view.activePopups(4).size()>=2)hadDual=true;
+                if(h.battle.view.transientVfxCount() > 0) hadVfx = true;
+                if(h.battle.view.battleShakeOffsetY() != 0) hadShake = true;
+                if(h.battle.view.activePopups(4).size() >= 2) hadDual = true;
             }
-            check(h.battle.actionsCompleted==1,"Zhang Fei attack did not complete");
-            const auto& evs=h.battle.settlementEvents();
-            check(!evs.empty()&&std::holds_alternative<tt::AttackSettlementEvent>(evs.back()),"Missing Zhang Fei AttackSettlementEvent");
-            const auto& atk=std::get<tt::AttackSettlementEvent>(evs.back());
-            if(atk.traitBonusDamage==0){
-                check(!hadVfx&&!hadShake&&!hadDual,"Plain Zhang Fei attack should not trigger Po Jun VFX");
-                sawPlain=true;
-            }else if(!atk.executed){
-                check(hadVfx&&hadShake&&hadDual,"Po Jun bonus attack missing ChargeRing/SparkBurst/shake/dual popup");
-                sawBonus=true;
+            check(h.battle.actionsCompleted == 1, "Zhang Fei attack did not complete");
+            const auto& evs = h.battle.settlementEvents();
+            check(!evs.empty() && std::holds_alternative<tt::AttackSettlementEvent>(evs.back()),
+                  "Missing Zhang Fei AttackSettlementEvent");
+            const auto& atk = std::get<tt::AttackSettlementEvent>(evs.back());
+            if(!detonate) {
+                check(atk.traitBonusDamage == 0 && !hadVfx && !hadShake && !hadDual,
+                      "Plain Zhang Fei attack should not trigger Wan Ren Di detonate VFX");
+            } else {
+                check(atk.traitBonusDamage > 0 && !atk.executed && hadVfx && hadShake && hadDual,
+                      "Wan Ren Di detonate attack missing ChargeRing/SparkBurst/shake/dual popup");
             }
         }
-        check(sawPlain&&sawBonus,"Did not observe both plain and bonus Po Jun paths");
 
         // Low-HP execute path
         Harness h(content,false);
@@ -2335,50 +2362,50 @@ void vfx05ZhugeHuangJiang(const tt::Content& content){
         tt::combat_traits::expireTacticMarks(h.battle.state,4);
         check(!h.battle.state.traitsFor(0).tacticMark().has_value(),"Kan Po mark did not expire on enemy cast");
     }
-    // 2. Huang Zhong (Lie Gong + Ding Jun): MISS in-place retry clip & critical pierce beam + warm flash.
+    // 2. Huang Zhong (Lie Gong + Ding Jun): sharp arrow stacks + bow/hit recolor + charged sniper shot ATB drain.
     {
-        Harness h(content,false);
-        h.catalog->traits=content.combatCatalog()->traits;
-        h.singleFormation();
-        h.bind(6,{11,12});
-        auto huangzhong=h.character(6);
-        BattleFixtureSetup fx;fx.enemyHp=1000000;fx.attacksAlwaysMiss=true;
-        auto setup=h.prepare({{huangzhong,0,false}},0x901,fx);
-        h.battle.beginPrepared(setup,tt::CombatRandom(uint16_t(0x901)));
-        h.runOpening();h.pauseAll();h.ready(0);
-        check(h.battle.command({0,tt::BattleAttack{4}}),"Could not queue Huang Zhong miss-retry attack");
-        bool sawRetryFrameAtPos=false;
-        for(unsigned i=0;i<400&&h.battle.actionsCompleted==0;++i){
-            h.battle.step();
-            if(h.battle.view.isAtAttackPosition(0)&&
-               (h.battle.view.actorFrames()[0]==22||h.battle.view.actorFrames()[0]==25))
-                sawRetryFrameAtPos=true;
-        }
-        const auto& ev=std::get<tt::AttackSettlementEvent>(h.battle.settlementEvents().back());
-        check(h.battle.actionsCompleted==1&&ev.retriedAfterMiss&&sawRetryFrameAtPos,
-              "Lie Gong MISS retry did not play in-place retry clip");
-
-        // Critical pierce beam + target flash
-        Harness hc(content,false);
-        hc.catalog->traits=content.combatCatalog()->traits;
+        Harness hc(content, false);
+        hc.catalog->traits = content.combatCatalog()->traits;
         hc.singleFormation();
-        hc.bind(6,{11,12});
-        auto hz=hc.character(6);
-        BattleFixtureSetup fxc;fxc.enemyHp=1000000;
-        auto setupC=hc.prepare({{hz,0,false}},0x902,fxc);
-        for(auto& [id,item]:hc.catalog->equipment)item.criticalRate=100;
-        hc.battle.beginPrepared(setupC,tt::CombatRandom(uint16_t(0x902)));
-        hc.runOpening();hc.pauseAll();hc.ready(0);
-        check(hc.battle.command({0,tt::BattleAttack{4}}),"Could not queue Huang Zhong crit attack");
-        bool sawBeam=false,sawFlash=false;
-        for(unsigned i=0;i<400&&hc.battle.actionsCompleted==0;++i){
+        hc.bind(6, { 11, 12 });
+        auto hz = hc.character(6);
+        BattleFixtureSetup fxc;
+        fxc.enemyHp = 1000000;
+        auto setupC = hc.prepare({ { hz, 0, false } }, 0x902, fxc);
+        for(auto& [id, item] : hc.catalog->equipment) item.criticalRate = 100;
+        setupC.clock.meters[4] = 12;
+        hc.battle.beginPrepared(setupC, tt::CombatRandom(uint16_t(0x902)));
+        hc.runOpening();
+        hc.pauseAll();
+        hc.ready(0);
+        check(hc.battle.command({ 0, tt::BattleAttack{ 4 } }), "Could not queue Huang Zhong crit attack");
+        bool sawBeam = false, sawFlash = false;
+        for(unsigned i = 0; i < 400 && hc.battle.actionsCompleted == 0; ++i) {
             hc.battle.step();
-            if(hc.battle.view.transientVfxCount()>0)sawBeam=true;
-            if(hc.battle.view.hasTargetFlash(4))sawFlash=true;
+            if(hc.battle.view.transientVfxCount() > 0) sawBeam = true;
+            if(hc.battle.view.hasTargetFlash(4)) sawFlash = true;
         }
-        const auto& cev=std::get<tt::AttackSettlementEvent>(hc.battle.settlementEvents().back());
-        check(hc.battle.actionsCompleted==1&&cev.criticalPierceTriggered&&sawBeam&&sawFlash,
-              "Ding Jun critical pierce missing beam or warm target flash");
+        const auto& cev = std::get<tt::AttackSettlementEvent>(hc.battle.settlementEvents().back());
+        check(hc.battle.actionsCompleted == 1 && cev.criticalPierceTriggered && sawBeam && sawFlash &&
+                  hc.battle.state.traitsFor(0).sharpArrows() == 2 && hc.battle.state.clock.meters[4] == 12,
+              "Ding Jun crit missing beam, warm target flash, or 2 Sharp Arrow stacks");
+        const auto recoloredBowImg = hc.battle.render();
+        check(recoloredBowImg.size() == 320 * 224, "Failed to render Huang Zhong Sharp Arrow recolored bow");
+
+        // Reach 3 stacks and trigger charged sniper shot: consumes all 3 stacks and drains 8 ATB (12 -> 4).
+        hc.battle.state.traitsFor(0).addSharpArrows(1);
+        check(hc.battle.state.traitsFor(0).sharpArrows() == 3, "Expected 3 Sharp Arrow stacks");
+        hc.ready(0);
+        check(hc.battle.command({ 0, tt::BattleAttack{ 4 } }), "Could not queue Huang Zhong charged sniper attack");
+        bool sawChargedBeam = false;
+        for(unsigned i = 0; i < 400 && hc.battle.actionsCompleted == 1; ++i) {
+            hc.battle.step();
+            if(hc.battle.view.transientVfxCount() > 0) sawChargedBeam = true;
+        }
+        const auto& cev2 = std::get<tt::AttackSettlementEvent>(hc.battle.settlementEvents().back());
+        check(hc.battle.actionsCompleted == 2 && cev2.critical && cev2.criticalPierceTriggered && sawChargedBeam &&
+                  hc.battle.state.traitsFor(0).sharpArrows() == 0 && hc.battle.state.clock.meters[4] == 4,
+              "Huang Zhong 3-stack charged sniper shot did not consume stacks, fire beam, or drain 8 ATB");
     }
     // 3. Jiang Wei (Wen Wu + Zhi Ji): spear recolor + impact tint + sword qi + weakness flash.
     {
@@ -2674,6 +2701,136 @@ void worldFrameSeedsPreserveHighBits() {
           "The highest world frame bit did not affect the battle sequence");
 }
 
+void zhangFeiIntimidateAndWanRenDi(const tt::Content& content) {
+    Harness fixture(content);
+    fixture.catalog->traits = content.combatCatalog()->traits;
+    fixture.catalog->characterTraits = content.combatCatalog()->characterTraits;
+    fixture.doubleFormation();
+    const auto zhangFei = fixture.rules.createCharacter(3, 50);
+    BattleFixtureSetup initial;
+    initial.enemyHp = 100000;
+    initial.enemyAction = tt::EnemyDecision::Wait;
+    fixture.prepare({ { zhangFei, 0, false } }, 0x5eed, initial);
+    fixture.runOpening();
+    // 1. BattleStart applies 1 stack of Intimidate to 1 living enemy.
+    const unsigned stacks4 = fixture.battle.state.traitsFor(4).intimidate();
+    const unsigned stacks5 = fixture.battle.state.traitsFor(5).intimidate();
+    check(stacks4 + stacks5 == 1 && (stacks4 == 1 || stacks5 == 1),
+          "Zhang Fei BattleStart did not intimidate exactly one enemy by 1 stack");
+    const unsigned targetSlot = stacks4 ? 4u : 5u;
+    const unsigned otherSlot = stacks4 ? 5u : 4u;
+    check(fixture.battle.render().size() == 320 * 224, "Failed to render Zhang Fei opening roar and she1 badge");
+
+    // 2. Intimidate damage scales +10% / +20% / +30% on physical hits.
+    tt::CombatRandom random;
+    auto dmgState = fixture.battle.state;
+    dmgState.traitsFor(4).clearIntimidate();
+    dmgState.traitsFor(4).applyIntimidate(1);
+    check(tt::combat_traits::settleDamage(dmgState, fixture.rules.definitions(), random,
+                                          { 0, 4, tt::DamageOrigin::NormalAttack }, 0, 1000) == 1100,
+          "1 stack of Intimidate did not grant +10% physical damage");
+    dmgState.traitsFor(4).applyIntimidate(1);
+    check(tt::combat_traits::settleDamage(dmgState, fixture.rules.definitions(), random,
+                                          { 0, 4, tt::DamageOrigin::NormalAttack }, 0, 1000) == 1200,
+          "2 stacks of Intimidate did not grant +20% physical damage");
+    dmgState.traitsFor(4).applyIntimidate(5); // capped at 3
+    check(dmgState.traitsFor(4).intimidate() == 3 &&
+              tt::combat_traits::settleDamage(dmgState, fixture.rules.definitions(), random,
+                                              { 0, 4, tt::DamageOrigin::NormalAttack }, 0, 1000) == 1300,
+          "3 stacks of Intimidate did not cap at 3 or grant +30% physical damage");
+
+    // 3. Active attack stacks +1 before damage; 2nd active attack hits 3 stacks and detonates, clearing to 0.
+    fixture.pauseAll();
+    const auto doAttack = [&](unsigned slot) {
+        const auto done = fixture.battle.actionsCompleted;
+        fixture.ready(0);
+        check(fixture.battleCommand(0, slot), "Could not queue Zhang Fei attack");
+        fixture.run([&] { return fixture.battle.actionsCompleted > done; });
+    };
+    doAttack(targetSlot);
+    check(fixture.battle.state.traitsFor(targetSlot).intimidate() == 2,
+          "First active attack did not raise target Intimidate from 1 to 2");
+    doAttack(targetSlot);
+    check(fixture.battle.state.traitsFor(targetSlot).intimidate() == 0,
+          "Second active attack reaching 3 stacks did not detonate and clear Intimidate");
+
+    // 4. Kill refunds +10 ATB and spreads +1 Intimidate to remaining living enemies.
+    fixture.battle.state.units[targetSlot].hp = 1;
+    fixture.battle.state.clock.meters[0] = 0;
+    const unsigned otherBefore = fixture.battle.state.traitsFor(otherSlot).intimidate();
+    doAttack(targetSlot);
+    check(fixture.battle.state.units[targetSlot].outOfFight() && fixture.battle.state.clock.meters[0] >= 10 &&
+              fixture.battle.state.traitsFor(otherSlot).intimidate() == otherBefore + 1,
+          "Zhang Fei kill did not refund 10 ATB and spread 1 Intimidate stack to remaining enemies");
+}
+
+void huangZhongSharpArrowAndDingJun(const tt::Content& content) {
+    Harness fixture(content);
+    fixture.catalog->traits = content.combatCatalog()->traits;
+    fixture.catalog->characterTraits = content.combatCatalog()->characterTraits;
+    fixture.singleFormation();
+    const auto huangZhong = fixture.rules.createCharacter(6, 50);
+    BattleFixtureSetup initial;
+    initial.enemyHp = 50000;
+    initial.enemyAction = tt::EnemyDecision::Wait;
+    fixture.prepare({ { huangZhong, 0, false } }, 0x5eed, initial);
+    fixture.runOpening();
+
+    tt::CombatRandom random;
+    // 1. 0 stacks: +35 crit chance, 35% normal / 55% crit pierce, not charged.
+    tt::DamageModifiers mods{};
+    tt::combat_traits::resolveAttack(fixture.battle.state, fixture.rules.definitions(), random, 0, 4, 0, mods, nullptr,
+                                     true);
+    check(mods.criticalChancePoints == 35 && mods.defensePiercePercent == 35 && mods.criticalPiercePercent == 20 &&
+              !mods.chargedSniperShot,
+          "Huang Zhong 0-stack modifiers (+35 crit, 35%/55% pierce) incorrect");
+
+    // 2. Active non-crit hit gains 1 Sharp Arrow (+10 crit); derived attack does not gain stacks.
+    fixture.battle.state.clock.meters[4] = 10;
+    tt::combat_traits::attackLanded(fixture.battle.state, fixture.rules.definitions(), random, 0, 4, 100,
+                                    tt::StrikeOrigin::FollowUp, 0, 1, false, false);
+    check(fixture.battle.state.traitsFor(0).sharpArrows() == 0, "Derived attack should not grant Sharp Arrow stacks");
+    tt::combat_traits::attackLanded(fixture.battle.state, fixture.rules.definitions(), random, 0, 4, 100,
+                                    tt::StrikeOrigin::ActiveAttack, 0, 2, false, false);
+    check(fixture.battle.state.traitsFor(0).sharpArrows() == 1 && fixture.battle.state.clock.meters[4] == 10,
+          "Active non-crit hit did not grant 1 Sharp Arrow stack without ATB drain");
+    mods = {};
+    tt::combat_traits::resolveAttack(fixture.battle.state, fixture.rules.definitions(), random, 0, 4, 0, mods, nullptr,
+                                     true);
+    check(mods.criticalChancePoints == 45 && !mods.chargedSniperShot,
+          "1 Sharp Arrow stack did not add +10 crit chance");
+
+    // 3. Active crit hit gains 2 Sharp Arrow stacks (capped at 3).
+    tt::combat_traits::attackLanded(fixture.battle.state, fixture.rules.definitions(), random, 0, 4, 100,
+                                    tt::StrikeOrigin::ActiveAttack, 0, 3, true, false);
+    check(fixture.battle.state.traitsFor(0).sharpArrows() == 3, "Active crit hit did not raise Sharp Arrows to 3");
+
+    // 4. Derived attack at 3 stacks gets +30 crit bonus without consuming stacks.
+    mods = {};
+    tt::combat_traits::resolveAttack(fixture.battle.state, fixture.rules.definitions(), random, 0, 4, 0, mods, nullptr,
+                                     false);
+    check(mods.criticalChancePoints == 65 && !mods.chargedSniperShot &&
+              fixture.battle.state.traitsFor(0).sharpArrows() == 3,
+          "Derived attack at 3 stacks should keep stacks and apply +30 crit bonus");
+
+    // 5. Active attack at 3 stacks consumes all 3 -> guaranteed crit, 80% pierce, +20% crit dmg, drains 8 ATB, no
+    // regain.
+    mods = {};
+    tt::combat_traits::resolveAttack(fixture.battle.state, fixture.rules.definitions(), random, 0, 4, 0, mods, nullptr,
+                                     true);
+    check(mods.chargedSniperShot && mods.criticalChancePoints == 100 && mods.defensePiercePercent == 80 &&
+              mods.criticalPiercePercent == 0 && mods.criticalDamagePercent == 20 &&
+              fixture.battle.state.traitsFor(0).sharpArrows() == 0,
+          "3-stack charged sniper shot modifiers or stack consumption incorrect");
+    tt::combat_traits::attackLanded(fixture.battle.state, fixture.rules.definitions(), random, 0, 4, 100,
+                                    tt::StrikeOrigin::ActiveAttack, 0, 4, true, true);
+    check(fixture.battle.state.clock.meters[4] == 2 && fixture.battle.state.traitsFor(0).sharpArrows() == 0,
+          "Charged sniper shot did not drain 8 ATB or wrongly regained stacks");
+    tt::combat_traits::attackLanded(fixture.battle.state, fixture.rules.definitions(), random, 0, 4, 100,
+                                    tt::StrikeOrigin::ActiveAttack, 0, 5, true, true);
+    check(fixture.battle.state.clock.meters[4] == 0, "Charged sniper ATB drain did not clamp at 0");
+}
+
 int main(int argc,char** argv){try{
         worldFrameSeedsPreserveHighBits();
         check(argc == 2, "Expected compiled content directory");
@@ -2681,6 +2838,8 @@ int main(int argc,char** argv){try{
         authoredAndPreparedTraitLimits(content);
         seatsAndGaugeThresholds(content);
         productionTraits(content);
+        zhangFeiIntimidateAndWanRenDi(content);
+        huangZhongSharpArrowAndDingJun(content);
         weiYanKuangguAndQimou(content);
         lockstepWithoutTraits(content, 99);
         lockstepWithoutTraits(content, 5000);

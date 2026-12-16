@@ -122,9 +122,11 @@ void BattleView::step(const CombatSetup& setup, uint8_t raster) {
         } else if(unit.active && !unit.ailment.has(CombatStatus::Sleep)) {
             if(animPauseTicks[slot])
                 --animPauseTicks[slot];
-            else if(unit.ally)
+            else if(unit.ally) {
                 signalCounts[slot] = advanceBattleAnimation(animation(setup, slot), frameIndices[slot], ticks[slot],
                                                             frameIds[slot], stopped[slot]);
+                if(stopped[slot] && modes[slot] == "opening") pose(setup, slot, "idle");
+            }
         }
         overlays.stepIcon(slot, unit.active && !unit.outOfFight() ? unit.ailment.icon() : 0);
         auto& effect = effects[slot];

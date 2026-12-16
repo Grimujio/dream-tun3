@@ -100,7 +100,7 @@ class CharacterPipelineTests(unittest.TestCase):
             self.assertEqual(definition['schema'], 3)
             self.assertNotRegex(json.dumps(definition), r'parameters_by_stat|base_level_1|name_resource|notifications|show_notice|palette_words')
             self.assertEqual(set(definition['growth']), {'shape', 'middle_level', 'tail_start_level', 'tail_width', 'stats'})
-            self.assertEqual(set(definition['growth']['stats']), {'hp', 'mp', 'strength', 'defense', 'intelligence', 'speed'})
+            self.assertEqual(set(definition['growth']['stats']), {'hp', 'mp', 'strength', 'defense', 'magic_defense', 'intelligence', 'speed'})
             self.assertTrue(all(type(binding['id']) is int and 'min_level' in binding for binding in definition['traits']))
             self.assertTrue(all(len(tactic) == 2 for tactic in definition['initial']['tactics']))
 

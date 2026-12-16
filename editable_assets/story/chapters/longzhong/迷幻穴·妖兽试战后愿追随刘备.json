@@ -78,9 +78,9 @@
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "妖兽", "text": "妖兽：哈哈哈～这真是天命啊！"},
+            {"speaker": "风姬", "text": "风姬：哈哈哈～这真是天命啊！"},
             {"speaker": "刘备", "text": "刘备：这···"},
-            {"speaker": "妖兽", "text": "妖兽：哈哈～就让我跟着你，帮助你完成理想吧～"}
+            {"speaker": "风姬", "text": "风姬：哈哈～就让我跟着你，帮助你完成理想吧～"}
           ]
         },
         {"op": "building_command", "part": "迷幻穴风姬祭坛·风姬现身", "action": "toggle", "await": false},

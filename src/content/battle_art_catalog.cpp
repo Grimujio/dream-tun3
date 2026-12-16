@@ -385,6 +385,12 @@ BattleArtCatalog::BattleArtCatalog(const Content& content) {
                     validateClip(*trait.comboClip);
                     party.clips["combo"] = *trait.comboClip;
                 }
+                if(source.contains("opening_clip")) {
+                    trait.openingClip = decodeClip(source.at("opening_clip"));
+                    trait.openingClip->loop = false;
+                    validateClip(*trait.openingClip);
+                    party.clips["opening"] = *trait.openingClip;
+                }
                 if(source.contains("retry_clip")) {
                     trait.retryClip = decodeClip(source.at("retry_clip"));
                     trait.retryClip->loop = false;
@@ -497,6 +503,13 @@ BattleArtCatalog::BattleArtCatalog(const Content& content) {
                             if(index == unsigned(-1)) continue;
                             value.elementPresent[index] = true;
                             value.elementPalettes[index] = decodeWords(element.value());
+                        }
+                    if(recolor.contains("tier_palettes"))
+                        for(const auto& tier : recolor.at("tier_palettes").items()) {
+                            const unsigned index = unsigned(std::stoul(tier.key()));
+                            if(index < 1 || index > 3) continue;
+                            value.tierPresent[index] = true;
+                            value.tierPalettes[index] = decodeWords(tier.value());
                         }
                     trait.weaponRecolor = std::move(value);
                 }

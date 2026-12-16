@@ -30,7 +30,7 @@ void BattleRuntime::beginPrepared(CombatSetup candidate, CombatRandom clock) {
     attackOriginalTarget = 8;
     attackGuarded = attackRetriedAfterMiss = playingRetryArrow = false;
     retriedScratch = {};
-    attackPreRolledBonus.reset();
+    attackWillDetonate = false;
     pendingGuardCounter.reset();
     settlementEventLog.clear();
     derivedActions.clear();
@@ -248,7 +248,11 @@ void BattleRuntime::step(InputActions pressed) {
                 phase = BattlePhase::Running;
                 // Trait hook between the opening and regular scheduling; the
                 // strikes present as real actions but never consume ATB.
-                combat_traits::battleStart(state, rules.definitions(), random, elapsed, 0, derivedActions);
+                std::vector<std::pair<unsigned, unsigned>> openingIntimidations;
+                combat_traits::battleStart(state, rules.definitions(), random, elapsed, 0, derivedActions,
+                                           &openingIntimidations);
+                for(const auto& [actorSlot, targetSlot] : openingIntimidations)
+                    view.openingIntimidate(state, actorSlot, targetSlot);
             }
             return;
         }

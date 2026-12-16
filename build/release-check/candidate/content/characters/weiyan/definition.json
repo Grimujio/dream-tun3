@@ -55,76 +55,88 @@
     "tail_width": 10.0,
     "stats": {
       "hp": {
-        "level_1": 20,
-        "level_15": 84,
-        "initial_slope": 1.6228571428571428,
-        "slope_acceleration": 0.42122448979591837,
-        "slope_at_15": 7.52,
+        "level_1": 21,
+        "level_15": 92,
+        "initial_slope": 2.142857142857142,
+        "slope_acceleration": 0.41836734693877553,
+        "slope_at_15": 8.0,
         "width_after_15": 8.0,
         "width_after_middle": 8.0,
         "growth_after_15": 0.0,
-        "growth_after_middle": 4.02380673397865,
-        "growth_after_tail": 2.5
+        "growth_after_middle": 5.0,
+        "growth_after_tail": 6.0
       },
       "mp": {
-        "level_1": 20,
-        "level_15": 106,
-        "initial_slope": 5.3257142857142865,
-        "slope_acceleration": 0.11673469387755096,
-        "slope_at_15": 6.96,
+        "level_1": 24,
+        "level_15": 112,
+        "initial_slope": 5.571428571428571,
+        "slope_acceleration": 0.10204081632653061,
+        "slope_at_15": 7.0,
         "width_after_15": 8.0,
         "width_after_middle": 8.0,
         "growth_after_15": 0.0,
-        "growth_after_middle": 6.102773546534286,
-        "growth_after_tail": 0.0
+        "growth_after_middle": 4.5,
+        "growth_after_tail": 1.6
       },
       "strength": {
-        "level_1": 12,
-        "level_15": 65,
-        "initial_slope": 2.0114285714285716,
-        "slope_acceleration": 0.253469387755102,
-        "slope_at_15": 5.56,
+        "level_1": 14,
+        "level_15": 64,
+        "initial_slope": 1.542857142857143,
+        "slope_acceleration": 0.2897959183673469,
+        "slope_at_15": 5.6,
         "width_after_15": 8.0,
         "width_after_middle": 8.0,
         "growth_after_15": 0.0,
-        "growth_after_middle": 2.6154743770861226,
-        "growth_after_tail": 1.0
-      },
-      "defense": {
-        "level_1": 6,
-        "level_15": 29,
-        "initial_slope": 0.0,
-        "slope_acceleration": 0.2346938775510204,
-        "slope_at_15": 3.2857142857142856,
-        "width_after_15": 5.0,
-        "width_after_middle": 8.0,
-        "growth_after_15": 0.9296391342884996,
-        "growth_after_middle": 0.004722493003949852,
+        "growth_after_middle": 1.6,
         "growth_after_tail": 0.0
       },
-      "intelligence": {
-        "level_1": 9,
-        "level_15": 27,
-        "initial_slope": 0.0,
-        "slope_acceleration": 0.1836734693877551,
-        "slope_at_15": 2.5714285714285716,
+      "defense": {
+        "level_1": 4,
+        "level_15": 26,
+        "initial_slope": 0.242857142857143,
+        "slope_acceleration": 0.18979591836734694,
+        "slope_at_15": 2.9,
         "width_after_15": 8.0,
         "width_after_middle": 8.0,
-        "growth_after_15": 1.3891713724450097,
-        "growth_after_middle": 0.7151411336309705,
-        "growth_after_tail": 1.0
+        "growth_after_15": 0.5,
+        "growth_after_middle": 0.4,
+        "growth_after_tail": 0.0
       },
-      "speed": {
-        "level_1": 10,
-        "level_15": 26,
-        "initial_slope": 0.12571428571428545,
-        "slope_acceleration": 0.1453061224489796,
-        "slope_at_15": 2.16,
+      "magic_defense": {
+        "level_1": 5,
+        "level_15": 22,
+        "initial_slope": 0.2285714285714284,
+        "slope_acceleration": 0.14081632653061224,
+        "slope_at_15": 2.2,
         "width_after_15": 8.0,
         "width_after_middle": 8.0,
         "growth_after_15": 0.0,
-        "growth_after_middle": 3.4202357238818526,
-        "growth_after_tail": 1.0
+        "growth_after_middle": 0.7,
+        "growth_after_tail": 0.6
+      },
+      "intelligence": {
+        "level_1": 11,
+        "level_15": 36,
+        "initial_slope": 0.3714285714285716,
+        "slope_acceleration": 0.20204081632653062,
+        "slope_at_15": 3.2,
+        "width_after_15": 8.0,
+        "width_after_middle": 8.0,
+        "growth_after_15": 1.2,
+        "growth_after_middle": 2.1,
+        "growth_after_tail": 2.0
+      },
+      "speed": {
+        "level_1": 9,
+        "level_15": 34,
+        "initial_slope": 0.3714285714285716,
+        "slope_acceleration": 0.20204081632653062,
+        "slope_at_15": 3.2,
+        "width_after_15": 8.0,
+        "width_after_middle": 8.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 0.3,
+        "growth_after_tail": 0.3
       }
     }
   },
@@ -158,11 +170,5 @@
       "id": 18,
       "min_level": 30
     }
-  ],
-  "derived_growth": {
-    "jiangwei": "characters/jiangwei/definition.json",
-    "huangzhong": "characters/huangzhong/definition.json",
-    "liubei": "characters/liubei/definition.json",
-    "zhaoyun": "characters/zhaoyun/definition.json"
-  }
+  ]
 }

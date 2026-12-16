@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <vector>
 
-// SDL3 audio stream owns only device output. Score timing and synthesis remain portable.
+// SDL3 audio stream owns only device output. Audio decoding and mixing remain portable.
 inline void scaleAudioSamples(int16_t* samples, size_t count, unsigned volumePercent) {
     const unsigned volume = std::min(volumePercent, 100u);
     if(volume == 0) {
@@ -18,7 +18,7 @@ inline void scaleAudioSamples(int16_t* samples, size_t count, unsigned volumePer
 }
 
 class SdlAudioDevice {
-    static constexpr unsigned kFrameSamples = 735;
+    static constexpr unsigned kFrameSamples = tt::AudioEngine::sampleRate / 60;
     static constexpr unsigned kFrameValues = kFrameSamples * 2;
     static constexpr int kFrameBytes = int(kFrameValues * sizeof(int16_t));
     static constexpr unsigned kBufferBlocks = 8;
@@ -52,7 +52,7 @@ public:
     explicit SdlAudioDevice(const tt::ResourceBundle& resources) : synth(resources) {
         if(!SDL_InitSubSystem(SDL_INIT_AUDIO)) return;
         initialized = true;
-        const SDL_AudioSpec spec{ SDL_AUDIO_S16, 2, 44100 };
+        const SDL_AudioSpec spec{ SDL_AUDIO_S16, 2, int(tt::AudioEngine::sampleRate) };
         stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &spec, nullptr, nullptr);
         if(!stream) {
             SDL_QuitSubSystem(SDL_INIT_AUDIO);
@@ -109,6 +109,10 @@ public:
         if(stream && muted != lastMuted) clearStream();
         lastMuted = muted;
         if(!advance) return;
+        if(!stream) {
+            requests.clear();
+            return;
+        }
         for(const auto& request : requests) {
             if(const auto music = std::get_if<tt::MusicId>(&request)) {
                 // Changing the music keeps the queued audio: a sound effect
@@ -120,7 +124,6 @@ public:
             }
         }
         requests.clear();
-        if(!stream) return;
         if(paused) {
             SDL_ResumeAudioStreamDevice(stream);
             paused = false;

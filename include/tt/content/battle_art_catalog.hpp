@@ -102,10 +102,12 @@ struct BattleTraitArt {
         std::unordered_map<std::string, std::array<int, 4>> frameRects;
         std::array<std::vector<uint32_t>, 6> elementPalettes;
         std::array<bool, 6> elementPresent{};
+        std::array<std::vector<uint32_t>, 4> tierPalettes;
+        std::array<bool, 4> tierPresent{};
     };
 
     bool silent = false;
-    std::optional<BattleClip> comboClip, retryClip, itemCast;
+    std::optional<BattleClip> comboClip, openingClip, retryClip, itemCast;
     unsigned itemCastTintFrames = 0;
     uint32_t itemCastTintColor = 0;
     std::optional<DualPopup> dualPopup;

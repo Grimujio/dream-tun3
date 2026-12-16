@@ -58,6 +58,7 @@ SkillDefinition readSkill(const Json& row){
         ally||group?DepartedTarget::Reject:DepartedTarget::KeepSelected};
     if(row.contains("cured_status"))skill.curedStatus=namedValue(row.at("cured_status"),statusNames);
     skill.fullRevival=row.value("full_revival",false);
+    skill.special = row.at("category").get_ref<const std::string&>() == "special";
     return skill;
 }
 EnemyDefinition readEnemy(const Json& row){
@@ -84,7 +85,11 @@ EnemyDefinition readEnemy(const Json& row){
             immune = true;
         }
     }
-    definition.hp=row.at("hp");definition.maxMp=row.at("mp");definition.attack=row.at("attack");definition.defense=row.at("defense");
+    definition.hp = row.at("hp");
+    definition.maxMp = row.at("mp");
+    definition.attack = row.at("attack");
+    definition.defense = row.at("defense");
+    definition.magicDefense = unsigned(json_checks::bounded(row.at("magic_defense"), UINT32_MAX));
     definition.intelligence = row.at("intelligence");
     definition.speed = row.at("speed");
     definition.level = unsigned(json_checks::bounded(row.at("level"), UINT32_MAX));
@@ -153,6 +158,7 @@ EquipmentBattleDefinition readEquipment(const Json& row){
     };
     result.attack = uint32_t(json_checks::bounded(row.at("attack"), UINT32_MAX));
     result.defense = uint32_t(json_checks::bounded(row.at("defense"), UINT32_MAX));
+    result.magicDefense = uint32_t(json_checks::bounded(row.value("magic_defense", Json(0)), UINT32_MAX));
     result.maxHp = json_checks::bounded(row.value("max_hp", Json(0)), UINT64_MAX);
     result.intelligence = signedModifier("intelligence");
     result.speed = signedModifier("speed");
@@ -425,52 +431,65 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
         {"action_memory",TraitEvent::ActionMemory},{"opening_atb",TraitEvent::OpeningAtb},
         {"ailment_duration",TraitEvent::AilmentDuration},{"enemy_attack_target",TraitEvent::EnemyAttackTarget},
         {"normal_attack_hit",TraitEvent::NormalAttackHit}};
-    static const std::map<std::string,TraitEffectKind> traitEffects{
-        {"capped_defense_pierce",TraitEffectKind::CappedDefensePierce},
-        {"critical_defense_pierce",TraitEffectKind::CriticalDefensePierce},
-        {"hit_reroll",TraitEffectKind::HitReroll},
-        {"critical_chance_points",TraitEffectKind::CriticalChancePoints},
-        {"critical_damage_percent",TraitEffectKind::CriticalDamagePercent},
-        {"lifesteal_percent",TraitEffectKind::LifestealPercent},
-        {"reflect_percent",TraitEffectKind::ReflectPercent},
-        {"free_strike",TraitEffectKind::FreeStrike},
-        {"counter_strike",TraitEffectKind::CounterStrike},
-        {"combo_strike",TraitEffectKind::ComboStrike},
-        {"guard_substitute",TraitEffectKind::GuardSubstitute},
-        {"physical_defense_percent",TraitEffectKind::PhysicalDefensePercent},
-        {"damage_percent",TraitEffectKind::DamagePercent},
-        {"owner_hp_at_most_damage",TraitEffectKind::OwnerHpAtMostDamage},
-        {"owner_low_hp_damage",TraitEffectKind::OwnerLowHpDamage},
-        {"owner_high_hp_damage",TraitEffectKind::OwnerHighHpDamage},
-        {"target_low_hp_damage",TraitEffectKind::TargetLowHpDamage},
-        {"target_ailment_damage",TraitEffectKind::TargetAilmentDamage},
-        {"owner_hp_scaled_damage",TraitEffectKind::OwnerHpScaledDamage},
-        {"target_atb_scaled_damage",TraitEffectKind::TargetAtbScaledDamage},
-        {"formation_damage",TraitEffectKind::FormationDamage},
-        {"elemental_damage",TraitEffectKind::ElementalDamage},
-        {"survive_lethal_damage",TraitEffectKind::SurviveLethalDamage},
-        {"splash_attack",TraitEffectKind::SplashAttack},
-        {"lone_opponent_damage",TraitEffectKind::LoneOpponentDamage},
-        {"remaining_hp_damage",TraitEffectKind::RemainingHpDamage},
-        {"execute_low_hp_target",TraitEffectKind::ExecuteLowHpTarget},
-        {"defense_attack_bonus",TraitEffectKind::DefenseAttackBonus},
-        {"defense_reflection",TraitEffectKind::DefenseReflection},
-        {"repeat_offensive_tactic",TraitEffectKind::RepeatOffensiveTactic},
-        {"ally_health_recovery",TraitEffectKind::AllyHealthRecovery},
-        {"tactic_health_recovery",TraitEffectKind::TacticHealthRecovery},
-        {"item_recovery",TraitEffectKind::ItemRecovery},{"wound",TraitEffectKind::Wound},
-        {"tactic_mp_reduction",TraitEffectKind::TacticMpReduction},
-        {"team_active_damage",TraitEffectKind::TeamActiveDamage},
-        {"heal_attack_boost",TraitEffectKind::HealAttackBoost},{"item_attack_power",TraitEffectKind::ItemAttackPower},
-        {"weaken_next_tactic",TraitEffectKind::WeakenNextTactic},{"exchange_attack_element",TraitEffectKind::ExchangeAttackElement},
-        {"initial_atb",TraitEffectKind::InitialAtb},{"drain_atb",TraitEffectKind::DrainAtb},
-        {"refund_kill_atb",TraitEffectKind::RefundKillAtb},{"cleanse_on_action_end",TraitEffectKind::CleanseOnActionEnd},
-        {"shorten_ailment",TraitEffectKind::ShortenAilment},{"regenerate_on_action_end",TraitEffectKind::RegenerateOnActionEnd},
-        {"poison_on_hit",TraitEffectKind::PoisonOnHit},{"drain_special_gauge",TraitEffectKind::DrainSpecialGauge},
-        {"prefer_low_hp_target",TraitEffectKind::PreferLowHpTarget},
-        {"seal_combat_traits",TraitEffectKind::SealCombatTraits},
-        {"action_chain_recovery",TraitEffectKind::ActionChainRecovery},
-        {"qimou_follow_up",TraitEffectKind::QimouFollowUp}};
+    static const std::map<std::string, TraitEffectKind> traitEffects{
+        { "capped_defense_pierce", TraitEffectKind::CappedDefensePierce },
+        { "critical_defense_pierce", TraitEffectKind::CriticalDefensePierce },
+        { "hit_reroll", TraitEffectKind::HitReroll },
+        { "critical_chance_points", TraitEffectKind::CriticalChancePoints },
+        { "critical_damage_percent", TraitEffectKind::CriticalDamagePercent },
+        { "lifesteal_percent", TraitEffectKind::LifestealPercent },
+        { "reflect_percent", TraitEffectKind::ReflectPercent },
+        { "free_strike", TraitEffectKind::FreeStrike },
+        { "counter_strike", TraitEffectKind::CounterStrike },
+        { "combo_strike", TraitEffectKind::ComboStrike },
+        { "guard_substitute", TraitEffectKind::GuardSubstitute },
+        { "physical_defense_percent", TraitEffectKind::PhysicalDefensePercent },
+        { "damage_percent", TraitEffectKind::DamagePercent },
+        { "owner_hp_at_most_damage", TraitEffectKind::OwnerHpAtMostDamage },
+        { "owner_low_hp_damage", TraitEffectKind::OwnerLowHpDamage },
+        { "owner_high_hp_damage", TraitEffectKind::OwnerHighHpDamage },
+        { "target_low_hp_damage", TraitEffectKind::TargetLowHpDamage },
+        { "target_ailment_damage", TraitEffectKind::TargetAilmentDamage },
+        { "target_atb_scaled_damage", TraitEffectKind::TargetAtbScaledDamage },
+        { "formation_damage", TraitEffectKind::FormationDamage },
+        { "elemental_damage", TraitEffectKind::ElementalDamage },
+        { "survive_lethal_damage", TraitEffectKind::SurviveLethalDamage },
+        { "splash_attack", TraitEffectKind::SplashAttack },
+        { "lone_opponent_damage", TraitEffectKind::LoneOpponentDamage },
+        { "apply_intimidate", TraitEffectKind::ApplyIntimidate },
+        { "intimidate_damage", TraitEffectKind::IntimidateDamage },
+        { "intimidate_detonate", TraitEffectKind::IntimidateDetonate },
+        { "execute_threshold", TraitEffectKind::ExecuteThreshold },
+        { "sharp_arrow_crit_bonus", TraitEffectKind::SharpArrowCritBonus },
+        { "gain_sharp_arrow", TraitEffectKind::GainSharpArrow },
+        { "charged_sniper_shot", TraitEffectKind::ChargedSniperShot },
+        { "charged_sniper_drain_atb", TraitEffectKind::ChargedSniperDrainAtb },
+        { "defense_attack_bonus", TraitEffectKind::DefenseAttackBonus },
+        { "defense_reflection", TraitEffectKind::DefenseReflection },
+        { "repeat_offensive_tactic", TraitEffectKind::RepeatOffensiveTactic },
+        { "ally_health_recovery", TraitEffectKind::AllyHealthRecovery },
+        { "tactic_health_recovery", TraitEffectKind::TacticHealthRecovery },
+        { "item_recovery", TraitEffectKind::ItemRecovery },
+        { "wound", TraitEffectKind::Wound },
+        { "tactic_mp_reduction", TraitEffectKind::TacticMpReduction },
+        { "team_active_damage", TraitEffectKind::TeamActiveDamage },
+        { "heal_attack_boost", TraitEffectKind::HealAttackBoost },
+        { "item_attack_power", TraitEffectKind::ItemAttackPower },
+        { "weaken_next_tactic", TraitEffectKind::WeakenNextTactic },
+        { "exchange_attack_element", TraitEffectKind::ExchangeAttackElement },
+        { "initial_atb", TraitEffectKind::InitialAtb },
+        { "drain_atb", TraitEffectKind::DrainAtb },
+        { "refund_kill_atb", TraitEffectKind::RefundKillAtb },
+        { "cleanse_on_action_end", TraitEffectKind::CleanseOnActionEnd },
+        { "shorten_ailment", TraitEffectKind::ShortenAilment },
+        { "regenerate_on_action_end", TraitEffectKind::RegenerateOnActionEnd },
+        { "poison_on_hit", TraitEffectKind::PoisonOnHit },
+        { "drain_special_gauge", TraitEffectKind::DrainSpecialGauge },
+        { "prefer_low_hp_target", TraitEffectKind::PreferLowHpTarget },
+        { "seal_combat_traits", TraitEffectKind::SealCombatTraits },
+        { "action_chain_recovery", TraitEffectKind::ActionChainRecovery },
+        { "qimou_follow_up", TraitEffectKind::QimouFollowUp }
+    };
     static const std::map<std::string,ChainRecoveryResourceMode> resourceModes{
         {"hp_first_then_mp",ChainRecoveryResourceMode::HpFirstThenMp},
         {"hp_only",ChainRecoveryResourceMode::HpOnly},
@@ -501,12 +520,10 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
         const int64_t primaryMaximum = definition.effect == Kind::SurviveLethalDamage ? INT64_MAX
                                        : definition.effect == Kind::SealCombatTraits  ? UINT32_MAX
                                                                                       : 100;
-        const bool usesStrengthMultiplier =
-            definition.effect == Kind::RemainingHpDamage || definition.effect == Kind::ExecuteLowHpTarget;
-        const int64_t secondaryMaximum = usesStrengthMultiplier                           ? INT64_MAX
-                                         : definition.effect == Kind::HealAttackBoost     ? UINT32_MAX
-                                         : definition.effect == Kind::ActionChainRecovery ? 1000
-                                                                                          : 100;
+        const int64_t secondaryMaximum =
+            definition.effect == Kind::HealAttackBoost ? UINT32_MAX
+            : definition.effect == Kind::ActionChainRecovery || definition.effect == Kind::IntimidateDetonate ? 1000
+                                                                                                              : 100;
         if(primary < (damageEvent ? -100 : 0) || primary > primaryMaximum || secondary < 0 ||
            secondary > secondaryMaximum)
             throw std::runtime_error("Battle trait effect parameter outside its semantic range");
@@ -518,10 +535,13 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
         }
         if(damageEvent&&(primary<-100||primary>100||secondary<0||secondary>100))
             throw std::runtime_error("Damage trait percentage out of range");
-        if((definition.effect==TraitEffectKind::PhysicalDefensePercent||
-            definition.effect==TraitEffectKind::OwnerHpScaledDamage||definition.effect==TraitEffectKind::TargetAtbScaledDamage||
-            definition.effect==TraitEffectKind::FormationDamage||definition.effect==TraitEffectKind::ElementalDamage)
-           &&(primary<0||primary>100))throw std::runtime_error("Invalid damage or defense trait rate");
+        if((definition.effect == TraitEffectKind::PhysicalDefensePercent ||
+            definition.effect == TraitEffectKind::TargetAtbScaledDamage ||
+            definition.effect == TraitEffectKind::FormationDamage ||
+            definition.effect == TraitEffectKind::ElementalDamage ||
+            definition.effect == TraitEffectKind::IntimidateDamage) &&
+           (primary < 0 || primary > 100))
+            throw std::runtime_error("Invalid damage or defense trait rate");
         const bool piercePair=definition.effect==TraitEffectKind::CappedDefensePierce||
                               definition.effect==TraitEffectKind::CriticalDefensePierce;
         if((piercePair||definition.effect==TraitEffectKind::CriticalChancePoints||
@@ -562,9 +582,34 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
             throw std::runtime_error("Invalid protector HP threshold");
         if(definition.effect==TraitEffectKind::SplashAttack&&(primary<1||primary>100||secondary<1||secondary>3))
             throw std::runtime_error("Invalid splash power or target count");
-        if((definition.effect==TraitEffectKind::RemainingHpDamage||definition.effect==TraitEffectKind::ExecuteLowHpTarget)&&
-           (primary<1||primary>100||secondary<1))
-            throw std::runtime_error("Invalid remaining HP percentage or strength multiplier");
+        if(definition.effect == TraitEffectKind::ApplyIntimidate &&
+           (primary < 1 || primary > 3 || secondary < primary || secondary > 3))
+            throw std::runtime_error("Invalid intimidate stack parameters");
+        if(definition.effect == TraitEffectKind::IntimidateDamage && (primary < 1 || primary > 100))
+            throw std::runtime_error("Invalid intimidate damage percentage");
+        if(definition.effect == TraitEffectKind::IntimidateDetonate &&
+           (primary < 1 || primary > 100 || secondary < 1 || secondary > 1000))
+            throw std::runtime_error("Invalid intimidate detonate parameters");
+        if(row.contains("boss_strength_multiplier")) {
+            if(definition.effect != TraitEffectKind::ExecuteThreshold)
+                throw std::runtime_error("Boss strength multiplier is only valid on execute_threshold");
+            definition.bossStrengthMultiplier =
+                uint32_t(json_checks::positive(row.at("boss_strength_multiplier"), 1000));
+        }
+        if(definition.effect == TraitEffectKind::ExecuteThreshold &&
+           (primary < 1 || primary > 100 || secondary < 1 || secondary > 100 || !definition.bossStrengthMultiplier))
+            throw std::runtime_error("Invalid execute threshold parameters");
+        if(definition.effect == TraitEffectKind::SharpArrowCritBonus &&
+           (primary < 1 || primary > 100 || secondary < 1 || secondary > 3))
+            throw std::runtime_error("Invalid sharp arrow crit bonus parameters");
+        if(definition.effect == TraitEffectKind::GainSharpArrow &&
+           (primary < 1 || primary > 3 || secondary < primary || secondary > 3))
+            throw std::runtime_error("Invalid sharp arrow gain parameters");
+        if(definition.effect == TraitEffectKind::ChargedSniperShot &&
+           (primary < 1 || primary > 100 || secondary < 0 || secondary > 100))
+            throw std::runtime_error("Invalid charged sniper shot parameters");
+        if(definition.effect == TraitEffectKind::ChargedSniperDrainAtb && (primary < 1 || primary > 33))
+            throw std::runtime_error("Invalid charged sniper ATB drain");
         if((definition.effect==TraitEffectKind::DefenseAttackBonus||definition.effect==TraitEffectKind::DefenseReflection||
             definition.effect==TraitEffectKind::RepeatOffensiveTactic)&&(primary<1||primary>100))
             throw std::runtime_error("Invalid defense or tactic power rate");
@@ -647,9 +692,12 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
             case TraitEffectKind::HitReroll:return definition.event==TraitEvent::AttackMissed;
             case TraitEffectKind::PhysicalDefensePercent:return definition.event==TraitEvent::PhysicalDefense;
             case TraitEffectKind::SurviveLethalDamage:return definition.event==TraitEvent::LethalDamage;
-            case TraitEffectKind::RemainingHpDamage:
+            case TraitEffectKind::ApplyIntimidate:
+                return definition.event == TraitEvent::BattleStart || definition.event == TraitEvent::NormalAttackHit ||
+                       definition.event == TraitEvent::EnemyDown;
+            case TraitEffectKind::IntimidateDetonate:
             case TraitEffectKind::DefenseAttackBonus:
-            case TraitEffectKind::ExecuteLowHpTarget:return definition.event==TraitEvent::PrimaryAttackSettled;
+            case TraitEffectKind::ExecuteThreshold: return definition.event == TraitEvent::PrimaryAttackSettled;
             case TraitEffectKind::DefenseReflection:return definition.event==TraitEvent::DirectDamageReceived;
             case TraitEffectKind::RepeatOffensiveTactic:return definition.event==TraitEvent::OffensiveTacticLanded;
             case TraitEffectKind::DamagePercent:
@@ -659,14 +707,18 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
             case TraitEffectKind::OwnerHpAtMostDamage:
             case TraitEffectKind::TargetLowHpDamage:
             case TraitEffectKind::TargetAilmentDamage:
-            case TraitEffectKind::OwnerHpScaledDamage:
             case TraitEffectKind::TargetAtbScaledDamage:
             case TraitEffectKind::LoneOpponentDamage:
+            case TraitEffectKind::IntimidateDamage:
             case TraitEffectKind::ElementalDamage:return definition.event==TraitEvent::DamageDealt;
             case TraitEffectKind::CappedDefensePierce:
             case TraitEffectKind::CriticalDefensePierce:
             case TraitEffectKind::CriticalChancePoints:
-            case TraitEffectKind::CriticalDamagePercent:return definition.event==TraitEvent::AttackResolving;
+            case TraitEffectKind::CriticalDamagePercent:
+            case TraitEffectKind::SharpArrowCritBonus:
+            case TraitEffectKind::ChargedSniperShot: return definition.event == TraitEvent::AttackResolving;
+            case TraitEffectKind::GainSharpArrow:
+            case TraitEffectKind::ChargedSniperDrainAtb: return definition.event == TraitEvent::AttackLanded;
             case TraitEffectKind::ActionChainRecovery:
             case TraitEffectKind::QimouFollowUp:return definition.event==TraitEvent::ActionEnd;
             }

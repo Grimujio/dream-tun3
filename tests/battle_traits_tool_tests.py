@@ -27,7 +27,7 @@ def traits():
 
 def enemy(identity, **extra):
     return {'id': identity, 'effect_band': 0, 'category': 'normal', 'level': 1, 'hp': 10, 'mp': 0, 'attack': 10, 'defense': 0,
-            'intelligence': 0, 'speed': 60, 'element': 'wind', 'hit_rate': 100, 'critical_rate': 0,
+            'magic_defense': 0, 'intelligence': 0, 'speed': 60, 'element': 'wind', 'hit_rate': 100, 'critical_rate': 0,
             'ai': {'attack': 100, 'wait': 0, 'escape': 0, 'cast': 0}, 'skills': [], 'gold_reward': 0,
             'xp_reward': 0, **extra}
 
@@ -203,8 +203,19 @@ class BattleTraitDocumentTests(unittest.TestCase):
     def test_rending_attack_and_legacy_formats_are_rejected(self):
         data = traits()
         data['traits'][0] = {'id': 1, 'effects': [
-            {'event': 'primary_attack_settled', 'effect': 'remaining_hp_damage', 'primary': 3, 'secondary': 2},
-            {'event': 'primary_attack_settled', 'effect': 'execute_low_hp_target', 'primary': 10, 'secondary': 8},
+            {'event': 'primary_attack_settled', 'effect': 'intimidate_detonate', 'primary': 9, 'secondary': 300},
+            {'event': 'primary_attack_settled', 'effect': 'execute_threshold', 'primary': 15, 'secondary': 5,
+             'boss_strength_multiplier': 4},
+        ]}
+        validate(data)
+        data['traits'][1] = {'id': 2, 'effects': [
+            {'event': 'attack_resolving', 'effect': 'sharp_arrow_crit_bonus', 'primary': 10, 'secondary': 3},
+            {'event': 'attack_landed', 'effect': 'gain_sharp_arrow', 'primary': 1, 'secondary': 2},
+            {'event': 'attack_resolving', 'effect': 'charged_sniper_shot', 'primary': 80, 'secondary': 20},
+            {'event': 'attack_landed', 'effect': 'charged_sniper_drain_atb', 'primary': 8},
+            {'event': 'battle_start', 'effect': 'apply_intimidate', 'primary': 1, 'secondary': 3},
+            {'event': 'normal_attack_hit', 'effect': 'apply_intimidate', 'primary': 1, 'secondary': 3},
+            {'event': 'damage_dealt', 'effect': 'intimidate_damage', 'primary': 10, 'damage_filter': 'physical'},
         ]}
         validate(data)
         for legacy in ({**data, 'story_special_enemies': [28]}, {**data, 'enemy_categories': {}}, {**data, 'characters': {}},
@@ -361,7 +372,7 @@ class BattleTraitDocumentTests(unittest.TestCase):
             effect['primary'] = amount
             with self.subTest(amount=amount), self.assertRaises(ValueError):
                 validate(data)
-        effect.update(event='primary_attack_settled', effect='remaining_hp_damage', primary=100, secondary=1 << 32)
+        effect.update(event='primary_attack_settled', effect='intimidate_detonate', primary=100, secondary=1000)
         validate(data)
         effect.update(event='effective_ally_treatment', effect='heal_attack_boost', secondary=0xFFFF_FFFF)
         validate(data)

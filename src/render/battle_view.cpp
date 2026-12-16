@@ -23,6 +23,7 @@ BattleView::BattleView(const Content& c)
         for(const auto& trait : character.traits) {
             if(trait.second.weaponRecolor) recolors.push_back(*trait.second.weaponRecolor);
             if(trait.second.comboClip) comboClipTraits.emplace(character.id, trait.first);
+            if(trait.second.openingClip) openingClipTraits.emplace(character.id, trait.first);
             if(trait.second.retryClip) retryClipTraits.emplace(character.id, trait.first);
             if(trait.second.itemCast) itemCastTraits.emplace(character.id, trait.first);
         }
@@ -79,9 +80,10 @@ const BattleClip& BattleView::animation(const CombatSetup& setup, unsigned slot)
 void BattleView::pose(const CombatSetup& setup, unsigned slot, const std::string& name) {
     const auto& unit = setup.units.at(slot);
     if(!unit.ally && name != "idle") throw std::runtime_error("Enemy pose has no imported clip");
-    if(name == "retreat" || name == "ko")
+    if(name == "retreat" || name == "ko") {
         attackWeaponElement.at(slot) = 0;
-    else if(name == "attack" || name == "combo") {
+        attackWeaponTier.at(slot) = 0;
+    } else if(name == "attack" || name == "combo") {
         if(unit.ally && !attackWeaponElement.at(slot))
             if(const auto mem = setup.traitsFor(slot).storedTacticMemory()) attackWeaponElement.at(slot) = mem->element;
     }
@@ -138,6 +140,7 @@ void BattleView::begin(const CombatSetup& setup) {
     guardLeaps = {};
     guardCounterHit = {};
     attackWeaponElement = {};
+    attackWeaponTier = {};
     if(!art->backgrounds().count(setup.kind)) throw std::runtime_error("Battle background unresolved");
     activeBackgroundKind = setup.kind;
     backgroundOverrideKey.clear();
@@ -305,6 +308,7 @@ void BattleView::clearNonBlockingVfx() noexcept {
     guardLeaps = {};
     guardCounterHit = {};
     attackWeaponElement = {};
+    attackWeaponTier = {};
 }
 void BattleView::stepNonBlockingVfx(const CombatSetup& setup) {
     ++weaponBreathTicks;

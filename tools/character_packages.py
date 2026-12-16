@@ -113,12 +113,12 @@ def compile_ui_names(manifest, source):
 
 
 TRAIT_VFX_FIELDS = {
-    'silent', 'dual_popup', 'combo_clip', 'charge_ring', 'hitstop_frames',
+    'silent', 'dual_popup', 'combo_clip', 'opening_clip', 'charge_ring', 'hitstop_frames',
     'screen_shake', 'kill_shake', 'kill_flash_frames', 'target_flash',
     'spark_burst', 'overlay_burst', 'dash', 'guard_leap', 'item_cast',
     'retry_clip', 'weapon_recolor', 'status_icon',
 }
-OVERLAY_BURST_KINDS = {'star_spark', 'pierce_beam', 'sword_qi', 'impact_tint'}
+OVERLAY_BURST_KINDS = {'star_spark', 'pierce_beam', 'sword_qi', 'impact_tint', 'impact_tint_bw'}
 
 
 def _check_int(value, minimum, maximum, location):
@@ -161,8 +161,11 @@ def _resolve_frame(ref, valid_ids, name_to_id, location):
         if key not in valid_ids:
             raise ValueError(f'{location}: unknown battle frame ID {ref}')
         return ref
-    if isinstance(ref, str) and ref in name_to_id:
-        return name_to_id[ref]
+    if isinstance(ref, str):
+        if ref in name_to_id:
+            return name_to_id[ref]
+        if ref.isdigit() and ref in valid_ids:
+            return int(ref)
     raise ValueError(f'{location}: unknown battle frame reference {ref!r}')
 
 
@@ -207,6 +210,8 @@ def _performance(spec, loc, valid_ids, name_to_id, source_root):
         }
     if 'combo_clip' in spec:
         out['combo_clip'] = _check_clip_spec(spec['combo_clip'], valid_ids, name_to_id, f'{loc}/combo_clip')
+    if 'opening_clip' in spec:
+        out['opening_clip'] = _check_clip_spec(spec['opening_clip'], valid_ids, name_to_id, f'{loc}/opening_clip')
     if 'retry_clip' in spec:
         out['retry_clip'] = _check_clip_spec(spec['retry_clip'], valid_ids, name_to_id, f'{loc}/retry_clip')
     if 'charge_ring' in spec:
@@ -327,17 +332,27 @@ def _performance(spec, loc, valid_ids, name_to_id, source_root):
         }
     if 'weapon_recolor' in spec:
         wr = spec['weapon_recolor']
-        if not isinstance(wr, dict) or not {'crop_rect', 'colors'} <= wr.keys() <= {'crop_rect', 'frame_rects', 'colors'}:
+        if not isinstance(wr, dict) or not {'crop_rect'} <= wr.keys() <= {'crop_rect', 'frame_rects', 'colors', 'tier_colors'}:
             raise ValueError(f'{loc}/weapon_recolor: invalid fields')
-        if not isinstance(wr['colors'], dict) or not wr['colors'] or any(
-                element not in ELEMENT_NAMES or not isinstance(colors, list) or not colors
-                for element, colors in wr['colors'].items()):
-            raise ValueError(f'{loc}/weapon_recolor/colors: expected a color list per element')
+        if 'colors' not in wr and 'tier_colors' not in wr:
+            raise ValueError(f'{loc}/weapon_recolor: expected colors or tier_colors')
         recolor = {
             'crop_rect': _check_crop_rect(wr['crop_rect'], f'{loc}/weapon_recolor/crop_rect', sprite_local=True),
-            'element_palettes': {element: _check_palette_list(colors, f'{loc}/weapon_recolor/colors/{element}')
-                                 for element, colors in wr['colors'].items()},
         }
+        if 'colors' in wr:
+            if not isinstance(wr['colors'], dict) or not wr['colors'] or any(
+                    element not in ELEMENT_NAMES or not isinstance(colors, list) or not colors
+                    for element, colors in wr['colors'].items()):
+                raise ValueError(f'{loc}/weapon_recolor/colors: expected a color list per element')
+            recolor['element_palettes'] = {element: _check_palette_list(colors, f'{loc}/weapon_recolor/colors/{element}')
+                                           for element, colors in wr['colors'].items()}
+        if 'tier_colors' in wr:
+            if not isinstance(wr['tier_colors'], dict) or not wr['tier_colors'] or any(
+                    tier not in {'1', '2', '3'} or not isinstance(colors, list) or not colors
+                    for tier, colors in wr['tier_colors'].items()):
+                raise ValueError(f'{loc}/weapon_recolor/tier_colors: expected a color list per tier 1..3')
+            recolor['tier_palettes'] = {tier: _check_palette_list(colors, f'{loc}/weapon_recolor/tier_colors/{tier}')
+                                        for tier, colors in wr['tier_colors'].items()}
         if 'frame_rects' in wr:
             if not isinstance(wr['frame_rects'], dict) or not wr['frame_rects']:
                 raise ValueError(f'{loc}/weapon_recolor/frame_rects: expected non-empty map')
@@ -350,7 +365,7 @@ def _performance(spec, loc, valid_ids, name_to_id, source_root):
         si = spec['status_icon']
         if not isinstance(si, dict) or not {'icon'} <= si.keys() <= {'icon', 'height'}:
             raise ValueError(f'{loc}/status_icon: invalid fields')
-        if si['icon'] not in {'feng', 'po'}:
+        if si['icon'] not in {'feng', 'po', 'she1', 'she2', 'she3'}:
             raise ValueError(f'{loc}/status_icon/icon: unknown status icon {si["icon"]!r}')
         if source_root is not None:
             source_file(source_root, f"graphics/battle/trait_{si['icon']}.png")
@@ -380,7 +395,7 @@ def compile_trait_status_icons(source):
     from character_runtime import Sprites, UNBOUND
 
     sprites = Sprites('assets/battle/trait_status_icons')
-    for key in ('feng', 'po'):
+    for key in ('feng', 'po', 'she1', 'she2', 'she3'):
         path = source_file(source, f'graphics/battle/trait_{key}.png')
         image = Image.open(path).convert('RGBA')
         if image.height != 18 or not 1 <= image.width <= 32:
@@ -601,17 +616,9 @@ def validate_registry(registry, files):
             raise ValueError('Missing character definition reference')
         definition = json.loads(files[character['definition_file']])
         fields(definition, ('schema', 'actor_id', 'name', 'weapon_types', 'initial', 'growth', 'special_progression',
-                            'special_notifications', 'excluded_skills', 'traits'), ('derived_growth',))
+                            'special_notifications', 'excluded_skills', 'traits'))
         if definition.get('schema') != 3 or definition.get('actor_id') != character['id']:
             raise ValueError('Invalid native character definition')
-        if 'derived_growth' in definition:
-            references = definition['derived_growth']
-            if not isinstance(references, dict) or set(references) != {'jiangwei', 'huangzhong', 'liubei', 'zhaoyun'}:
-                raise ValueError(f'Invalid derived growth references: {identity}')
-            available = {other['definition_file'] for other in registry['characters']}
-            for target in references.values():
-                if target not in available:
-                    raise ValueError(f'Unknown derived growth character: {identity}/{target}')
         weapon_types = definition['weapon_types']
         if not isinstance(weapon_types, list) or not weapon_types or len(weapon_types) != len(set(weapon_types)) or any(w not in {'sword', 'bow', 'blade', 'spear'} for w in weapon_types):
             raise ValueError(f'Invalid character weapon_types: {identity}')

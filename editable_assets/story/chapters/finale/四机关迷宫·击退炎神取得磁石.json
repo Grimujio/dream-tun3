@@ -99,7 +99,7 @@
             {"actor": "姜维", "at": [7, 7], "when": "姜维已入队", "facing": "north"}
           ]
         },
-        {"op": "dialogue", "dialogue": [{"speaker": "妖兽", "text": "妖兽：啊～叽！"}]},
+        {"op": "dialogue", "dialogue": [{"speaker": "炎神", "text": "炎神：打扰我沉睡的人，\n都将化为灰烬！"}]},
         {"op": "fade_out"},
         {"op": "building_command", "part": "四机关迷宫机关室三·炎神现身", "action": "toggle", "await": false},
         {"op": "wait", "ticks": 1},

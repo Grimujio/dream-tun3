@@ -23,16 +23,16 @@
     "tail_width": 10.0,
     "stats": {
       "hp": {
-        "level_1": 20,
-        "level_15": 92,
-        "initial_slope": 2.645714285714287,
-        "slope_acceleration": 0.3567346938775509,
-        "slope_at_15": 7.64,
+        "level_1": 22,
+        "level_15": 96,
+        "initial_slope": 2.371428571428571,
+        "slope_acceleration": 0.4163265306122449,
+        "slope_at_15": 8.2,
         "width_after_15": 8.0,
         "width_after_middle": 8.0,
         "growth_after_15": 0.0,
-        "growth_after_middle": 4.243379058993234,
-        "growth_after_tail": 6.0
+        "growth_after_middle": 4.8,
+        "growth_after_tail": 6.5
       },
       "mp": {
         "level_1": 14,
@@ -43,56 +43,68 @@
         "width_after_15": 8.0,
         "width_after_middle": 8.0,
         "growth_after_15": 0.0,
-        "growth_after_middle": 2.735862814350901,
-        "growth_after_tail": 5.0
+        "growth_after_middle": 2.62,
+        "growth_after_tail": 1.2
       },
       "strength": {
         "level_1": 16,
-        "level_15": 66,
-        "initial_slope": 1.3028571428571434,
-        "slope_acceleration": 0.32408163265306117,
-        "slope_at_15": 5.84,
+        "level_15": 68,
+        "initial_slope": 1.328571428571429,
+        "slope_acceleration": 0.3408163265306122,
+        "slope_at_15": 6.1,
         "width_after_15": 8.0,
         "width_after_middle": 8.0,
         "growth_after_15": 0.0,
-        "growth_after_middle": 2.791696749337654,
-        "growth_after_tail": 1.2
+        "growth_after_middle": 2.5,
+        "growth_after_tail": 1.0
       },
       "defense": {
         "level_1": 5,
-        "level_15": 35,
-        "initial_slope": 0.24571428571428555,
-        "slope_acceleration": 0.27102040816326534,
-        "slope_at_15": 4.04,
+        "level_15": 32,
+        "initial_slope": 0.557142857142857,
+        "slope_acceleration": 0.19591836734693877,
+        "slope_at_15": 3.3,
         "width_after_15": 8.0,
         "width_after_middle": 8.0,
         "growth_after_15": 0.0,
-        "growth_after_middle": 0.72584115482779,
-        "growth_after_tail": 1.2
+        "growth_after_middle": 0.6,
+        "growth_after_tail": 0.6
+      },
+      "magic_defense": {
+        "level_1": 5,
+        "level_15": 24,
+        "initial_slope": 0.3142857142857144,
+        "slope_acceleration": 0.1489795918367347,
+        "slope_at_15": 2.4,
+        "width_after_15": 8.0,
+        "width_after_middle": 8.0,
+        "growth_after_15": 0.0,
+        "growth_after_middle": 0.7,
+        "growth_after_tail": 0.7
       },
       "intelligence": {
         "level_1": 10,
         "level_15": 23,
-        "initial_slope": 0.0,
-        "slope_acceleration": 0.1326530612244898,
-        "slope_at_15": 1.8571428571428572,
+        "initial_slope": 0.0571428571428572,
+        "slope_acceleration": 0.12448979591836734,
+        "slope_at_15": 1.8,
         "width_after_15": 8.0,
         "width_after_middle": 8.0,
-        "growth_after_15": 1.7069231553093083,
-        "growth_after_middle": 1.4460134599019563,
+        "growth_after_15": 1.4,
+        "growth_after_middle": 1.3,
         "growth_after_tail": 0.0
       },
       "speed": {
-        "level_1": 10,
-        "level_15": 35,
-        "initial_slope": 0.37142857142857144,
-        "slope_acceleration": 0.20204081632653062,
-        "slope_at_15": 3.2,
+        "level_1": 9,
+        "level_15": 30,
+        "initial_slope": 0.6,
+        "slope_acceleration": 0.12857142857142856,
+        "slope_at_15": 2.4,
         "width_after_15": 8.0,
         "width_after_middle": 8.0,
         "growth_after_15": 0.0,
-        "growth_after_middle": 0.3908375449072716,
-        "growth_after_tail": 0.5
+        "growth_after_middle": 0.3,
+        "growth_after_tail": 0.3
       }
     }
   },
@@ -112,7 +124,63 @@
       "id": 5,
       "min_level": 1,
       "performance": {
-        "silent": true
+        "opening_clip": {
+          "frames": [
+            [
+              2,
+              8
+            ],
+            [
+              55,
+              10
+            ],
+            [
+              56,
+              8
+            ],
+            [
+              55,
+              10
+            ],
+            [
+              56,
+              8
+            ],
+            [
+              2,
+              8
+            ]
+          ]
+        },
+        "overlay_burst": {
+          "kind": "impact_tint_bw",
+          "delay_frames": 8,
+          "duration_frames": 12,
+          "frames": [
+            48,
+            50
+          ],
+          "colors": [
+            [
+              255,
+              255,
+              255
+            ]
+          ]
+        },
+        "screen_shake": {
+          "amplitude": 2,
+          "frames": 10
+        },
+        "target_flash": {
+          "frames": 10,
+          "color": [
+            255,
+            255,
+            255
+          ],
+          "alpha": 185
+        }
       }
     },
     {

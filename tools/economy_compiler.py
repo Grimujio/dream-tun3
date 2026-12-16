@@ -114,14 +114,18 @@ def compile_items(source, skills_doc, font):
                         'attack', 'defense', 'intelligence', 'speed',
                         'hit_rate', 'critical_rate', 'atb_rate_percent'}
             allowed = required | {'passive'}
-            if item_type in {'armor', 'helmet'}:
+            if item_type == 'armor':
                 allowed.add('max_hp')
+            if item_type == 'helmet':
+                allowed.add('magic_defense')
             if not required.issubset(entry) or not set(entry).issubset(allowed):
                 raise ValueError(f'{location}: invalid equipment fields')
             integer(entry['attack'], 0, 0xFFFF_FFFF, f'{location}/attack')
             integer(entry['defense'], 0, 0xFFFF_FFFF, f'{location}/defense')
             if 'max_hp' in entry:
                 integer(entry['max_hp'], 0, 0xFFFF_FFFF_FFFF_FFFF, f'{location}/max_hp')
+            if 'magic_defense' in entry:
+                integer(entry['magic_defense'], 0, 0xFFFF_FFFF, f'{location}/magic_defense')
             integer(entry['intelligence'], -(1 << 31), (1 << 31) - 1, f'{location}/intelligence')
             integer(entry['speed'], -(1 << 31), (1 << 31) - 1, f'{location}/speed')
             hit_rate = integer(entry['hit_rate'], 0, 100, f'{location}/hit_rate')

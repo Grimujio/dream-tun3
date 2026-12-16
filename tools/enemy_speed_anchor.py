@@ -70,17 +70,8 @@ class SpeedAnchor:
                              for package in packages}
         self._averages = {}
 
-    @staticmethod
-    def _reference_key(path):
-        # Compiled derived-growth references read characters/<key>/definition.json.
-        return path.split("/")[1]
-
     def character_speed(self, key, level):
         definition = self._definitions[key]
-        if "derived_growth" in definition:
-            zhao_yun = self._definitions[self._reference_key(definition["derived_growth"]["zhaoyun"])]
-            zhao_yun_speed = _stat_at(zhao_yun["growth"], zhao_yun["growth"]["stats"]["speed"], level)
-            return _rounded(88.0 / 91.0 * zhao_yun_speed + 24.0 / 91.0)
         return _stat_at(definition["growth"], definition["growth"]["stats"]["speed"], level)
 
     def party_average(self, level):

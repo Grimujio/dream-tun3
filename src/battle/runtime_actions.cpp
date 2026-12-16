@@ -274,10 +274,15 @@ void BattleRuntime::change(const SpellEvent& event, RecoverySource source, unsig
                                                unit.hp - beforeHp);
     if(wasDead && !dead) view.pose(state, applied.target, "idle");
     if(!dead) return;
+    state.traitsFor(applied.target).clearIntimidate();
+    state.traitsFor(applied.target).clearSharpArrows();
     if(sourceUnit < state.units.size()) {
         const auto& attacker = state.units[sourceUnit];
         if(attacker.ally != unit.ally && !attacker.unavailable()) {
-            const auto points = combat_traits::enemyDown(state, rules.definitions(), random, sourceUnit, elapsed);
+            std::vector<unsigned> spreadTargets;
+            const auto points =
+                combat_traits::enemyDown(state, rules.definitions(), random, sourceUnit, elapsed, &spreadTargets);
+            for(const auto other : spreadTargets) view.triggerTargetFlash(other, 8, 0xffffff, 180);
             auto& pending = pendingAtbRewards[sourceUnit];
             pending = std::min<unsigned>(CombatClock::fullMeter, pending + points);
         }

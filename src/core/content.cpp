@@ -8,6 +8,7 @@
 #include "tt/core/validated_json.hpp"
 #include "tt/rules/combat_catalog.hpp"
 #include <fstream>
+#include <limits>
 #include <set>
 #include <stdexcept>
 
@@ -28,6 +29,7 @@ void applyPlaythroughOverrides(CombatCatalog& catalog, const Json& document, uns
         const auto hp = json_checks::positive(row.at("hp"), 0xffffffffu);
         const auto attack = json_checks::positive(row.at("attack"), 0xffffffffu);
         const auto defense = json_checks::positive(row.at("defense"), 0xffffffffu);
+        const auto magicDefense = json_checks::bounded(row.at("magic_defense"), 0xffffffffu);
         const auto intelligence = json_checks::bounded(row.at("intelligence"), 0xffffffffu);
         const auto speed = json_checks::positive(row.at("speed"), 0xffffffffu);
         const auto targetLevel = json_checks::positive(row.at("target_level"), UINT32_MAX);
@@ -40,6 +42,7 @@ void applyPlaythroughOverrides(CombatCatalog& catalog, const Json& document, uns
         enemy.hp = unsigned(hp);
         enemy.attack = unsigned(attack);
         enemy.defense = unsigned(defense);
+        enemy.magicDefense = unsigned(magicDefense);
         enemy.intelligence = unsigned(intelligence);
         enemy.speed = unsigned(speed);
         enemy.targetLevel = unsigned(targetLevel);
@@ -84,8 +87,14 @@ SoundCommand Content::soundCommand(SoundSignal signal) const {
         std::map<std::string, unsigned> signals;
         for(const auto& row : sounds) {
             const auto signal = row.find("signal");
-            if(signal != row.end() && signal->is_string())
-                signals.emplace(signal->get<std::string>(), row.at("id").get<unsigned>());
+            if(signal != row.end() && signal->is_string()) {
+                const auto& idField = row.at("id");
+                if(!idField.is_number_unsigned()) throw std::runtime_error("sfx.json: invalid sound ID");
+                const auto id = idField.get<unsigned>();
+                if(id > std::numeric_limits<uint16_t>::max()) throw std::runtime_error("sfx.json: sound ID too large");
+                const auto name = signal->get<std::string>();
+                if(!signals.emplace(name, id).second) throw std::runtime_error("sfx.json: duplicate signal " + name);
+            }
         }
         auto commands = std::make_shared<std::array<SoundCommand, soundSignalCount>>();
         for(std::size_t i = 0; i < soundSignalCount; ++i) {

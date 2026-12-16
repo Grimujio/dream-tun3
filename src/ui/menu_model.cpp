@@ -29,9 +29,10 @@ MenuPresentation WorldSession::menuPresentation() const {
         actor.maxHp=character->maxHp;
         actor.mp=character->mp;
         actor.maxMp=character->maxMp;
-        actor.strength=character->strength;
-        actor.defense=character->defense;
-        actor.intelligence=character->intelligence;
+        actor.strength = character->strength;
+        actor.defense = character->defense;
+        actor.magicDefense = character->magicDefense;
+        actor.intelligence = character->intelligence;
         actor.speed=character->speed;
         actor.xp=character->xp;
         actor.remainingXp=character->remainingXp;

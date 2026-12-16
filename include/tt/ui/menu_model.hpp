@@ -16,7 +16,7 @@ struct MenuActor {
     uint32_t sprite = 0;
     uint64_t level=0;
     uint64_t hp=0,maxHp=0,mp=0,maxMp=0;
-    uint64_t strength=0,defense=0,intelligence=0,speed=0;
+    uint64_t strength = 0, defense = 0, magicDefense = 0, intelligence = 0, speed = 0;
     uint64_t xp=0,remainingXp=0;
     std::vector<uint32_t> tactics;
     std::array<unsigned,6> equipmentItems{};

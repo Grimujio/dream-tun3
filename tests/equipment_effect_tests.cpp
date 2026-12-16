@@ -126,8 +126,15 @@ void arithmeticBoundaries(const tt::CombatRules& rules){
     check(attack.damage==attack.power-character.defense,"Direct damage was truncated");
     character.intelligence=1200;
     check(rules.spellAmounts(1,unit,&character,{unit},{}).perTarget.front()==1250,"Healing was truncated");
-    tt::CombatUnit spellTarget;spellTarget.active=true;spellTarget.enemyId=1;
-    check(rules.spellAmounts(30,unit,&character,{spellTarget},{}).perTarget.front()==1213,"Spell damage was truncated");
+    tt::CombatUnit spellTarget;
+    spellTarget.active = true;
+    spellTarget.enemyId = 1;
+    const auto spellTotal = tt::combat_arithmetic::adjusted(character.intelligence, rules.skill(30).offensivePower);
+    const auto spellMDef = rules.enemy(spellTarget.enemyId).magicDefense;
+    const auto expectedSpell =
+        std::max<uint64_t>(1, tt::checkedMultiply(spellTotal, spellTotal) / tt::checkedAdd(spellTotal, spellMDef));
+    check(rules.spellAmounts(30, unit, &character, { spellTarget }, {}).perTarget.front() == expectedSpell,
+          "Spell damage was truncated");
     auto veteran=rules.createCharacter(8,10000);
     veteran.equipment={};
     tt::CombatUnit veteranUnit;veteranUnit.ally=veteranUnit.active=true;
@@ -288,23 +295,27 @@ void weaponClassesAndElementMatchups(const tt::Content& content, const tt::Comba
         { 100, 100, 130, 70, 130 },
         { 130, 100, 130, 130, 70 },
     } };
+    auto zeroMDefCatalog = std::make_shared<tt::CombatCatalog>(rules.definitions());
+    zeroMDefCatalog->enemy(1).magicDefense = 0;
+    const tt::CombatRules zeroMDefRules(zeroMDefCatalog);
     tt::CombatUnit player, enemy;
     player.active = player.ally = enemy.active = true;
     player.hp = 100;
     enemy.enemyId = 1;
     for(size_t attack = 0; attack < skills.size(); ++attack) {
         const auto skill = skills[attack];
-        check(rules.skill(skill).element == attack + 1, "A published skill decoded to the wrong element");
+        check(zeroMDefRules.skill(skill).element == attack + 1, "A published skill decoded to the wrong element");
         for(size_t defend = 0; defend < skills.size(); ++defend) {
             enemy.type = uint8_t(defend + 1);
-            check(rules.spellAmounts(skill, player, nullptr, { enemy }, {}, true, 100, 100).perTarget.at(0) ==
+            check(zeroMDefRules.spellAmounts(skill, player, nullptr, { enemy }, {}, true, 100, 100).perTarget.at(0) ==
                       damage[attack][defend],
                   "An authored pair in the five-element damage matrix changed");
-            auto wearer = rules.createCharacter(1);
+            auto wearer = zeroMDefRules.createCharacter(1);
             wearer.equipment = {};
+            wearer.magicDefense = 0;
             wearer.equipment[tt::equipmentSlotIndex(tt::EquipmentSlot::Accessory1)] = accessories[defend];
-            check(rules.spellAmounts(skill, enemy, nullptr, { player }, { wearer }, true, 100, 100).perTarget.at(0) ==
-                      (attack == defend ? 50u : 100u),
+            check(zeroMDefRules.spellAmounts(skill, enemy, nullptr, { player }, { wearer }, true, 100, 100)
+                          .perTarget.at(0) == (attack == defend ? 50u : 100u),
                   "An elemental accessory resisted the wrong spell or applied its half reduction twice");
         }
     }
@@ -375,6 +386,112 @@ void weaponClassesAndElementMatchups(const tt::Content& content, const tt::Comba
     tt::test::updateSourceFixtureResources(root, fixture("skills.json", spells));
     reject([&] { tt::Content(root).combatCatalog(); }, "Unknown compiled combat definition: water");
 }
+void magicDefenseResolution(const tt::CombatRules& rules) {
+    // 1. Helmets grant magicDefense (no maxHp); armors grant maxHp (no magicDefense).
+    const auto& helmet = rules.equipment(241);
+    const auto& armor = rules.equipment(289);
+    check(helmet.magicDefense == 7 && helmet.maxHp == 0, "Helmet did not map max_hp 1:1 to magic_defense");
+    check(armor.maxHp == 18 && armor.magicDefense == 0, "Armor max_hp did not scale by 1.6x");
+
+    auto hero = rules.createCharacter(1, 30);
+    hero.equipment = {};
+    const uint64_t baseMDef = hero.magicDefense;
+    check(rules.totalMagicDefense(hero) == baseMDef, "Unarmed totalMagicDefense did not match base");
+    hero.equipment[tt::equipmentSlotIndex(tt::EquipmentSlot::Helmet)] = 241;
+    check(rules.equipmentStats(hero).magicDefense == 7 && rules.totalMagicDefense(hero) == baseMDef + 7,
+          "Helmet magic_defense did not add to totalMagicDefense");
+
+    // 2. Single-target & group attack spells use unsplit total in magic defense mitigation.
+    tt::CombatUnit allyUnit, enemyUnit;
+    allyUnit.active = allyUnit.ally = enemyUnit.active = true;
+    allyUnit.hp = 1000;
+    enemyUnit.enemyId = 138; // Sima Yi Lv.99 (S tier)
+    enemyUnit.type = 0;      // Neutral element
+    const uint64_t simaYiMDef = rules.enemy(138).magicDefense;
+    const uint64_t simaZhaoMDef = rules.enemy(137).magicDefense;
+    const uint64_t simaShiMDef = rules.enemy(136).magicDefense;
+    check(simaYiMDef > simaZhaoMDef && simaZhaoMDef > simaShiMDef, "Sima family magic_defense ladder violated");
+    check(rules.enemy(28).magicDefense == 200000, "Story special magic_defense must be 200000");
+
+    const auto singleTotal = tt::combat_arithmetic::adjusted(
+        hero.intelligence, rules.equipmentStats(hero).intelligence + rules.skill(30).offensivePower);
+    const auto expectedSingle =
+        std::max<uint64_t>(1, tt::checkedMultiply(singleTotal, singleTotal) / tt::checkedAdd(singleTotal, simaYiMDef));
+    check(rules.spellAmounts(30, allyUnit, &hero, { enemyUnit }, {}).perTarget.front() == expectedSingle,
+          "Single-target spell magic defense mitigation mismatch");
+
+    const auto groupTotal = tt::combat_arithmetic::adjusted(hero.intelligence, rules.equipmentStats(hero).intelligence +
+                                                                                   rules.skill(33).offensivePower);
+    const auto expectedGroup2 =
+        std::max<uint64_t>(1, tt::checkedMultiply(groupTotal / 2, groupTotal) / tt::checkedAdd(groupTotal, simaYiMDef));
+    check(rules.spellAmounts(33, allyUnit, &hero, { enemyUnit, enemyUnit }, {}).perTarget.front() == expectedGroup2,
+          "Group spell applied double suppression instead of using unsplit total");
+
+    // 3. Guard gives +20% magicDefense; defenseBoost/defenseWeaken/rear/poison do not affect magicDefense.
+    auto guardedEnemy = enemyUnit;
+    guardedEnemy.guarding = true;
+    const auto guardedEnemyMDef = tt::combat_arithmetic::boosted(simaYiMDef, 20);
+    const auto expectedGuarded = std::max<uint64_t>(1, tt::checkedMultiply(singleTotal, singleTotal) /
+                                                           tt::checkedAdd(singleTotal, guardedEnemyMDef));
+    check(rules.spellAmounts(30, allyUnit, &hero, { guardedEnemy }, {}).perTarget.front() == expectedGuarded,
+          "Guard did not boost enemy magic_defense by +20%");
+
+    auto statusEnemy = enemyUnit;
+    statusEnemy.defenseBoost = 3;
+    statusEnemy.defenseWeaken = 3;
+    statusEnemy.rear = true;
+    statusEnemy.ailment.apply(tt::CombatStatus::Poison, 3, 1);
+    check(rules.spellAmounts(30, allyUnit, &hero, { statusEnemy }, {}).perTarget.front() == expectedSingle,
+          "Physical defense modifiers or poison leaked into magic_defense");
+
+    // 4. Attack item applies magicDefense; special skill completely ignores magicDefense.
+    const auto expectedItem = std::max<uint64_t>(1, tt::checkedMultiply(500, 500) / tt::checkedAdd(500, simaYiMDef));
+    check(rules.spellAmounts(30, allyUnit, &hero, { enemyUnit }, {}, true, 100, 500).perTarget.front() == expectedItem,
+          "Attack item did not apply magic_defense mitigation");
+
+    unsigned specialId = 0;
+    for(const auto& [id, def] : rules.definitions().skills) {
+        if(def.special && def.operation == tt::SkillOperation::ElementalDamage) {
+            specialId = id;
+            break;
+        }
+    }
+    check(specialId != 0, "Missing special elemental_damage skill");
+    auto storySpecial = enemyUnit;
+    storySpecial.enemyId = 28;
+    storySpecial.type = 0;
+    const auto specialTotal = tt::combat_arithmetic::adjusted(
+        hero.intelligence, rules.equipmentStats(hero).intelligence + rules.skill(specialId).offensivePower);
+    check(rules.spellAmounts(specialId, allyUnit, &hero, { storySpecial }, {}).perTarget.front() == specialTotal,
+          "Special skill did not ignore magic_defense");
+
+    // 5. Minimum damage floor is 1 against 200,000 magic_defense.
+    check(rules.spellAmounts(30, allyUnit, &hero, { storySpecial }, {}).perTarget.front() == 1,
+          "Attack spell against story_special did not clamp to minimum damage 1");
+
+    // 6. Enemy casting at ally: Guard +20% magicDefense; defenseBoost/rear/poison do not affect it.
+    auto guardedAlly = allyUnit;
+    guardedAlly.guarding = true;
+    const auto enemyTotal = rules.enemy(138).intelligence + rules.skill(30).offensivePower;
+    const auto allyMDef = rules.totalMagicDefense(hero);
+    const auto expectedAllyPlain =
+        std::max<uint64_t>(1, tt::checkedMultiply(enemyTotal, enemyTotal) / tt::checkedAdd(enemyTotal, allyMDef));
+    const auto expectedAllyGuarded =
+        std::max<uint64_t>(1, tt::checkedMultiply(enemyTotal, enemyTotal) /
+                                  tt::checkedAdd(enemyTotal, tt::combat_arithmetic::boosted(allyMDef, 20)));
+    check(rules.spellAmounts(30, enemyUnit, nullptr, { allyUnit }, { hero }).perTarget.front() == expectedAllyPlain,
+          "Enemy spell against ally did not apply ally totalMagicDefense");
+    check(rules.spellAmounts(30, enemyUnit, nullptr, { guardedAlly }, { hero }).perTarget.front() ==
+              expectedAllyGuarded,
+          "Guard did not boost ally magic_defense by +20%");
+    auto statusAlly = allyUnit;
+    statusAlly.defenseBoost = 3;
+    statusAlly.defenseWeaken = 3;
+    statusAlly.rear = true;
+    statusAlly.ailment.apply(tt::CombatStatus::Poison, 3, 1);
+    check(rules.spellAmounts(30, enemyUnit, nullptr, { statusAlly }, { hero }).perTarget.front() == expectedAllyPlain,
+          "Physical defense modifiers or rear/poison leaked into ally magic_defense");
+}
 }
 int main(int argc,char** argv){try{
     check(argc==2,"Expected current content");tt::Content content(tt::fs::u8path(argv[1]));tt::CombatRules rules(content.combatCatalog());
@@ -384,6 +501,7 @@ int main(int argc,char** argv){try{
     sharedEquipmentStats(content,rules);
     baseAccessoryDefinitions(rules);
     weaponClassesAndElementMatchups(content, rules);
+    magicDefenseResolution(rules);
     auto character=rules.createCharacter(1);character.equipment={};character.maxHp=1000;character.hp=1000;
     character.equipment[1]=369;
     check(rules.equipmentDamage(character,character.hp,100,false)==95&&rules.equipmentDamage(character,character.hp,1,false)==1,"Physical reduction or minimum damage incorrect");
@@ -403,7 +521,12 @@ int main(int argc,char** argv){try{
     tt::CombatRandom openingRandom;
     auto setup = rules.prepareBattle(512, tt::FormationBattle{ 0 }, { { character, 0, false } }, openingRandom);
     auto caster=setup.units[4];auto target=setup.units[0];character.equipment={};
-    auto spell=[&](const tt::Character& c,unsigned skill){return rules.spellAmounts(skill,caster,nullptr,{target},{c}).perTarget.at(0);};
+    auto zeroHelmetCatalog = std::make_shared<tt::CombatCatalog>(rules.definitions());
+    for(const unsigned helmetId : { 380u, 384u, 382u }) zeroHelmetCatalog->equipment.at(helmetId).magicDefense = 0;
+    const tt::CombatRules zeroHelmetRules(zeroHelmetCatalog);
+    auto spell = [&](const tt::Character& c, unsigned skill) {
+        return zeroHelmetRules.spellAmounts(skill, caster, nullptr, { target }, { c }).perTarget.at(0);
+    };
     for(const auto& entry:std::vector<std::array<unsigned,4>>{{409,338,35,380},{408,345,47,384},{401,344,41,382}}){
         character.equipment={};const auto baseline=spell(character,entry[2]);
         const unsigned field=entry[0]==401?1:3;character.equipment[field]=uint16_t(entry[0]);

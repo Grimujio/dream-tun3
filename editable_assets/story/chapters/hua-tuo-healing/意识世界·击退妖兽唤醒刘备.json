@@ -106,21 +106,16 @@
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "妖兽", "text": "妖兽：你们是谁，怎么闯入了我的世界中？"},
+            {"speaker": "龙王", "text": "龙王：你们是谁，怎么闯入了我的世界中？"},
             {"speaker": "关羽", "text": "关羽：～大哥！！\n你这妖怪，快放走我大哥！"},
-            {"speaker": "妖兽", "text": "妖兽：那可不行，这可是我的猎物。呵呵～不要急，现在，就轮到你们来当我的猎物了！"}
+            {"speaker": "龙王", "text": "龙王：那可不行，这可是我的猎物。呵呵～不要急，现在，就轮到你们来当我的猎物了！"}
           ]
         },
         {"op": "fade_out"},
         {"op": "wait", "ticks": 1},
-        {
-          "op": "assemble_formation",
-          "members": ["关羽", "张飞", "孔明", "赵云", "黄忠", "马超", "魏延", null],
-          "retain": []
-        },
-        {"op": "battle", "party_source": "party", "battle": "战斗·龙王"},
+        {"op": "battle", "party_source": "backup", "battle": "战斗·龙王"},
         {"op": "fade_in"},
-        {"op": "dialogue", "dialogue": [{"speaker": "妖兽", "text": "妖兽：叽··叽··我终于败了吗？哈哈哈～看来这乱世，就要平定了。"}]},
+        {"op": "dialogue", "dialogue": [{"speaker": "龙王", "text": "龙王：叽··叽··我终于败了吗？哈哈哈～看来这乱世，就要平定了。"}]},
         {"op": "building_command", "part": "意识世界境界三·龙王现身", "action": "toggle", "await": false},
         {"op": "select_party_tactic", "reward": "战利品·龙王"},
         {"op": "wait", "ticks": 32},
@@ -240,11 +235,7 @@
           ]
         },
         {"op": "restore_party"},
-        {
-          "op": "assemble_formation",
-          "members": ["刘备", "关羽", "张飞", "孔明", "赵云", "黄忠", "马超", "魏延"],
-          "retain": []
-        },
+        {"op": "recruit_character", "character": "刘备", "inherit_leader": true},
         {"op": "set_progress", "flag": "意识世界龙王战后可出战曹植"},
         {"op": "increment_conversation", "group": "交谈_华佗孔明呀你采到_efb8a6837a"},
         {"op": "increment_conversation", "group": "交谈_听说刘备所中的毒_7c4ab99475"},

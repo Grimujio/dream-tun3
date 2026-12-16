@@ -704,6 +704,32 @@
         }
       ],
       "name": "dive"
+    },
+    "55": {
+      "parts": [
+        {
+          "width": 56,
+          "height": 64,
+          "offset": 99456,
+          "x": -20,
+          "y": -24,
+          "priority": false
+        }
+      ],
+      "name": "roar_a"
+    },
+    "56": {
+      "parts": [
+        {
+          "width": 48,
+          "height": 40,
+          "offset": 103040,
+          "x": -18,
+          "y": 0,
+          "priority": false
+        }
+      ],
+      "name": "roar_b"
     }
   },
   "clips": {

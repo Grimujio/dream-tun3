@@ -85,6 +85,7 @@ InventoryCatalog::InventoryCatalog(const Content& content):combat(content.combat
             const auto& gear = combat->equipmentItem(id);
             definition.attack = gear.attack;
             definition.defense = gear.defense;
+            definition.magicDefense = gear.magicDefense;
             definition.intelligence = gear.intelligence;
             definition.speed = gear.speed;
             definition.hitRate = gear.hitRate;

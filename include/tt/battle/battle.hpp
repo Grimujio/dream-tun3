@@ -155,7 +155,7 @@ private:
     std::array<unsigned, 8> pendingAtbRewards{};
     bool attackGuarded = false, attackRetriedAfterMiss = false, playingRetryArrow = false;
     bool castFollowUpInPlace = false;
-    std::optional<bool> attackPreRolledBonus;
+    bool attackWillDetonate = false;
     void resolvePendingItem(unsigned actor);
     void presentSkill(unsigned actor, unsigned skill, const std::vector<unsigned>& selected, bool fromItem,
                       bool fullRevive = false);

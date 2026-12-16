@@ -45,9 +45,11 @@ void PartyRoster::decode(const Json& document){
         auto record=decodeCharacterRecord(value);
         if(record.hp > record.maxHp) throw std::runtime_error("Character HP exceeds saved maximum");
         record.equipmentHp = rules->equipmentStats(record).maxHp;
-        const auto base = rules->characterDefinition(record.id).growth.at(record.level).maxHp;
-        record.maxHp = checkedAdd(checkedAdd(base, record.bonusHp), record.equipmentHp);
+        const auto attributes = rules->characterDefinition(record.id).growth.at(record.level);
+        record.maxHp = checkedAdd(checkedAdd(attributes.maxHp, record.bonusHp), record.equipmentHp);
         if(record.hp > record.maxHp) record.hp = record.maxHp;
+        // The one tolerant read path: records saved before magic defense existed take it from the curve.
+        if(!value.contains("magic_defense")) record.magicDefense = attributes.magicDefense;
         const unsigned id=record.id;
         if(!candidate.records.emplace(id,std::move(record)).second)throw std::runtime_error("Duplicate party character record");
     }

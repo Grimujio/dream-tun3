@@ -1,6 +1,5 @@
 #include "tt/rules/combat.hpp"
 #include "tt/rules/checked_unsigned.hpp"
-#include <algorithm>
 #include <cmath>
 #include <stdexcept>
 
@@ -37,6 +36,7 @@ void applyLevel(CharacterCombatData& character,uint64_t level,const CharacterGro
     character.maxMp=checkedAdd(attributes.maxMp,character.bonusMp);
     character.strength=attributes.strength;
     character.defense=attributes.defense;
+    character.magicDefense = attributes.magicDefense;
     character.intelligence=attributes.intelligence;
     character.speed=attributes.speed;
     character.level=level;
@@ -51,31 +51,6 @@ std::optional<unsigned> learnedAt(const std::vector<CharacterSkillNotice>& notif
 
 CharacterAttributes CharacterGrowthCurve::at(uint64_t level) const {
     if(!level)throw std::invalid_argument("Character level must be positive");
-    if(weiYanV3){
-        const auto J=weiYanV3->jiangWei.at(level);
-        const auto H=weiYanV3->huangZhong.at(level);
-        const auto B=weiYanV3->liuBei.at(level);
-        const auto Z=weiYanV3->zhaoYun.at(level);
-        const double lvMinus1=static_cast<double>(level-1);
-        const uint64_t hp=roundGrowthValue(483.0/470.0*static_cast<double>(J.maxHp)+162.0/47.0);
-        const uint64_t mp=roundGrowthValue(903.0/998.0*static_cast<double>(H.maxMp)+3540.0/499.0+
-                                           60.0*(1.0-std::exp(-lvMinus1/50.0)));
-        const double rawStr=static_cast<double>(J.strength)-3.0+9.0*lvMinus1/49.0;
-        uint64_t str=0;
-        if(level<21){
-            str=roundGrowthValue(rawStr);
-        }else if(Z.strength>=J.strength&&Z.strength-J.strength>=2){
-            str=roundGrowthValue(std::max(static_cast<double>(J.strength+1),
-                                          std::min(static_cast<double>(Z.strength-1),rawStr)));
-        }else{
-            str = J.strength / 2 + Z.strength / 2 + (J.strength % 2 + Z.strength % 2) / 2;
-        }
-        const uint64_t def=roundGrowthValue(326.0/381.0*static_cast<double>(H.defense)-758.0/381.0);
-        const uint64_t intel=roundGrowthValue((static_cast<double>(B.intelligence)+static_cast<double>(Z.intelligence))/2.0-
-                                              lvMinus1/98.0);
-        const uint64_t spd=roundGrowthValue(88.0/91.0*static_cast<double>(Z.speed)+24.0/91.0);
-        return {hp,mp,str,def,intel,spd};
-    }
     const auto attribute=[&](const CharacterStatGrowth& stat){
         if(level==1)return stat.atLevelOne;
         if(level==15)return stat.atLevelFifteen;
@@ -91,8 +66,15 @@ CharacterAttributes CharacterGrowthCurve::at(uint64_t level) const {
             +stat.growthAfterMiddle*integratedShape(shape,afterMiddle,stat.widthAfterMiddle)
             +stat.growthAfterTail*integratedShape(shape,afterTail,tailWidth));
     };
-    return {attribute(stats[0]),attribute(stats[1]),attribute(stats[2]),
-            attribute(stats[3]),attribute(stats[4]),attribute(stats[5])};
+    CharacterAttributes result;
+    result.maxHp = attribute(stats[0]);
+    result.maxMp = attribute(stats[1]);
+    result.strength = attribute(stats[2]);
+    result.defense = attribute(stats[3]);
+    result.magicDefense = attribute(stats[4]);
+    result.intelligence = attribute(stats[5]);
+    result.speed = attribute(stats[6]);
+    return result;
 }
 
 uint64_t CharacterExperienceCurve::toNextLevel(uint64_t level) const {

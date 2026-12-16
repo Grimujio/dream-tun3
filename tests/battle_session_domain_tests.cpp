@@ -124,7 +124,7 @@ void battleGrowth(const tt::Content& content, const tt::CombatRules& rules, unsi
     const auto created = rules.createCharacter(hero.id, expected.level);
     check(expected.maxHp == created.maxHp && expected.maxMp == created.maxMp && expected.strength == created.strength &&
               expected.defense == created.defense && expected.intelligence == created.intelligence &&
-              expected.speed == created.speed,
+              expected.speed == created.speed && expected.magicDefense == created.magicDefense,
           "Victory and character creation used different attribute growth");
     if(startingLevel == 25) {
         check(!growth.levels.empty() && growth.levels.front().learnedSkill == 86 && growth.restoreResources,
@@ -320,10 +320,16 @@ void groupSkillPotency(const tt::Content& content) {
             const auto result = rules.resolveSkill(state, 0, skill, targets, random);
             check(result.changes.size() == count && (healing || result.baseElementalDamage == base),
                   "Group skill did not retain the unsplit elemental amount or recipient count");
-            for(const auto& change : result.changes)
-                check(change.amount == base / count &&
+            for(const auto& change : result.changes) {
+                const auto expected = [&]() -> uint64_t {
+                    if(healing) return base / count;
+                    const auto mdef = rules.enemy(state.units[change.target].enemyId).magicDefense;
+                    return std::max<uint64_t>(1, tt::checkedMultiply(base / count, base) / tt::checkedAdd(base, mdef));
+                }();
+                check(change.amount == expected &&
                           change.kind == (healing ? tt::CombatChange::HealHp : tt::CombatChange::DamageHp),
-                      "Group skill did not discard the remainder after its equal split");
+                      "Group skill did not apply equal split and magic defense mitigation");
+            }
             if(healing && count == 4) {
                 for(const auto& change : result.changes) {
                     auto final = change.amount;
@@ -340,8 +346,14 @@ void groupSkillPotency(const tt::Content& content) {
         const auto living = rules.skillTargetPolicy(skill).candidates(casualty, 0);
         check(living.size() == 3, "Group skill still included a defeated combatant");
         const auto result = rules.resolveSkill(casualty, 0, skill, living, random);
-        for(const auto& change : result.changes)
-            check(change.amount == base / 3, "Group skill divided through a defeated target");
+        for(const auto& change : result.changes) {
+            const auto expected = [&]() -> uint64_t {
+                if(healing) return base / 3;
+                const auto mdef = rules.enemy(casualty.units[change.target].enemyId).magicDefense;
+                return std::max<uint64_t>(1, tt::checkedMultiply(base / 3, base) / tt::checkedAdd(base, mdef));
+            }();
+            check(change.amount == expected, "Group skill divided through a defeated target");
+        }
     }
 }
 
@@ -658,7 +670,7 @@ void fieldAndBattleTacticHealing(const tt::Content& content, const tt::CombatRul
         tt::Inventory field(content);
         check(field.add(weapon) && field.changeEquipment(caster, tt::EquipmentSlot::Weapon, field.referenceAt(0)),
               "Could not equip Jiang Wei with the healing fixture weapon");
-        check(caster.intelligence == 275 && rules.equipmentStats(caster).intelligence == (weapon == 169 ? 11 : 0),
+        check(caster.intelligence == 314 && rules.equipmentStats(caster).intelligence == (weapon == 169 ? 11 : 0),
               "Healing fixture intelligence or weapon contribution changed");
         for(unsigned skill : { jinXian, zhuFu }) {
             const bool group = skill == zhuFu;
@@ -674,7 +686,7 @@ void fieldAndBattleTacticHealing(const tt::Content& content, const tt::CombatRul
                                     { { fieldCaster, 0, false }, { liuBei, 1, false }, { zhangFei, 2, false } }, seed);
             const auto action = rules.resolveSkill(
                 battle, 0, skill, group ? std::vector<unsigned>{ 0, 1, 2 } : std::vector<unsigned>{ 1 }, seed);
-            const unsigned expectedBattle = group ? (weapon == 169 ? 145 : 141) : (weapon == 169 ? 586 : 575);
+            const unsigned expectedBattle = group ? (weapon == 169 ? 158 : 154) : (weapon == 169 ? 625 : 614);
             check(action.changes.size() == (group ? 3u : 1u), "Battle recovery did not select the correct targets");
             for(const auto& change : action.changes) {
                 check(change.kind == tt::CombatChange::HealHp && change.amount == expectedBattle,
@@ -688,7 +700,7 @@ void fieldAndBattleTacticHealing(const tt::Content& content, const tt::CombatRul
                                           : std::vector<tt::Character*>{ &liuBei };
             const auto startingMp = fieldCaster.mp;
             check(field.useTactic(fieldCaster, skill, recipients), "Field tactic recovery was rejected");
-            check(liuBei.hp == (group ? 142u : 576u) && (!group || zhangFei.hp == zhangFei.maxHp) &&
+            check(liuBei.hp == (group ? 155u : 615u) && (!group || zhangFei.hp == zhangFei.maxHp) &&
                       fieldCaster.mp == startingMp - rules.skill(skill).mpCost,
                   "Field recovery used equipment or applied the wrong amount, ceiling or MP charge");
         }
@@ -1088,11 +1100,11 @@ void playthroughCatalogs(const tt::Content& content) {
           "Playthrough catalogs were not cached separately");
     const auto& early = second->enemy(1);
     check(early.hp == 870 && early.attack == 772 && early.defense == 311 && early.intelligence == 0 &&
-              early.speed == 194,
+              early.speed == 190,
           "Playthrough 2 enemy stats do not match the ngplus table");
     const auto& late = fifth->enemy(1);
     check(late.hp == 4304 && late.attack == 3065 && late.defense == 1238 && late.intelligence == 0 &&
-              late.speed == 1377,
+              late.speed == 1372,
           "Playthrough 5 enemy stats do not match the ngplus table");
     check(base->enemy(1).hp == 35 && base->enemy(1).attack == 25 && base->enemy(1).speed == 5,
           "Playthrough 1 changed the base enemy table");
@@ -1104,21 +1116,21 @@ void playthroughCatalogs(const tt::Content& content) {
           "Enemy ATB reset table does not cover NG+ target levels");
     const auto& taodongTwo = second->enemy(139);
     check(taodongTwo.hp == 3138 && taodongTwo.attack == 690 && taodongTwo.defense == 415 &&
-              taodongTwo.intelligence == 315 && taodongTwo.speed == 320,
+              taodongTwo.intelligence == 315 && taodongTwo.speed == 313,
           "Taodong boss did not use the playthrough 2 override");
-    check(fifth->enemy(139).hp == 14671 && fifth->enemy(139).speed == 2269,
+    check(fifth->enemy(139).hp == 14671 && fifth->enemy(139).speed == 2259,
           "Taodong boss did not use the playthrough 5 override");
     check(second->enemy(28).hp == 2000000000 && second->enemy(28).attack == 200000 &&
-              second->enemy(28).defense == 200000 && second->enemy(28).speed == 638 &&
-              second->enemy(129).hp == 2000000000 && second->enemy(129).speed == 444 &&
+              second->enemy(28).defense == 200000 && second->enemy(28).speed == 631 &&
+              second->enemy(129).hp == 2000000000 && second->enemy(129).speed == 437 &&
               fifth->enemy(28).hp == 2000000000 && second->enemy(28).category == tt::EnemyCategory::StorySpecial &&
               second->enemy(28).traits.empty(),
           "Story special enemy did not use its playthrough stats without changing its category or traits");
     tt::CombatUnit enemy;
     enemy.enemyId = 1;
-    check(tt::CombatRules(second).atbRate(nullptr, enemy) == 6126,
+    check(tt::CombatRules(second).atbRate(nullptr, enemy) == 6095,
           "Playthrough 2 speed did not produce the expected ATB rate");
-    check(tt::CombatRules(fifth).atbRate(nullptr, enemy) == 9805,
+    check(tt::CombatRules(fifth).atbRate(nullptr, enemy) == 9796,
           "Playthrough 5 speed did not produce the expected ATB rate");
 
     const auto baseRules = tt::CombatRules(base);

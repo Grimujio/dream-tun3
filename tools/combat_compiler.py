@@ -24,8 +24,10 @@ TRAIT_EFFECTS = {
     "critical_chance_points", "critical_damage_percent",
     "physical_defense_percent", "damage_percent", "owner_hp_at_most_damage",
     "owner_low_hp_damage", "owner_high_hp_damage", "target_low_hp_damage", "target_ailment_damage",
-    "owner_hp_scaled_damage", "target_atb_scaled_damage", "formation_damage", "elemental_damage",
-    "survive_lethal_damage", "splash_attack", "lone_opponent_damage", "remaining_hp_damage", "execute_low_hp_target",
+    "target_atb_scaled_damage", "formation_damage", "elemental_damage",
+    "survive_lethal_damage", "splash_attack", "lone_opponent_damage",
+    "apply_intimidate", "intimidate_damage", "intimidate_detonate", "execute_threshold",
+    "sharp_arrow_crit_bonus", "gain_sharp_arrow", "charged_sniper_shot", "charged_sniper_drain_atb",
     "defense_attack_bonus", "defense_reflection", "repeat_offensive_tactic",
     "ally_health_recovery", "tactic_health_recovery", "item_recovery", "wound", "tactic_mp_reduction",
     "team_active_damage", "heal_attack_boost", "item_attack_power",
@@ -56,14 +58,19 @@ TRAIT_EFFECT_EVENTS = {
     "owner_hp_at_most_damage": {"damage_dealt"},
     "target_low_hp_damage": {"damage_dealt"},
     "target_ailment_damage": {"damage_dealt"},
-    "owner_hp_scaled_damage": {"damage_dealt"},
     "target_atb_scaled_damage": {"damage_dealt"},
     "elemental_damage": {"damage_dealt"},
     "survive_lethal_damage": {"lethal_damage"},
     "splash_attack": {"attack_landed"},
     "lone_opponent_damage": {"damage_dealt"},
-    "remaining_hp_damage": {"primary_attack_settled"},
-    "execute_low_hp_target": {"primary_attack_settled"},
+    "apply_intimidate": {"battle_start", "normal_attack_hit", "enemy_down"},
+    "intimidate_damage": {"damage_dealt"},
+    "intimidate_detonate": {"primary_attack_settled"},
+    "execute_threshold": {"primary_attack_settled"},
+    "sharp_arrow_crit_bonus": {"attack_resolving"},
+    "gain_sharp_arrow": {"attack_landed"},
+    "charged_sniper_shot": {"attack_resolving"},
+    "charged_sniper_drain_atb": {"attack_landed"},
     "defense_attack_bonus": {"primary_attack_settled"},
     "defense_reflection": {"direct_damage_received"},
     "repeat_offensive_tactic": {"offensive_tactic_landed"},
@@ -101,9 +108,9 @@ ELEMENT_OUTCOMES = ("resisted", "weak")
 ENEMY_CATEGORIES = ("normal", "boss", "story_special")
 ENEMY_EFFECTS = ("drain_hp", "drain_mp", "assassinate", "assassinate_item")
 MAX_EFFECT_BAND = 65_535
-NGPLUS_FIELDS = ("周目", "敌人ID", "HP", "攻击", "防御", "智力", "速度定位", "目标等级", "经验", "金币")
+NGPLUS_FIELDS = ("周目", "敌人ID", "HP", "攻击", "防御", "仙防", "智力", "速度定位", "目标等级", "经验", "金币")
 # Enemies without spellcasting legitimately use intelligence 0.
-NGPLUS_STAT_MINIMUMS = {"HP": 1, "攻击": 1, "防御": 1, "智力": 0}
+NGPLUS_STAT_MINIMUMS = {"HP": 1, "攻击": 1, "防御": 1, "仙防": 0, "智力": 0}
 characterTraitCapacity = 2
 AI_ACTIONS = ("attack", "wait", "escape", "cast")
 MAX_RECOVERY_DIVISOR = 65_535
@@ -366,7 +373,7 @@ def parse_ngplus(text, location, enemies_doc, anchor, roles):
         seen.add(key)
         row = {"playthrough": playthrough, "id": identity}
         for csv_field, json_field in (("HP", "hp"), ("攻击", "attack"), ("防御", "defense"),
-                                      ("智力", "intelligence")):
+                                      ("仙防", "magic_defense"), ("智力", "intelligence")):
             row[json_field] = csv_number(raw[csv_field], NGPLUS_STAT_MINIMUMS[csv_field], 0xFFFF_FFFF,
                                          f"{at}/{csv_field}")
         target_level = csv_number(raw["目标等级"], 1, 0xFFFF_FFFF, f"{at}/目标等级")
@@ -405,7 +412,7 @@ def validate_ngplus(document, enemies_doc):
     target_by_enemy = {}
     for index, row in enumerate(rows):
         path = f"ngplus.json/enemies/{index}"
-        section(row, {"playthrough", "id", "hp", "attack", "defense", "intelligence", "speed",
+        section(row, {"playthrough", "id", "hp", "attack", "defense", "magic_defense", "intelligence", "speed",
                       "target_level", "xp_reward", "gold_reward"}, path)
         playthrough = number(row["playthrough"], 5, f"{path}/playthrough", 1)
         if playthrough == 1:
@@ -414,7 +421,7 @@ def validate_ngplus(document, enemies_doc):
         if identity not in expected and identity not in special:
             raise ValueError(f"{path}/id: unknown enemy")
         story_special = identity in special
-        for name, minimum in (("hp", 1), ("attack", 1), ("defense", 1), ("intelligence", 0), ("speed", 1)):
+        for name, minimum in (("hp", 1), ("attack", 1), ("defense", 1), ("magic_defense", 0), ("intelligence", 0), ("speed", 1)):
             number(row[name], 0xFFFF_FFFF, f"{path}/{name}", minimum)
         target_level = number(row["target_level"], 0xFFFF_FFFF, f"{path}/target_level", 1)
         xp_reward = number(row["xp_reward"], 0xFFFF_FFFF, f"{path}/xp_reward", 0 if story_special else 1)
@@ -580,7 +587,7 @@ def validate_enemies(documents, defined, items=None):
     skills = skill_map(documents["skills.json"])
     for identity, enemy in enemies.items():
         path = f"enemies.json/enemies/{identity}"
-        required = {"id", "level", "hp", "mp", "attack", "defense", "intelligence", "speed", "element", "hit_rate",
+        required = {"id", "level", "hp", "mp", "attack", "defense", "magic_defense", "intelligence", "speed", "element", "hit_rate",
                     "critical_rate", "ai", "skills", "gold_reward", "xp_reward", "category", "effect_band"}
         optional = {"traits", "drops", "first_win", "hard_hp_percent", "effect_immunities"}
         if not required <= enemy.keys() or not enemy.keys() <= required | optional:
@@ -593,7 +600,7 @@ def validate_enemies(documents, defined, items=None):
             named(immunity, ENEMY_EFFECTS, f"{path}/effect_immunities/{index}")
         if len(set(immunities)) != len(immunities):
             raise ValueError(f"{path}/effect_immunities: duplicate effect")
-        for name in ("hp", "mp", "attack", "defense", "intelligence", "speed"):
+        for name in ("hp", "mp", "attack", "defense", "magic_defense", "intelligence", "speed"):
             number(enemy[name], 0xFFFF_FFFF, f"{path}/{name}")
         number(enemy["gold_reward"], 0xFFFF_FFFF_FFFF_FFFF, f"{path}/gold_reward")
         for name in ("hit_rate", "critical_rate"):
@@ -774,7 +781,7 @@ def validate_effect(entry, path):
         raise ValueError(f"{path}/probability: expected 1..100")
     damage_event = event in {"damage_dealt", "damage_taken"}
     primary_maximum = {"survive_lethal_damage": (1 << 63) - 1, "seal_combat_traits": 0xFFFF_FFFF}.get(effect, 100)
-    secondary_maximum = {"remaining_hp_damage": (1 << 63) - 1, "execute_low_hp_target": (1 << 63) - 1,
+    secondary_maximum = {"intimidate_detonate": 1000,
                          "heal_attack_boost": 0xFFFF_FFFF, "action_chain_recovery": 1000}.get(effect, 100)
     number(entry.get("primary", 0), primary_maximum, f"{path}/primary", -100 if damage_event else 0)
     number(entry.get("secondary", 0), secondary_maximum, f"{path}/secondary")
@@ -786,8 +793,8 @@ def validate_effect(entry, path):
         if not -100 <= entry.get("primary", 0) <= 100:
             raise ValueError(f"{path}/primary: expected a percentage -100..100")
         number(entry.get("secondary", 0), 100, f"{path}/secondary")
-    if effect in {"physical_defense_percent", "owner_hp_scaled_damage", "target_atb_scaled_damage",
-                  "formation_damage", "elemental_damage"}:
+    if effect in {"physical_defense_percent", "target_atb_scaled_damage",
+                  "formation_damage", "elemental_damage", "intimidate_damage"}:
         number(entry.get("primary", 0), 100, f"{path}/primary")
     pierce_pair = effect in {"capped_defense_pierce", "critical_defense_pierce"}
     if pierce_pair or effect in {"critical_chance_points", "critical_damage_percent"}:
@@ -820,9 +827,38 @@ def validate_effect(entry, path):
     if effect == "splash_attack":
         if not number(entry.get("primary", 0), 100, f"{path}/primary") or not number(entry.get("secondary", 0), 3, f"{path}/secondary"):
             raise ValueError(f"{path}: expected positive splash power and target count")
-    if effect in {"remaining_hp_damage", "execute_low_hp_target"}:
-        if not number(entry.get("primary", 0), 100, f"{path}/primary") or entry.get("secondary", 0) < 1:
-            raise ValueError(f"{path}: expected a positive HP percentage and strength multiplier")
+    if effect == "apply_intimidate":
+        stacks = number(entry.get("primary", 0), 3, f"{path}/primary", 1)
+        maximum = number(entry.get("secondary", 0), 3, f"{path}/secondary", stacks)
+        if not stacks or not maximum:
+            raise ValueError(f"{path}: expected positive intimidate stacks and max stacks")
+    if effect == "intimidate_damage":
+        if not number(entry.get("primary", 0), 100, f"{path}/primary"):
+            raise ValueError(f"{path}/primary: expected a positive intimidate damage percentage")
+    if effect == "intimidate_detonate":
+        if not number(entry.get("primary", 0), 100, f"{path}/primary") or not number(entry.get("secondary", 0), 1000, f"{path}/secondary"):
+            raise ValueError(f"{path}: expected positive detonate HP percentage and strength cap percentage")
+    if "boss_strength_multiplier" in entry:
+        if effect != "execute_threshold" or not number(entry["boss_strength_multiplier"], 1000, f"{path}/boss_strength_multiplier", 1):
+            raise ValueError(f"{path}/boss_strength_multiplier: expected a positive multiplier on execute_threshold")
+    if effect == "execute_threshold":
+        if not number(entry.get("primary", 0), 100, f"{path}/primary") or not number(entry.get("secondary", 0), 100, f"{path}/secondary") or entry.get("boss_strength_multiplier", 0) < 1:
+            raise ValueError(f"{path}: expected positive normal/boss HP percentages and boss strength multiplier")
+    if effect == "sharp_arrow_crit_bonus":
+        if not number(entry.get("primary", 0), 100, f"{path}/primary") or not number(entry.get("secondary", 0), 3, f"{path}/secondary", 1):
+            raise ValueError(f"{path}: expected positive sharp arrow crit bonus and max stacks 1..3")
+    if effect == "gain_sharp_arrow":
+        normal_gain = number(entry.get("primary", 0), 3, f"{path}/primary", 1)
+        crit_gain = number(entry.get("secondary", 0), 3, f"{path}/secondary", normal_gain)
+        if not normal_gain or not crit_gain:
+            raise ValueError(f"{path}: expected positive sharp arrow gains")
+    if effect == "charged_sniper_shot":
+        if not number(entry.get("primary", 0), 100, f"{path}/primary"):
+            raise ValueError(f"{path}/primary: expected positive charged sniper defense pierce percentage")
+        number(entry.get("secondary", 0), 100, f"{path}/secondary")
+    if effect == "charged_sniper_drain_atb":
+        if not number(entry.get("primary", 0), 33, f"{path}/primary"):
+            raise ValueError(f"{path}/primary: expected a positive gauge adjustment")
     if effect in {"defense_attack_bonus", "defense_reflection", "repeat_offensive_tactic"}:
         if not number(entry.get("primary", 0), 100, f"{path}/primary"):
             raise ValueError(f"{path}/primary: expected a positive percentage")

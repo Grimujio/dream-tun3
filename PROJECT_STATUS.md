@@ -1,5 +1,11 @@
 # 当前状态
 
-- **状态**：`[DONE]` 任务 `AUDIO-03` 跟进（开门音效改用原版命令 123 的音频）已完成；音频批次 `AUDIO-01`～`AUDIO-04` 全部完成
-- **最新验收**：用模拟器指令日志确认原版玩家进门时，脚本操作码 `0x17`（处理函数 `0x538C`）在主角位置画 3×3 门图并调用 `0xF824` 播放命令 `0x807B`（123）；两次进门各记录到一次且仅一次该请求，从出口走出未记录到音效请求。`door_open`（命令 177）因此改为与 `treasure_open`（命令 123）共用 `sfx-123-treasure_open.wav`，合成的 `sfx-177-door_open.wav` 已删除；`tools/sfx_assets.py` 允许两条命令共用同一个 WAV，`tests/sfx_tool_tests.py` 与 `tests/complete_resource_tool_tests.py` 同步更新。验证：`python tools/resource_build.py validate` 通过（1,204 resources）、`python -m unittest discover -s tests -p "*tool_tests.py"` 367 项通过（1 跳过）、`cmake --build --preset windows-mingw` 通过、29 项 CTest 全通过（渲染基线重录后 1665 帧像素 0 差异，仅 1 帧内嵌 content_id 的状态摘要变化）、`check_format`、`check_rule_dependencies`、`check_md_remnants` 全 0 通过；`python tools/check_project.py --build-dir build/windows-mingw --output build/release-check/audio03b` 全项通过（含打包校验与隔离启动）。
-- **候选包**：[build/release-check/candidate/](build/release-check/candidate/) 已同步最新 Windows 客户端与内容资源（`content/` 内 `sfx.json` 为本次变化，`assets/sfx/sfx-177-door_open.wav` 已移除），保留目录内已有附加文件；同步后 `tunshi_windows_checks.exe launch` 隔离启动通过。
+- **状态**：`[DONE]` 任务 `UI-EQUIP-DIGITS-ZHANGFEI-TRAIT2`（恢复装备菜单数字为原版瓦片大数字样式 `v.number`，并将张飞特性 2 名称由「万人敌」改为「宕渠」），已完成全部编译、测试验收、渲染基线更新与候选包同步，待用户确认后统一提交。
+- **本次改动**：
+  1. **装备菜单数字样式**：[interface_menu_view.cpp](src/render/interface_menu_view.cpp) 将装备菜单右侧 2 列 × 4 行 8 项属性（攻/防/仙防/智 | 速/命中/会心/生命）与左侧候选装备数量恢复为原版瓦片大数字 `v.number`（含 `a.minus` 负号及 `bank` 0/1/2 预览红绿配色），中文标签与数字行高严格对齐。
+  2. **张飞特性 2 更名**：[battle_traits.json](editable_assets/documents/json/battle_traits.json) 将 `id: 6` 名称改为「宕渠」，同步更新 [battle_trait_design.py](tests/battle_trait_design.py)、[player_traits_16.csv](tests/fixtures/battle_traits/player_traits_16.csv) 及 [sources.json](tests/fixtures/battle_traits/sources.json) 哈希，并重编译资源与字库。
+- **最新验收**：
+  - `python tools/resource_build.py validate`（1204 resources）、`cmake --build --preset windows-mingw` 全量零警告通过。
+  - CTest 核心套件（`equipment_effect`、`economy_integration`、`render_equivalence`、`battle_traits`、`content_runtime_contract`）5/5 通过；`python tests/battle_traits_tool_tests.py` 33/33 通过；渲染基线 [baseline.json](tests/fixtures/render/baseline.json) 已更新。
+  - `check_format.py --base HEAD`（43 文件）、`check_md_remnants.py`、`check_rule_dependencies.py` 全通过。
+  - `build/release-check/candidate/` 已同步 `tunshi_game.exe`、`content/battle_traits.json`、`content/font_glyphs.json`、`content/build-manifest.json` 及 `package-manifest.json`（保留目录内附加文件），`tunshi_windows_checks.exe launch` 通过。

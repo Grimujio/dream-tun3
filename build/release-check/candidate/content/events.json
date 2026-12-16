@@ -13138,11 +13138,7 @@
       "next": "主线/天水山道·翔炎凤拦路/@2"
     },
     "主线/天水山道·翔炎凤拦路/@10": {
-      "op": "building_command",
-      "building": "表现物件·天水山道-山道9·5_2",
-      "part": "object_88",
-      "action": "toggle",
-      "await": false,
+      "op": "fade_out",
       "next": "主线/天水山道·翔炎凤拦路/@11"
     },
     "主线/天水山道·翔炎凤拦路/@11": {
@@ -13169,24 +13165,37 @@
       "next": "主线/天水山道·翔炎凤拦路/@16"
     },
     "主线/天水山道·翔炎凤拦路/@16": {
-      "op": "treasure",
+      "op": "message",
       "next": "主线/天水山道·翔炎凤拦路/@17",
+      "dialogue": "主线/dialogues/@天水山道·翔炎凤拦路/@16"
+    },
+    "主线/天水山道·翔炎凤拦路/@17": {
+      "op": "building_command",
+      "building": "表现物件·天水山道-山道9·5_2",
+      "part": "object_88",
+      "action": "toggle",
+      "await": false,
+      "next": "主线/天水山道·翔炎凤拦路/@18"
+    },
+    "主线/天水山道·翔炎凤拦路/@18": {
+      "op": "treasure",
+      "next": "主线/天水山道·翔炎凤拦路/@19",
       "reward": {
         "kind": "tactic",
         "id": 69
       }
     },
-    "主线/天水山道·翔炎凤拦路/@17": {
+    "主线/天水山道·翔炎凤拦路/@19": {
       "op": "set_progress",
       "flag": "进度·天水山道-山道8·战斗",
-      "next": "主线/天水山道·翔炎凤拦路/@18"
-    },
-    "主线/天水山道·翔炎凤拦路/@18": {
-      "op": "end"
+      "next": "主线/天水山道·翔炎凤拦路/@20"
     },
     "主线/天水山道·翔炎凤拦路/@2": {
       "op": "commit_scene",
       "next": "主线/天水山道·翔炎凤拦路/@3"
+    },
+    "主线/天水山道·翔炎凤拦路/@20": {
+      "op": "end"
     },
     "主线/天水山道·翔炎凤拦路/@3": {
       "op": "building_command",
@@ -13227,8 +13236,9 @@
       "value": 64
     },
     "主线/天水山道·翔炎凤拦路/@9": {
-      "op": "fade_out",
-      "next": "主线/天水山道·翔炎凤拦路/@10"
+      "op": "message",
+      "next": "主线/天水山道·翔炎凤拦路/@10",
+      "dialogue": "主线/dialogues/@天水山道·翔炎凤拦路/@9"
     },
     "主线/天水设饵·孔明诈死诱战司马懿": {
       "op": "fade_out",
@@ -20359,86 +20369,70 @@
       "value": 1
     },
     "主线/意识世界·击退妖兽唤醒刘备/@15": {
-      "op": "assemble_formation",
+      "op": "battle",
       "next": "主线/意识世界·击退妖兽唤醒刘备/@16",
-      "members": [
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        9,
-        0,
-        0
-      ],
-      "retain": []
+      "value": 52,
+      "party_source": "backup"
     },
     "主线/意识世界·击退妖兽唤醒刘备/@16": {
-      "op": "battle",
-      "next": "主线/意识世界·击退妖兽唤醒刘备/@17",
-      "value": 52,
-      "party_source": "party"
+      "op": "fade_in",
+      "next": "主线/意识世界·击退妖兽唤醒刘备/@17"
     },
     "主线/意识世界·击退妖兽唤醒刘备/@17": {
-      "op": "fade_in",
-      "next": "主线/意识世界·击退妖兽唤醒刘备/@18"
+      "op": "message",
+      "next": "主线/意识世界·击退妖兽唤醒刘备/@18",
+      "dialogue": "主线/dialogues/@意识世界·击退妖兽唤醒刘备/@17"
     },
     "主线/意识世界·击退妖兽唤醒刘备/@18": {
-      "op": "message",
-      "next": "主线/意识世界·击退妖兽唤醒刘备/@19",
-      "dialogue": "主线/dialogues/@意识世界·击退妖兽唤醒刘备/@18"
-    },
-    "主线/意识世界·击退妖兽唤醒刘备/@19": {
       "op": "building_command",
       "building": "表现物件·意识世界-境界3·4_2",
       "part": "object_88",
       "action": "toggle",
       "await": false,
-      "next": "主线/意识世界·击退妖兽唤醒刘备/@20"
+      "next": "主线/意识世界·击退妖兽唤醒刘备/@19"
+    },
+    "主线/意识世界·击退妖兽唤醒刘备/@19": {
+      "op": "select_party_tactic",
+      "next": "主线/意识世界·击退妖兽唤醒刘备/@20",
+      "reward": {
+        "kind": "tactic",
+        "id": 65
+      }
     },
     "主线/意识世界·击退妖兽唤醒刘备/@2": {
       "op": "commit_scene",
       "next": "主线/意识世界·击退妖兽唤醒刘备/@3"
     },
     "主线/意识世界·击退妖兽唤醒刘备/@20": {
-      "op": "select_party_tactic",
+      "op": "wait",
       "next": "主线/意识世界·击退妖兽唤醒刘备/@21",
-      "reward": {
-        "kind": "tactic",
-        "id": 65
-      }
+      "value": 32
     },
     "主线/意识世界·击退妖兽唤醒刘备/@21": {
-      "op": "wait",
-      "next": "主线/意识世界·击退妖兽唤醒刘备/@22",
-      "value": 32
-    },
-    "主线/意识世界·击退妖兽唤醒刘备/@22": {
       "op": "field_wave",
-      "next": "主线/意识世界·击退妖兽唤醒刘备/@23",
+      "next": "主线/意识世界·击退妖兽唤醒刘备/@22",
       "mode": "grow"
     },
-    "主线/意识世界·击退妖兽唤醒刘备/@23": {
+    "主线/意识世界·击退妖兽唤醒刘备/@22": {
       "op": "wait",
-      "next": "主线/意识世界·击退妖兽唤醒刘备/@24",
+      "next": "主线/意识世界·击退妖兽唤醒刘备/@23",
       "value": 32
     },
-    "主线/意识世界·击退妖兽唤醒刘备/@24": {
+    "主线/意识世界·击退妖兽唤醒刘备/@23": {
       "op": "fade_out",
-      "next": "主线/意识世界·击退妖兽唤醒刘备/@25"
+      "next": "主线/意识世界·击退妖兽唤醒刘备/@24"
     },
-    "主线/意识世界·击退妖兽唤醒刘备/@25": {
+    "主线/意识世界·击退妖兽唤醒刘备/@24": {
       "op": "prepare_scene",
       "map": 6913,
       "visual": 6922,
+      "next": "主线/意识世界·击退妖兽唤醒刘备/@25"
+    },
+    "主线/意识世界·击退妖兽唤醒刘备/@25": {
+      "op": "commit_scene",
       "next": "主线/意识世界·击退妖兽唤醒刘备/@26"
     },
     "主线/意识世界·击退妖兽唤醒刘备/@26": {
-      "op": "commit_scene",
-      "next": "主线/意识世界·击退妖兽唤醒刘备/@27"
-    },
-    "主线/意识世界·击退妖兽唤醒刘备/@27": {
       "op": "stage_roles",
       "actors": [
         {
@@ -20546,18 +20540,22 @@
           "conversation": ""
         }
       ],
-      "next": "主线/意识世界·击退妖兽唤醒刘备/@28"
+      "next": "主线/意识世界·击退妖兽唤醒刘备/@27"
     },
-    "主线/意识世界·击退妖兽唤醒刘备/@28": {
+    "主线/意识世界·击退妖兽唤醒刘备/@27": {
       "op": "building_command",
       "building": "表现物件·汉中-华佗医馆·7_2",
       "part": "object_85",
       "action": "toggle",
       "await": false,
+      "next": "主线/意识世界·击退妖兽唤醒刘备/@28"
+    },
+    "主线/意识世界·击退妖兽唤醒刘备/@28": {
+      "op": "request_map_music",
       "next": "主线/意识世界·击退妖兽唤醒刘备/@29"
     },
     "主线/意识世界·击退妖兽唤醒刘备/@29": {
-      "op": "request_map_music",
+      "op": "fade_in",
       "next": "主线/意识世界·击退妖兽唤醒刘备/@30"
     },
     "主线/意识世界·击退妖兽唤醒刘备/@3": {
@@ -20565,35 +20563,31 @@
       "next": "主线/意识世界·击退妖兽唤醒刘备/@4"
     },
     "主线/意识世界·击退妖兽唤醒刘备/@30": {
-      "op": "fade_in",
-      "next": "主线/意识世界·击退妖兽唤醒刘备/@31"
-    },
-    "主线/意识世界·击退妖兽唤醒刘备/@31": {
       "op": "field_wave",
-      "next": "主线/意识世界·击退妖兽唤醒刘备/@32",
+      "next": "主线/意识世界·击退妖兽唤醒刘备/@31",
       "mode": "shrink"
     },
-    "主线/意识世界·击退妖兽唤醒刘备/@32": {
+    "主线/意识世界·击退妖兽唤醒刘备/@31": {
       "op": "wait",
-      "next": "主线/意识世界·击退妖兽唤醒刘备/@33",
+      "next": "主线/意识世界·击退妖兽唤醒刘备/@32",
       "value": 32
     },
-    "主线/意识世界·击退妖兽唤醒刘备/@33": {
+    "主线/意识世界·击退妖兽唤醒刘备/@32": {
       "op": "field_wave",
-      "next": "主线/意识世界·击退妖兽唤醒刘备/@34",
+      "next": "主线/意识世界·击退妖兽唤醒刘备/@33",
       "mode": "off"
     },
-    "主线/意识世界·击退妖兽唤醒刘备/@34": {
+    "主线/意识世界·击退妖兽唤醒刘备/@33": {
       "op": "wait",
-      "next": "主线/意识世界·击退妖兽唤醒刘备/@35",
+      "next": "主线/意识世界·击退妖兽唤醒刘备/@34",
       "value": 32
     },
-    "主线/意识世界·击退妖兽唤醒刘备/@35": {
+    "主线/意识世界·击退妖兽唤醒刘备/@34": {
       "op": "message",
-      "next": "主线/意识世界·击退妖兽唤醒刘备/@36",
-      "dialogue": "主线/dialogues/@意识世界·击退妖兽唤醒刘备/@35"
+      "next": "主线/意识世界·击退妖兽唤醒刘备/@35",
+      "dialogue": "主线/dialogues/@意识世界·击退妖兽唤醒刘备/@34"
     },
-    "主线/意识世界·击退妖兽唤醒刘备/@36": {
+    "主线/意识世界·击退妖兽唤醒刘备/@35": {
       "op": "move_roles",
       "space": "grid",
       "follow_formation": true,
@@ -20663,9 +20657,9 @@
           ]
         }
       ],
-      "next": "主线/意识世界·击退妖兽唤醒刘备/@37"
+      "next": "主线/意识世界·击退妖兽唤醒刘备/@36"
     },
-    "主线/意识世界·击退妖兽唤醒刘备/@37": {
+    "主线/意识世界·击退妖兽唤醒刘备/@36": {
       "op": "move_roles",
       "space": "grid",
       "follow_formation": true,
@@ -20735,27 +20729,22 @@
           ]
         }
       ],
+      "next": "主线/意识世界·击退妖兽唤醒刘备/@37"
+    },
+    "主线/意识世界·击退妖兽唤醒刘备/@37": {
+      "op": "restore_party",
       "next": "主线/意识世界·击退妖兽唤醒刘备/@38"
     },
     "主线/意识世界·击退妖兽唤醒刘备/@38": {
-      "op": "restore_party",
-      "next": "主线/意识世界·击退妖兽唤醒刘备/@39"
+      "op": "recruit_character",
+      "next": "主线/意识世界·击退妖兽唤醒刘备/@39",
+      "value": 1,
+      "inherit_leader": true
     },
     "主线/意识世界·击退妖兽唤醒刘备/@39": {
-      "op": "assemble_formation",
-      "next": "主线/意识世界·击退妖兽唤醒刘备/@40",
-      "members": [
-        1,
-        2,
-        3,
-        4,
-        5,
-        6,
-        7,
-        9,
-        0
-      ],
-      "retain": []
+      "op": "set_progress",
+      "flag": "进度·意识世界-境界7·妖兽剧情",
+      "next": "主线/意识世界·击退妖兽唤醒刘备/@40"
     },
     "主线/意识世界·击退妖兽唤醒刘备/@4": {
       "op": "stage_roles",
@@ -20777,21 +20766,16 @@
       "next": "主线/意识世界·击退妖兽唤醒刘备/@5"
     },
     "主线/意识世界·击退妖兽唤醒刘备/@40": {
-      "op": "set_progress",
-      "flag": "进度·意识世界-境界7·妖兽剧情",
+      "op": "increment_conversation",
+      "group": "交谈_华佗孔明呀你采到_efb8a6837a",
       "next": "主线/意识世界·击退妖兽唤醒刘备/@41"
     },
     "主线/意识世界·击退妖兽唤醒刘备/@41": {
       "op": "increment_conversation",
-      "group": "交谈_华佗孔明呀你采到_efb8a6837a",
+      "group": "交谈_听说刘备所中的毒_7c4ab99475",
       "next": "主线/意识世界·击退妖兽唤醒刘备/@42"
     },
     "主线/意识世界·击退妖兽唤醒刘备/@42": {
-      "op": "increment_conversation",
-      "group": "交谈_听说刘备所中的毒_7c4ab99475",
-      "next": "主线/意识世界·击退妖兽唤醒刘备/@43"
-    },
-    "主线/意识世界·击退妖兽唤醒刘备/@43": {
       "op": "end"
     },
     "主线/意识世界·击退妖兽唤醒刘备/@5": {
@@ -119330,15 +119314,15 @@
     "主线/dialogues/@困龙谷·击退妖兽救赵云入队/@9": {
       "segments": [
         {
-          "speaker": "妖兽",
+          "speaker": "玄蛇",
           "tokens": [
             {
               "type": "authored_glyph",
-              "value": 22934
+              "value": 29572
             },
             {
               "type": "authored_glyph",
-              "value": 20861
+              "value": 34503
             },
             {
               "type": "authored_glyph",
@@ -119346,15 +119330,62 @@
             },
             {
               "type": "authored_glyph",
-              "value": 21501
+              "value": 21306
             },
             {
               "type": "authored_glyph",
-              "value": 65374
+              "value": 21306
             },
             {
               "type": "authored_glyph",
-              "value": 65281
+              "value": 20961
+            },
+            {
+              "type": "authored_glyph",
+              "value": 20154
+            },
+            {
+              "type": "authored_glyph",
+              "value": 65292
+            },
+            {
+              "type": "newline"
+            },
+            {
+              "type": "authored_glyph",
+              "value": 31455
+            },
+            {
+              "type": "authored_glyph",
+              "value": 25954
+            },
+            {
+              "type": "authored_glyph",
+              "value": 19982
+            },
+            {
+              "type": "authored_glyph",
+              "value": 25105
+            },
+            {
+              "type": "authored_glyph",
+              "value": 32544
+            },
+            {
+              "type": "authored_glyph",
+              "value": 26007
+            },
+            {
+              "type": "authored_glyph",
+              "value": 20004
+            },
+            {
+              "type": "authored_glyph",
+              "value": 26172
+            },
+            {
+              "type": "authored_glyph",
+              "value": 22812
             },
             {
               "type": "authored_glyph",
@@ -119505,15 +119536,15 @@
           "end_action": "next"
         },
         {
-          "speaker": "妖兽",
+          "speaker": "玄蛇",
           "tokens": [
             {
               "type": "authored_glyph",
-              "value": 22934
+              "value": 29572
             },
             {
               "type": "authored_glyph",
-              "value": 20861
+              "value": 34503
             },
             {
               "type": "authored_glyph",
@@ -119521,19 +119552,86 @@
             },
             {
               "type": "authored_glyph",
-              "value": 21501
+              "value": 20320
             },
             {
               "type": "authored_glyph",
-              "value": 65374
+              "value": 30340
             },
             {
               "type": "authored_glyph",
-              "value": 21501
+              "value": 21147
             },
             {
               "type": "authored_glyph",
-              "value": 65374
+              "value": 27668
+            },
+            {
+              "type": "authored_glyph",
+              "value": 24555
+            },
+            {
+              "type": "authored_glyph",
+              "value": 32791
+            },
+            {
+              "type": "authored_glyph",
+              "value": 23613
+            },
+            {
+              "type": "authored_glyph",
+              "value": 20102
+            },
+            {
+              "type": "authored_glyph",
+              "value": 21543
+            },
+            {
+              "type": "authored_glyph",
+              "value": 65311
+            },
+            {
+              "type": "newline"
+            },
+            {
+              "type": "authored_glyph",
+              "value": 27491
+            },
+            {
+              "type": "authored_glyph",
+              "value": 22909
+            },
+            {
+              "type": "authored_glyph",
+              "value": 25104
+            },
+            {
+              "type": "authored_glyph",
+              "value": 20026
+            },
+            {
+              "type": "authored_glyph",
+              "value": 25105
+            },
+            {
+              "type": "authored_glyph",
+              "value": 30340
+            },
+            {
+              "type": "authored_glyph",
+              "value": 33145
+            },
+            {
+              "type": "authored_glyph",
+              "value": 20013
+            },
+            {
+              "type": "authored_glyph",
+              "value": 39184
+            },
+            {
+              "type": "authored_glyph",
+              "value": 65281
             }
           ],
           "end_action": "close"
@@ -123697,15 +123795,15 @@
     "主线/dialogues/@迷幻穴·妖兽试战后愿追随刘备/@16": {
       "segments": [
         {
-          "speaker": "妖兽",
+          "speaker": "风姬",
           "tokens": [
             {
               "type": "authored_glyph",
-              "value": 22934
+              "value": 39118
             },
             {
               "type": "authored_glyph",
-              "value": 20861
+              "value": 23020
             },
             {
               "type": "authored_glyph",
@@ -123793,15 +123891,15 @@
           "end_action": "next"
         },
         {
-          "speaker": "妖兽",
+          "speaker": "风姬",
           "tokens": [
             {
               "type": "authored_glyph",
-              "value": 22934
+              "value": 39118
             },
             {
               "type": "authored_glyph",
-              "value": 20861
+              "value": 23020
             },
             {
               "type": "authored_glyph",
@@ -139209,15 +139307,15 @@
           "end_action": "next"
         },
         {
-          "speaker": "妖兽",
+          "speaker": "剑奴",
           "tokens": [
             {
               "type": "authored_glyph",
-              "value": 22934
+              "value": 21073
             },
             {
               "type": "authored_glyph",
-              "value": 20861
+              "value": 22900
             },
             {
               "type": "authored_glyph",
@@ -139225,23 +139323,133 @@
             },
             {
               "type": "authored_glyph",
-              "value": 21908
+              "value": 21898
             },
             {
               "type": "authored_glyph",
-              "value": 65374
+              "value": 21543
             },
             {
               "type": "authored_glyph",
-              "value": 21501
+              "value": 65292
             },
             {
               "type": "authored_glyph",
-              "value": 21908
+              "value": 21898
             },
             {
               "type": "authored_glyph",
-              "value": 65374
+              "value": 24471
+            },
+            {
+              "type": "authored_glyph",
+              "value": 20877
+            },
+            {
+              "type": "authored_glyph",
+              "value": 21709
+            },
+            {
+              "type": "authored_glyph",
+              "value": 65292
+            },
+            {
+              "type": "newline"
+            },
+            {
+              "type": "authored_glyph",
+              "value": 20063
+            },
+            {
+              "type": "authored_glyph",
+              "value": 19981
+            },
+            {
+              "type": "authored_glyph",
+              "value": 20250
+            },
+            {
+              "type": "authored_glyph",
+              "value": 26377
+            },
+            {
+              "type": "authored_glyph",
+              "value": 20154
+            },
+            {
+              "type": "authored_glyph",
+              "value": 26469
+            },
+            {
+              "type": "authored_glyph",
+              "value": 25937
+            },
+            {
+              "type": "authored_glyph",
+              "value": 20320
+            },
+            {
+              "type": "authored_glyph",
+              "value": 65281
+            },
+            {
+              "type": "newline"
+            },
+            {
+              "type": "authored_glyph",
+              "value": 32454
+            },
+            {
+              "type": "authored_glyph",
+              "value": 30382
+            },
+            {
+              "type": "authored_glyph",
+              "value": 23273
+            },
+            {
+              "type": "authored_glyph",
+              "value": 32905
+            },
+            {
+              "type": "authored_glyph",
+              "value": 30340
+            },
+            {
+              "type": "authored_glyph",
+              "value": 65292
+            },
+            {
+              "type": "authored_glyph",
+              "value": 27491
+            },
+            {
+              "type": "authored_glyph",
+              "value": 22909
+            },
+            {
+              "type": "authored_glyph",
+              "value": 20570
+            },
+            {
+              "type": "authored_glyph",
+              "value": 25105
+            },
+            {
+              "type": "authored_glyph",
+              "value": 30340
+            },
+            {
+              "type": "authored_glyph",
+              "value": 28857
+            },
+            {
+              "type": "authored_glyph",
+              "value": 24515
+            },
+            {
+              "type": "authored_glyph",
+              "value": 65281
             }
           ],
           "end_action": "close"
@@ -158309,15 +158517,15 @@
     "主线/dialogues/@意识世界·击退妖兽唤醒刘备/@12": {
       "segments": [
         {
-          "speaker": "妖兽",
+          "speaker": "龙王",
           "tokens": [
             {
               "type": "authored_glyph",
-              "value": 22934
+              "value": 40857
             },
             {
               "type": "authored_glyph",
-              "value": 20861
+              "value": 29579
             },
             {
               "type": "authored_glyph",
@@ -158480,15 +158688,15 @@
           "end_action": "next"
         },
         {
-          "speaker": "妖兽",
+          "speaker": "龙王",
           "tokens": [
             {
               "type": "authored_glyph",
-              "value": 22934
+              "value": 40857
             },
             {
               "type": "authored_glyph",
-              "value": 20861
+              "value": 29579
             },
             {
               "type": "authored_glyph",
@@ -158643,18 +158851,18 @@
         }
       ]
     },
-    "主线/dialogues/@意识世界·击退妖兽唤醒刘备/@18": {
+    "主线/dialogues/@意识世界·击退妖兽唤醒刘备/@17": {
       "segments": [
         {
-          "speaker": "妖兽",
+          "speaker": "龙王",
           "tokens": [
             {
               "type": "authored_glyph",
-              "value": 22934
+              "value": 40857
             },
             {
               "type": "authored_glyph",
-              "value": 20861
+              "value": 29579
             },
             {
               "type": "authored_glyph",
@@ -158781,7 +158989,7 @@
         }
       ]
     },
-    "主线/dialogues/@意识世界·击退妖兽唤醒刘备/@35": {
+    "主线/dialogues/@意识世界·击退妖兽唤醒刘备/@34": {
       "segments": [
         {
           "speaker": "刘备",
@@ -161018,6 +161226,275 @@
             {
               "type": "authored_glyph",
               "value": 12290
+            }
+          ],
+          "end_action": "close"
+        }
+      ]
+    },
+    "主线/dialogues/@天水山道·翔炎凤拦路/@9": {
+      "segments": [
+        {
+          "speaker": "翔炎凤",
+          "tokens": [
+            {
+              "type": "authored_glyph",
+              "value": 32724
+            },
+            {
+              "type": "authored_glyph",
+              "value": 28814
+            },
+            {
+              "type": "authored_glyph",
+              "value": 20964
+            },
+            {
+              "type": "authored_glyph",
+              "value": 65306
+            },
+            {
+              "type": "authored_glyph",
+              "value": 21621
+            },
+            {
+              "type": "authored_glyph",
+              "value": 21621
+            },
+            {
+              "type": "authored_glyph",
+              "value": 65374
+            },
+            {
+              "type": "authored_glyph",
+              "value": 26377
+            },
+            {
+              "type": "authored_glyph",
+              "value": 32966
+            },
+            {
+              "type": "authored_glyph",
+              "value": 35782
+            },
+            {
+              "type": "authored_glyph",
+              "value": 12290
+            },
+            {
+              "type": "newline"
+            },
+            {
+              "type": "authored_glyph",
+              "value": 37027
+            },
+            {
+              "type": "authored_glyph",
+              "value": 23601
+            },
+            {
+              "type": "authored_glyph",
+              "value": 29992
+            },
+            {
+              "type": "authored_glyph",
+              "value": 20320
+            },
+            {
+              "type": "authored_glyph",
+              "value": 20204
+            },
+            {
+              "type": "authored_glyph",
+              "value": 30340
+            },
+            {
+              "type": "authored_glyph",
+              "value": 34880
+            },
+            {
+              "type": "authored_glyph",
+              "value": 32905
+            },
+            {
+              "type": "authored_glyph",
+              "value": 65292
+            },
+            {
+              "type": "authored_glyph",
+              "value": 26469
+            },
+            {
+              "type": "authored_glyph",
+              "value": 35797
+            },
+            {
+              "type": "authored_glyph",
+              "value": 25105
+            },
+            {
+              "type": "authored_glyph",
+              "value": 30340
+            },
+            {
+              "type": "authored_glyph",
+              "value": 28779
+            },
+            {
+              "type": "authored_glyph",
+              "value": 28976
+            },
+            {
+              "type": "authored_glyph",
+              "value": 21543
+            },
+            {
+              "type": "authored_glyph",
+              "value": 65281
+            }
+          ],
+          "end_action": "close"
+        }
+      ]
+    },
+    "主线/dialogues/@天水山道·翔炎凤拦路/@16": {
+      "segments": [
+        {
+          "speaker": "翔炎凤",
+          "tokens": [
+            {
+              "type": "authored_glyph",
+              "value": 32724
+            },
+            {
+              "type": "authored_glyph",
+              "value": 28814
+            },
+            {
+              "type": "authored_glyph",
+              "value": 20964
+            },
+            {
+              "type": "authored_glyph",
+              "value": 65306
+            },
+            {
+              "type": "authored_glyph",
+              "value": 21704
+            },
+            {
+              "type": "authored_glyph",
+              "value": 21704
+            },
+            {
+              "type": "authored_glyph",
+              "value": 21704
+            },
+            {
+              "type": "authored_glyph",
+              "value": 65374
+            },
+            {
+              "type": "authored_glyph",
+              "value": 26082
+            },
+            {
+              "type": "authored_glyph",
+              "value": 28982
+            },
+            {
+              "type": "authored_glyph",
+              "value": 25105
+            },
+            {
+              "type": "authored_glyph",
+              "value": 36755
+            },
+            {
+              "type": "authored_glyph",
+              "value": 20102
+            },
+            {
+              "type": "authored_glyph",
+              "value": 65292
+            },
+            {
+              "type": "newline"
+            },
+            {
+              "type": "authored_glyph",
+              "value": 37027
+            },
+            {
+              "type": "authored_glyph",
+              "value": 23601
+            },
+            {
+              "type": "authored_glyph",
+              "value": 35753
+            },
+            {
+              "type": "authored_glyph",
+              "value": 36825
+            },
+            {
+              "type": "authored_glyph",
+              "value": 21315
+            },
+            {
+              "type": "authored_glyph",
+              "value": 24180
+            },
+            {
+              "type": "authored_glyph",
+              "value": 28872
+            },
+            {
+              "type": "authored_glyph",
+              "value": 28779
+            },
+            {
+              "type": "authored_glyph",
+              "value": 65292
+            },
+            {
+              "type": "newline"
+            },
+            {
+              "type": "authored_glyph",
+              "value": 21161
+            },
+            {
+              "type": "authored_glyph",
+              "value": 20320
+            },
+            {
+              "type": "authored_glyph",
+              "value": 19968
+            },
+            {
+              "type": "authored_glyph",
+              "value": 32479
+            },
+            {
+              "type": "authored_glyph",
+              "value": 36825
+            },
+            {
+              "type": "authored_glyph",
+              "value": 22825
+            },
+            {
+              "type": "authored_glyph",
+              "value": 19979
+            },
+            {
+              "type": "authored_glyph",
+              "value": 21543
+            },
+            {
+              "type": "authored_glyph",
+              "value": 65281
             }
           ],
           "end_action": "close"
@@ -173604,15 +174081,15 @@
     "主线/dialogues/@四机关迷宫·击退炎神取得磁石/@10": {
       "segments": [
         {
-          "speaker": "妖兽",
+          "speaker": "炎神",
           "tokens": [
             {
               "type": "authored_glyph",
-              "value": 22934
+              "value": 28814
             },
             {
               "type": "authored_glyph",
-              "value": 20861
+              "value": 31070
             },
             {
               "type": "authored_glyph",
@@ -173620,15 +174097,62 @@
             },
             {
               "type": "authored_glyph",
-              "value": 21834
+              "value": 25171
             },
             {
               "type": "authored_glyph",
-              "value": 65374
+              "value": 25200
             },
             {
               "type": "authored_glyph",
-              "value": 21501
+              "value": 25105
+            },
+            {
+              "type": "authored_glyph",
+              "value": 27785
+            },
+            {
+              "type": "authored_glyph",
+              "value": 30561
+            },
+            {
+              "type": "authored_glyph",
+              "value": 30340
+            },
+            {
+              "type": "authored_glyph",
+              "value": 20154
+            },
+            {
+              "type": "authored_glyph",
+              "value": 65292
+            },
+            {
+              "type": "newline"
+            },
+            {
+              "type": "authored_glyph",
+              "value": 37117
+            },
+            {
+              "type": "authored_glyph",
+              "value": 23558
+            },
+            {
+              "type": "authored_glyph",
+              "value": 21270
+            },
+            {
+              "type": "authored_glyph",
+              "value": 20026
+            },
+            {
+              "type": "authored_glyph",
+              "value": 28784
+            },
+            {
+              "type": "authored_glyph",
+              "value": 28908
             },
             {
               "type": "authored_glyph",

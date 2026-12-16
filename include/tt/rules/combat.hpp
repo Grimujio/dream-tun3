@@ -75,8 +75,9 @@ private:
 };
 struct AttackScratch {bool hit=false,critical=false;uint8_t type=0;uint64_t power=0,damage=0,rawAttack=0,baseDamage=0;};
 struct EquipmentStats {
-    int64_t attack = 0, defense = 0, intelligence = 0, speed = 0;
+    int64_t attack = 0, defense = 0, magicDefense = 0, intelligence = 0, speed = 0;
     uint64_t maxHp = 0;
+    unsigned hitRate = 0, criticalRate = 0;
     unsigned atbRatePercent = 0;
 };
 // Only actual participants cross into combat preparation, in formation order.
@@ -162,6 +163,7 @@ public:
     }
     EquipmentStats equipmentStats(const CharacterCombatData& character) const;
     uint64_t totalDefense(const CharacterCombatData& character) const;
+    uint64_t totalMagicDefense(const CharacterCombatData& character) const;
     unsigned equipmentEffect(const CharacterCombatData& character,EquipmentPassive effect) const;
     bool equipmentImmune(const CharacterCombatData& character,SkillOperation operation) const;
     bool equipmentHalfResistance(const CharacterCombatData& character,unsigned element) const;

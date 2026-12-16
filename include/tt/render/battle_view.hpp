@@ -32,7 +32,7 @@ enum class BattleNotice {
     EnemyDeparture
 };
 struct TransientVfxSpec {
-    enum class Kind { ChargeRing, SparkBurst, PierceBeam, StarSpark, SwordQi, ImpactTint };
+    enum class Kind { ChargeRing, SparkBurst, PierceBeam, StarSpark, SwordQi, ImpactTint, ImpactTintBw };
     Kind kind = Kind::SparkBurst;
     int x = 0, y = 0, depth = 0;
     unsigned delay = 0, duration = 8;
@@ -73,7 +73,9 @@ public:
     bool beginItemCast(const CombatSetup& setup, unsigned slot);
     bool isAtAttackPosition(unsigned slot) const { return offsetX.at(slot) != 0; }
     void beginTraitAttack(const CombatSetup& setup, unsigned actor, bool bonusTriggered);
-    void beginAttackLeap(const CombatSetup& setup, unsigned actor, bool openingStrike, unsigned targetSlot);
+    void beginAttackLeap(const CombatSetup& setup, unsigned actor, bool openingStrike, unsigned targetSlot,
+                         unsigned weaponTier = 0);
+    void openingIntimidate(const CombatSetup& setup, unsigned actor, unsigned target);
     void beginGuardLeap(const CombatSetup& setup, unsigned guardSlot, unsigned guardedSlot);
     void triggerGuardCounter(const CombatSetup& setup, unsigned guardSlot);
     bool consumeGuardCounterHit(unsigned guardSlot);
@@ -187,7 +189,7 @@ private:
     std::map<unsigned, std::string> characterLibraries, hitLibraries;
     std::map<unsigned, unsigned> characterHitKinds;
     std::map<unsigned, bool> attackClipCompletion;
-    std::map<unsigned, uint16_t> comboClipTraits, retryClipTraits, itemCastTraits;
+    std::map<unsigned, uint16_t> comboClipTraits, openingClipTraits, retryClipTraits, itemCastTraits;
     std::map<unsigned, std::vector<BattleGlyph>> characterLevelNames;
     std::array<std::string, 8> frameLibraries;
     std::vector<uint8_t> atlas = std::vector<uint8_t>(interfaceAtlasBytes, 0);
@@ -216,6 +218,7 @@ private:
         unsigned kind = 0, index = 0, ticks = 0, frame = 0;
         int x = 0, y = 0, depth = 0;
         std::string library;
+        std::vector<uint32_t> tintPalette;
     };
     std::array<Effect, 8> effects;
     BattleOverlays overlays;
@@ -277,6 +280,7 @@ private:
     std::array<GuardLeapState, 8> guardLeaps{};
     std::array<bool, 8> guardCounterHit{};
     std::array<unsigned, 8> attackWeaponElement{};
+    std::array<unsigned, 8> attackWeaponTier{};
     std::array<AfterimageState, 8> afterimages{};
     BattleShakeState battleShake{};
     std::array<TargetFlashState, 8> targetFlashes{};

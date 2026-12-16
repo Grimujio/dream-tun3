@@ -6,8 +6,8 @@ from combat_compiler import skill_reference, validate_character_traits
 
 VALUE_MAX=(1<<64)-1
 SHAPES=('erf','exp','log','square','arctan','tanh','root','inverse-square')
-# Displayed in this order by every character panel; growth stats are named independently of it.
-STATS=('hp','mp','strength','defense','intelligence','speed')
+# One curve per character attribute, in the order the growth curve stores them.
+STATS=('hp','mp','strength','defense','magic_defense','intelligence','speed')
 GROWTH_FIELDS=('shape','middle_level','tail_start_level','tail_width','stats')
 STAT_FIELDS=('level_1','level_15','initial_slope','slope_acceleration','slope_at_15','width_after_15',
              'width_after_middle','growth_after_15','growth_after_middle','growth_after_tail')
@@ -68,8 +68,7 @@ def validate_special_progression(rows, check_skill, location):
 
 def compile_character(source,package,skills_doc,items,battle_traits):
     """Return (compiled definition, trait performances keyed by trait id, special progression, excluded skills)."""
-    fields(source,('schema','name','weapon_types','initial','growth','special_progression','excluded_skills','traits'),
-           ('derived_growth',))
+    fields(source,('schema','name','weapon_types','initial','growth','special_progression','excluded_skills','traits'))
     if type(source['schema']) is not int or source['schema']!=3 or not isinstance(source['name'],str) or not source['name']:
         raise ValueError('Invalid character source')
     if 'storage_row' in package:raise ValueError('Character source does not accept storage_row')
@@ -96,15 +95,6 @@ def compile_character(source,package,skills_doc,items,battle_traits):
         if slot in occupied:raise ValueError(f'{at}: tactic slot {slot} is assigned twice')
         occupied.add(slot);slots[slot]=skill_reference(skills_by_id,entry['skill'],at+'/skill') or 0
     validate_growth(source['growth'])
-    derived_growth=None
-    if 'derived_growth' in source:
-        derived_growth=source['derived_growth']
-        if not isinstance(derived_growth,dict) or set(derived_growth)!=set(('jiangwei','huangzhong','liubei','zhaoyun')):
-            raise ValueError(f'{location}/derived_growth: expected jiangwei, huangzhong, liubei and zhaoyun package keys')
-        for key,value in derived_growth.items():
-            if (not isinstance(value,str) or not value.startswith('characters/')
-                    or not value.endswith('/definition.json') or '..' in value.split('/')):
-                raise ValueError(f'{location}/derived_growth/{key}: expected a character definition path')
     progression=copy.deepcopy(source['special_progression'])
     # The final tier also supplies the unlocked skills above its last explicit boundary.
     validate_special_progression(progression, lambda skill, at: skill_reference(skills_by_id, skill, at),
@@ -129,5 +119,4 @@ def compile_character(source,package,skills_doc,items,battle_traits):
     raw={'schema':3,'actor_id':identity,'name':source['name'],'weapon_types':list(weapon_types),'initial':record,
          'growth':copy.deepcopy(source['growth']),'special_progression':progression,
          'special_notifications':notices,'excluded_skills':copy.deepcopy(excluded),'traits':bindings}
-    if derived_growth is not None:raw['derived_growth']=copy.deepcopy(derived_growth)
     return raw,performances,progression,copy.deepcopy(excluded)

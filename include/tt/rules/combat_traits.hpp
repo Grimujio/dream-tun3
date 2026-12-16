@@ -50,17 +50,17 @@ enum class TraitEvent : uint8_t {
 };
 
 enum class TraitEffectKind : uint8_t {
-    CappedDefensePierce,  // Defense pierce capped by raw attacker power
+    CappedDefensePierce,   // Defense pierce capped by raw attacker power
     CriticalDefensePierce, // Select a distinct pierce rate for a critical hit
     HitReroll,             // Recheck normal-attack accuracy once
-    CriticalChancePoints, // Add percentage points to a critical chance
+    CriticalChancePoints,  // Add percentage points to a critical chance
     CriticalDamagePercent, // Final physical damage bonus on a critical hit
-    LifestealPercent,     // Recover HP by the actual HP loss dealt
-    ReflectPercent,       // Return damage by the actual HP loss taken
-    FreeStrike,           // Extra attack that does not consume ATB
-    CounterStrike,        // Derived counter attack after being hit
-    ComboStrike,          // Derived follow-up attack on the struck target
-    GuardSubstitute,      // Take an attack aimed at an ally
+    LifestealPercent,      // Recover HP by the actual HP loss dealt
+    ReflectPercent,        // Return damage by the actual HP loss taken
+    FreeStrike,            // Extra attack that does not consume ATB
+    CounterStrike,         // Derived counter attack after being hit
+    ComboStrike,           // Derived follow-up attack on the struck target
+    GuardSubstitute,       // Take an attack aimed at an ally
     PhysicalDefensePercent,
     DamagePercent,
     OwnerHpAtMostDamage,
@@ -68,15 +68,20 @@ enum class TraitEffectKind : uint8_t {
     OwnerHighHpDamage,
     TargetLowHpDamage,
     TargetAilmentDamage,
-    OwnerHpScaledDamage,
     TargetAtbScaledDamage,
     FormationDamage,
     ElementalDamage,
     SurviveLethalDamage,
     SplashAttack,
     LoneOpponentDamage,
-    RemainingHpDamage,
-    ExecuteLowHpTarget,
+    ApplyIntimidate,
+    IntimidateDamage,
+    IntimidateDetonate,
+    ExecuteThreshold,
+    SharpArrowCritBonus,
+    GainSharpArrow,
+    ChargedSniperShot,
+    ChargedSniperDrainAtb,
     DefenseAttackBonus,
     DefenseReflection,
     RepeatOffensiveTactic,
@@ -127,6 +132,7 @@ struct TraitEffect {
     DamageFilter damageFilter=DamageFilter::AnyDirect;
     bool replaceDefeatedTarget=false;
     std::optional<uint8_t> lowHpGuardProbability;
+    uint32_t bossStrengthMultiplier = 0;
     ChainRecoveryResourceMode resourceMode=ChainRecoveryResourceMode::HpFirstThenMp;
 };
 
@@ -182,6 +188,22 @@ public:
     std::optional<ElementalAttackMemory> storedTacticMemory() const {return storedTactic;}
     std::optional<ElementalAttackMemory> takeStoredTactic(){auto value=storedTactic;storedTactic.reset();return value;}
     void storeTactic(ElementalAttackMemory memory){storedTactic=memory;}
+    static constexpr uint8_t maxIntimidateStacks = 3;
+    uint8_t intimidate() const { return intimidateStacks; }
+    void applyIntimidate(uint8_t stacks, uint8_t cap = maxIntimidateStacks) {
+        const uint8_t limit = cap < maxIntimidateStacks ? cap : maxIntimidateStacks;
+        const unsigned next = unsigned(intimidateStacks) + unsigned(stacks);
+        intimidateStacks = uint8_t(next < limit ? next : limit);
+    }
+    void clearIntimidate() { intimidateStacks = 0; }
+    static constexpr uint8_t maxSharpArrowStacks = 3;
+    uint8_t sharpArrows() const { return sharpArrowStacks; }
+    void addSharpArrows(uint8_t stacks, uint8_t cap = maxSharpArrowStacks) {
+        const uint8_t limit = cap < maxSharpArrowStacks ? cap : maxSharpArrowStacks;
+        const unsigned next = unsigned(sharpArrowStacks) + unsigned(stacks);
+        sharpArrowStacks = uint8_t(next < limit ? next : limit);
+    }
+    void clearSharpArrows() { sharpArrowStacks = 0; }
     bool sealed() const {return seal.has_value();}
     bool canBeSealed() const {return !seal&&!waitingForRecoveryAction;}
     void applySeal(bool sourceIsAlly,unsigned sourceAction,unsigned alliedActions);
@@ -203,6 +225,8 @@ private:
     std::optional<TacticMark> markedOpponent;
     std::optional<ElementalAttackMemory> storedTactic;
     uint64_t storedNormalDamage=0;
+    uint8_t intimidateStacks = 0;
+    uint8_t sharpArrowStacks = 0;
     std::optional<Seal> seal;
     bool waitingForRecoveryAction=false;
 };
@@ -224,6 +248,7 @@ struct DamageModifiers {
     uint8_t criticalPiercePercent=0, criticalChancePoints=0;
     int32_t criticalDamagePercent=0;
     unsigned physicalDefensePercent=0;
+    bool chargedSniperShot = false;
 };
 
 enum class StrikeOrigin : uint8_t {ActiveAttack,Opening,Counter,FollowUp,AfterAction};
@@ -275,18 +300,21 @@ struct RecoveryBoostDetail {
 
 namespace combat_traits {
 // Emits free strikes for every configured unit after the opening finishes.
-void battleStart(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
-                 unsigned elapsed,unsigned serial,std::vector<DerivedAction>& strikes);
+void battleStart(CombatSetup& state, const CombatCatalog& catalog, CombatRandom& random, unsigned elapsed,
+                 unsigned serial, std::vector<DerivedAction>& strikes,
+                 std::vector<std::pair<unsigned, unsigned>>* openingIntimidations = nullptr);
 // The holder's attack resolves: applies guard substitution on the defender
 // side and returns the defender to strike, merging the holder's per-strike
 // modifiers into the given settlement context.
-unsigned resolveAttack(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
-                       unsigned attacker,unsigned defender,unsigned elapsed,DamageModifiers& modifiers,
-                       std::optional<uint16_t>* guardTraitOut=nullptr);
+unsigned resolveAttack(CombatSetup& state, const CombatCatalog& catalog, CombatRandom& random, unsigned attacker,
+                       unsigned defender, unsigned elapsed, DamageModifiers& modifiers,
+                       std::optional<uint16_t>* guardTraitOut = nullptr, bool activeAttack = true);
 bool retryAttack(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                  unsigned attacker,unsigned elapsed);
 void sealOnNormalHit(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                      unsigned attacker,unsigned defender,unsigned elapsed,unsigned action);
+void applyIntimidateOnNormalHit(CombatSetup& state, const CombatCatalog& catalog, CombatRandom& random,
+                                unsigned attacker, unsigned defender, unsigned elapsed);
 void advanceTraitSeals(CombatSetup& state,unsigned actor,unsigned action);
 unsigned physicalDefenseBonus(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                               unsigned defender,unsigned elapsed);
@@ -296,11 +324,11 @@ uint64_t settleDamage(CombatSetup& state,const CombatCatalog& catalog,CombatRand
 uint64_t protectFromLethalDamage(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                                  unsigned defender,unsigned elapsed,uint64_t amount,
                                  uint16_t* triggeredTraitOut=nullptr);
-bool preRollRemainingHpDamage(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
-                              unsigned attacker,unsigned elapsed);
-uint64_t bonusAfterNormalAttack(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
-                                unsigned attacker,unsigned defender,uint64_t totalStrength,uint64_t totalDefense,unsigned elapsed,
-                                std::optional<bool> preRolledRemainingHp=std::nullopt);
+bool willDetonateIntimidate(const CombatSetup& state, const CombatCatalog& catalog, unsigned attacker,
+                            unsigned defender);
+uint64_t bonusAfterNormalAttack(CombatSetup& state, const CombatCatalog& catalog, CombatRandom& random,
+                                unsigned attacker, unsigned defender, uint64_t totalStrength, uint64_t totalDefense,
+                                unsigned elapsed);
 bool executeAfterNormalAttack(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                               unsigned attacker,unsigned defender,uint64_t totalStrength,unsigned elapsed);
 uint64_t defenseReflection(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
@@ -310,9 +338,9 @@ void repeatOffensiveTactic(CombatSetup& state,const CombatCatalog& catalog,Comba
                            unsigned sourceAction,std::vector<DerivedAction>& actions,
                            uint16_t* triggeredTraitOut=nullptr);
 // The holder's attack applied actual HP loss; emits lifesteal and follow-up strikes.
-NormalAttackEffects attackLanded(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
-                                 unsigned attacker,unsigned defender,uint64_t lost,StrikeOrigin origin,
-                                 unsigned elapsed,unsigned serial);
+NormalAttackEffects attackLanded(CombatSetup& state, const CombatCatalog& catalog, CombatRandom& random,
+                                 unsigned attacker, unsigned defender, uint64_t lost, StrikeOrigin origin,
+                                 unsigned elapsed, unsigned serial, bool critical = false, bool chargedSniper = false);
 // The defender was hit and the damage applied; emits counters and trait reflection.
 void attackReceived(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                     unsigned defender,unsigned attacker,uint64_t lost,StrikeOrigin origin,unsigned elapsed,unsigned serial,
@@ -335,8 +363,8 @@ uint64_t finishElementalTactic(CombatSetup& state,const CombatCatalog& catalog,u
 std::optional<ElementalAttackMemory> finishNormalAttack(CombatSetup& state,const CombatCatalog& catalog,
                                                        unsigned attacker,uint64_t baseDamage);
 // The holder defeated an enemy; returns ATB points refunded to the killer.
-unsigned enemyDown(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
-                   unsigned killer,unsigned elapsed);
+unsigned enemyDown(CombatSetup& state, const CombatCatalog& catalog, CombatRandom& random, unsigned killer,
+                   unsigned elapsed, std::vector<unsigned>* intimidatedTargets = nullptr);
 // The holder's action fully completed; emits end-of-action strikes.
 uint64_t actionEnd(CombatSetup& state,const CombatCatalog& catalog,CombatRandom& random,
                    unsigned actor,unsigned elapsed,unsigned serial,std::vector<DerivedAction>& strikes,

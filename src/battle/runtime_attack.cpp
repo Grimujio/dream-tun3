@@ -34,14 +34,14 @@ void BattleRuntime::prepareAttack(unsigned actor) {
     // guard substitution on the defender side, before any power is computed.
     DamageModifiers resolved = actionModifiers;
     std::optional<uint16_t> guardTrait;
-    const unsigned substituted =
-        combat_traits::resolveAttack(state, rules.definitions(), random, actor, target, elapsed, resolved, &guardTrait);
+    const unsigned substituted = combat_traits::resolveAttack(state, rules.definitions(), random, actor, target,
+                                                              elapsed, resolved, &guardTrait, !performing);
     actionModifiers = resolved;
     attackOriginalTarget = target;
     attackGuarded = substituted != target;
     attackRetriedAfterMiss = playingRetryArrow = false;
     retriedScratch = {};
-    attackPreRolledBonus.reset();
+    attackWillDetonate = false;
     const auto& defender = state.units[substituted];
     const auto checkAttack = [&](CombatRandom::Attack attempt) {
         if(unit.ally)
@@ -61,8 +61,7 @@ void BattleRuntime::prepareAttack(unsigned actor) {
         }
     }
     if(!performing && scratch.hit && unit.ally != defender.ally)
-        attackPreRolledBonus =
-            combat_traits::preRollRemainingHpDamage(state, rules.definitions(), random, actor, elapsed);
+        attackWillDetonate = combat_traits::willDetonateIntimidate(state, rules.definitions(), actor, substituted);
     lastAttackTarget = substituted;
 }
 void BattleRuntime::applyAttackImpact(unsigned actor) {
@@ -87,6 +86,8 @@ void BattleRuntime::applyAttackImpact(unsigned actor) {
     const auto beforeHp = defender.hp;
     if(scratch.hit) {
         combat_traits::sealOnNormalHit(state, rules.definitions(), random, actor, target, elapsed, actingSerial);
+        if(!performing)
+            combat_traits::applyIntimidateOnNormalHit(state, rules.definitions(), random, actor, target, elapsed);
         const DamageContext hit{
             actor,        target, performing ? DamageOrigin::DerivedAttack : DamageOrigin::NormalAttack,
             scratch.type, false,  performing ? std::nullopt : std::optional<unsigned>{ actingSerial }
@@ -114,7 +115,8 @@ void BattleRuntime::applyAttackImpact(unsigned actor) {
                                            true,
                                            scratch.critical,
                                            attackRetriedAfterMiss,
-                                           scratch.critical && actionModifiers.criticalPiercePercent > 0,
+                                           scratch.critical && (actionModifiers.criticalPiercePercent > 0 ||
+                                                                actionModifiers.chargedSniperShot),
                                            primaryDetail.traitSplit ? std::min(lost, primaryDetail.baseAmount) : lost,
                                            0,
                                            0,
@@ -160,8 +162,9 @@ void BattleRuntime::applyAttackImpact(unsigned actor) {
         NormalAttackEffects effects;
         const auto origin = performing ? performing->action.origin : StrikeOrigin::ActiveAttack;
         if(!unit.outOfFight()) {
-            effects = combat_traits::attackLanded(state, rules.definitions(), random, actor, target, lost, origin,
-                                                  elapsed, actingSerial);
+            effects =
+                combat_traits::attackLanded(state, rules.definitions(), random, actor, target, lost, origin, elapsed,
+                                            actingSerial, scratch.critical, actionModifiers.chargedSniperShot);
             if(!unit.ally)
                 for(const auto tid : effects.triggeredTraits)
                     recordSettlementEvent(EnemyTraitTriggerEvent{ actor, tid });
@@ -265,9 +268,8 @@ void BattleRuntime::resolveNormalAttackAftermath(const DamageContext& hit, uint6
     const auto& catalog = rules.definitions();
     const bool showAftermathPopup = !view.hasDualPopupTrait(state, hit.attacker);
     uint64_t totalBonusLost = 0;
-    const auto extra =
-        combat_traits::bonusAfterNormalAttack(state, catalog, random, hit.attacker, hit.defender, totalStrength,
-                                              combatantDefense(hit.attacker), elapsed, attackPreRolledBonus);
+    const auto extra = combat_traits::bonusAfterNormalAttack(state, catalog, random, hit.attacker, hit.defender,
+                                                             totalStrength, combatantDefense(hit.attacker), elapsed);
     if(extra) {
         const DamageContext bonus{ hit.attacker, hit.defender, DamageOrigin::AdditionalPhysical };
         const auto amount = combat_traits::settleDamage(state, catalog, random, bonus, elapsed, extra);

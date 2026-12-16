@@ -148,7 +148,9 @@ void BattleRuntime::stepPresentation(unsigned actor) {
 void BattleRuntime::startAttackMotion(unsigned actor) {
     if(state.units[actor].ally) {
         const bool isOpening = performing && performing->action.origin == StrikeOrigin::Opening;
-        view.beginAttackLeap(state, actor, isOpening, lastAttackTarget);
+        const unsigned weaponTier = actionModifiers.chargedSniperShot ? CombatantTraits::maxSharpArrowStacks
+                                                                      : unsigned(state.traitsFor(actor).sharpArrows());
+        view.beginAttackLeap(state, actor, isOpening, lastAttackTarget, weaponTier);
     } else if(attackGuarded && lastAttackTarget < state.units.size()) {
         view.beginGuardLeap(state, lastAttackTarget, attackOriginalTarget);
     }
@@ -190,7 +192,7 @@ void BattleRuntime::stepAttack(unsigned actor) {
         const bool combo =
             performing && performing->action.origin == StrikeOrigin::FollowUp && view.hasComboClip(state, actor);
         view.pose(state, actor, combo ? "combo" : "attack");
-        if(!performing && attackPreRolledBonus.value_or(false)) view.beginTraitAttack(state, actor, true);
+        if(!performing && attackWillDetonate) view.beginTraitAttack(state, actor, true);
         enterActionStage(BattleActionStage::SwingSound);
         return;
     }

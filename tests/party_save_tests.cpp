@@ -41,7 +41,9 @@ int main(int argc,char** argv){
         tt::PartyRoster restored(rules);
         restored.decode(expected);
         check(restored.encode()==expected,"Nine-character memory roundtrip changed state");
-        check(restored.character(42).xp==injured.xp&&injured.xp>UINT32_MAX&&restored.character(42).maxMp>UINT16_MAX&&restored.isRear(42),"Record widths/rank did not persist");
+        check(restored.character(42).xp == injured.xp && injured.xp > UINT32_MAX &&
+                  restored.character(42).maxHp > UINT16_MAX && restored.isRear(42),
+              "Record widths/rank did not persist");
         check(restored.snapshot().formation[1]==0 && restored.snapshot().records.size()==9,"Holes or extra records lost");
         check(tt::Json(tt::Json(restored.character(42)).get<tt::Character>())==tt::Json(restored.character(42)),"Current JSON codec lost a ninth character");
         auto record=tt::Json(rules.createCharacter(1));

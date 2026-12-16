@@ -18,10 +18,10 @@ ENEMIES_FILE = Path('enemies/enemies.json')
 INTERFACE_FILE = Path('documents/json/interface.json')
 
 ITEM_COLUMNS = ('id', 'name', 'type', 'price', 'sellable', 'sell_price',
-                 'attack', 'defense', 'intelligence', 'speed', 'hit_rate',
+                 'attack', 'defense', 'magic_defense', 'intelligence', 'speed', 'hit_rate',
                  'critical_rate', 'atb_rate_percent', 'max_hp', 'use_hp', 'use_mp', 'use_max_hp', 'use_max_mp')
 ENEMY_COLUMNS = ('id', 'name', 'category', 'element', 'level', 'hp', 'mp',
-                 'attack', 'defense', 'intelligence', 'speed', 'hit_rate',
+                 'attack', 'defense', 'magic_defense', 'intelligence', 'speed', 'hit_rate',
                  'critical_rate', 'gold_reward', 'xp_reward', 'hard_hp_percent', 'effect_band')
 
 # The editable numbers of one item: the column, the field in the JSON entry
@@ -29,6 +29,7 @@ ENEMY_COLUMNS = ('id', 'name', 'category', 'element', 'level', 'hp', 'mp',
 ITEM_NUMBERS = (
     ('attack', 'attack', 0, 0xFFFF_FFFF),
     ('defense', 'defense', 0, 0xFFFF_FFFF),
+    ('magic_defense', 'magic_defense', 0, 0xFFFF_FFFF),
     ('intelligence', 'intelligence', -(1 << 31), (1 << 31) - 1),
     ('speed', 'speed', -(1 << 31), (1 << 31) - 1),
     ('hit_rate', 'hit_rate', 0, 100),
@@ -49,6 +50,7 @@ ENEMY_NUMBERS = (
     ('mp', 'mp', 0, 0xFFFFFFFF),
     ('attack', 'attack', 0, 0xFFFFFFFF),
     ('defense', 'defense', 0, 0xFFFFFFFF),
+    ('magic_defense', 'magic_defense', 0, 0xFFFFFFFF),
     ('intelligence', 'intelligence', 0, 0xFFFFFFFF),
     ('speed', 'speed_tier', 0, 0xFFFFFFFF),
     ('hit_rate', 'hit_rate', 0, 100),

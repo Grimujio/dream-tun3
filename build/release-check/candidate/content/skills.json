@@ -724,7 +724,7 @@
       "all_targets": false,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 13,
+      "power": 18,
       "element": "fire",
       "name_glyphs": [
         28796,
@@ -746,7 +746,7 @@
       "all_targets": false,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 140,
+      "power": 196,
       "element": "fire",
       "name_glyphs": [
         29190,
@@ -768,7 +768,7 @@
       "all_targets": true,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 58,
+      "power": 81,
       "element": "fire",
       "name_glyphs": [
         26151,
@@ -790,7 +790,7 @@
       "all_targets": true,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 235,
+      "power": 329,
       "element": "fire",
       "name_glyphs": [
         22825,
@@ -812,7 +812,7 @@
       "all_targets": false,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 23,
+      "power": 32,
       "element": "thunder",
       "name_glyphs": [
         33853,
@@ -834,7 +834,7 @@
       "all_targets": false,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 178,
+      "power": 249,
       "element": "thunder",
       "name_glyphs": [
         38378,
@@ -856,7 +856,7 @@
       "all_targets": true,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 88,
+      "power": 123,
       "element": "thunder",
       "name_glyphs": [
         26263,
@@ -878,7 +878,7 @@
       "all_targets": true,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 220,
+      "power": 308,
       "element": "thunder",
       "name_glyphs": [
         22825,
@@ -900,7 +900,7 @@
       "all_targets": false,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 40,
+      "power": 56,
       "element": "earth",
       "name_glyphs": [
         26230,
@@ -922,7 +922,7 @@
       "all_targets": false,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 152,
+      "power": 213,
       "element": "earth",
       "name_glyphs": [
         28608,
@@ -944,7 +944,7 @@
       "all_targets": true,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 75,
+      "power": 105,
       "element": "earth",
       "name_glyphs": [
         22320,
@@ -966,7 +966,7 @@
       "all_targets": true,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 288,
+      "power": 403,
       "element": "earth",
       "name_glyphs": [
         22825,
@@ -988,7 +988,7 @@
       "all_targets": false,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 9,
+      "power": 13,
       "element": "wind",
       "name_glyphs": [
         38504,
@@ -1010,7 +1010,7 @@
       "all_targets": false,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 120,
+      "power": 168,
       "element": "wind",
       "name_glyphs": [
         23553,
@@ -1032,7 +1032,7 @@
       "all_targets": true,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 45,
+      "power": 63,
       "element": "wind",
       "name_glyphs": [
         20912,
@@ -1054,7 +1054,7 @@
       "all_targets": true,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 214,
+      "power": 300,
       "element": "wind",
       "name_glyphs": [
         38684,
@@ -1076,7 +1076,7 @@
       "all_targets": false,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 17,
+      "power": 24,
       "element": "ice",
       "name_glyphs": [
         21494,
@@ -1098,7 +1098,7 @@
       "all_targets": false,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 93,
+      "power": 130,
       "element": "ice",
       "name_glyphs": [
         21494,
@@ -1120,7 +1120,7 @@
       "all_targets": true,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 50,
+      "power": 70,
       "element": "ice",
       "name_glyphs": [
         39118,
@@ -1142,7 +1142,7 @@
       "all_targets": true,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 183,
+      "power": 256,
       "element": "ice",
       "name_glyphs": [
         39118,
@@ -1164,7 +1164,7 @@
       "all_targets": true,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 450,
+      "power": 630,
       "element": "none",
       "name_glyphs": [
         40857,
@@ -1183,7 +1183,7 @@
       "all_targets": true,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 230,
+      "power": 322,
       "element": "none",
       "name_glyphs": [
         20901,
@@ -1202,7 +1202,7 @@
       "all_targets": true,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 500,
+      "power": 700,
       "element": "fire",
       "name_glyphs": [
         30495,
@@ -1221,7 +1221,7 @@
       "all_targets": true,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 200,
+      "power": 280,
       "element": "thunder",
       "name_glyphs": [
         21628,
@@ -1240,7 +1240,7 @@
       "all_targets": true,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 400,
+      "power": 560,
       "element": "fire",
       "name_glyphs": [
         32724,
@@ -1259,7 +1259,7 @@
       "all_targets": true,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 300,
+      "power": 420,
       "element": "earth",
       "name_glyphs": [
         37329,
@@ -1278,7 +1278,7 @@
       "all_targets": true,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 150,
+      "power": 210,
       "element": "ice",
       "name_glyphs": [
         39118,
@@ -1297,7 +1297,7 @@
       "all_targets": true,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 180,
+      "power": 252,
       "element": "wind",
       "name_glyphs": [
         20912,
@@ -1316,7 +1316,7 @@
       "all_targets": true,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 138,
+      "power": 193,
       "element": "wind",
       "name_glyphs": [
         29572,
@@ -1335,7 +1335,7 @@
       "all_targets": true,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 380,
+      "power": 532,
       "element": "none",
       "name_glyphs": [
         21073,

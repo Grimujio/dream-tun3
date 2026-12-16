@@ -181,13 +181,6 @@ std::vector<uint32_t> InterfaceView::crafting(const ShopPresentation& presentati
     if(state.firstMaterial&&state.secondMaterial){
         view.number(recipe?recipe->product.quantity:2,2,200,136);
         if(recipe&&presentation.recipeProduct){
-            const auto& prod=*presentation.recipeProduct;
-            view.number(prod.attack, 2, 88, 168);
-            view.number(prod.defense, 3, 144, 168);
-            view.number(uint64_t(std::abs(int64_t(prod.intelligence))), 2, 200, 168);
-            view.number(uint64_t(std::abs(int64_t(prod.speed))), 2, 264, 168);
-            if(prod.intelligence<0)view.minus(184,168);
-            if(prod.speed<0)view.minus(240,168);
             if(state.stage==ShopStage::CraftConfirm)view.number(recipe->gold,5,152,200);
         }
     }
@@ -210,11 +203,16 @@ std::vector<uint32_t> InterfaceView::crafting(const ShopPresentation& presentati
         view.text(image, names.at(product), 104, 136, false, 176);
         view.multiplier(image,176,136);
         view.text(image, this->assets->itemDescriptions.at(product), 48, 152, false, 272);
-        if(recipe){
-            text(labels.attack, 48, 168);
-            text(labels.defense, 96, 168);
-            text(labels.intelligence, 160, 168);
-            text(labels.speed, 216, 168);
+        if(recipe && presentation.recipeProduct) {
+            const auto& prod = *presentation.recipeProduct;
+            const auto statText = [&](const char* label, int64_t value, int x, int right) {
+                panelUtf8Line(content, image, label + std::to_string(value), x, 168, right, 0xffffff);
+            };
+            statText("攻", prod.attack, 48, 92);
+            statText("防", prod.defense, 92, 140);
+            statText("仙", prod.magicDefense, 140, 188);
+            statText("智", prod.intelligence, 188, 232);
+            statText("速", prod.speed, 232, 272);
         }
     }
     if(state.stage == ShopStage::CraftNotice)
