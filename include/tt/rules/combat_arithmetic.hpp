@@ -58,4 +58,47 @@ inline uint64_t restored(uint64_t current,uint64_t amount,uint64_t maximum){
     if(current>=maximum)return maximum;
     return current+std::min(maximum-current,amount);
 }
+namespace detail {
+// floor(a * b / denom), optionally doubled, with no intermediate above 64 bits.
+inline uint64_t scaledProductDiv(uint64_t a, uint64_t b, uint64_t denom, bool doubled) {
+    if(!denom) throw std::invalid_argument("Zero divisor");
+    if(!a || !b) return 0;
+    if(a <= std::numeric_limits<uint64_t>::max() / b) {
+        const auto product = a * b;
+        if(!doubled) return product / denom;
+        if(product <= std::numeric_limits<uint64_t>::max() / 2) return product * 2 / denom;
+    }
+    // Long multiplication: accumulate a * b bit by bit into (quotient, remainder).
+    uint64_t quotient = 0, remainder = 0;
+    const auto carry = [&](uint64_t addend) {
+        if(remainder >= denom - addend) {
+            remainder -= denom - addend;
+            quotient = checkedAdd(quotient, 1);
+        } else
+            remainder += addend;
+    };
+    const auto whole = a / denom, part = a % denom;
+    for(auto bit = uint64_t(1) << 63; bit; bit >>= 1) {
+        quotient = checkedMultiply(quotient, 2);
+        carry(remainder);
+        if(b & bit) {
+            quotient = checkedAdd(quotient, whole);
+            carry(part);
+        }
+    }
+    if(doubled) {
+        quotient = checkedMultiply(quotient, 2);
+        carry(remainder);
+    }
+    return quotient;
+}
+}
+// Exact floor(a * b / denom); throws only when the quotient itself exceeds 64 bits.
+inline uint64_t mulDiv(uint64_t a, uint64_t b, uint64_t denom) { return detail::scaledProductDiv(a, b, denom, false); }
+// Unified hyperbolic curve (k = 1.5): max(1, floor(2 * value * scale / (2 * scale + 3 * defense))).
+inline uint64_t hyperbolicDamage(uint64_t value, uint64_t scale, uint64_t defense) {
+    const auto denominator = checkedAdd(checkedMultiply(scale, 2), checkedMultiply(defense, 3));
+    if(!denominator) return 1;
+    return std::max<uint64_t>(1, detail::scaledProductDiv(value, scale, denominator, true));
+}
 }

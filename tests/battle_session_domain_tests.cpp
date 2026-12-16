@@ -357,30 +357,72 @@ void groupSkillPotency(const tt::Content& content) {
     }
 }
 
-void glancingDamageKeepsItsSamples(const tt::Content& content) {
+void hyperbolicPhysicalAndArithmeticContracts(const tt::Content& content) {
+    // Large-integer overflow safety at 1e12 scale.
+    const uint64_t trillion = 1'000'000'000'000ull;
+    check(tt::combat_arithmetic::mulDiv(trillion, trillion, trillion) == trillion,
+          "mulDiv overflowed or lost precision at 1e12 scale");
+    check(tt::combat_arithmetic::mulDiv(trillion * 2, trillion, trillion * 5) == 400'000'000'000ull,
+          "mulDiv exact quotient mismatch at 1e12 scale");
+    check(tt::combat_arithmetic::hyperbolicDamage(trillion, trillion, trillion) == 400'000'000'000ull,
+          "hyperbolicDamage overflowed or mismatched k=1.5 at 1e12 scale");
+    check(tt::combat_arithmetic::hyperbolicDamage(500, 500, 200'000) == 1 &&
+              tt::combat_arithmetic::hyperbolicDamage(1000, 1000, 200'000) == 3,
+          "hyperbolicDamage mismatch against 200000 defense");
+
     auto catalog = std::make_shared<tt::CombatCatalog>(*content.combatCatalog());
     const tt::CombatRules rules(catalog);
     tt::CombatUnit target;
     target.enemyId = 1;
-    std::set<unsigned> results;
-    for(unsigned seed = 0; seed < 128; ++seed) {
+
+    // Equal attack and defense has no 1..5 cliff, and post-crit is strictly 1.5x before trait crit bonus.
+    catalog->enemy(1).defense = 1000;
+    for(unsigned seed = 0; seed < 32; ++seed) {
+        tt::AttackScratch normal;
+        normal.hit = true;
+        normal.power = 1000;
+        tt::CombatRandom r1(seed);
+        rules.damage(target, nullptr, r1.attack(), normal);
+        check(normal.damage >= 384 && normal.damage <= 412 && normal.baseDamage == normal.damage,
+              "Equal power/defense physical damage fell outside smooth hyperbolic 96%..103% band");
+
+        tt::AttackScratch crit;
+        crit.hit = true;
+        crit.critical = true;
+        crit.power = 1000;
+        tt::CombatRandom r2(seed);
+        rules.damage(target, nullptr, r2.attack(), crit);
+        check(crit.damage == tt::combat_arithmetic::boosted(normal.damage, 50) && crit.baseDamage == crit.damage,
+              "Post-critical damage is not strictly 1.5x non-critical at same variation sample");
+
+        tt::DamageModifiers critMod;
+        critMod.criticalDamagePercent = 20;
+        tt::AttackScratch traitCrit;
+        traitCrit.hit = true;
+        traitCrit.critical = true;
+        traitCrit.power = 1000;
+        tt::CombatRandom r3(seed);
+        rules.damage(target, nullptr, r3.attack(), traitCrit, 0, critMod);
+        check(traitCrit.damage == tt::combat_arithmetic::scaled(crit.damage, 20) &&
+                  traitCrit.baseDamage == traitCrit.damage,
+              "Trait critical damage did not stack after 1.5x post-critical and sync baseDamage");
+    }
+
+    // Story-special 200000 defense stays at 1 while preserving downstream RNG stream.
+    catalog->enemy(1).defense = 200'000;
+    for(unsigned seed = 0; seed < 16; ++seed) {
         tt::CombatRandom expected(seed);
         auto samples = expected.attack();
-        const auto damage = samples.glancingDamage();
+        (void)samples.variation();
         const auto following = expected.enemyDecision(100);
-        results.insert(damage);
-        for(const auto gap : { 255u, 256u, 257u, UINT32_MAX - 10 }) {
-            catalog->enemy(1).defense = 10 + gap;
-            tt::AttackScratch attack;
-            attack.hit = true;
-            attack.power = 10;
-            tt::CombatRandom random(seed);
-            rules.damage(target, nullptr, random.attack(), attack);
-            check(attack.damage == damage && random.enemyDecision(100) == following,
-                  "Glancing damage or the following sample depends on the defense gap");
-        }
+        tt::AttackScratch attack;
+        attack.hit = true;
+        attack.power = 500;
+        tt::CombatRandom random(seed);
+        rules.damage(target, nullptr, random.attack(), attack);
+        check(attack.damage == 1 && random.enemyDecision(100) == following,
+              "High-defense physical damage did not clamp to 1 or perturbed RNG stream");
     }
-    check(results == std::set<unsigned>{ 1, 2, 3, 4, 5 }, "Glancing damage no longer spans 1 to 5");
 }
 
 void enemyCommands(const tt::Content& content) {
@@ -1572,7 +1614,7 @@ int main(int argc, char** argv) {
         encounterAndSkillContracts(content);
         statusesAndModifiers(content);
         groupSkillPotency(content);
-        glancingDamageKeepsItsSamples(content);
+        hyperbolicPhysicalAndArithmeticContracts(content);
         enemyCommands(content);
         enemyCastSelectionDoesNotRetry(content);
         escapeUsesLivingMeanWithoutTruncation(content);

@@ -49,7 +49,6 @@ public:
         bool critical(unsigned baseRate, unsigned bonusPoints = 0);
         bool blindStrikeCanHit();
         unsigned variation();
-        unsigned glancingDamage();
         unsigned targetIndex(unsigned count, bool confused);
 
     private:

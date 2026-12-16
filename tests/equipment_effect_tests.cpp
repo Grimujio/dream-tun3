@@ -122,8 +122,13 @@ void arithmeticBoundaries(const tt::CombatRules& rules){
     check(character.recoveryQueue==33,"Large damage did not fill recovery queue cleanly without 16-bit rollover");
     tt::AttackScratch attack;attack.hit=true;attack.power=65535;
     tt::CombatRandom random{};
+    tt::CombatRandom expectedRandom{};
+    const auto expectedDirect =
+        std::max<uint64_t>(1, tt::combat_arithmetic::percent(tt::combat_arithmetic::hyperbolicDamage(
+                                                                 attack.power, attack.power, character.defense),
+                                                             96u + expectedRandom.attack().variation()));
     rules.damage(unit,&character,random.attack(),attack);
-    check(attack.damage==attack.power-character.defense,"Direct damage was truncated");
+    check(attack.damage == expectedDirect, "Direct damage was truncated");
     character.intelligence=1200;
     check(rules.spellAmounts(1,unit,&character,{unit},{}).perTarget.front()==1250,"Healing was truncated");
     tt::CombatUnit spellTarget;
@@ -227,11 +232,20 @@ void sharedEquipmentStats(const tt::Content& content,const tt::CombatRules& rule
     tt::CombatUnit defender;defender.ally=defender.active=true;
     tt::AttackScratch attack;attack.hit=true;attack.power=999;
     tt::CombatRandom random;
+    tt::CombatRandom expectedRandom;
+    const auto baseDef = uint64_t(character.defense + after.defense);
+    const auto expectedBase =
+        std::max<uint64_t>(1, tt::combat_arithmetic::percent(tt::combat_arithmetic::hyperbolicDamage(999, 999, baseDef),
+                                                             96u + expectedRandom.attack().variation()));
     rules.damage(defender,&character,random.attack(),attack,0);
-    check(attack.damage==uint64_t(999-uint16_t(character.defense+after.defense)),"Damage did not consume shared base defense");
+    check(attack.damage == expectedBase, "Damage did not consume shared base defense");
     attack={};attack.hit=true;attack.power=999;defender.defenseBoost=1;
+    const auto boostedDef = tt::combat_arithmetic::boosted(baseDef, 20);
+    const auto expectedBoosted = std::max<uint64_t>(
+        1, tt::combat_arithmetic::percent(tt::combat_arithmetic::hyperbolicDamage(999, 999, boostedDef),
+                                          96u + expectedRandom.attack().variation()));
     rules.damage(defender,&character,random.attack(),attack,0);
-    check(attack.damage==uint64_t(999-uint16_t((character.defense+after.defense)*120/100)),"Battle defense boost changed the shared base contribution");
+    check(attack.damage == expectedBoosted, "Battle defense boost changed the shared base contribution");
 
     // The armor reaches the bag through a checkpoint fixture, so the session
     // only ever sees a published inventory candidate.

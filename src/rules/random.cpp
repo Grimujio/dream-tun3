@@ -78,6 +78,4 @@ bool CombatRandom::Attack::critical(unsigned baseRate, unsigned bonusPoints) {
 unsigned CombatRandom::Attack::targetIndex(unsigned count, bool confused) {
     return confused ? source.index(count) : index(count);
 }
-
-unsigned CombatRandom::Attack::glancingDamage() { return 1 + index(5); }
 } // namespace tt

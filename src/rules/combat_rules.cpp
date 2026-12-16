@@ -76,10 +76,8 @@ uint64_t modifiedAttack(uint64_t attack,CombatUnit& unit){
     if(unit.attackWeaken){--unit.attackWeaken;attack=reduced(attack,40);}
     return attack;
 }
-uint64_t finalAttackPower(uint64_t attack,bool critical,const CombatUnit& unit,unsigned variation){
-    const auto criticalAttack=critical?boosted(attack,75):attack;
-    const auto ailmentAdjusted=unit.ailment.has(CombatStatus::Poison)?reduced(criticalAttack,30):criticalAttack;
-    return adjusted(ailmentAdjusted,variation);
+uint64_t finalAttackPower(uint64_t attack, const CombatUnit& unit) {
+    return unit.ailment.has(CombatStatus::Poison) ? reduced(attack, 30) : attack;
 }
 }
 void CombatRules::partyPower(const CharacterCombatData& character,CombatUnit& unit,CombatRandom::Attack samples,
@@ -97,7 +95,7 @@ void CombatRules::partyPower(const CharacterCombatData& character,CombatUnit& un
     const auto stance=unit.rear?reduced(equipped,10):equipped;
     const auto attack=modifiedAttack(stance,unit);
     result.critical=samples.critical(weapon.criticalRate,criticalChancePoints);
-    result.power=finalAttackPower(attack,result.critical,unit,samples.variation());
+    result.power = finalAttackPower(attack, unit);
 }
 void CombatRules::enemyPower(CombatUnit& unit,uint64_t targetLevel,CombatRandom::Attack samples,
                                      AttackScratch& result,unsigned criticalChancePoints) const {
@@ -112,7 +110,7 @@ void CombatRules::enemyPower(CombatUnit& unit,uint64_t targetLevel,CombatRandom:
     result.rawAttack=definition.attack;
     const auto attack=modifiedAttack(definition.attack,unit);
     result.critical=samples.critical(definition.criticalRate,criticalChancePoints);
-    result.power=finalAttackPower(attack,result.critical,unit,samples.variation());
+    result.power = finalAttackPower(attack, unit);
     result.type=unit.type;
 }
 void CombatRules::damage(CombatUnit& unit,const CharacterCombatData* character,CombatRandom::Attack samples,
@@ -147,15 +145,15 @@ void CombatRules::damage(CombatUnit& unit,const CharacterCombatData* character,C
     if(unit.guarding)defense=boosted(defense,20);
     if(unit.ailment.has(CombatStatus::Poison))defense=reduced(defense,30);
 
-    constexpr uint64_t directDamageThreshold=10;
-    const auto margin=result.power>defense?result.power-defense:0;
-    uint64_t inflicted=0;
-    if(margin>directDamageThreshold)inflicted=margin;
-    else
-        inflicted = samples.glancingDamage();
+    // Unified curve -> 96%..103% float -> post-critical 1.5x + trait crit damage -> ally equipment reduction.
+    auto inflicted = hyperbolicDamage(result.power, result.power, defense);
+    inflicted = std::max<uint64_t>(1, percent(inflicted, 96u + samples.variation()));
+    if(result.critical) {
+        inflicted = boosted(inflicted, 50);
+        inflicted = scaled(inflicted, modifiers.criticalDamagePercent);
+    }
     if(unit.ally)inflicted=equipmentDamage(*character,unit.hp,inflicted,false);
     result.baseDamage=inflicted;
-    inflicted=scaled(inflicted,result.critical?modifiers.criticalDamagePercent:0);
     result.damage=inflicted;
 }
 uint32_t CombatRules::atbRate(const CharacterCombatData* character, const CombatUnit& unit) const {

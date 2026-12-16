@@ -319,15 +319,26 @@ void accuracyAndPierce(const tt::Content& content){
         fixture.rules.damage(target,nullptr,random.attack(),attack,0,modifiers);
         return attack.damage;
     };
+    const auto expectedDamage = [&](uint64_t effDefense, bool critical, int critBonusPercent) {
+        tt::CombatRandom expectedRandom(12);
+        auto value = tt::combat_arithmetic::hyperbolicDamage(1000, 1000, effDefense);
+        value = std::max<uint64_t>(1, tt::combat_arithmetic::percent(value, 96u + expectedRandom.attack().variation()));
+        if(critical) {
+            value = tt::combat_arithmetic::boosted(value, 50);
+            value = tt::combat_arithmetic::scaled(value, critBonusPercent);
+        }
+        return value;
+    };
     tt::DamageModifiers capped;
     capped.cappedPiercePercent=15;
     capped.pierceAttackCapPercent=10;
-    check(damage(capped,false)==810,"Defense pierce exceeded 10 percent of raw attack");
+    check(damage(capped, false) == expectedDamage(190, false, 0), "Defense pierce exceeded 10 percent of raw attack");
     tt::DamageModifiers criticalPierce;
     criticalPierce.defensePiercePercent=35;
     criticalPierce.criticalPiercePercent=20;
     criticalPierce.criticalDamagePercent=15;
-    check(damage(criticalPierce,false)==870&&damage(criticalPierce,true)==1046,
+    check(damage(criticalPierce, false) == expectedDamage(130, false, 0) &&
+              damage(criticalPierce, true) == expectedDamage(90, true, 15),
           "Critical pierce did not select the higher tier or critical damage applied to an ordinary hit");
 }
 
@@ -1135,7 +1146,7 @@ void splashUsesEachTargetsDefense(const tt::Content& content){
     fixture.catalog->enemyTraits[7]={armor};
     fixture.bind(2,{splash});
     BattleFixtureSetup initial;
-    initial.enemyDefense=100;
+    initial.enemyDefense = 10000;
     fixture.prepare({{fixture.character(2),0,false}},0x5eed,initial);
     bool submitted=false;
     fixture.run([&]{
@@ -1145,7 +1156,10 @@ void splashUsesEachTargetsDefense(const tt::Content& content){
     const auto primaryLoss=initial.enemyHp-fixture.enemyHp(4);
     const auto unarmoredLoss=initial.enemyHp-fixture.enemyHp(5);
     const auto armoredLoss=initial.enemyHp-fixture.enemyHp(6);
-    check(unarmoredLoss==primaryLoss/2&&armoredLoss==(primaryLoss-100)/2,
+    // Secondary targets take 50% of damage recomputed against their own defense (100 vs 200) with 96%..103% float.
+    const auto splashMin = tt::combat_arithmetic::percent(primaryLoss, 46);
+    const auto splashMax = tt::combat_arithmetic::percent(primaryLoss, 54);
+    check(unarmoredLoss >= splashMin && unarmoredLoss <= splashMax && armoredLoss > 0 && armoredLoss < unarmoredLoss,
           "Splash did not apply its damage percentage after each secondary target's own defense");
 }
 
@@ -1561,7 +1575,12 @@ void groupedTraitEffects(const tt::Content& content){
 
 void damageStages(const tt::Content& content){
     constexpr uint16_t armor=9914,alert=9915,ward=9916;
-    Harness plain(content),defended(content);
+    Harness plain(content), armorOnly(content), defended(content);
+    armorOnly.catalog->traits.push_back(
+        { armor,
+          "Armor stat fixture",
+          "Stat bonus only",
+          { traitEffect(Event::PhysicalDefense, Effect::PhysicalDefensePercent, 60) } });
     auto physical=traitEffect(Event::DamageTaken,Effect::DamagePercent,-25);
     physical.damageFilter=tt::DamageFilter::Physical;
     defended.catalog->traits.push_back({armor,"Armor fixture","Stat bonus and final physical reduction",
@@ -1573,10 +1592,12 @@ void damageStages(const tt::Content& content){
     auto spell=traitEffect(Event::DamageTaken,Effect::DamagePercent,-35);
     spell.damageFilter=tt::DamageFilter::Tactic;
     defended.catalog->traits.push_back({ward,"Ward fixture","Tactic damage only",{spell}});
+    for(const auto& enemy : armorOnly.catalog->enemies) armorOnly.catalog->enemyTraits[enemy.id] = { armor };
     for(const auto& enemy:defended.catalog->enemies)defended.catalog->enemyTraits[enemy.id]={armor,alert,ward};
     BattleFixtureSetup initial;
     initial.enemyDefense=100;
     plain.prepare({{plain.character(),0,false}},0x5eed,initial);
+    armorOnly.prepare({ { armorOnly.character(), 0, false } }, 0x5eed, initial);
     auto isolated=defended.prepare({{defended.character(),0,false}},0x5eed,initial);
     tt::CombatRandom random;
     const tt::DamageContext item{0,4,tt::DamageOrigin::Item,5,true};
@@ -1603,10 +1624,15 @@ void damageStages(const tt::Content& content){
         return std::pair{startingHp-afterAttack,afterAttack-harness.enemyHp()};
     };
     const auto baseline=run(plain);
+    const auto armored = run(armorOnly);
     const auto modified=run(defended);
     using tt::combat_arithmetic::reduced;
-    check(baseline.first>70&&modified.first==reduced(reduced(baseline.first-60,25),65),
-          "Physical defense stat and final reductions applied in the wrong stages");
+    check(baseline.first > armored.first && armored.first > 70 &&
+              modified.first == reduced(reduced(armored.first, 25), 65),
+          ("Physical defense stat and final reductions applied in the wrong stages: baseline=" +
+           std::to_string(baseline.first) + " armored=" + std::to_string(armored.first) +
+           " modified=" + std::to_string(modified.first))
+              .c_str());
     check(baseline.second>0&&modified.second==reduced(baseline.second,35),
           "Tactic reduction did not isolate the spell action");
     check(defended.battle.state.traitsFor(4).activations(alert,Event::DamageTaken,Effect::DamagePercent)==1,
