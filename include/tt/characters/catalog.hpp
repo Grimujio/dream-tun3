@@ -7,6 +7,10 @@ namespace tt {
 struct Content;
 // A battle trait the character owns once it reaches minLevel.
 struct CharacterTrait {uint16_t id=0;uint64_t minLevel=1;};
+// Percentage weights applied to total stats (including equipment) for special moves.
+struct SpecialScaling {
+    unsigned attack = 0, defense = 0, intelligence = 100, magicDefense = 0, speed = 0, maxHp = 0;
+};
 struct CharacterDefinition {
     unsigned id=0,worldActorId=0,battleActorId=0;
     std::string presentation;
@@ -15,6 +19,7 @@ struct CharacterDefinition {
     std::vector<CharacterTrait> traits;
     Character initial;
     CharacterGrowthCurve growth;
+    SpecialScaling specialScaling;
     std::vector<CharacterSpecialTier> specialProgression;
     std::vector<CharacterSkillNotice> skillNotices;
 };

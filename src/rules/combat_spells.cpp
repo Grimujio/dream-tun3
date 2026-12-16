@@ -58,6 +58,7 @@ SpellAmounts CombatRules::spellAmounts(unsigned skill,const CombatUnit& caster,
     if(!all&&targets.size()!=1)throw std::runtime_error("Single-target spell has multiple targets");
     static constexpr std::array<unsigned, 4> allySplitRates{ 100, 70, 55, 45 };
     static constexpr std::array<unsigned, 4> enemySplitRates{ 100, 65, 48, 38 };
+    const bool isSpecialMove = !heal && !fromItem && definition.special;
     uint64_t total, perTarget;
     if(heal) {
         // Battle healing includes signed equipment intelligence. Trait recovery is applied later.
@@ -69,6 +70,25 @@ SpellAmounts CombatRules::spellAmounts(unsigned skill,const CombatUnit& caster,
         uint64_t base = 0;
         if(itemPower && fromItem) {
             base = *itemPower;
+        } else if(isSpecialMove && caster.ally) {
+            const auto equip = equipmentStats(*character);
+            const auto& scaling = characterDefinition(character->id).specialScaling;
+            uint64_t statBase = 0;
+            statBase = checkedAdd(
+                statBase, combat_arithmetic::percent(combat_arithmetic::adjusted(character->strength, equip.attack),
+                                                     scaling.attack));
+            statBase = checkedAdd(statBase, combat_arithmetic::percent(totalDefense(*character), scaling.defense));
+            statBase = checkedAdd(statBase, combat_arithmetic::percent(combat_arithmetic::adjusted(
+                                                                           character->intelligence, equip.intelligence),
+                                                                       scaling.intelligence));
+            statBase =
+                checkedAdd(statBase, combat_arithmetic::percent(totalMagicDefense(*character), scaling.magicDefense));
+            statBase = checkedAdd(
+                statBase,
+                combat_arithmetic::percent(combat_arithmetic::adjusted(character->speed, equip.speed), scaling.speed));
+            statBase = checkedAdd(statBase, combat_arithmetic::percent(character->maxHp, scaling.maxHp));
+            base = checkedAdd(combat_arithmetic::percent(statBase, definition.statScalePercent),
+                              definition.offensivePower);
         } else {
             const uint64_t totalInt =
                 caster.ally ? combat_arithmetic::adjusted(intelligence, equipmentIntelligence) : intelligence;
@@ -81,7 +101,6 @@ SpellAmounts CombatRules::spellAmounts(unsigned skill,const CombatUnit& caster,
     }
     if(!heal && !caster.ally && targetCharacters.size() != targets.size())
         throw std::runtime_error("Missing spell target characters");
-    const bool applyMagicDefense = !heal && (fromItem || !definition.special);
     SpellAmounts result;
     result.unsplit = total;
     size_t allyIndex = 0;
@@ -96,7 +115,15 @@ SpellAmounts CombatRules::spellAmounts(unsigned skill,const CombatUnit& caster,
                 if(allyIndex >= targetCharacters.size()) throw std::runtime_error("Missing spell target characters");
                 defender = &targetCharacters[allyIndex++];
             }
-            if(applyMagicDefense) {
+            if(isSpecialMove) {
+                const uint64_t weakDef =
+                    target.ally ? std::min(totalDefense(*defender), totalMagicDefense(*defender))
+                                : std::min<uint64_t>(enemy(target.enemyId).defense, enemy(target.enemyId).magicDefense);
+                const uint64_t effDef = caster.ally && definition.mdefPiercePercent
+                                            ? combat_arithmetic::reduced(weakDef, definition.mdefPiercePercent)
+                                            : weakDef;
+                value = combat_arithmetic::hyperbolicDamage(perTarget, total, effDef);
+            } else {
                 uint64_t magicDefense = target.ally ? totalMagicDefense(*defender) : enemy(target.enemyId).magicDefense;
                 if(caster.ally && !fromItem && definition.mdefPiercePercent)
                     magicDefense = combat_arithmetic::reduced(magicDefense, definition.mdefPiercePercent);

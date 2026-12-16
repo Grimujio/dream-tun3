@@ -238,6 +238,18 @@
       {
         "level_up_to": 100,
         "divisor": 65
+      },
+      {
+        "level_up_to": 150,
+        "divisor": 140
+      },
+      {
+        "level_up_to": 200,
+        "divisor": 240
+      },
+      {
+        "level_up_to": 270,
+        "divisor": 380
       }
     ]
   },

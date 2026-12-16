@@ -164,5 +164,13 @@
         }
       }
     }
-  ]
+  ],
+  "special_scaling": {
+    "attack": 75,
+    "defense": 0,
+    "intelligence": 0,
+    "magic_defense": 0,
+    "speed": 80,
+    "max_hp": 0
+  }
 }

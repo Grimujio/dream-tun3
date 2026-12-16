@@ -738,7 +738,9 @@
       "operation": "elemental_damage",
       "learnable": false,
       "power": 35,
-      "element": "none"
+      "element": "none",
+      "stat_scale_percent": 105,
+      "mdef_pierce_percent": 50
     },
     {
       "id": 80,
@@ -750,7 +752,9 @@
       "operation": "elemental_damage",
       "learnable": false,
       "power": 180,
-      "element": "none"
+      "element": "none",
+      "stat_scale_percent": 110,
+      "mdef_pierce_percent": 50
     },
     {
       "id": 81,
@@ -762,7 +766,9 @@
       "operation": "elemental_damage",
       "learnable": false,
       "power": 70,
-      "element": "none"
+      "element": "none",
+      "stat_scale_percent": 105,
+      "mdef_pierce_percent": 50
     },
     {
       "id": 82,
@@ -774,7 +780,9 @@
       "operation": "elemental_damage",
       "learnable": false,
       "power": 72,
-      "element": "none"
+      "element": "none",
+      "stat_scale_percent": 105,
+      "mdef_pierce_percent": 50
     },
     {
       "id": 83,
@@ -786,7 +794,9 @@
       "operation": "elemental_damage",
       "learnable": false,
       "power": 220,
-      "element": "none"
+      "element": "none",
+      "stat_scale_percent": 120,
+      "mdef_pierce_percent": 50
     },
     {
       "id": 84,
@@ -798,7 +808,9 @@
       "operation": "elemental_damage",
       "learnable": false,
       "power": 130,
-      "element": "none"
+      "element": "none",
+      "stat_scale_percent": 120,
+      "mdef_pierce_percent": 50
     },
     {
       "id": 85,
@@ -810,7 +822,9 @@
       "operation": "elemental_damage",
       "learnable": false,
       "power": 250,
-      "element": "none"
+      "element": "none",
+      "stat_scale_percent": 135,
+      "mdef_pierce_percent": 50
     },
     {
       "id": 86,
@@ -822,7 +836,9 @@
       "operation": "elemental_damage",
       "learnable": false,
       "power": 200,
-      "element": "none"
+      "element": "none",
+      "stat_scale_percent": 135,
+      "mdef_pierce_percent": 50
     }
   ]
 }

@@ -62,6 +62,18 @@ CharacterDefinition decode(const Json& raw,const Json& entry){
     readIds(initial.at("equipment_ids"), character.equipment, UINT16_MAX);
     readIds(initial.at("tactic_slots"), character.tactics, UINT32_MAX);
     result.growth=decodeGrowth(raw.at("growth"));
+    if(raw.contains("special_scaling")) {
+        const auto& scaling = raw.at("special_scaling");
+        json_checks::fields(scaling, { "attack", "defense", "intelligence", "magic_defense", "speed", "max_hp" });
+        result.specialScaling = {
+            unsigned(json_checks::bounded(scaling.at("attack"), 1000)),
+            unsigned(json_checks::bounded(scaling.at("defense"), 1000)),
+            unsigned(json_checks::bounded(scaling.at("intelligence"), 1000)),
+            unsigned(json_checks::bounded(scaling.at("magic_defense"), 1000)),
+            unsigned(json_checks::bounded(scaling.at("speed"), 1000)),
+            unsigned(json_checks::bounded(scaling.at("max_hp"), 1000)),
+        };
+    }
     const auto& progression = raw.at("special_progression");
     if(!progression.is_array() || progression.empty())
         throw std::runtime_error("Missing character special progression");

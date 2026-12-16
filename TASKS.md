@@ -32,14 +32,8 @@
 - [x] **COMBAT-SCALE-02**：元素计策与攻击道具管线重构（对接独立仙防与新群攻衰减）`[DONE]`
   - **完成摘要**：`SkillDefinition` 与 `combat_compiler.py` 扩展 `stat_scale_percent`/`mdef_pierce_percent`，为 30 个元素计策写入阶梯缩放、仙防穿透及高阶单体 `22–28` MP 消耗；`rules.json` `element_matchup` 拆分为弱点 `+35%` 与抵抗 `-30%`；`combat_spells.cpp` 接入我方 `{100,70,55,45}` / 敌方 `{100,65,48,38}` 群攻衰减、有效仙防（穿透 → 卸甲 `-20%` → 防御 `+20%`）与统一双曲线 `hyperbolicDamage`（无浮动）；1204 资源校验与 5 项核心 CTest 全通过。
 
-- [ ] **COMBAT-SCALE-03**：必杀技按武将属性权重数据化与多周目充能除数延展
-  - **改动白名单**：`include/tt/content/character_resources.hpp`、`src/content/character_resources.cpp`、`src/content/character_catalog.cpp`、`src/content/combat_catalog.cpp`、`src/rules/combat_spells.cpp`、`editable_assets/characters/{liubei,guanyu,zhangfei,kongming,zhaoyun,machao,huangzhong,jiangwei,weiyan}.json`、`editable_assets/skills/skills.json`、`editable_assets/combat/rules.json`、`tools/character_source.py`、`tools/character_runtime.py`、`tools/character_packages.py`、`tools/combat_compiler.py`、相关单元测试。
-  - **核心内容**：
-    1. 角色定义新增 `SpecialScaling { attack=0, defense=0, intelligence=100, magicDefense=0, speed=0, maxHp=0 }`，为 9 名主角写入含装总属性权重（刘备 攻35/智65/仙防35、关羽 攻115、张飞 攻95/HP15、孔明 智95、赵云 攻65/防90、马超 攻75/速80、黄忠 攻95/速45、姜维 攻55/智65、魏延 攻70/智30/HP15）。
-    2. `skills.json` 必杀技 ID 79–86 保持原 `power` 与 `mp_cost: 0`，写入 `mdef_pierce_percent: 50` 与 `stat_scale_percent`（79/81/82: `105`、80: `110`、84/83: `120`、85/86: `135`）。
-    3. `spellAmounts` 的 `definition.isSpecial` 分支按含装总属性 × `special_scaling` 累加 `statBase` → `percent(statBase, statScalePercent) + offensivePower` → 群攻走 `{100, 70, 55, 45}` → 敌方防御取 `min(enemyDef, enemyMDef)` 扣除 50% 穿透 → `hyperbolicDamage`。
-    4. `maxRecoveryDivisor` 上限检查并提升至 `1000`，`rules.json` `recovery.level_bands` 增补 `150 -> 140`、`200 -> 240`、`270 -> 380`。
-  - **验收要点**：单元测试覆盖 Lv.270 必杀分流（张飞 85 怒炎 ~4,200、赵云 86 岩击 ~3,600、孔明 79 劈地斩 ~3,900 且低于自身 60 MP 真红炎神）及必杀技打 `story_special` 稳定出 `1`。
+- [x] **COMBAT-SCALE-03**：必杀技按武将属性权重数据化与多周目充能除数延展 `[DONE]`
+  - **完成摘要**：`CharacterDefinition`、`character_catalog.cpp`、`character_source.py`、`character_packages.py` 扩展可选 `special_scaling` 并写入 9 名主角含装总属性权重；`skills.json` ID 79–86 写入 `stat_scale_percent`（105/110/120/135）与 `mdef_pierce_percent: 50`；`combat_spells.cpp` 必杀分支按属性权重 × 技能倍率 + 群攻 `{100,70,55,45}` + 双防弱点 `min(物防,仙防)` 50% 穿透走 `hyperbolicDamage`；`rules.json` `recovery.level_bands` 延展至 `150->140` / `200->240` / `270->380`；1204 资源校验与 4 项核心 CTest 全通过。
 
 - [ ] **COMBAT-SCALE-04**：现代尺度特性数值收口与功能型计策同步核查
   - **改动白名单**：`editable_assets/documents/json/battle_traits.json`、`editable_assets/skills/skills.json`、`editable_assets/combat/rules.json`、`src/rules/combat_traits.cpp`、`src/rules/combat_spells.cpp`、`src/rules/combat_effects.cpp`、`tests/battle_trait_design.py`、`tests/fixtures/battle_traits/*`、`tests/battle_traits_tests.cpp`、`tests/battle_traits_tool_tests.py`、相关战斗单元测试。

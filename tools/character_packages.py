@@ -616,7 +616,8 @@ def validate_registry(registry, files):
             raise ValueError('Missing character definition reference')
         definition = json.loads(files[character['definition_file']])
         fields(definition, ('schema', 'actor_id', 'name', 'weapon_types', 'initial', 'growth', 'special_progression',
-                            'special_notifications', 'excluded_skills', 'traits'))
+                            'special_notifications', 'excluded_skills', 'traits'),
+               optional=('special_scaling',))
         if definition.get('schema') != 3 or definition.get('actor_id') != character['id']:
             raise ValueError('Invalid native character definition')
         weapon_types = definition['weapon_types']

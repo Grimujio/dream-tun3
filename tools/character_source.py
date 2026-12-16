@@ -68,7 +68,8 @@ def validate_special_progression(rows, check_skill, location):
 
 def compile_character(source,package,skills_doc,items,battle_traits):
     """Return (compiled definition, trait performances keyed by trait id, special progression, excluded skills)."""
-    fields(source,('schema','name','weapon_types','initial','growth','special_progression','excluded_skills','traits'))
+    fields(source,('schema','name','weapon_types','initial','growth','special_progression','excluded_skills','traits'),
+           optional=('special_scaling',))
     if type(source['schema']) is not int or source['schema']!=3 or not isinstance(source['name'],str) or not source['name']:
         raise ValueError('Invalid character source')
     if 'storage_row' in package:raise ValueError('Character source does not accept storage_row')
@@ -119,4 +120,9 @@ def compile_character(source,package,skills_doc,items,battle_traits):
     raw={'schema':3,'actor_id':identity,'name':source['name'],'weapon_types':list(weapon_types),'initial':record,
          'growth':copy.deepcopy(source['growth']),'special_progression':progression,
          'special_notifications':notices,'excluded_skills':copy.deepcopy(excluded),'traits':bindings}
+    if 'special_scaling' in source:
+        scaling = source['special_scaling']
+        fields(scaling, ('attack', 'defense', 'intelligence', 'magic_defense', 'speed', 'max_hp'))
+        raw['special_scaling'] = {key: number(scaling[key], 1000) for key in
+                                  ('attack', 'defense', 'intelligence', 'magic_defense', 'speed', 'max_hp')}
     return raw,performances,progression,copy.deepcopy(excluded)

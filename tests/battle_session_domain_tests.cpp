@@ -504,6 +504,55 @@ void spellMagicDefenseAndTierContracts(const tt::Content& content) {
           "Spell damage against 200000 magic defense did not clamp to 1");
 }
 
+void specialMoveScalingAndStorySpecialContracts(const tt::Content& content) {
+    auto catalog = std::make_shared<tt::CombatCatalog>(*content.combatCatalog());
+    const tt::CombatRules rules(catalog);
+    tt::CombatUnit allyCaster;
+    allyCaster.ally = allyCaster.active = true;
+
+    // Lv.270 boss target matching Zhang Liao's weak defense (min(def, mdef) = 1448 -> 50% pierce = 724).
+    tt::CombatUnit boss;
+    boss.active = true;
+    boss.enemyId = 1;
+    boss.type = 0;
+    catalog->enemy(1).defense = 2200;
+    catalog->enemy(1).magicDefense = 1448;
+
+    auto zhangFei = rules.createCharacter(3, 270);
+    zhangFei.equipment = {};
+    auto kongMing = rules.createCharacter(4, 270);
+    kongMing.equipment = {};
+    auto zhaoYun = rules.createCharacter(5, 270);
+    zhaoYun.equipment = {};
+
+    const auto zhangFeiSpecial = rules.spellAmounts(85, allyCaster, &zhangFei, { boss }, {}).perTarget.front();
+    const auto zhaoYunSpecial = rules.spellAmounts(86, allyCaster, &zhaoYun, { boss }, {}).perTarget.front();
+    const auto kongMingSpecial = rules.spellAmounts(79, allyCaster, &kongMing, { boss }, {}).perTarget.front();
+    const auto kongMingSummon = rules.spellAmounts(67, allyCaster, &kongMing, { boss }, {}).perTarget.front();
+
+    // Without equipment, all three scale cleanly from their primary stats (STR+HP, DEF+STR, INT)
+    // and Kong Ming's 0 MP special remains strictly below his 60 MP Crimson Flame God.
+    check(zhangFeiSpecial > 2500 && zhangFeiSpecial < 6000,
+          "Zhang Fei Lv.270 special 85 did not scale cleanly from attack + max_hp");
+    check(zhaoYunSpecial > 2000 && zhaoYunSpecial < 5000,
+          "Zhao Yun Lv.270 special 86 did not scale cleanly from defense + attack");
+    check(kongMingSpecial > 2500 && kongMingSpecial < kongMingSummon,
+          "Kong Ming Lv.270 special 79 exceeded 60 MP summon 67 or failed to scale from intelligence");
+
+    // Story-special (200,000 dual defense) stays at 1 for early-game special moves.
+    auto earlyGuanYu = rules.createCharacter(2, 15);
+    earlyGuanYu.equipment = {};
+    catalog->enemy(1).defense = 200'000;
+    catalog->enemy(1).magicDefense = 200'000;
+    check(rules.spellAmounts(81, allyCaster, &earlyGuanYu, { boss }, {}).perTarget.front() == 1,
+          "Special move against 200000 dual defense did not clamp to 1");
+
+    // Extended NG+ recovery divisor bands up to Lv.270.
+    check(!rules.definitions().recoveryLevels.empty() && rules.definitions().recoveryLevels.back() == 270 &&
+              rules.definitions().recoveryDivisors.back() == 380,
+          "Recovery level bands were not extended to level 270 -> divisor 380");
+}
+
 void enemyCommands(const tt::Content& content) {
     tt::CombatRules rules(content.combatCatalog());
     const auto hero = rules.createCharacter(1, 60);
@@ -1200,11 +1249,12 @@ void combatLevelBandsKeepTheirOwnBoundaries(const tt::Content& content) {
     const auto rules = content.combatCatalog();
     constexpr std::array<unsigned, 7> levels{ 89, 90, 99, 100, 101, 270, 271 };
     constexpr std::array<unsigned, 7> accuracy{ 90, 90, 100, 100, 100, 100, 100 };
+    constexpr std::array<unsigned, 7> recovery{ 90, 90, 100, 100, 150, 270, 270 };
     constexpr std::array<unsigned, 7> reset{ 90, 90, 99, 270, 270, 270, 270 };
     for(size_t i = 0; i < levels.size(); ++i) {
         const auto level = levels[i];
         check(rules->accuracy.levels.at(tt::levelBandIndex(rules->accuracy.levels, level)) == accuracy[i] &&
-                  rules->recoveryLevels.at(tt::levelBandIndex(rules->recoveryLevels, level)) == accuracy[i] &&
+                  rules->recoveryLevels.at(tt::levelBandIndex(rules->recoveryLevels, level)) == recovery[i] &&
                   rules->enemyRecoveryLevels.at(tt::levelBandIndex(rules->enemyRecoveryLevels, level)) == reset[i],
               "Combat level lookup crossed a domain boundary or failed beyond its final row");
     }
@@ -1695,6 +1745,7 @@ int main(int argc, char** argv) {
         groupSkillPotency(content);
         hyperbolicPhysicalAndArithmeticContracts(content);
         spellMagicDefenseAndTierContracts(content);
+        specialMoveScalingAndStorySpecialContracts(content);
         enemyCommands(content);
         enemyCastSelectionDoesNotRetry(content);
         escapeUsesLivingMeanWithoutTruncation(content);

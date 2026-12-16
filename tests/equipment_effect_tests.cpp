@@ -481,10 +481,9 @@ void magicDefenseResolution(const tt::CombatRules& rules) {
     auto storySpecial = enemyUnit;
     storySpecial.enemyId = 28;
     storySpecial.type = 0;
-    const auto specialTotal = tt::combat_arithmetic::adjusted(
-        hero.intelligence, rules.equipmentStats(hero).intelligence + rules.skill(specialId).offensivePower);
-    check(rules.spellAmounts(specialId, allyUnit, &hero, { storySpecial }, {}).perTarget.front() == specialTotal,
-          "Special skill did not ignore magic_defense");
+    // Special move targets min(def, mdef) with 50% pierce; against 200,000 story_special defenses it clamps to 1.
+    check(rules.spellAmounts(specialId, allyUnit, &hero, { storySpecial }, {}).perTarget.front() == 1,
+          "Special skill against story_special did not clamp to 1");
 
     // 5. Minimum damage floor is 1 against 200,000 magic_defense.
     check(rules.spellAmounts(30, allyUnit, &hero, { storySpecial }, {}).perTarget.front() == 1,
