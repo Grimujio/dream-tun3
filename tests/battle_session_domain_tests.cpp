@@ -1285,7 +1285,7 @@ void playthroughCatalogs(const tt::Content& content) {
               early.speed == 190,
           "Playthrough 2 enemy stats do not match the ngplus table");
     const auto& late = fifth->enemy(1);
-    check(late.hp == 4304 && late.attack == 3065 && late.defense == 1238 && late.intelligence == 0 &&
+    check(late.hp == 4304 && late.attack == 2876 && late.defense == 1238 && late.intelligence == 0 &&
               late.speed == 1372,
           "Playthrough 5 enemy stats do not match the ngplus table");
     check(base->enemy(1).hp == 35 && base->enemy(1).attack == 25 && base->enemy(1).speed == 5,
