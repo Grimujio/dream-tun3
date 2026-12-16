@@ -224,6 +224,138 @@ struct EconomyFixture {
         press(InputAction::Confirm);press(InputAction::East);
         capture("merchant-sell-quantity.ppm",ShopStage::Quantity);
     }
+    // 商店「强化」入口：穿戴优先的候选列表、银两升级的连续确认、以旧抵新的推荐阶数与超出二次确认。
+    static void upgradeShop(const Content& content, const fs::path& output) {
+        auto fixture = session(content, 100000, { { 0, 50, 1 }, { 1, 1050, 1 } });
+        auto& world = *fixture;
+        const auto stage = [&] { return ui(world).shopState().stage; };
+        const auto shot = [&](const char* name) { test::writePpm(output / name, world.render()); };
+        const auto enter = [&](WorldSession& w) {
+            openShop(w);
+            step(w, InputAction::East);
+            step(w, InputAction::East);
+            step(w, InputAction::East);
+            check(ui(w).shopState().upgrade && !ui(w).shopState().forge && !ui(w).shopState().sell,
+                  "Three east presses did not select the upgrade entry");
+            step(w, InputAction::Confirm);
+        };
+        enter(world);
+        check(stage() == ShopStage::UpgradeList, "The upgrade entry did not open its candidate list");
+        {
+            const auto list = world.shopPresentation();
+            check(list.upgradeRows.size() == 6 && list.upgradeRows[0].item == 49 && list.upgradeRows[0].wearer == 1 &&
+                      list.upgradeRows[1].item == 177 && list.upgradeRows[2].item == 241 &&
+                      list.upgradeRows[3].item == 289 && list.upgradeRows[3].wearer == 1 &&
+                      list.upgradeRows[4].item == 50 && list.upgradeRows[4].wearer == 0 &&
+                      list.upgradeRows[5].item == 1050 && list.donors == std::vector<unsigned>{ 1050 },
+                  "The upgrade list is not worn equipment first, then the bag in slot order");
+        }
+        shot("upgrade-list.ppm");
+        for(unsigned i = 0; i < 4; ++i) step(world, InputAction::South);
+        check(ui(world).shopState().row == 4, "The upgrade list did not move to the bag sword");
+        step(world, InputAction::Confirm);
+        check(stage() == ShopStage::UpgradeMenu, "A candidate did not open its payment menu");
+        shot("upgrade-menu.ppm");
+        step(world, InputAction::Confirm);
+        check(stage() == ShopStage::UpgradeDirect, "The silver option did not open its preview");
+        {
+            const auto direct = world.shopPresentation();
+            check(direct.upgradeQuote && direct.upgradeQuote->rawCost == 280 && direct.upgradeCurrent &&
+                      direct.upgradeCurrent->id == 50 && direct.upgradeNext && direct.upgradeNext->id == 1050 &&
+                      direct.upgradeNext->attack == 30,
+                  "The direct preview does not show the next tier's stats and step cost");
+        }
+        shot("upgrade-direct.ppm");
+        step(world, InputAction::Confirm);
+        check(stage() == ShopStage::UpgradeDirect && world.bagEntry(0).item == 1050 && gold(world) == 100000 - 280,
+              "A direct step did not settle or left the screen before the next confirmation");
+        step(world, InputAction::Confirm);
+        check(stage() == ShopStage::UpgradeDirect && world.bagEntry(0).item == 2050 &&
+                  gold(world) == 100000 - 280 - 545,
+              "A repeated confirmation did not apply the following step");
+        step(world, InputAction::Cancel);
+        check(stage() == ShopStage::UpgradeMenu, "Cancelling the preview did not return to the payment menu");
+        step(world, InputAction::South);
+        check(ui(world).shopState().operation == 1, "The payment menu did not move to inheritance");
+        step(world, InputAction::Confirm);
+        check(stage() == ShopStage::UpgradeInherit && ui(world).shopState().upgradeTier == 3 &&
+                  ui(world).shopState().donorRow == 0,
+              "Inheritance did not preselect the best idle donor and the highest covered tier");
+        {
+            const auto inherit = world.shopPresentation();
+            check(inherit.donor == 1050 && inherit.inheritQuote && inherit.inheritQuote->rawCost == 1062 &&
+                      inherit.inheritQuote->credit == 210 && inherit.inheritQuote->netGold == 852 &&
+                      inherit.upgradeDestination && inherit.upgradeDestination->id == 3050 &&
+                      inherit.upgradeDestination->attack == 52,
+                  "The inheritance preview does not show donor, credit, net gold and destination stats");
+        }
+        shot("upgrade-inherit.ppm");
+        step(world, InputAction::North);
+        check(ui(world).shopState().upgradeTier == 4 && world.shopPresentation().inheritQuote->netGold == 2939,
+              "The destination tier could not be raised");
+        step(world, InputAction::South);
+        check(ui(world).shopState().upgradeTier == 3, "The destination tier could not be lowered");
+        step(world, InputAction::Confirm);
+        check(stage() == ShopStage::UpgradeNotice && ui(world).shopState().notice == "success" &&
+                  world.bagEntry(0).item == 3050 && world.bagEntry(1).empty() &&
+                  gold(world) == 100000 - 280 - 545 - 852,
+              "Inheritance did not consume the donor, retier the target and charge the net");
+        step(world, InputAction::Confirm);
+        check(stage() == ShopStage::UpgradeList, "The receipt did not return to the candidate list");
+        step(world, InputAction::North);
+        check(ui(world).shopState().row == 3, "The candidate list did not return to the worn armor");
+        step(world, InputAction::Confirm);
+        step(world, InputAction::South);
+        step(world, InputAction::Confirm);
+        check(stage() == ShopStage::UpgradeInherit && ui(world).shopState().upgradeTier == 2,
+              "The worn armor did not reach inheritance at its fully covered tier");
+        const auto before = world.party().character(1);
+        step(world, InputAction::Confirm);
+        check(stage() == ShopStage::UpgradeOverflow && gold(world) == 98323 &&
+                  world.party().character(1).equipment[3] == 289,
+              "An overflowing credit did not ask for a second confirmation");
+        shot("upgrade-overflow.ppm");
+        step(world, InputAction::Cancel);
+        check(stage() == ShopStage::UpgradeInherit && world.party().character(1).equipment[3] == 289,
+              "Cancelling the overflow confirmation did not return to the inheritance preview");
+        step(world, InputAction::Confirm);
+        check(stage() == ShopStage::UpgradeOverflow, "The overflow confirmation was not offered again");
+        step(world, InputAction::Confirm);
+        const auto after = world.party().character(1);
+        check(stage() == ShopStage::UpgradeNotice && after.equipment[3] == 2289 && gold(world) == 98323 &&
+                  world.bagEntry(0).empty() && after.equipmentHp > before.equipmentHp &&
+                  after.maxHp - before.maxHp == after.equipmentHp - before.equipmentHp,
+              "An overflowing inheritance paid cash back or left the worn armor untiered");
+        step(world, InputAction::Confirm);
+        step(world, InputAction::Confirm);
+        check(stage() == ShopStage::UpgradeMenu && ui(world).shopState().operation == 0,
+              "The list did not reopen the payment menu on the silver option");
+        step(world, InputAction::Confirm);
+        check(stage() == ShopStage::UpgradeDirect, "The worn armor did not reach the silver preview");
+        const auto stepBefore = gold(world);
+        step(world, InputAction::Confirm);
+        check(stage() == ShopStage::UpgradeDirect && world.party().character(1).equipment[3] == 3289 &&
+                  gold(world) < stepBefore,
+              "A worn armor step did not settle in place");
+        step(world, InputAction::Cancel);
+        step(world, InputAction::South);
+        step(world, InputAction::Confirm);
+        check(stage() == ShopStage::UpgradeMenu, "Inheritance opened without an idle donor");
+        step(world, InputAction::Cancel);
+        step(world, InputAction::Cancel);
+        step(world, InputAction::Cancel);
+        check(!ui(world).active(), "The upgrade flow did not close the shop");
+        // A +10 candidate cannot be selected at all.
+        auto capped = session(content, 100000, { { 0, 10050, 1 } });
+        enter(*capped);
+        for(unsigned i = 0; i < 4; ++i) step(*capped, InputAction::South);
+        check(ui(*capped).shopState().row == 4 && ui(*capped).shopState().stage == ShopStage::UpgradeList,
+              "The capped fixture row was not selected");
+        step(*capped, InputAction::Confirm);
+        check(ui(*capped).shopState().stage == ShopStage::UpgradeList && gold(*capped) == 100000 &&
+                  capped->bagEntry(0).item == 10050,
+              "A +10 candidate opened a payment menu");
+    }
     static void selectRecipe(WorldSession& w,const CraftRecipe& recipe){
         selectForge(w);
         const auto first=w.craftingMaterials();
@@ -569,6 +701,7 @@ int main(int argc,char** argv){try{
     {
         tt::Content content(base);
         EconomyFixture::captureShop(content,output);
+        EconomyFixture::upgradeShop(content, output);
         authoredDropBoundaries(content);
         lousangTradeAndSave(content, output);
         wideEnemyGold(content, output);

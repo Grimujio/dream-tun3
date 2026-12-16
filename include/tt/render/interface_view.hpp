@@ -22,6 +22,7 @@ public:
     std::vector<uint32_t> menu(const MenuPresentation& presentation) const;
     std::vector<uint32_t> shop(const ShopPresentation& presentation) const;
     std::vector<uint32_t> crafting(const ShopPresentation& presentation) const;
+    std::vector<uint32_t> upgrading(const ShopPresentation& presentation) const;
     std::vector<uint32_t> battle(const BattleHudPresentation& hud,std::vector<uint32_t>& background,bool withCursors=true) const;
     void treasure(const TreasurePresentation& presentation, std::vector<uint32_t>& pixels, const TileAtlas& frame,
                   const TileAtlas& cursor) const;

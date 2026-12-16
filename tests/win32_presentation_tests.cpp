@@ -538,6 +538,66 @@ int main(int argc, char** argv) {
         require(!sameRegion(shopLow, shopHigh, 208, 16, 264, 32), "Long shop gold was not rendered");
         require(sameRegion(shopLow, shopHigh, 208, 24, 214, 32), "Packed shop gold painted a white background");
 
+        // The upgrade entry sits beside buy/sell/forge, and every tier screen has its own preview.
+        auto actionBar = [&](bool upgrade) {
+            tt::ShopPresentation shop;
+            shop.frame = 0;
+            shop.state.stage = tt::ShopStage::Action;
+            shop.state.upgrade = upgrade;
+            shop.gold = 123;
+            shop.labels = &content.economy().labels();
+            return interfaceView.shop(shop);
+        };
+        const auto forgeBar = actionBar(false), upgradeBar = actionBar(true);
+        require(sameRegion(forgeBar, upgradeBar, 56, 16, 104, 32), "The upgrade entry replaced the buy/sell captions");
+        require(sameRegion(forgeBar, upgradeBar, 152, 16, 184, 32), "The upgrade entry label shifted when selected");
+        require(!sameRegion(forgeBar, upgradeBar, 136, 16, 152, 32), "The upgrade entry cursor was not drawn");
+        tt::Inventory tierCatalog(content);
+        const auto* bronzeSword = tierCatalog.itemDefinition(50);
+        const auto* bronzeSwordOne = tierCatalog.itemDefinition(1050);
+        const auto* bronzeSwordThree = tierCatalog.itemDefinition(3050);
+        require(bronzeSword && bronzeSwordOne && bronzeSwordThree && bronzeSwordOne->attack == 30 &&
+                    bronzeSwordThree->attack == 52,
+                "Tiered definitions were not derived for the presentation fixture");
+        auto upgradeView = [&](tt::ShopStage stage) {
+            tt::ShopPresentation shop;
+            shop.frame = 0;
+            shop.state.stage = stage;
+            shop.state.upgrade = true;
+            shop.state.upgradeTier = 3;
+            shop.gold = 5000;
+            shop.labels = &content.economy().labels();
+            shop.upgradeRows.push_back({ 50, *bronzeSword, 1 });
+            shop.upgradeRows.push_back({ 1050, *bronzeSwordOne, 0 });
+            shop.upgradeCurrent = *bronzeSword;
+            shop.upgradeNext = *bronzeSwordOne;
+            shop.upgradeDestination = *bronzeSwordThree;
+            shop.upgradeQuote = tt::UpgradeQuote{ 50, 0, 1, 280, 0, 280 };
+            shop.inheritQuote = tt::UpgradeQuote{ 50, 0, 3, 1062, 210, 852 };
+            shop.donors = { 1050 };
+            shop.donor = 1050;
+            return interfaceView.shop(shop);
+        };
+        const auto upgradeList = upgradeView(tt::ShopStage::UpgradeList);
+        const auto upgradeMenu = upgradeView(tt::ShopStage::UpgradeMenu);
+        const auto upgradeDirect = upgradeView(tt::ShopStage::UpgradeDirect);
+        const auto upgradeInherit = upgradeView(tt::ShopStage::UpgradeInherit);
+        const auto upgradeOverflow = upgradeView(tt::ShopStage::UpgradeOverflow);
+        require(upgradeList.size() == 320 * 224, "The upgrade list did not render a full frame");
+        require(!sameRegion(upgradeList, upgradeMenu, 48, 56, 272, 168),
+                "The payment menu did not replace the candidate list");
+        require(!sameRegion(upgradeMenu, upgradeDirect, 48, 64, 272, 168),
+                "The silver preview did not replace the payment menu");
+        require(!sameRegion(upgradeDirect, upgradeInherit, 48, 64, 272, 208),
+                "The inheritance preview did not replace the silver preview");
+        require(!sameRegion(upgradeInherit, upgradeOverflow, 48, 176, 272, 208),
+                "The overflow confirmation was not drawn");
+        require(sameRegion(upgradeDirect, upgradeInherit, 48, 16, 272, 32),
+                "Tier screens changed the action bar or the purse");
+        writePpm("test-output/win32-presentation/upgrade-list.ppm", upgradeList);
+        writePpm("test-output/win32-presentation/upgrade-inherit.ppm", upgradeInherit);
+        writePpm("test-output/win32-presentation/upgrade-overflow.ppm", upgradeOverflow);
+
         tt::MenuPresentation equipment;
         equipment.state.page = tt::MenuPage::Equipment;
         equipment.state.stage = tt::MenuStage::Overview;

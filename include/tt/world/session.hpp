@@ -156,6 +156,14 @@ public:
     std::vector<unsigned> craftingMaterials(unsigned first = 0) const;
     unsigned craftingMaterialQuantity(unsigned item, unsigned other = 0) const;
     InventoryResult craftAtMerchant(unsigned first, unsigned second);
+    // Silver tier transactions on the live bag, purse and roster.
+    InventoryResult upgradeEquipment(const EquipmentUpgradeTarget& target);
+    InventoryResult inheritUpgrade(const EquipmentUpgradeTarget& target, unsigned donorItem, unsigned destTier);
+    bool upgradeable(unsigned item) const;
+    std::vector<unsigned> idleUpgrades(const EquipmentUpgradeTarget& target) const;
+    std::optional<UpgradeQuote> upgradeQuote(const EquipmentUpgradeTarget& target, unsigned donor = 0,
+                                             unsigned destTier = 0) const;
+    unsigned coveredUpgradeTier(const EquipmentUpgradeTarget& target, unsigned donor) const;
     RewardClaimResult claimReward(const Reward& reward, CharacterId recipient, bool collectTreasure);
 
 private:

@@ -180,6 +180,20 @@ std::vector<unsigned> WorldSession::craftingMaterials(unsigned first) const {
 unsigned WorldSession::craftingMaterialQuantity(unsigned item,unsigned other) const {
     return economy.materialQuantity(item,inventory,&roster,other);
 }
+bool WorldSession::upgradeable(unsigned item) const {
+    const auto* definition = inventory.itemDefinition(item);
+    return definition && definition->isUpgradeable();
+}
+std::vector<unsigned> WorldSession::idleUpgrades(const EquipmentUpgradeTarget& target) const {
+    return economy.idleUpgrades(inventory, target, &roster);
+}
+std::optional<UpgradeQuote> WorldSession::upgradeQuote(const EquipmentUpgradeTarget& target, unsigned donor,
+                                                       unsigned destTier) const {
+    return economy.quoteUpgrade(target, inventory, &roster, donor, destTier);
+}
+unsigned WorldSession::coveredUpgradeTier(const EquipmentUpgradeTarget& target, unsigned donor) const {
+    return economy.coveredTier(target, inventory, &roster, donor);
+}
 unsigned WorldSession::formalSprite(size_t slot) const {
     const auto id=roster.snapshot().formation.at(slot);return id?rules.characterCatalog().at(id).worldActorId:0;
 }

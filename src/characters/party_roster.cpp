@@ -69,6 +69,25 @@ bool PartyRoster::changeEquipment(Inventory& inventory, CharacterId id, Equipmen
     const auto previousEquipmentHp = character.equipmentHp;
     auto candidate=inventory;
     if(!candidate.changeEquipment(character, slot, replacement)) return false;
+    if(!applyEquipmentHp(character, previousEquipmentHp)) return false;
+    replaceRecord(id, character);
+    inventory.commitCandidate(candidate);
+    return true;
+}
+bool PartyRoster::replaceEquippedItem(CharacterId id, EquipmentSlot slot, unsigned item) {
+    const auto index = equipmentSlotIndex(slot);
+    if(!inParty(id) || index > size_t(EquipmentSlot::Armor) || !item || !rules->definitions().equipment.count(item))
+        return false;
+    auto character = this->character(id);
+    const auto previousEquipmentHp = character.equipmentHp;
+    character.equipment[index] = uint16_t(item);
+    if(!applyEquipmentHp(character, previousEquipmentHp)) return false;
+    replaceRecord(id, character);
+    return true;
+}
+// Re-derives equipment HP after a slot change and moves the difference onto
+// maxHp and hp; an overflowing loadout leaves the record untouched.
+bool PartyRoster::applyEquipmentHp(Character& character, uint64_t previousEquipmentHp) const {
     try {
         character.equipmentHp = rules->equipmentStats(character).maxHp;
         if(character.equipmentHp >= previousEquipmentHp) {
@@ -82,8 +101,6 @@ bool PartyRoster::changeEquipment(Inventory& inventory, CharacterId id, Equipmen
         }
         if(character.hp > character.maxHp) character.hp = character.maxHp;
     } catch(const std::overflow_error&) { return false; }
-    replaceRecord(id,character);
-    inventory.commitCandidate(candidate);
     return true;
 }
 void PartyRoster::setRear(CharacterId id,bool rear){

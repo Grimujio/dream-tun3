@@ -11,6 +11,40 @@ ShopPresentation WorldSession::shopPresentation() const {
     result.frame=frame;
     result.labels = &economy.labels();
 
+    if(result.state.upgrade && result.state.stage != ShopStage::Action) {
+        const auto targets = interactions.upgradeTargets();
+        for(const auto& target : targets) {
+            const unsigned item = target.bagEntry
+                                      ? bagEntry(target.bagEntry->slot).item
+                                      : roster.character(target.wearer).equipment[equipmentSlotIndex(target.slot)];
+            if(const auto* definition = inventory.itemDefinition(item))
+                result.upgradeRows.push_back({ item, *definition, target.wearer });
+        }
+        result.donors =
+            economy.idleUpgrades(inventory,
+                                 targets.empty() ? EquipmentUpgradeTarget{}
+                                                 : targets.at(std::min<size_t>(result.state.row, targets.size() - 1)),
+                                 &roster);
+        if(result.state.donorRow < result.donors.size()) result.donor = result.donors[result.state.donorRow];
+        if(result.state.row < targets.size()) {
+            const auto& target = targets[result.state.row];
+            if(const auto quote = economy.quoteUpgrade(target, inventory, &roster)) {
+                const unsigned baseId = equipmentBaseId(quote->item);
+                result.upgradeQuote = *quote;
+                result.upgradeCurrent = *inventory.itemDefinition(quote->item);
+                result.upgradeNext = *inventory.itemDefinition(upgradedEquipmentId(baseId, quote->destTier));
+                if(result.donor) {
+                    result.inheritQuote =
+                        economy.quoteUpgrade(target, inventory, &roster, result.donor, result.state.upgradeTier);
+                    if(result.inheritQuote)
+                        result.upgradeDestination =
+                            *inventory.itemDefinition(upgradedEquipmentId(baseId, result.inheritQuote->destTier));
+                }
+            }
+        }
+        return result;
+    }
+
     for(unsigned rowId:interactions.shopRows()){
         const unsigned item=result.state.sell?bagEntry(rowId).item:rowId;
         if(const auto* definition=inventory.itemDefinition(item))

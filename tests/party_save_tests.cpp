@@ -100,6 +100,15 @@ int main(int argc,char** argv){
         changed=expected;changed["records"].back()["remaining_xp"]=0;bad(changed);
         changed=expected;changed["records"].back()["equipment"]=tt::Json::array({1});bad(changed);
         changed=expected;changed["records"].back()["equipment"][0]=65535;bad(changed);
+        changed = expected;
+        changed["records"].back()["equipment"][0] = 10410;
+        restored.decode(changed);
+        check(restored.character(42).equipment[0] == 10410 &&
+                  restored.character(42).equipment[0] ==
+                      tt::equipmentBaseId(10410) + tt::kMaxEquipmentTier * tt::kEquipmentTierStride,
+              "A +10 virtual equipment identity was not decoded");
+        restored.decode(expected);
+        check(restored.encode() == expected, "Restoring the authored save after a tiered identity changed state");
         changed=expected;changed["records"].back()["tactics"][0]=255;bad(changed);
         changed = expected;
         changed["records"].back()["extra"] = 1;

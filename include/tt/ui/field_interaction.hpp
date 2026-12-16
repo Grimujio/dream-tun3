@@ -55,6 +55,14 @@ public:
     virtual std::vector<unsigned> craftingMaterials(unsigned first = 0) const = 0;
     virtual unsigned craftingMaterialQuantity(unsigned item, unsigned other = 0) const = 0;
     virtual InventoryResult craftAtMerchant(unsigned first, unsigned second) = 0;
+    // Silver tier flow.
+    virtual bool upgradeable(unsigned item) const = 0;
+    virtual std::vector<unsigned> idleUpgrades(const EquipmentUpgradeTarget& target) const = 0;
+    virtual std::optional<UpgradeQuote> upgradeQuote(const EquipmentUpgradeTarget& target, unsigned donor = 0,
+                                                     unsigned destTier = 0) const = 0;
+    virtual unsigned coveredUpgradeTier(const EquipmentUpgradeTarget& target, unsigned donor) const = 0;
+    virtual InventoryResult upgradeEquipment(const EquipmentUpgradeTarget& target) = 0;
+    virtual InventoryResult inheritUpgrade(const EquipmentUpgradeTarget& target, unsigned donor, unsigned destTier) = 0;
 };
 
 class TreasureInteractionContext {
@@ -89,6 +97,8 @@ public:
     std::vector<unsigned> shopRows() const;
     unsigned shopItem() const;
     GoldBalance shopPrice() const;
+    // Upgrade candidates: worn equipment in formation order, then the bag.
+    std::vector<EquipmentUpgradeTarget> upgradeTargets() const;
     const TreasureState& treasureState() const {return treasure;}
     unsigned treasureSprite(unsigned slot) const;
     std::optional<RecordRequest> takeRecordRequest();
@@ -108,6 +118,7 @@ private:
     void menuStep(InputActions pressed);
     void shopStep(const InputFrame& input);
     void craftStep(InputActions pressed);
+    void upgradeStep(InputActions pressed);
     void treasureStep(InputActions pressed);
     CharacterId treasureCharacter(size_t seat) const;
     unsigned shopCapacity() const;

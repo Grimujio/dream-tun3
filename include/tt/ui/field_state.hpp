@@ -10,7 +10,21 @@ struct WorldInteraction {WorldInteractionKind kind=WorldInteractionKind::None;Re
 enum class MenuPage : unsigned {Root,Status,Items,Equipment,Tactics,Formation,Keys,Reserve,Display,Records,LoadRecords};
 inline bool isRecordPage(MenuPage page){return page==MenuPage::Records||page==MenuPage::LoadRecords;}
 enum class MenuStage : unsigned {Overview,List,Recipient,Confirm,Transfer};
-enum class ShopStage : unsigned {Action,Items,Quantity,CraftConfirm,CraftNotice,CraftSecond};
+enum class ShopStage : unsigned {
+    Action,
+    Items,
+    Quantity,
+    CraftConfirm,
+    CraftNotice,
+    CraftSecond,
+    // Silver tier flow: candidate list, the two ways to pay, their confirmations and the receipt.
+    UpgradeList,
+    UpgradeMenu,
+    UpgradeDirect,
+    UpgradeInherit,
+    UpgradeOverflow,
+    UpgradeNotice
+};
 enum class TreasureStage {Notice,Recipient};
 enum class TacticTransferResult {Moved,Unavailable,Full,Ineligible,AlreadyKnown};
 enum class RecordAction {Save,Load};
@@ -44,7 +58,10 @@ struct ShopState {
     ShopStage stage=ShopStage::Action;
     bool sell=false;
     bool forge=false;
+    bool upgrade = false;
     unsigned firstMaterial=0,secondMaterial=0,secondRow=0,secondFirst=0,operation=0;
+    // Upgrade flow: which idle donor and which destination tier are selected.
+    unsigned donorRow = 0, upgradeTier = 0;
     std::string shelfId;
     std::optional<InventoryEntryReference> saleEntry;
     unsigned row=0,quantity=0,first=0,repeat=0;

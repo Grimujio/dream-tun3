@@ -86,6 +86,7 @@ InventoryCatalog::InventoryCatalog(const Content& content):combat(content.combat
             definition.attack = gear.attack;
             definition.defense = gear.defense;
             definition.magicDefense = gear.magicDefense;
+            definition.maxHp = gear.maxHp;
             definition.intelligence = gear.intelligence;
             definition.speed = gear.speed;
             definition.hitRate = gear.hitRate;
@@ -117,6 +118,37 @@ InventoryCatalog::InventoryCatalog(const Content& content):combat(content.combat
             }
         }
         if(!items.emplace(id,std::move(definition)).second)throw std::runtime_error("Duplicate item definition");
+    }
+    // +1..+10 tiers are derived from the authored rows; the shared combat
+    // catalog already computed their stats, so only identity and prices differ.
+    std::vector<unsigned> upgradeable;
+    for(const auto& [id, definition] : items)
+        if(definition.isUpgradeable()) upgradeable.push_back(id);
+    for(const unsigned id : upgradeable) {
+        if(id >= kEquipmentTierStride)
+            throw std::runtime_error("Upgradeable equipment identity must stay below the tier stride");
+        const auto base = items.at(id);
+        const auto slot = base.upgradeSlot();
+        const EquipmentUpgradeStats stats{ base.attack, base.defense, base.magicDefense,
+                                           combat->equipmentItem(id).maxHp, base.intelligence };
+        for(unsigned tier = 1; tier <= kMaxEquipmentTier; ++tier) {
+            ItemDefinition derived = base;
+            derived.id = upgradedEquipmentId(id, tier);
+            const auto& gear = combat->equipmentItem(derived.id);
+            derived.attack = gear.attack;
+            derived.defense = gear.defense;
+            derived.magicDefense = gear.magicDefense;
+            derived.maxHp = gear.maxHp;
+            derived.intelligence = gear.intelligence;
+            derived.speed = gear.speed;
+            derived.hitRate = gear.hitRate;
+            derived.criticalRate = gear.criticalRate;
+            derived.atbRatePercent = gear.atbRatePercent;
+            derived.price = referencePrice(slot, base.price, stats);
+            derived.sellPrice = upgradedSellPrice(base.sellPrice, slot, base.price, primaryStat(slot, stats), tier);
+            if(!items.emplace(derived.id, std::move(derived)).second)
+                throw std::runtime_error("Duplicate equipment tier identity");
+        }
     }
     const auto& skillsDoc=resources.json("skills.json");
     if(skillsDoc.at("schema")!=1)throw std::runtime_error("Invalid skills resource schema");
@@ -215,6 +247,43 @@ InventoryResult Inventory::removeForSale(InventoryEntryReference reference,unsig
     auto& stack=bag.at(reference.slot);
     stack.quantity=uint8_t(stack.quantity-count);
     if(!stack.quantity)stack.id=0;
+    ++bagGeneration;
+    return InventoryResult::Success;
+}
+InventoryResult Inventory::swapEntry(InventoryEntryReference reference, unsigned product, GoldTransfer goldChange,
+                                     GoldBalance& gold) {
+    if(!reservations.empty()) return InventoryResult::Reserved;
+    const auto selected = entry(reference);
+    if(!selected || !selected->item) return InventoryResult::MissingItems;
+    if(!product || product > 65535 || !items().count(product)) return InventoryResult::InvalidItem;
+    auto balance = gold;
+    if(goldChange.direction == GoldTransfer::Direction::Debit) {
+        if(goldChange.amount > balance) return InventoryResult::InsufficientGold;
+        balance -= goldChange.amount;
+    } else {
+        if(goldChange.amount > goldHeadroom(balance)) return InventoryResult::GoldLimit;
+        balance += goldChange.amount;
+    }
+    auto candidate = bag;
+    auto& stack = candidate.at(selected->slot);
+    if(stack.quantity == 1) {
+        stack = { uint16_t(product), 1 };
+    } else {
+        --stack.quantity;
+        const auto merge = std::find_if(candidate.begin(), candidate.end(), [&](const ItemStack& other) {
+            return other.id == product && other.quantity < 99;
+        });
+        if(merge != candidate.end()) {
+            ++merge->quantity;
+        } else {
+            const auto empty =
+                std::find_if(candidate.begin(), candidate.end(), [](const ItemStack& other) { return !other.id; });
+            if(empty == candidate.end()) return InventoryResult::Full;
+            *empty = { uint16_t(product), 1 };
+        }
+    }
+    bag = candidate;
+    gold = balance;
     ++bagGeneration;
     return InventoryResult::Success;
 }

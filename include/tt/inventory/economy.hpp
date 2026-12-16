@@ -32,6 +32,17 @@ struct CraftRecipe {
     unsigned equippedMaterial = 0;
 };
 struct DropEntry {ItemAmount item;unsigned chance=0;};
+// One piece of equipment an upgrade acts on: a bag entry, or an upgradeable
+// slot worn by a party member (a CharacterId; zero for a bag entry).
+struct EquipmentUpgradeTarget {
+    std::optional<InventoryEntryReference> bagEntry;
+    unsigned wearer = 0;
+    EquipmentSlot slot = EquipmentSlot::Weapon;
+};
+struct UpgradeQuote {
+    unsigned item = 0, currentTier = 0, destTier = 0;
+    GoldBalance rawCost = 0, credit = 0, netGold = 0;
+};
 struct LootProgress {
     uint32_t random=0x6d2b79f5;
     std::vector<ItemAmount> pending;
@@ -74,11 +85,33 @@ public:
     InventoryResult craft(const std::string& recipe, Inventory& inventory, GoldBalance& gold,
                           PartyRoster* party = nullptr) const;
     unsigned materialQuantity(unsigned item,const Inventory& inventory,const PartyRoster* party=nullptr,unsigned other=0) const;
+    // Silver tier transactions. Both are atomic: any failure leaves gold, bag
+    // and roster exactly as they were. A worn target needs the party roster.
+    InventoryResult upgradeEquipment(const EquipmentUpgradeTarget& target, Inventory& inventory, GoldBalance& gold,
+                                     PartyRoster* party = nullptr) const;
+    // Pays for destTier with 75% of what the idle bag donor's own tiers cost.
+    InventoryResult inheritUpgrade(const EquipmentUpgradeTarget& target, unsigned donorItem, unsigned destTier,
+                                   Inventory& inventory, GoldBalance& gold, PartyRoster* party = nullptr) const;
+    // Pricing preview; destTier 0 quotes the next single step. nullopt when the
+    // target is not an upgradeable item below +10.
+    std::optional<UpgradeQuote> quoteUpgrade(const EquipmentUpgradeTarget& target, const Inventory& inventory,
+                                             const PartyRoster* party, unsigned donorItem = 0,
+                                             unsigned destTier = 0) const;
+    // Highest tier the donor's credit covers in full (at least the next step).
+    unsigned coveredTier(const EquipmentUpgradeTarget& target, const Inventory& inventory, const PartyRoster* party,
+                         unsigned donorItem) const;
+    // Idle +1 and higher equipment in the bag, best inheritance credit first.
+    // A bag target that is its own identity is left out while it has no second copy.
+    std::vector<unsigned> idleUpgrades(const Inventory& inventory, const EquipmentUpgradeTarget& target = {},
+                                       const PartyRoster* party = nullptr) const;
     std::vector<ItemAmount> roll(const std::vector<unsigned>& defeated,uint32_t& random) const;
     std::vector<ItemAmount> awardFirstWins(const std::vector<unsigned>& defeated,LootProgress& progress) const;
     VictoryLootPlan prepareVictoryLoot(const std::vector<unsigned>& defeated,const Inventory& inventory,
                                        const LootProgress& loot) const;
 private:
+    static InventoryResult settleUpgrade(const EquipmentUpgradeTarget& target, unsigned donorItem, bool inherit,
+                                         unsigned destTier, Inventory& inventory, GoldBalance& gold,
+                                         PartyRoster* party);
     std::vector<CraftRecipe> crafting;
     ItemAmount forgeFailure{};
     std::set<unsigned> equippedMaterials;

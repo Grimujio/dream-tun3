@@ -1,6 +1,7 @@
 #pragma once
 #include "tt/rules/combat.hpp"
 #include "tt/core/content.hpp"
+#include "tt/inventory/equipment_upgrade.hpp"
 #include <limits>
 #include <optional>
 #include <memory>
@@ -62,6 +63,7 @@ struct ItemDefinition {
     GoldBalance price = 0;
     std::optional<GoldBalance> sellPrice;
     uint32_t attack = 0, defense = 0, magicDefense = 0;
+    uint64_t maxHp = 0;
     int32_t intelligence = 0, speed = 0;
     unsigned hitRate = 0, criticalRate = 0, atbRatePercent = 0;
     ItemUseEffect use;
@@ -78,6 +80,20 @@ struct ItemDefinition {
         default:return nullptr;
         }
     }
+    const char* typeName() const {
+        switch(type) {
+        case ItemType::Medicine: return "medicine";
+        case ItemType::Tool: return "tool";
+        case ItemType::Shield: return "shield";
+        case ItemType::Helmet: return "helmet";
+        case ItemType::Armor: return "armor";
+        case ItemType::Accessory: return "accessory";
+        default: return weaponTypeName();
+        }
+    }
+    // Only weapons, shields, helmets and armor carry +1..+10 silver tiers.
+    UpgradeSlot upgradeSlot() const { return upgradeSlotForType(typeName()); }
+    bool isUpgradeable() const { return isUpgradeableSlot(upgradeSlot()); }
     bool isEquipment() const {return type!=ItemType::Medicine&&type!=ItemType::Tool;}
     std::optional<EquipmentSlot> equipmentSlot() const {
         switch(type){
@@ -151,6 +167,10 @@ public:
     unsigned buyCapacity(unsigned item) const;
     unsigned sellCapacity(InventoryEntryReference entry) const;
     InventoryResult removeForSale(InventoryEntryReference entry,unsigned quantity);
+    // Replaces one unit of a bag entry with another defined item. A single-unit
+    // stack is swapped in place, so a full bag still has room. Failure changes nothing.
+    InventoryResult swapEntry(InventoryEntryReference entry, unsigned product, GoldTransfer goldChange,
+                              GoldBalance& gold);
     // Costs are removed before checking room for products. Failure changes nothing.
     InventoryResult transact(const std::vector<ItemAmount>& costs, const std::vector<ItemAmount>& products,
                              GoldTransfer goldChange, GoldBalance& gold);

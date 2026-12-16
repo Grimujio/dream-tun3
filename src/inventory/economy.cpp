@@ -45,6 +45,49 @@ void decodeLabels(const Json& source, ShopLabels& labels) {
     labels.full = read("full");
     labels.invalid = read("invalid");
 }
+// A resolved tier target: every price and stat comes from its authored +0 row.
+struct UpgradePlan {
+    unsigned item = 0, baseId = 0, tier = 0;
+    UpgradeSlot slot = UpgradeSlot::None;
+    EquipmentUpgradeStats stats;
+    GoldBalance price = 0;
+    uint64_t cost(unsigned destTier) const { return rangeCost(slot, price, stats, tier, destTier); }
+};
+bool resolveUpgradeItem(unsigned item, const Inventory& inventory, UpgradePlan& plan) {
+    const auto* definition = inventory.itemDefinition(item);
+    if(!definition || !definition->isUpgradeable()) return false;
+    plan.item = item;
+    plan.baseId = equipmentBaseId(item);
+    plan.tier = equipmentTier(item);
+    plan.slot = definition->upgradeSlot();
+    const auto* base = inventory.itemDefinition(plan.baseId);
+    if(!base || !base->isUpgradeable()) return false;
+    plan.stats = { base->attack, base->defense, base->magicDefense, base->maxHp, base->intelligence };
+    plan.price = base->price;
+    return true;
+}
+InventoryResult resolveUpgradeTarget(const EquipmentUpgradeTarget& target, const Inventory& inventory,
+                                     const PartyRoster* party, UpgradePlan& plan) {
+    unsigned item = 0;
+    if(target.bagEntry) {
+        const auto selected = inventory.entry(*target.bagEntry);
+        if(!selected || !selected->item) return InventoryResult::MissingItems;
+        item = selected->item;
+    } else if(target.wearer) {
+        const auto index = equipmentSlotIndex(target.slot);
+        if(!party || index > size_t(EquipmentSlot::Armor) || !party->inParty(target.wearer))
+            return InventoryResult::MissingItems;
+        item = party->character(target.wearer).equipment[index];
+        if(!item) return InventoryResult::MissingItems;
+    } else {
+        return InventoryResult::InvalidItem;
+    }
+    return resolveUpgradeItem(item, inventory, plan) ? InventoryResult::Success : InventoryResult::InvalidItem;
+}
+bool isTieredEquipment(const Inventory& inventory, unsigned item) {
+    const auto* definition = inventory.itemDefinition(item);
+    return definition && definition->isUpgradeable() && equipmentTier(item) > 0;
+}
 }
 // The economy belongs to the inventory layer, so the content layer only
 // declares the accessor and the decoded instance is owned here.
@@ -113,7 +156,9 @@ const CraftRecipe* Economy::recipeForPair(unsigned first,unsigned second) const 
 std::vector<unsigned> Economy::selectableMaterials(const Inventory& inventory,const PartyRoster* party,unsigned first) const {
     std::vector<unsigned> items;
     const bool firstEquipped=first&&inventory.quantity(first)==0;
-    auto include=[&](unsigned item){
+    auto include = [&](unsigned item) {
+        // Tiered equipment is a finished product: forging must never consume it.
+        if(isTieredEquipment(inventory, item)) return;
         if(item==first&&materialQuantity(item,inventory,party,first)<2)return;
         if(firstEquipped){
             const auto* recipe=recipeForPair(first,item);
@@ -130,8 +175,111 @@ InventoryResult Economy::craftPair(unsigned first, unsigned second, Inventory& i
                                    PartyRoster* party) const {
     if(!first||!second)return InventoryResult::InvalidItem;
     if(const auto* recipe=recipeForPair(first,second))return craft(recipe->id,inventory,gold,party);
+    if(isTieredEquipment(inventory, first) || isTieredEquipment(inventory, second)) return InventoryResult::InvalidItem;
     if(!inventory.quantity(first)||!inventory.quantity(second))return InventoryResult::MissingItems;
     return inventory.transact({ { first, 1 }, { second, 1 } }, { forgeFailure }, {}, gold);
+}
+// Both tier transactions run on a bag candidate and commit only on success.
+InventoryResult Economy::settleUpgrade(const EquipmentUpgradeTarget& target, unsigned donorItem, bool inherit,
+                                       unsigned destTier, Inventory& inventory, GoldBalance& gold, PartyRoster* party) {
+    if(!inventory.reservations.empty()) return InventoryResult::Reserved;
+    UpgradePlan plan;
+    if(const auto result = resolveUpgradeTarget(target, inventory, party, plan); result != InventoryResult::Success)
+        return result;
+    if(plan.tier >= kMaxEquipmentTier) return InventoryResult::InvalidQuantity;
+    if(!destTier) destTier = plan.tier + 1;
+    if(destTier <= plan.tier || destTier > kMaxEquipmentTier) return InventoryResult::InvalidQuantity;
+    uint64_t credit = 0;
+    if(inherit) {
+        UpgradePlan donor;
+        if(!resolveUpgradeItem(donorItem, inventory, donor) || !donor.tier) return InventoryResult::InvalidItem;
+        // A bag target that is itself the donor's identity needs a second copy to consume.
+        const unsigned needed = target.bagEntry && donorItem == plan.item ? 2 : 1;
+        if(inventory.quantity(donorItem) < needed) return InventoryResult::MissingItems;
+        credit = inheritanceCredit(donor.slot, donor.price, donor.stats, donor.tier);
+    }
+    const auto net = netGold(plan.cost(destTier), credit);
+    if(net > gold) return InventoryResult::InsufficientGold;
+    const auto upgraded = upgradedEquipmentId(plan.baseId, destTier);
+    auto candidate = inventory;
+    auto cash = gold;
+    std::optional<PartyRoster> nextParty;
+    if(target.bagEntry) {
+        // The target moves first so a same-identity donor can only come from another stack.
+        const auto result =
+            candidate.swapEntry(candidate.referenceAt(target.bagEntry->slot), upgraded, GoldTransfer::debit(net), cash);
+        if(result != InventoryResult::Success) return result;
+    } else {
+        nextParty = *party;
+        if(!nextParty->replaceEquippedItem(target.wearer, target.slot, upgraded)) return InventoryResult::InvalidItem;
+        const auto result = candidate.transact({}, {}, GoldTransfer::debit(net), cash);
+        if(result != InventoryResult::Success) return result;
+    }
+    if(inherit) {
+        const auto result = candidate.transact({ { donorItem, 1 } }, {}, {}, cash);
+        if(result != InventoryResult::Success) return result;
+    }
+    if(nextParty) *party = std::move(*nextParty);
+    inventory.commitCandidate(candidate);
+    gold = cash;
+    return InventoryResult::Success;
+}
+InventoryResult Economy::upgradeEquipment(const EquipmentUpgradeTarget& target, Inventory& inventory, GoldBalance& gold,
+                                          PartyRoster* party) const {
+    return settleUpgrade(target, 0, false, 0, inventory, gold, party);
+}
+InventoryResult Economy::inheritUpgrade(const EquipmentUpgradeTarget& target, unsigned donorItem, unsigned destTier,
+                                        Inventory& inventory, GoldBalance& gold, PartyRoster* party) const {
+    return settleUpgrade(target, donorItem, true, destTier, inventory, gold, party);
+}
+std::optional<UpgradeQuote> Economy::quoteUpgrade(const EquipmentUpgradeTarget& target, const Inventory& inventory,
+                                                  const PartyRoster* party, unsigned donorItem,
+                                                  unsigned destTier) const {
+    UpgradePlan plan;
+    if(resolveUpgradeTarget(target, inventory, party, plan) != InventoryResult::Success ||
+       plan.tier >= kMaxEquipmentTier)
+        return std::nullopt;
+    if(!destTier) destTier = plan.tier + 1;
+    if(destTier <= plan.tier || destTier > kMaxEquipmentTier) return std::nullopt;
+    UpgradeQuote quote{ plan.item, plan.tier, destTier, plan.cost(destTier), 0, 0 };
+    if(donorItem) {
+        UpgradePlan donor;
+        if(!resolveUpgradeItem(donorItem, inventory, donor) || !donor.tier) return std::nullopt;
+        quote.credit = inheritanceCredit(donor.slot, donor.price, donor.stats, donor.tier);
+    }
+    quote.netGold = netGold(quote.rawCost, quote.credit);
+    return quote;
+}
+unsigned Economy::coveredTier(const EquipmentUpgradeTarget& target, const Inventory& inventory,
+                              const PartyRoster* party, unsigned donorItem) const {
+    const auto direct = quoteUpgrade(target, inventory, party, donorItem);
+    if(!direct) return 0;
+    unsigned best = direct->destTier;
+    for(unsigned tier = direct->destTier + 1; tier <= kMaxEquipmentTier; ++tier)
+        if(const auto quote = quoteUpgrade(target, inventory, party, donorItem, tier); quote && !quote->netGold)
+            best = tier;
+    return best;
+}
+std::vector<unsigned> Economy::idleUpgrades(const Inventory& inventory, const EquipmentUpgradeTarget& target,
+                                            const PartyRoster* party) const {
+    UpgradePlan plan;
+    const bool bagTarget =
+        target.bagEntry && resolveUpgradeTarget(target, inventory, party, plan) == InventoryResult::Success;
+    std::vector<std::pair<uint64_t, unsigned>> ranked;
+    for(const auto& entry : inventory.entries()) {
+        if(entry.empty()) continue;
+        UpgradePlan donor;
+        if(!resolveUpgradeItem(entry.item, inventory, donor) || !donor.tier) continue;
+        if(bagTarget && entry.item == plan.item && inventory.quantity(entry.item) < 2) continue;
+        ranked.emplace_back(inheritanceCredit(donor.slot, donor.price, donor.stats, donor.tier), entry.item);
+    }
+    std::stable_sort(ranked.begin(), ranked.end(),
+                     [](const auto& left, const auto& right) { return left.first > right.first; });
+    std::vector<unsigned> result;
+    for(const auto& rankedEntry : ranked)
+        if(std::find(result.begin(), result.end(), rankedEntry.second) == result.end())
+            result.push_back(rankedEntry.second);
+    return result;
 }
 unsigned Economy::materialQuantity(unsigned item,const Inventory& inventory,const PartyRoster* party,unsigned other) const {
     unsigned count=inventory.quantity(item);

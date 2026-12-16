@@ -9,6 +9,8 @@ namespace tt {
 struct ShopItemRow {
     unsigned item=0;
     std::optional<ItemDefinition> definition;
+    // CharacterId of the party member wearing it; zero for a bag item.
+    unsigned wearer = 0;
 };
 enum class ShopComparison : uint8_t {Same,Increase,Decrease};
 struct ShopActor {
@@ -30,5 +32,11 @@ struct ShopPresentation {
     std::vector<unsigned> firstQuantities,secondQuantities;
     std::optional<CraftRecipe> recipe;
     std::optional<ItemDefinition> recipeProduct;
+    // Silver tier flow: worn candidates first, then the bag.
+    std::vector<ShopItemRow> upgradeRows;
+    std::optional<ItemDefinition> upgradeCurrent, upgradeNext, upgradeDestination;
+    std::optional<UpgradeQuote> upgradeQuote, inheritQuote;
+    std::vector<unsigned> donors;
+    unsigned donor = 0;
 };
 }

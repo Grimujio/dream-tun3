@@ -1,6 +1,7 @@
 #include "tt/content/interface_assets.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/core/validated_json.hpp"
+#include "tt/inventory/equipment_upgrade.hpp"
 #include <algorithm>
 #include <stdexcept>
 
@@ -288,10 +289,26 @@ InterfaceAssets::InterfaceAssets(const Content& content) : characterResources(co
     if(itemsDoc.at("schema") != 1) throw std::runtime_error("Invalid items resource schema");
     for(const auto& row : itemsDoc.at("items")) {
         const unsigned id = row.at("id").get<unsigned>();
-        itemNames.emplace(id, glyphList(row.at("name_glyphs"), "item name", UINT16_MAX));
-        itemDescriptions.emplace(id, glyphList(row.at("description_glyphs"), "item description", UINT16_MAX));
+        const auto name = glyphList(row.at("name_glyphs"), "item name", UINT16_MAX);
+        const auto description = glyphList(row.at("description_glyphs"), "item description", UINT16_MAX);
         const auto iconIt = icons.find(row.at("type").get_ref<const std::string&>());
-        itemIcons.emplace(id, iconIt == icons.end() ? 0u : iconIt->second);
+        const unsigned icon = iconIt == icons.end() ? 0u : iconIt->second;
+        itemNames.emplace(id, name);
+        itemDescriptions.emplace(id, description);
+        itemIcons.emplace(id, icon);
+        // Tiered equipment keeps the authored description and icon and only
+        // gains the "+1".."+10" suffix on its name.
+        if(!isUpgradeableType(row.at("type").get_ref<const std::string&>())) continue;
+        if(id >= kEquipmentTierStride)
+            throw std::runtime_error("Upgradeable equipment identity must stay below the tier stride");
+        for(unsigned tier = 1; tier <= kMaxEquipmentTier; ++tier) {
+            auto tieredName = name;
+            appendTierSuffix(tieredName, tier);
+            const auto tiered = upgradedEquipmentId(id, tier);
+            itemNames.emplace(tiered, std::move(tieredName));
+            itemDescriptions.emplace(tiered, description);
+            itemIcons.emplace(tiered, icon);
+        }
     }
     static const std::map<std::string, unsigned> skillCategoryIcons{
         { "field_heal", 0 }, { "support", 1 }, { "attack", 2 }, { "special", 2 }

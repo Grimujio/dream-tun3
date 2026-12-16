@@ -509,6 +509,168 @@ void magicDefenseResolution(const tt::CombatRules& rules) {
     check(rules.spellAmounts(30, enemyUnit, nullptr, { statusAlly }, { hero }).perTarget.front() == expectedAllyPlain,
           "Physical defense boost or rear/poison leaked into ally magic_defense");
 }
+void upgradeTierCatalog(const tt::Content& content, const tt::CombatRules& rules) {
+    const tt::Inventory stock(content);
+    const auto& equipment = rules.definitions().equipment;
+    const auto assets = content.interfaceAssets();
+    const auto art = content.battleArtCatalog();
+    // 1. 目录派生与 ID 边界：只有武器/盾/头盔/铠甲派生 +1..+10，名称追加阶数，描述与图标继承。
+    const std::array<unsigned, 11> percent{ 100, 110, 120, 130, 140, 150, 165, 180, 195, 210, 225 };
+    const std::array<uint64_t, 11> weaponFlat{ 0, 8, 16, 26, 38, 52, 70, 90, 112, 136, 160 };
+    const std::array<uint64_t, 11> shieldFlat{ 0, 2, 5, 8, 12, 16, 22, 28, 35, 42, 50 };
+    const std::array<uint64_t, 11> helmetFlat{ 0, 2, 5, 8, 12, 16, 22, 29, 37, 46, 55 };
+    const std::array<uint64_t, 11> armorFlat{ 0, 8, 16, 26, 38, 52, 68, 86, 106, 128, 150 };
+    unsigned tieredBases = 0, plainBases = 0;
+    for(const auto& [id, definition] : stock.items()) {
+        if(tt::equipmentTier(id)) continue;
+        check(id < tt::kEquipmentTierStride && tt::equipmentTier(id) == 0 && tt::equipmentBaseId(id) == id &&
+                  !tt::isTieredEquipmentId(id),
+              "An authored identity was read as a tiered identity");
+        const auto slot = definition.upgradeSlot();
+        const bool upgradeable = definition.isUpgradeable();
+        check(upgradeable == (definition.isWeapon() || definition.type == tt::ItemType::Shield ||
+                              definition.type == tt::ItemType::Helmet || definition.type == tt::ItemType::Armor),
+              "Only weapons, shields, helmets and armor may carry tiers");
+        (upgradeable ? tieredBases : plainBases) += 1;
+        const auto baseIt = equipment.find(id);
+        check((baseIt != equipment.end()) == definition.isEquipment(),
+              "Equipment and item directories disagree on a slot");
+        const auto& base = baseIt == equipment.end() ? tt::EquipmentBattleDefinition{} : baseIt->second;
+        for(unsigned tier = 1; tier <= tt::kMaxEquipmentTier; ++tier) {
+            const auto derived = tt::upgradedEquipmentId(id, tier);
+            check(derived == id + tier * 1000 && derived <= 65535 && tt::equipmentTier(derived) == tier &&
+                      tt::equipmentBaseId(derived) == id && tt::isTieredEquipmentId(derived),
+                  "A derived identity left the uint16_t range or lost its tier");
+            const auto* row = stock.itemDefinition(derived);
+            if(!upgradeable) {
+                check(!row && !equipment.count(derived) && !assets->itemNames.count(derived) &&
+                          !assets->itemDescriptions.count(derived) && !assets->itemIcons.count(derived),
+                      "A consumable or accessory gained a tiered entry");
+                continue;
+            }
+            check(row && row->type == definition.type && row->shopIcon() == definition.shopIcon() &&
+                      equipment.count(derived),
+                  "An upgradeable slot is missing a tiered entry");
+            auto expectedName = assets->itemNames.at(id);
+            tt::appendTierSuffix(expectedName, tier);
+            check(expectedName.size() == assets->itemNames.at(id).size() + (tier >= 10 ? 3 : 2) &&
+                      expectedName.back() == uint32_t('0' + tier % 10) &&
+                      assets->itemNames.at(derived) == expectedName && art->itemNameGlyphs(derived) == expectedName,
+                  "A tiered name did not append its +N suffix");
+            check(assets->itemDescriptions.at(derived) == assets->itemDescriptions.at(id) &&
+                      assets->itemIcons.at(derived) == assets->itemIcons.at(id),
+                  "A tiered entry changed the authored description or icon");
+            const auto& gear = equipment.at(derived);
+            check(gear.speed == base.speed && gear.hitRate == base.hitRate && gear.criticalRate == base.criticalRate &&
+                      gear.atbRatePercent == base.atbRatePercent && gear.passive == base.passive &&
+                      gear.rate == base.rate,
+                  "A tier changed speed, hit, critical, ATB or a passive");
+            const uint64_t flat = slot == tt::UpgradeSlot::Weapon   ? weaponFlat[tier]
+                                  : slot == tt::UpgradeSlot::Shield ? shieldFlat[tier]
+                                  : slot == tt::UpgradeSlot::Helmet ? helmetFlat[tier]
+                                                                    : armorFlat[tier];
+            const auto primary = [&](uint64_t value) { return value * percent[tier] / 100 + flat; };
+            const auto secondary = [&](uint64_t value) { return value * percent[tier] / 100; };
+            check(gear.attack == (slot == tt::UpgradeSlot::Weapon ? primary(base.attack) : secondary(base.attack)) &&
+                      gear.defense ==
+                          (slot == tt::UpgradeSlot::Shield ? primary(base.defense) : secondary(base.defense)) &&
+                      gear.magicDefense == (slot == tt::UpgradeSlot::Helmet ? primary(base.magicDefense)
+                                                                            : secondary(base.magicDefense)) &&
+                      gear.maxHp == (slot == tt::UpgradeSlot::Armor ? primary(base.maxHp) : secondary(base.maxHp)),
+                  "A tiered primary or secondary stat left the calibration table");
+            check(gear.intelligence == (base.intelligence > 0
+                                            ? int32_t(uint64_t(base.intelligence) * percent[tier] / 100)
+                                            : base.intelligence),
+                  "A tiered intelligence bonus or penalty was mis-scaled");
+        }
+    }
+    check(tieredBases && plainBases, "The tier fixture needs both upgradeable and plain items");
+    for(const auto& invalid : std::vector<std::array<unsigned, 3>>{ { 0, 1, 0 }, { 1000, 1, 0 }, { 50, 11, 0 } }) {
+        bool rejected = false;
+        try {
+            tt::upgradedEquipmentId(invalid[0], invalid[1]);
+        } catch(const std::exception&) { rejected = true; }
+        check(rejected, "An out-of-range base identity or tier was accepted");
+    }
+    check(tt::isTieredEquipmentId(1001) && tt::isTieredEquipmentId(10410) && !tt::isTieredEquipmentId(50) &&
+              !tt::isTieredEquipmentId(11000) && !tt::isTieredEquipmentId(65535),
+          "Tiered identity recognition is off at its boundaries");
+    check(stock.itemDefinition(50)->attack == 20 && stock.itemDefinition(50)->price == 250 &&
+              stock.itemDefinition(50)->sellPrice == std::optional<tt::GoldBalance>(125),
+          "The authored +0 row was rewritten by tier derivation");
+
+    // 2. 属性成长校准（按当前 items.json 基础值）。
+    const auto tiered = [&](unsigned id, unsigned tier) { return equipment.at(tt::upgradedEquipmentId(id, tier)); };
+    check(tiered(50, 10).attack == 205 && tiered(50, 10).intelligence == 6 && tiered(50, 10).criticalRate == 5 &&
+              tiered(50, 10).hitRate == 100 && tiered(50, 10).speed == 0 && tiered(50, 10).atbRatePercent == 0,
+          "50:青铜剑 +10 attack/intelligence/critical calibration changed");
+    check(tiered(137, 10).attack == 857 && tiered(169, 10).attack == 857,
+          "The final-chapter attack 310 weapon +10 calibration changed");
+    check(tiered(187, 2).defense == 51, "187:影盾 +2 defense calibration changed");
+    check(tiered(404, 10).magicDefense == 275 && tiered(404, 10).intelligence == 18 && tiered(404, 10).speed == 8 &&
+              tiered(404, 10).passive == tt::EquipmentPassive::Physical && tiered(404, 10).rate == 5,
+          "404:金刚神盔 +10 magic defense/intelligence/passive calibration changed");
+    check(tiered(407, 10).maxHp == 696 && tiered(407, 10).intelligence == 22 && tiered(407, 10).speed == 10 &&
+              tiered(407, 10).passive == tt::EquipmentPassive::All && tiered(407, 10).rate == 3,
+          "407:真龙圣甲 +10 HP/intelligence/passive calibration changed");
+
+    // 3. 零买价装锚定：401..410 按主属性推导参考价，费用高于固定底费，派生后仍不可出售。
+    const std::array<uint64_t, 10> forgedReference{
+        29750, 26600, 19200, 19600, 18000, 17600, 34020, 33600, 33320, 33880
+    };
+    const std::array<uint64_t, 11> baseFees{ 0, 250, 500, 1000, 2000, 3500, 6000, 10000, 15000, 22000, 30000 };
+    for(unsigned id = 401; id <= 410; ++id) {
+        const auto* base = stock.itemDefinition(id);
+        check(base && base->price == 0 && !base->sellable(), "The forged fixture row changed its price or sale state");
+        const auto slot = base->upgradeSlot();
+        const tt::EquipmentUpgradeStats stats{ base->attack, base->defense, base->magicDefense, equipment.at(id).maxHp,
+                                               base->intelligence };
+        check(tt::referencePrice(slot, base->price, stats) == forgedReference[id - 401],
+              "A forged item's reference price left its slot formula");
+        for(unsigned tier = 1; tier <= tt::kMaxEquipmentTier; ++tier) {
+            check(tt::stepCost(slot, base->price, stats, tier) > baseFees[tier] &&
+                      tt::stepCost(slot, base->price, stats, tier) == baseFees[tier] + forgedReference[id - 401] *
+                                                                                           (tier == 1   ? 12
+                                                                                            : tier == 2 ? 18
+                                                                                            : tier == 3 ? 25
+                                                                                            : tier == 4 ? 35
+                                                                                            : tier == 5 ? 50
+                                                                                            : tier == 6 ? 70
+                                                                                            : tier == 7 ? 95
+                                                                                            : tier == 8 ? 120
+                                                                                            : tier == 9 ? 150
+                                                                                                        : 180) /
+                                                                                           100,
+                  "A forged item's step cost left the fixed fee plus ratio table");
+            const auto* row = stock.itemDefinition(tt::upgradedEquipmentId(id, tier));
+            check(row && !row->sellable() && !row->sellPrice.has_value() && row->price == forgedReference[id - 401],
+                  "A tiered forged item became sellable or lost its reference price");
+        }
+    }
+
+    // 4. 防套利：卖价增量严格等于累计费用的 35%（总回本 < 100%），传承折抵严格为 75%，溢出不退现。
+    for(const auto& [id, definition] : stock.items()) {
+        if(tt::equipmentTier(id) || !definition.isUpgradeable() || !definition.sellable()) continue;
+        const auto slot = definition.upgradeSlot();
+        const tt::EquipmentUpgradeStats stats{ definition.attack, definition.defense, definition.magicDefense,
+                                               equipment.at(id).maxHp, definition.intelligence };
+        uint64_t cumulative = 0;
+        for(unsigned tier = 1; tier <= tt::kMaxEquipmentTier; ++tier) {
+            cumulative += tt::stepCost(slot, definition.price, stats, tier);
+            const auto* row = stock.itemDefinition(tt::upgradedEquipmentId(id, tier));
+            check(row &&
+                      row->sellPrice == std::optional<tt::GoldBalance>(*definition.sellPrice + cumulative * 35 / 100) &&
+                      *row->sellPrice - *definition.sellPrice == cumulative * 35 / 100 &&
+                      *row->sellPrice - *definition.sellPrice < cumulative,
+                  "A tiered sell price stopped returning exactly 35% of its cumulative cost");
+            const auto credit = cumulative * 75 / 100;
+            check(tt::inheritanceCredit(slot, definition.price, stats, tier) == credit && credit < cumulative &&
+                      tt::netGold(cumulative, credit) == cumulative - credit && tt::netGold(credit, cumulative) == 0 &&
+                      tt::netGold(cumulative, cumulative) == 0,
+                  "The 75% inheritance credit or its no-change rule left the integer formula");
+        }
+    }
+}
 }
 int main(int argc,char** argv){try{
     check(argc==2,"Expected current content");tt::Content content(tt::fs::u8path(argv[1]));tt::CombatRules rules(content.combatCatalog());
@@ -519,6 +681,7 @@ int main(int argc,char** argv){try{
     baseAccessoryDefinitions(rules);
     weaponClassesAndElementMatchups(content, rules);
     magicDefenseResolution(rules);
+    upgradeTierCatalog(content, rules);
     auto character=rules.createCharacter(1);character.equipment={};character.maxHp=1000;character.hp=1000;
     character.equipment[1]=369;
     check(rules.equipmentDamage(character,character.hp,100,false)==95&&rules.equipmentDamage(character,character.hp,1,false)==1,"Physical reduction or minimum damage incorrect");

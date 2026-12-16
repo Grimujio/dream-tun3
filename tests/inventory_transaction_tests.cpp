@@ -553,6 +553,140 @@ struct InventoryFixture {
                   "Forge order changed material or gold settlement");
         }
     }
+    // Silver tiers: a single-unit stack upgrades in place inside a full bag,
+    // inheritance is atomic, and forging never consumes tiered equipment.
+    static void equipmentTiers(const Content& content) {
+        using R = InventoryResult;
+        const auto& economy = content.economy();
+        const auto bagTarget = [](InventoryEntryReference entry) {
+            EquipmentUpgradeTarget target;
+            target.bagEntry = entry;
+            return target;
+        };
+        {
+            Inventory inventory(content);
+            fillInventorySlots(inventory, 1, 99);
+            test::overlayInventorySlots(
+                inventory, { { 7, { 50, 1 } }, { 8, { 10050, 1 } }, { 9, { 351, 1 } }, { 10, { 178, 2 } } });
+            const auto stale = bagTarget(inventory.referenceAt(7));
+            uint64_t gold = 100000;
+            const auto firstResult = economy.upgradeEquipment(bagTarget(inventory.referenceAt(7)), inventory, gold);
+            check(firstResult == R::Success && inventory.entryAt(7).item == 1050 &&
+                      inventory.entryAt(7).quantity == 1 && gold == 100000 - 280 && inventory.quantity(1) == 250 * 99,
+                  "A single-unit stack did not upgrade in place inside a full bag");
+            const auto before = inventory.snapshot();
+            check(economy.upgradeEquipment(stale, inventory, gold) == R::MissingItems &&
+                      inventory.snapshot() == before && gold == 100000 - 280,
+                  "A stale bag reference was still accepted");
+            check(economy.upgradeEquipment(bagTarget(inventory.referenceAt(8)), inventory, gold) ==
+                          R::InvalidQuantity &&
+                      inventory.snapshot() == before && gold == 100000 - 280,
+                  "A +10 item was upgraded past the cap");
+            check(economy.upgradeEquipment(bagTarget(inventory.referenceAt(9)), inventory, gold) == R::InvalidItem &&
+                      inventory.snapshot() == before && gold == 100000 - 280,
+                  "An accessory was upgraded");
+            check(economy.upgradeEquipment(bagTarget(inventory.referenceAt(10)), inventory, gold) == R::Full &&
+                      inventory.snapshot() == before && gold == 100000 - 280,
+                  "A multi-unit stack produced a new stack inside a full bag");
+            gold = 279;
+            check(economy.upgradeEquipment(bagTarget(inventory.referenceAt(7)), inventory, gold) ==
+                          R::InsufficientGold &&
+                      inventory.snapshot() == before && gold == 279,
+                  "An unaffordable step changed stock or cash");
+            const auto reservation = inventory.reserve(7);
+            check(bool(reservation), "Could not reserve the tiered stack");
+            const auto reserved = inventory.snapshot();
+            gold = 100000;
+            check(economy.upgradeEquipment(bagTarget(inventory.referenceAt(7)), inventory, gold) == R::Reserved &&
+                      inventory.snapshot() == reserved && gold == 100000,
+                  "A reserved stack was upgraded");
+            inventory.release(*reservation);
+            check(economy.upgradeEquipment(bagTarget(inventory.referenceAt(7)), inventory, gold) == R::Success &&
+                      inventory.entryAt(7).item == 2050 && gold == 100000 - 545,
+                  "A reserved release did not restore upgrading");
+        }
+        {
+            Inventory inventory(content);
+            installInventorySlots(inventory,
+                                  { { 0, { 50, 1 } }, { 1, { 1050, 1 } }, { 2, { 178, 1 } }, { 3, { 10137, 1 } } });
+            const auto target = bagTarget(inventory.referenceAt(0));
+            const auto before = inventory.snapshot();
+            uint64_t gold = 100000;
+            check(economy.quoteUpgrade(target, inventory, nullptr)->netGold == 280 &&
+                      economy.quoteUpgrade(target, inventory, nullptr, 0, 3)->netGold == 1887 &&
+                      economy.quoteUpgrade(target, inventory, nullptr, 1050, 3)->credit == 210 &&
+                      economy.quoteUpgrade(target, inventory, nullptr, 1050, 3)->netGold == 1677 &&
+                      economy.coveredTier(target, inventory, nullptr, 1050) == 1 &&
+                      economy.idleUpgrades(inventory) == std::vector<unsigned>{ 10137, 1050 },
+                  "The upgrade quote, inheritance credit or idle ranking left its integer formula");
+            uint64_t shortGold = 1676;
+            check(economy.inheritUpgrade(target, 1050, 3, inventory, shortGold) == R::InsufficientGold &&
+                      inventory.snapshot() == before && gold == 100000,
+                  "An unaffordable inheritance changed state");
+            check(economy.inheritUpgrade(target, 50, 3, inventory, gold) == R::InvalidItem &&
+                      inventory.snapshot() == before && gold == 100000,
+                  "An untiered donor was accepted");
+            check(economy.inheritUpgrade(target, 2050, 3, inventory, gold) == R::MissingItems &&
+                      inventory.snapshot() == before && gold == 100000,
+                  "A donor outside the bag was accepted");
+            check(economy.inheritUpgrade(bagTarget(inventory.referenceAt(1)), 10137, 1, inventory, gold) ==
+                          R::InvalidQuantity &&
+                      inventory.snapshot() == before && gold == 100000,
+                  "A destination tier at or below the current tier was accepted");
+            check(economy.inheritUpgrade(target, 1050, 11, inventory, gold) == R::InvalidQuantity &&
+                      inventory.snapshot() == before && gold == 100000,
+                  "A destination tier above +10 was accepted");
+            check(economy.inheritUpgrade(target, 1050, 3, inventory, gold) == R::Success &&
+                      inventory.entryAt(0).item == 3050 && inventory.entryAt(0).quantity == 1 &&
+                      inventory.entryAt(1).empty() && inventory.entryAt(2).item == 178 && gold == 100000 - 1677,
+                  "Inheritance did not consume the donor, retier the target in place and charge the net");
+            Inventory single(content);
+            installInventorySlots(single, { { 0, { 1050, 1 } } });
+            const auto only = bagTarget(single.referenceAt(0));
+            const auto singleBefore = single.snapshot();
+            gold = 100000;
+            check(economy.inheritUpgrade(only, 1050, 2, single, gold) == R::MissingItems &&
+                      single.snapshot() == singleBefore && gold == 100000,
+                  "A lone copy served as its own donor");
+            installInventorySlots(single, { { 0, { 1050, 2 } } });
+            check(economy.inheritUpgrade(bagTarget(single.referenceAt(0)), 1050, 2, single, gold) == R::Success &&
+                      single.quantity(2050) == 1 && single.quantity(1050) == 0 && gold == 100000 - 335,
+                  "A same-identity donor and target stack did not split correctly");
+            installInventorySlots(single, { { 0, { 1050, 1 } }, { 3, { 1050, 1 } } });
+            check(economy.inheritUpgrade(bagTarget(single.referenceAt(0)), 1050, 2, single, gold) == R::Success &&
+                      single.entryAt(0).item == 2050 && single.entryAt(3).empty() && gold == 100000 - 670,
+                  "A same-identity donor in another stack consumed the target");
+            Inventory overflow(content);
+            installInventorySlots(overflow, { { 0, { 50, 1 } }, { 1, { 10137, 1 } } });
+            const auto overflowBefore = overflow.snapshot();
+            gold = 777;
+            check(economy.inheritUpgrade(bagTarget(overflow.referenceAt(0)), 10137, 5, overflow, gold) == R::Success &&
+                      overflow.snapshot() != overflowBefore && overflow.entryAt(0).item == 5050 &&
+                      overflow.entryAt(1).empty() && gold == 777,
+                  "An overflowing credit paid cash back or left the target untiered");
+        }
+        {
+            Inventory inventory(content);
+            installInventorySlots(inventory, { { 0, { 1050, 1 } }, { 1, { 178, 1 } } });
+            const auto before = inventory.snapshot();
+            uint64_t gold = 100;
+            check(economy.selectableMaterials(inventory) == std::vector<unsigned>{ 178 } &&
+                      economy.recipeForPair(1050, 178) == nullptr,
+                  "Tiered equipment leaked into the forge material list");
+            check(economy.craftPair(1050, 178, inventory, gold) == R::InvalidItem &&
+                      economy.craftPair(178, 1050, inventory, gold) == R::InvalidItem &&
+                      inventory.snapshot() == before && gold == 100,
+                  "Fallback forging consumed tiered equipment");
+            check(economy.craftPair(50, 178, inventory, gold) == R::MissingItems && inventory.snapshot() == before &&
+                      gold == 100,
+                  "A base identity was treated as a tiered one");
+            installInventorySlots(inventory, { { 0, { 50, 1 } }, { 1, { 178, 1 } } });
+            check(economy.selectableMaterials(inventory) == std::vector<unsigned>{ 50, 178 } &&
+                      economy.craftPair(50, 178, inventory, gold) == R::Success && inventory.quantity(12) == 2 &&
+                      gold == 100,
+                  "Base equipment no longer forges");
+        }
+    }
     static void keySlotCapacity(const Content& content) {
         auto world = session(content);
         auto checkpoint = world->checkpoint();
@@ -795,6 +929,7 @@ int main(int argc,char** argv){try{
     tt::Content groupContent(InventoryFixture::groupBundle(source,output/"group-content"));
     InventoryFixture::menuFieldUse(groupContent);InventoryFixture::menuFieldTactic(content);
     InventoryFixture::forgeMaterialCounts(groupContent);
+    InventoryFixture::equipmentTiers(content);
     const tt::Content tacticContent(InventoryFixture::fieldTacticBundle(source, output / "field-tactic-content"));
     InventoryFixture::menuFieldTactic(tacticContent, InventoryFixture::highFieldTactic);
     InventoryFixture::menuFieldTactic(tacticContent, InventoryFixture::lowBattleTactic, false);

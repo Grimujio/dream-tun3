@@ -71,6 +71,13 @@ EquipmentStats WorldSession::equipmentPreview(CharacterId actor, EquipmentSlot s
 InventoryResult WorldSession::craftAtMerchant(unsigned first,unsigned second){
     return economy.craftPair(first,second,inventory,gold,&roster);
 }
+InventoryResult WorldSession::upgradeEquipment(const EquipmentUpgradeTarget& target) {
+    return economy.upgradeEquipment(target, inventory, gold, &roster);
+}
+InventoryResult WorldSession::inheritUpgrade(const EquipmentUpgradeTarget& target, unsigned donorItem,
+                                             unsigned destTier) {
+    return economy.inheritUpgrade(target, donorItem, destTier, inventory, gold, &roster);
+}
 void WorldSession::assembleEventFormation(const std::vector<unsigned>& members, const std::vector<unsigned>& retained) {
     if(members.size() != roster.formationCapacity())
         throw std::runtime_error("Invalid assembled formation: members=" + std::to_string(members.size()) +

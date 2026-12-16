@@ -4,6 +4,7 @@
 #include "tt/core/content.hpp"
 #include "tt/core/tile_data.hpp"
 #include "tt/content/interface_assets.hpp"
+#include "tt/inventory/equipment_upgrade.hpp"
 #include "tt/render/pixel_ops.hpp"
 #include "tt/render/sprite_bank.hpp"
 #include <algorithm>
@@ -418,7 +419,18 @@ struct Plane {
     }
     void name(unsigned id, unsigned tile) {
         const auto found = assets.itemNames.find(id);
-        if(found != assets.itemNames.end()) text(found->second, tile);
+        if(found == assets.itemNames.end()) return;
+        const auto tier = equipmentTier(id);
+        const auto base = tier ? assets.itemNames.find(equipmentBaseId(id)) : found;
+        if(base == assets.itemNames.end()) return;
+        // A tiered identity is drawn from its authored name: the "+N" suffix
+        // appears only when the row's four glyph slots have room for it, so a
+        // longer name never pages into the next row's tiles.
+        auto glyphs = base->second;
+        while(!glyphs.empty() && glyphs.back() == 0x3000) glyphs.pop_back();
+        if(tier && tier <= kMaxEquipmentTier && glyphs.size() + (tier >= 10 ? 3u : 2u) <= 4)
+            appendTierSuffix(glyphs, tier);
+        text(glyphs, tile);
     }
     void item(unsigned id, unsigned quantity, unsigned tile, int x, int y, bool muted = false) {
         name(id, tile);

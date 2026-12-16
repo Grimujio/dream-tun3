@@ -3,6 +3,7 @@
 #include "tt/core/content.hpp"
 #include "tt/core/resource_bundle.hpp"
 #include "tt/core/validated_json.hpp"
+#include "tt/inventory/equipment_upgrade.hpp"
 #include <stdexcept>
 
 namespace tt {
@@ -319,8 +320,20 @@ BattleArtCatalog::BattleArtCatalog(const Content& content) {
     for(const auto& row : skills.at("skills"))
         skillGlyphs.emplace(row.at("id").get<unsigned>(), decodeWords(row.at("name_glyphs")));
     const auto& items = bundle.json("items.json");
-    for(const auto& row : items.at("items"))
-        itemGlyphs.emplace(row.at("id").get<unsigned>(), decodeWords(row.at("name_glyphs")));
+    for(const auto& row : items.at("items")) {
+        const unsigned id = row.at("id").get<unsigned>();
+        const auto glyphs = decodeWords(row.at("name_glyphs"));
+        itemGlyphs.emplace(id, glyphs);
+        // Tiered equipment reuses the authored battle name plus its "+N" suffix.
+        if(!isUpgradeableType(row.at("type").get_ref<const std::string&>())) continue;
+        if(id >= kEquipmentTierStride)
+            throw std::runtime_error("Upgradeable equipment identity must stay below the tier stride");
+        for(unsigned tier = 1; tier <= kMaxEquipmentTier; ++tier) {
+            auto tieredGlyphs = glyphs;
+            appendTierSuffix(tieredGlyphs, tier);
+            itemGlyphs.emplace(upgradedEquipmentId(id, tier), std::move(tieredGlyphs));
+        }
+    }
     const auto& economy = bundle.json("economy.json").at("labels");
     labels.received = decodeWords(economy.at("received"));
     labels.pending = decodeWords(economy.at("pending"));

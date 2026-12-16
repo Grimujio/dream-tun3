@@ -42,6 +42,9 @@ public:
     void replaceRecord(CharacterId id,const Character& record);
     bool changeEquipment(Inventory& inventory, CharacterId id, EquipmentSlot slot,
                          std::optional<InventoryEntryReference> replacement);
+    // Swaps the item already worn in an upgradeable slot for another identity
+    // of the same slot (a +N tier) and re-derives equipment HP in place.
+    bool replaceEquippedItem(CharacterId id, EquipmentSlot slot, unsigned item);
     void setRear(CharacterId id,bool rear);
     void setFormation(PartyFormation formation);
     void exchange(size_t first,size_t second);
@@ -64,5 +67,6 @@ private:
     PartySnapshot state;
     void validateRecord(CharacterId id,const Character& record) const;
     void validate(const PartySnapshot& candidate) const;
+    bool applyEquipmentHp(Character& character, uint64_t previousEquipmentHp) const;
 };
 }

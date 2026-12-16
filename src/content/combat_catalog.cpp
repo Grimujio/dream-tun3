@@ -1,6 +1,7 @@
 #include "tt/rules/combat_catalog.hpp"
 #include "tt/content/audio_requests.hpp"
 #include "tt/core/resource_bundle.hpp"
+#include "tt/inventory/equipment_upgrade.hpp"
 #include <algorithm>
 #include <cmath>
 #include <set>
@@ -208,6 +209,18 @@ std::optional<BattleItemDefinition> readBattleItem(const Json& row, const std::m
     }
     return std::nullopt;
 }
+// +1..+10 tiers are derived from the authored row at load time; nothing is stored in items.json.
+EquipmentBattleDefinition upgradedEquipment(const EquipmentBattleDefinition& base, UpgradeSlot slot, unsigned tier) {
+    EquipmentBattleDefinition result = base;
+    EquipmentUpgradeStats stats{ base.attack, base.defense, base.magicDefense, base.maxHp, base.intelligence };
+    applyEquipmentTier(slot, tier, stats);
+    result.attack = clampToUint32(stats.attack);
+    result.defense = clampToUint32(stats.defense);
+    result.magicDefense = clampToUint32(stats.magicDefense);
+    result.maxHp = stats.maxHp;
+    result.intelligence = stats.intelligence;
+    return result;
+}
 }
 CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog::fromContent(content)){
     const ResourceBundle resources(content);
@@ -256,7 +269,14 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
         if(type=="medicine"||type=="tool"){
             if(auto battleItem=readBattleItem(row,skills))items.emplace(id,*battleItem);
         }else{
-            equipment.emplace(id,readEquipment(row));
+            const auto base = equipment.emplace(id, readEquipment(row)).first->second;
+            const auto slot = upgradeSlotForType(type);
+            if(slot == UpgradeSlot::None) continue;
+            if(id >= kEquipmentTierStride)
+                throw std::runtime_error("Upgradeable equipment identity must stay below the tier stride");
+            for(unsigned tier = 1; tier <= kMaxEquipmentTier; ++tier)
+                if(!equipment.emplace(upgradedEquipmentId(id, tier), upgradedEquipment(base, slot, tier)).second)
+                    throw std::runtime_error("Duplicate equipment tier identity");
         }
     }
     const auto& encountersDoc = resources.json("encounters.json");

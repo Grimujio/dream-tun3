@@ -8,6 +8,25 @@ std::vector<unsigned> FieldInteraction::shopRows() const {
     for(const auto& entry : menuWorld.bagEntries()) result.push_back(entry.slot);
     return result;
 }
+std::vector<EquipmentUpgradeTarget> FieldInteraction::upgradeTargets() const {
+    std::vector<EquipmentUpgradeTarget> result;
+    // Worn equipment first, in formation order, then the bag in slot order.
+    const auto& party = menuWorld.party();
+    for(const auto id : party.snapshot().formation) {
+        if(!id) continue;
+        const auto& character = party.character(id);
+        for(const auto slot :
+            { EquipmentSlot::Weapon, EquipmentSlot::Shield, EquipmentSlot::Helmet, EquipmentSlot::Armor }) {
+            if(character.equipment[equipmentSlotIndex(slot)] &&
+               shopWorld.upgradeable(character.equipment[equipmentSlotIndex(slot)]))
+                result.push_back({ std::nullopt, id, slot });
+        }
+    }
+    for(const auto& entry : menuWorld.bagEntries())
+        if(!entry.empty() && shopWorld.upgradeable(entry.item))
+            result.push_back({ shopWorld.merchantSaleEntry(entry.slot), 0, EquipmentSlot::Weapon });
+    return result;
+}
 unsigned FieldInteraction::shopItem() const {
     auto rows = shopRows();
     if(rows.empty()) return 0;
@@ -27,6 +46,10 @@ unsigned FieldInteraction::shopCapacity() const {
 void FieldInteraction::shopStep(const InputFrame& input){
     const auto held=input.held,pressed=input.pressed;
     if(shop.forge&&shop.stage!=ShopStage::Action){craftStep(pressed);return;}
+    if(shop.upgrade && shop.stage != ShopStage::Action) {
+        upgradeStep(pressed);
+        return;
+    }
     std::optional<SoundSignal> sound;
     auto confirm = [&]() { sound = SoundSignal::Confirm; };
     auto moved = [&]() { sound = SoundSignal::Cursor; };
@@ -39,17 +62,19 @@ void FieldInteraction::shopStep(const InputFrame& input){
                 return;
             }
             if(pressed.has(InputAction::Confirm)) {
-                shop.stage = ShopStage::Items;
+                shop.stage = shop.upgrade ? ShopStage::UpgradeList : ShopStage::Items;
                 shop.row = shop.first = shop.secondRow = shop.secondFirst = shop.operation = 0;
                 shop.firstMaterial = shop.secondMaterial = 0;
+                shop.donorRow = shop.upgradeTier = 0;
                 confirm();
                 return;
             }
             if(pressed.any(horizontalActions)) {
-                unsigned action = shop.forge ? 2 : shop.sell ? 1 : 0;
-                action = (action + (pressed.has(InputAction::West) ? 2 : 1)) % 3;
+                unsigned action = shop.forge ? 2 : shop.upgrade ? 3 : shop.sell ? 1 : 0;
+                action = (action + (pressed.has(InputAction::West) ? 3 : 1)) % 4;
                 shop.sell = action == 1;
                 shop.forge = action == 2;
+                shop.upgrade = action == 3;
                 moved();
             }
             return;
@@ -173,6 +198,164 @@ void FieldInteraction::craftStep(InputActions pressed){
         shop.stage = ShopStage::CraftNotice;
         sound(result == InventoryResult::Success ? SoundSignal::Confirm : SoundSignal::Rejected);
         return;
+    }
+}
+void FieldInteraction::upgradeStep(InputActions pressed) {
+    auto sound = [&](SoundSignal id = SoundSignal::Confirm) { audio.playFieldSound(id); };
+    const auto targets = upgradeTargets();
+    auto settle = [&] {
+        shop.row = targets.empty() ? 0 : std::min(shop.row, unsigned(targets.size() - 1));
+        if(shop.row < shop.first) shop.first = shop.row;
+        if(shop.row >= shop.first + 5) shop.first = shop.row - 4;
+    };
+    auto receipt = [&](InventoryResult result) {
+        shop.notice = result == InventoryResult::Success            ? "success"
+                      : result == InventoryResult::InsufficientGold ? "poor"
+                      : result == InventoryResult::Full             ? "full"
+                      : result == InventoryResult::MissingItems     ? "missing"
+                                                                    : "invalid";
+        shop.stage = ShopStage::UpgradeNotice;
+        sound(result == InventoryResult::Success ? SoundSignal::Confirm : SoundSignal::Rejected);
+    };
+    // A null quote means the selected item reached +10 and cannot move further.
+    // Candidates are read again because a settled step invalidates bag references.
+    auto capped = [&] {
+        const auto current = upgradeTargets();
+        return current.empty() || !shopWorld.upgradeQuote(current.at(std::min<size_t>(shop.row, current.size() - 1)));
+    };
+    switch(shop.stage) {
+    case ShopStage::UpgradeList: {
+        settle();
+        const unsigned before = shop.row;
+        if(pressed.has(InputAction::North) && shop.row) --shop.row;
+        if(pressed.has(InputAction::South) && shop.row + 1 < targets.size()) ++shop.row;
+        settle();
+        if(before != shop.row) sound(SoundSignal::Cursor);
+        if(pressed.has(InputAction::Cancel)) {
+            shop.stage = ShopStage::Action;
+            sound();
+        } else if(pressed.has(InputAction::Confirm) && !targets.empty()) {
+            if(capped())
+                sound(SoundSignal::Rejected);
+            else {
+                shop.stage = ShopStage::UpgradeMenu;
+                shop.operation = 0;
+                sound();
+            }
+        }
+        break;
+    }
+    case ShopStage::UpgradeMenu: {
+        if(pressed.has(InputAction::North)) {
+            shop.operation = (shop.operation + 2) % 3;
+            sound(SoundSignal::Cursor);
+        } else if(pressed.has(InputAction::South)) {
+            shop.operation = (shop.operation + 1) % 3;
+            sound(SoundSignal::Cursor);
+        }
+        if(pressed.has(InputAction::Cancel)) {
+            shop.stage = ShopStage::UpgradeList;
+            sound();
+        } else if(pressed.has(InputAction::Confirm)) {
+            if(shop.operation == 2) {
+                shop.stage = ShopStage::UpgradeList;
+                sound();
+            } else if(shop.operation == 0) {
+                shop.stage = ShopStage::UpgradeDirect;
+                sound();
+            } else {
+                // Inheriting needs an idle +1 or higher piece; the best credit is preselected.
+                const auto donors = shopWorld.idleUpgrades(targets.at(shop.row));
+                if(donors.empty())
+                    sound(SoundSignal::Rejected);
+                else {
+                    shop.donorRow = 0;
+                    shop.upgradeTier = shopWorld.coveredUpgradeTier(targets.at(shop.row), donors.front());
+                    shop.stage = ShopStage::UpgradeInherit;
+                    sound();
+                }
+            }
+        }
+        break;
+    }
+    case ShopStage::UpgradeDirect: {
+        if(pressed.has(InputAction::Cancel)) {
+            shop.stage = ShopStage::UpgradeMenu;
+            sound();
+        } else if(pressed.has(InputAction::Confirm)) {
+            if(targets.empty() || shop.row >= targets.size()) {
+                shop.stage = ShopStage::UpgradeList;
+                sound(SoundSignal::Rejected);
+                break;
+            }
+            const auto result = shopWorld.upgradeEquipment(targets.at(shop.row));
+            // Stay on the same item for repeated confirmation until it is capped.
+            if(result == InventoryResult::Success && !capped())
+                sound();
+            else
+                receipt(result);
+        }
+        break;
+    }
+    case ShopStage::UpgradeInherit: {
+        const auto donors = targets.empty() ? std::vector<unsigned>() : shopWorld.idleUpgrades(targets.at(shop.row));
+        const auto direct =
+            targets.empty() ? std::optional<UpgradeQuote>() : shopWorld.upgradeQuote(targets.at(shop.row));
+        if(donors.empty() || !direct) {
+            shop.stage = ShopStage::UpgradeMenu;
+            sound();
+            break;
+        }
+        const unsigned donorCount = unsigned(donors.size());
+        shop.donorRow %= donorCount;
+        const unsigned oldDonor = shop.donorRow, oldTier = shop.upgradeTier;
+        if(pressed.has(InputAction::West)) shop.donorRow = (shop.donorRow + donorCount - 1) % donorCount;
+        if(pressed.has(InputAction::East)) shop.donorRow = (shop.donorRow + 1) % donorCount;
+        if(oldDonor != shop.donorRow)
+            shop.upgradeTier = shopWorld.coveredUpgradeTier(targets.at(shop.row), donors.at(shop.donorRow));
+        shop.upgradeTier = std::max(direct->destTier, std::min(shop.upgradeTier, kMaxEquipmentTier));
+        if(pressed.has(InputAction::North) && shop.upgradeTier < kMaxEquipmentTier) ++shop.upgradeTier;
+        if(pressed.has(InputAction::South) && shop.upgradeTier > direct->destTier) --shop.upgradeTier;
+        if(oldDonor != shop.donorRow || oldTier != shop.upgradeTier) sound(SoundSignal::Cursor);
+        if(pressed.has(InputAction::Cancel)) {
+            shop.stage = ShopStage::UpgradeMenu;
+            sound();
+        } else if(pressed.has(InputAction::Confirm)) {
+            const auto quote = shopWorld.upgradeQuote(targets.at(shop.row), donors.at(shop.donorRow), shop.upgradeTier);
+            if(!quote)
+                sound(SoundSignal::Rejected);
+            else if(quote->credit > quote->rawCost) {
+                shop.stage = ShopStage::UpgradeOverflow;
+                sound();
+            } else
+                receipt(shopWorld.inheritUpgrade(targets.at(shop.row), donors.at(shop.donorRow), shop.upgradeTier));
+        }
+        break;
+    }
+    case ShopStage::UpgradeOverflow: {
+        if(pressed.has(InputAction::Cancel)) {
+            shop.stage = ShopStage::UpgradeInherit;
+            sound();
+        } else if(pressed.has(InputAction::Confirm)) {
+            const auto donors =
+                targets.empty() ? std::vector<unsigned>() : shopWorld.idleUpgrades(targets.at(shop.row));
+            if(shop.donorRow >= donors.size() || targets.empty()) {
+                shop.stage = ShopStage::UpgradeMenu;
+                sound(SoundSignal::Rejected);
+            } else {
+                receipt(shopWorld.inheritUpgrade(targets.at(shop.row), donors.at(shop.donorRow), shop.upgradeTier));
+            }
+        }
+        break;
+    }
+    case ShopStage::UpgradeNotice:
+        if(pressed.has(InputAction::Confirm) || pressed.has(InputAction::Cancel)) {
+            shop.stage = ShopStage::UpgradeList;
+            shop.notice.clear();
+            sound();
+        }
+        break;
+    default: break;
     }
 }
 }

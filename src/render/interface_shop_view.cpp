@@ -71,6 +71,9 @@ public:
         panelText(plane.content, image, glyphs, x, y, selectedMaterial ? 0xffdf70 : plane.palette[2], right,
                   plane.textFrame);
     }
+    void utf8(std::vector<uint32_t>& image, const std::string& text, int x, int y, int right = 280) const {
+        panelUtf8Line(plane.content, image, text, x, y, right, plane.palette[2]);
+    }
     void multiplier(std::vector<uint32_t>& image,int x,int y)const{
         static const std::array<uint32_t, 1> multiplierGlyph{ uint32_t('x') };
         text(image, multiplierGlyph, x, y);
@@ -89,12 +92,13 @@ private:
 std::vector<uint32_t> InterfaceView::shop(const ShopPresentation& presentation)const{
     const auto& state=presentation.state;
     if(state.forge&&state.stage!=ShopStage::Action)return crafting(presentation);
+    if(state.upgrade && state.stage != ShopStage::Action) return upgrading(presentation);
 
     using Caption=ShopCanvas::Caption;
     using Comparison=ShopCanvas::Comparison;
     ShopCanvas view(content, *this->assets, shopTiles, presentation.frame);
-    view.frame(40,8,120,24);
-    view.frame(168,8,104,24);
+    view.frame(40, 8, 144, 24);
+    view.frame(192, 8, 80, 24);
     view.frame(40,40,232,24);
     view.frame(40,72,168,88);
     view.frame(216,72,56,88);
@@ -158,9 +162,106 @@ std::vector<uint32_t> InterfaceView::shop(const ShopPresentation& presentation)c
     }
     const auto& labels = *presentation.labels;
     view.text(image, labels.forge, 120, 16);
-    view.text(image, labels.cost, 176, 16);
-    view.cursor(image,state.forge?104:state.sell?72:40,16,presentation.frame,state.stage==ShopStage::Action);
+    view.utf8(image, "强化", 152, 16);
+    view.cursor(image,
+                state.forge     ? 104
+                : state.upgrade ? 136
+                : state.sell    ? 72
+                                : 40,
+                16, presentation.frame, state.stage == ShopStage::Action);
     if(state.stage==ShopStage::Items)view.cursor(image,40,80+16*int(state.row-first),presentation.frame);
+    return image;
+}
+// Silver tier screens: the candidate list, then the two ways to pay for a tier.
+std::vector<uint32_t> InterfaceView::upgrading(const ShopPresentation& presentation) const {
+    const auto& state = presentation.state;
+    using Caption = ShopCanvas::Caption;
+    ShopCanvas view(content, *this->assets, shopTiles, presentation.frame);
+    view.frame(40, 8, 144, 24);
+    view.frame(192, 8, 80, 24);
+    view.frame(40, 40, 232, 128);
+    view.frame(40, 176, 232, 32);
+    view.caption(Caption::Actions, 56, 16);
+    view.number(presentation.gold, 7, 256, 16);
+    view.currency(264, 16);
+
+    auto image = view.render();
+    const auto& rows = presentation.upgradeRows;
+    const bool listing = state.stage == ShopStage::UpgradeList || state.stage == ShopStage::UpgradeNotice;
+    if(listing) {
+        for(unsigned row = 0; row < 5 && state.first + row < rows.size(); ++row) {
+            const auto& entry = rows[state.first + row];
+            if(!entry.definition) continue;
+            const int y = 56 + 16 * int(row);
+            view.itemIcon(entry.definition->shopIcon(), 48, y);
+            view.text(image, this->assets->itemNames.at(entry.item), 72, y, false, 168);
+            if(entry.wearer) view.text(image, this->assets->characterInterface(entry.wearer).nameGlyphs, 176, y);
+            view.utf8(image, "+" + std::to_string(equipmentTier(entry.item)), 232, y);
+        }
+        if(state.stage == ShopStage::UpgradeList)
+            view.cursor(image, 40, 56 + 16 * int(state.row - state.first), presentation.frame);
+    } else if(presentation.upgradeCurrent && presentation.upgradeNext) {
+        const auto& current = *presentation.upgradeCurrent;
+        const bool inheriting = state.stage == ShopStage::UpgradeInherit || state.stage == ShopStage::UpgradeOverflow;
+        const auto& next = inheriting && presentation.upgradeDestination ? *presentation.upgradeDestination
+                                                                         : *presentation.upgradeNext;
+        view.itemIcon(current.shopIcon(), 48, 48);
+        view.text(image, this->assets->itemNames.at(current.id), 72, 48);
+        unsigned slot = 0;
+        const auto stat = [&](const char* label, int64_t from, int64_t to) {
+            if(!from && !to) return;
+            view.utf8(image, std::string(label) + std::to_string(from) + "→" + std::to_string(to), slot % 2 ? 152 : 56,
+                      72 + 16 * int(slot / 2), slot % 2 ? 248 : 144);
+            ++slot;
+        };
+        stat("攻", current.attack, next.attack);
+        stat("防", current.defense, next.defense);
+        stat("仙", current.magicDefense, next.magicDefense);
+        stat("智", current.intelligence, next.intelligence);
+        stat("速", current.speed, next.speed);
+        stat("血", int64_t(current.maxHp), int64_t(next.maxHp));
+        if(state.stage == ShopStage::UpgradeMenu) {
+            view.utf8(image, "银两升级", 56, 112);
+            view.utf8(image, "以旧抵新", 56, 132);
+            view.utf8(image, "返回", 56, 152);
+            if(presentation.donors.empty()) view.utf8(image, "没有闲置的旧物", 152, 132, 272);
+            view.cursor(image, 40, 112 + 20 * int(state.operation), presentation.frame);
+        } else if(state.stage == ShopStage::UpgradeDirect && presentation.upgradeQuote) {
+            view.utf8(image, "费用 " + std::to_string(presentation.upgradeQuote->rawCost), 56, 136, 144);
+            view.utf8(image, "余额 " + std::to_string(presentation.gold), 152, 136, 272);
+        } else if(inheriting && presentation.inheritQuote) {
+            view.utf8(image, "目标 +" + std::to_string(presentation.inheritQuote->destTier), 56, 120, 144);
+            view.utf8(image, "余额 " + std::to_string(presentation.gold), 152, 120, 272);
+            view.utf8(image, "费用 " + std::to_string(presentation.inheritQuote->rawCost), 56, 140, 144);
+            view.utf8(image, "折抵 " + std::to_string(presentation.inheritQuote->credit), 152, 140, 272);
+            view.utf8(image, "实付 " + std::to_string(presentation.inheritQuote->netGold), 48, 184, 128);
+        }
+    }
+    // The bottom frame always states what the two buttons do on this screen.
+    switch(state.stage) {
+    case ShopStage::UpgradeList: view.utf8(image, "上下选择 确认查看 取消返回", 48, 184); break;
+    case ShopStage::UpgradeMenu: view.utf8(image, "上下选择 确认 取消返回", 48, 184); break;
+    case ShopStage::UpgradeDirect: view.utf8(image, "确认升级 取消返回", 136, 184, 272); break;
+    case ShopStage::UpgradeInherit: view.utf8(image, "确认传承 取消返回", 136, 184, 272); break;
+    case ShopStage::UpgradeOverflow:
+        view.utf8(image, "超出不退现", 48, 184, 128);
+        view.utf8(image, "确认传承 取消返回", 136, 184, 272);
+        break;
+    case ShopStage::UpgradeNotice:
+        view.utf8(image,
+                  state.notice == "success"   ? "强化成功"
+                  : state.notice == "poor"    ? "金币不足"
+                  : state.notice == "full"    ? "背包空间不足"
+                  : state.notice == "missing" ? "没有可用的旧物"
+                                              : "无法强化",
+                  48, 184);
+        break;
+    default: break;
+    }
+    const auto& labels = *presentation.labels;
+    view.text(image, labels.forge, 120, 16);
+    view.utf8(image, "强化", 152, 16);
+    view.cursor(image, 136, 16, presentation.frame, false);
     return image;
 }
 std::vector<uint32_t> InterfaceView::crafting(const ShopPresentation& presentation)const{
