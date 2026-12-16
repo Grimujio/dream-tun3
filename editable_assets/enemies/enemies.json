@@ -747,7 +747,7 @@
       "speed_tier": 150,
       "element": "wind",
       "hit_rate": 100,
-      "critical_rate": 15,
+      "critical_rate": 10,
       "ai": {
         "attack": 95,
         "wait": 0,
@@ -1039,7 +1039,7 @@
       "speed_tier": 2000,
       "element": "none",
       "hit_rate": 100,
-      "critical_rate": 25,
+      "critical_rate": 10,
       "ai": {
         "attack": 0,
         "wait": 0,
@@ -1068,7 +1068,7 @@
       "speed_tier": 2000,
       "element": "none",
       "hit_rate": 100,
-      "critical_rate": 25,
+      "critical_rate": 10,
       "ai": {
         "attack": 0,
         "wait": 0,
@@ -1097,7 +1097,7 @@
       "speed_tier": 2000,
       "element": "none",
       "hit_rate": 100,
-      "critical_rate": 25,
+      "critical_rate": 10,
       "ai": {
         "attack": 0,
         "wait": 0,
@@ -1358,7 +1358,7 @@
       "speed_tier": 90,
       "element": "earth",
       "hit_rate": 90,
-      "critical_rate": 15,
+      "critical_rate": 10,
       "ai": {
         "attack": 95,
         "wait": 0,
@@ -1988,7 +1988,7 @@
       "speed_tier": 120,
       "element": "ice",
       "hit_rate": 100,
-      "critical_rate": 15,
+      "critical_rate": 10,
       "ai": {
         "attack": 75,
         "wait": 0,
@@ -2061,7 +2061,7 @@
       "speed_tier": 150,
       "element": "thunder",
       "hit_rate": 100,
-      "critical_rate": 15,
+      "critical_rate": 10,
       "ai": {
         "attack": 75,
         "wait": 0,
@@ -2096,7 +2096,7 @@
       "speed_tier": 180,
       "element": "wind",
       "hit_rate": 100,
-      "critical_rate": 15,
+      "critical_rate": 10,
       "ai": {
         "attack": 75,
         "wait": 0,
@@ -3068,7 +3068,7 @@
       "speed_tier": 120,
       "element": "none",
       "hit_rate": 100,
-      "critical_rate": 20,
+      "critical_rate": 10,
       "ai": {
         "attack": 50,
         "wait": 0,
@@ -3108,7 +3108,7 @@
       "speed_tier": 120,
       "element": "wind",
       "hit_rate": 100,
-      "critical_rate": 15,
+      "critical_rate": 10,
       "ai": {
         "attack": 75,
         "wait": 0,
@@ -3147,7 +3147,7 @@
       "speed_tier": 120,
       "element": "ice",
       "hit_rate": 90,
-      "critical_rate": 35,
+      "critical_rate": 10,
       "ai": {
         "attack": 75,
         "wait": 0,
@@ -3184,7 +3184,7 @@
       "speed_tier": 120,
       "element": "ice",
       "hit_rate": 90,
-      "critical_rate": 40,
+      "critical_rate": 10,
       "ai": {
         "attack": 75,
         "wait": 0,
@@ -3221,7 +3221,7 @@
       "speed_tier": 120,
       "element": "fire",
       "hit_rate": 100,
-      "critical_rate": 15,
+      "critical_rate": 10,
       "ai": {
         "attack": 75,
         "wait": 0,
@@ -3259,7 +3259,7 @@
       "speed_tier": 120,
       "element": "thunder",
       "hit_rate": 90,
-      "critical_rate": 25,
+      "critical_rate": 10,
       "ai": {
         "attack": 75,
         "wait": 0,
@@ -4478,7 +4478,7 @@
       "speed_tier": 120,
       "element": "ice",
       "hit_rate": 100,
-      "critical_rate": 15,
+      "critical_rate": 10,
       "ai": {
         "attack": 50,
         "wait": 0,
@@ -5170,7 +5170,7 @@
       "speed_tier": 150,
       "element": "fire",
       "hit_rate": 100,
-      "critical_rate": 15,
+      "critical_rate": 10,
       "ai": {
         "attack": 75,
         "wait": 0,
@@ -5204,7 +5204,7 @@
       "speed_tier": 2000,
       "element": "none",
       "hit_rate": 100,
-      "critical_rate": 15,
+      "critical_rate": 10,
       "ai": {
         "attack": 75,
         "wait": 0,
@@ -5231,7 +5231,7 @@
       "speed_tier": 2000,
       "element": "none",
       "hit_rate": 100,
-      "critical_rate": 15,
+      "critical_rate": 10,
       "ai": {
         "attack": 75,
         "wait": 0,
@@ -5262,7 +5262,7 @@
       "speed_tier": 150,
       "element": "wind",
       "hit_rate": 100,
-      "critical_rate": 15,
+      "critical_rate": 10,
       "ai": {
         "attack": 75,
         "wait": 0,
@@ -5301,7 +5301,7 @@
       "speed_tier": 150,
       "element": "fire",
       "hit_rate": 100,
-      "critical_rate": 15,
+      "critical_rate": 10,
       "ai": {
         "attack": 75,
         "wait": 0,
@@ -5341,7 +5341,7 @@
       "speed_tier": 150,
       "element": "none",
       "hit_rate": 100,
-      "critical_rate": 15,
+      "critical_rate": 10,
       "ai": {
         "attack": 50,
         "wait": 0,
@@ -5382,7 +5382,7 @@
       "speed_tier": 150,
       "element": "fire",
       "hit_rate": 100,
-      "critical_rate": 15,
+      "critical_rate": 10,
       "ai": {
         "attack": 50,
         "wait": 0,
@@ -5422,7 +5422,7 @@
       "speed_tier": 150,
       "element": "thunder",
       "hit_rate": 100,
-      "critical_rate": 15,
+      "critical_rate": 10,
       "ai": {
         "attack": 75,
         "wait": 0,
@@ -5462,7 +5462,7 @@
       "speed_tier": 150,
       "element": "fire",
       "hit_rate": 100,
-      "critical_rate": 15,
+      "critical_rate": 10,
       "ai": {
         "attack": 100,
         "wait": 0,
@@ -5496,7 +5496,7 @@
       "speed_tier": 150,
       "element": "fire",
       "hit_rate": 100,
-      "critical_rate": 15,
+      "critical_rate": 10,
       "ai": {
         "attack": 75,
         "wait": 0,
@@ -5536,7 +5536,7 @@
       "speed_tier": 240,
       "element": "none",
       "hit_rate": 100,
-      "critical_rate": 15,
+      "critical_rate": 10,
       "ai": {
         "attack": 50,
         "wait": 0,
