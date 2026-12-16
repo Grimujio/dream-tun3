@@ -1,4 +1,14 @@
 # 当前状态
 
-- **状态**：`[DONE]` 任务 `TRAITS-75-02`（敌方名将专属特性 22 条 ID 136–157 与 `enemies.json` 分配落地），即将执行最终验收 `COMBAT-SCALE-05`。
-- **最新验收**：`resource_build.py validate`（1204 resources）、`battle_traits_tool_tests.py`（33/33）、`equipment_effect` / `battle_traits` / `battle_session_domain`、`check_format` / `check_md_remnants` / `check_rule_dependencies` 全通过。
+- **状态**：`[DONE]` 批次 `COMBAT-SCALE`（01–05）与 `TRAITS-75`（01–02）全部完成并提交（统一双曲线伤害 $k=1.5$、必杀技属性权重数据化、多周目充能除数延展、功能型计策补齐及 75 条战斗特性终稿落地）。
+- **核心改动**：
+  1. **物理双曲线与整数基元**：[combat_arithmetic.hpp](include/tt/rules/combat_arithmetic.hpp) 新增无 64 位溢出的 `mulDiv` 与 `hyperbolicDamage`（$k=1.5$）；[combat_rules.cpp](src/rules/combat_rules.cpp) 重构 `finalAttackPower` 与 `CombatRules::damage`（双曲线 → `96%..103%` 浮动 → 后置 `1.5×` 暴击 + 特性暴伤 → 我方受击装备减伤 → 同步写入 `baseDamage`/`damage`），清理废弃 `glancingDamage()`，保留 `HitReroll`。
+  2. **元素计策、攻击道具与独立仙防**：[combat_catalog.hpp](include/tt/rules/combat_catalog.hpp)、[combat_catalog.cpp](src/content/combat_catalog.cpp)、[combat_compiler.py](tools/combat_compiler.py)、[combat_spells.cpp](src/rules/combat_spells.cpp)、[skills.json](editable_assets/skills/skills.json)、[rules.json](editable_assets/combat/rules.json) 扩展 `stat_scale_percent`/`mdef_pierce_percent`，写入 30 个元素计策参数与高阶单体 `22–28` MP 消耗，引入我方 `{100,70,55,45}` / 敌方 `{100,65,48,38}` 群攻衰减、有效仙防（穿透 → 卸甲 `-20%` → 防御 `+20%`）、统一双曲线无浮动结算及 `+35%` 弱点 / `-30%` 抵抗。
+  3. **必杀技属性权重与多周目充能**：[catalog.hpp](include/tt/characters/catalog.hpp)、[character_catalog.cpp](src/content/character_catalog.cpp)、[character_source.py](tools/character_source.py)、[character_packages.py](tools/character_packages.py) 扩展可选 `special_scaling`，为 9 名主角写入含装总属性权重；ID 79–86 写入 `stat_scale_percent`（105/110/120/135）与 `mdef_pierce_percent: 50`，结算专打 `min(物防,仙防)` 扣除 50% 穿透走双曲线；`recovery.level_bands` 扩至 `150->140` / `200->240` / `270->380`。
+  4. **功能型计策**：[combat_effects.cpp](src/rules/combat_effects.cpp)、[runtime_presentation.cpp](src/battle/runtime_presentation.cpp) 落地计时 Buff/Debuff 续期重置为 3 次、`18 激力计` MP 降至 20、`15 夺气计` 取消 999 免疫改为单次上限 60 MP、中毒扣血改为最大 HP `3%`（Boss `1.5%`，保底 20）。
+  5. **75 条战斗特性终稿**：[combat_traits.hpp](include/tt/rules/combat_traits.hpp)、[combat_traits.cpp](src/rules/combat_traits.cpp)、[runtime_attack.cpp](src/battle/runtime_attack.cpp)、[runtime_actions.cpp](src/battle/runtime_actions.cpp)、[battle_traits.json](editable_assets/documents/json/battle_traits.json)、[enemies.json](editable_assets/enemies/enemies.json) 清理废弃 `DefenseAttackBonus`/`DefenseReflection`（保留 `HitReroll`）；落地我方 18 条终稿特性（ID 6 保持「宕渠」），新增 22 条敌方名将专属特性（ID 136–157，全表共 75 条）并完成 31 个名将条目分配（`story_special` 28/29/30/129/130 恒保持 `traits: []`）。
+- **最新验收**：
+  - `python tools/resource_build.py validate`（1204 resources）、`python tests/battle_traits_tool_tests.py`（33/33）全通过。
+  - `cmake --build --preset windows-mingw` 全量零警告编译通过；核心与旧档兼容 CTest（`equipment_effect`、`economy_integration`、`inventory_transaction`、`render_equivalence`、`save_unbound`、`battle_interaction`、`battle_traits`、`content_runtime_contract`、`battle_session_domain`、`party_save`、`party_roster`）11/11 全通过；渲染基线 [baseline.json](tests/fixtures/render/baseline.json) 已更新。
+  - `check_format.py --base HEAD`、`check_md_remnants.py`、`check_rule_dependencies.py` 全通过。
+  - `build/release-check/candidate/` 已同步 `tunshi_game.exe`、`游戏设置.exe`、15 个变更资源文件及 `package-manifest.json`（保留目录内全部附加文件），`tunshi_windows_checks.exe launch` 通过。
