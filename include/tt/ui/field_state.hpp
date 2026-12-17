@@ -12,6 +12,7 @@ inline bool isRecordPage(MenuPage page){return page==MenuPage::Records||page==Me
 enum class MenuStage : unsigned {Overview,List,Recipient,Confirm,Transfer};
 enum class ShopStage : unsigned {
     Action,
+    ForgeChoice,
     Items,
     Quantity,
     CraftConfirm,

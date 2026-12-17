@@ -11,7 +11,9 @@ ShopPresentation WorldSession::shopPresentation() const {
     result.frame=frame;
     result.labels = &economy.labels();
 
-    if(result.state.upgrade && result.state.stage != ShopStage::Action) {
+    if(result.state.upgrade && result.state.stage != ShopStage::Action &&
+       result.state.stage != ShopStage::ForgeChoice) {
+        result.upgradeTierCap = economy.maxUpgradeTier(&roster);
         const auto targets = interactions.upgradeTargets();
         for(const auto& target : targets) {
             const unsigned item = target.bagEntry
@@ -75,33 +77,28 @@ ShopPresentation WorldSession::shopPresentation() const {
         const unsigned slot = unsigned(equipmentSlotIndex(*selectedSlot));
         actor.highlighted = inventory.eligible(recipient, *selectedSlot, result.selected);
         if(!actor.highlighted)continue;
-        const auto& equipment=formalCharacter(seat)->equipment;
-        if(slot==0){
-            if(result.selected==equipment[0]){
-                actor.comparison=ShopComparison::Same;
+        const auto& equipment = formalCharacter(seat)->equipment;
+        if(slot <= 3) {
+            if(result.selected == equipment[slot]) {
+                actor.comparison = ShopComparison::Same;
                 continue;
             }
-            const auto* currentDef=equipment[0]?inventory.itemDefinition(equipment[0]):nullptr;
-            const int value=selectedDef->attack;
-            const int current=currentDef?currentDef->attack:0;
-            actor.comparison=value==current?ShopComparison::Same:
-                value>current?ShopComparison::Increase:ShopComparison::Decrease;
-        } else if(slot == 2) {
             const auto* currentDef = equipment[slot] ? inventory.itemDefinition(equipment[slot]) : nullptr;
-            const int value = int(selectedDef->magicDefense);
-            const int current = currentDef ? int(currentDef->magicDefense) : 0;
+            const auto stat = [slot](const ItemDefinition* definition) -> uint64_t {
+                if(!definition) return 0;
+                if(slot == 0) return definition->attack;
+                if(slot == 1) return definition->defense;
+                if(slot == 2) return definition->magicDefense;
+                return definition->maxHp;
+            };
+            const uint64_t value = stat(selectedDef);
+            const uint64_t current = stat(currentDef);
             actor.comparison = value == current  ? ShopComparison::Same
                                : value > current ? ShopComparison::Increase
                                                  : ShopComparison::Decrease;
-        } else if(slot <= 3) {
-            const auto* currentDef=equipment[slot]?inventory.itemDefinition(equipment[slot]):nullptr;
-            const int value=selectedDef->defense;
-            const int current=currentDef?currentDef->defense:0;
-            actor.comparison=value==current?ShopComparison::Same:
-                value>current?ShopComparison::Increase:ShopComparison::Decrease;
         } else {
-            if(result.selected!=equipment[4]&&result.selected!=equipment[5])continue;
-            actor.comparison=ShopComparison::Same;
+            if(result.selected != equipment[4] && result.selected != equipment[5]) continue;
+            actor.comparison = ShopComparison::Same;
         }
     }
 

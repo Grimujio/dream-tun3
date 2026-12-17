@@ -45,8 +45,11 @@ unsigned FieldInteraction::shopCapacity() const {
 }
 void FieldInteraction::shopStep(const InputFrame& input){
     const auto held=input.held,pressed=input.pressed;
-    if(shop.forge&&shop.stage!=ShopStage::Action){craftStep(pressed);return;}
-    if(shop.upgrade && shop.stage != ShopStage::Action) {
+    if(shop.forge && shop.stage != ShopStage::Action && shop.stage != ShopStage::ForgeChoice) {
+        craftStep(pressed);
+        return;
+    }
+    if(shop.upgrade && shop.stage != ShopStage::Action && shop.stage != ShopStage::ForgeChoice) {
         upgradeStep(pressed);
         return;
     }
@@ -62,20 +65,53 @@ void FieldInteraction::shopStep(const InputFrame& input){
                 return;
             }
             if(pressed.has(InputAction::Confirm)) {
-                shop.stage = shop.upgrade ? ShopStage::UpgradeList : ShopStage::Items;
                 shop.row = shop.first = shop.secondRow = shop.secondFirst = shop.operation = 0;
                 shop.firstMaterial = shop.secondMaterial = 0;
                 shop.donorRow = shop.upgradeTier = 0;
+                shop.upgrade = false;
+                shop.stage = shop.forge ? ShopStage::ForgeChoice : ShopStage::Items;
                 confirm();
                 return;
             }
             if(pressed.any(horizontalActions)) {
-                unsigned action = shop.forge ? 2 : shop.upgrade ? 3 : shop.sell ? 1 : 0;
-                action = (action + (pressed.has(InputAction::West) ? 3 : 1)) % 4;
+                unsigned action = shop.forge ? 2 : shop.sell ? 1 : 0;
+                action = (action + (pressed.has(InputAction::West) ? 2 : 1)) % 3;
                 shop.sell = action == 1;
                 shop.forge = action == 2;
-                shop.upgrade = action == 3;
+                shop.upgrade = false;
                 moved();
+            }
+            return;
+        }
+        if(shop.stage == ShopStage::ForgeChoice) {
+            if(pressed.has(InputAction::Cancel)) {
+                shop.stage = ShopStage::Action;
+                shop.forge = true;
+                shop.upgrade = false;
+                shop.operation = 0;
+                confirm();
+                return;
+            }
+            if(pressed.any(horizontalActions)) {
+                shop.operation = 1 - shop.operation;
+                moved();
+                return;
+            }
+            if(pressed.has(InputAction::Confirm)) {
+                shop.row = shop.first = shop.secondRow = shop.secondFirst = 0;
+                shop.firstMaterial = shop.secondMaterial = 0;
+                shop.donorRow = shop.upgradeTier = 0;
+                if(shop.operation == 0) {
+                    shop.forge = true;
+                    shop.upgrade = false;
+                    shop.stage = ShopStage::Items;
+                } else {
+                    shop.forge = false;
+                    shop.upgrade = true;
+                    shop.operation = 0;
+                    shop.stage = ShopStage::UpgradeList;
+                }
+                confirm();
             }
             return;
         }
@@ -157,10 +193,21 @@ void FieldInteraction::craftStep(InputActions pressed){
     const auto first = shopWorld.craftingMaterials();
     auto sound = [&](SoundSignal id = SoundSignal::Confirm) { audio.playFieldSound(id); };
     if(pressed.has(InputAction::Cancel)){
-        if(shop.stage==ShopStage::Items)shop.stage=ShopStage::Action;
-        else if(shop.stage==ShopStage::CraftSecond){shop.stage=ShopStage::Items;shop.firstMaterial=0;}
-        else if(shop.stage==ShopStage::CraftConfirm){shop.stage=ShopStage::CraftSecond;shop.secondMaterial=0;}
-        else {shop.stage=ShopStage::Items;shop.firstMaterial=shop.secondMaterial=0;}
+        if(shop.stage == ShopStage::Items) {
+            shop.stage = ShopStage::ForgeChoice;
+            shop.forge = true;
+            shop.upgrade = false;
+            shop.operation = 0;
+        } else if(shop.stage == ShopStage::CraftSecond) {
+            shop.stage = ShopStage::Items;
+            shop.firstMaterial = 0;
+        } else if(shop.stage == ShopStage::CraftConfirm) {
+            shop.stage = ShopStage::CraftSecond;
+            shop.secondMaterial = 0;
+        } else {
+            shop.stage = ShopStage::Items;
+            shop.firstMaterial = shop.secondMaterial = 0;
+        }
         shop.notice.clear();sound();return;
     }
     if(shop.stage==ShopStage::CraftNotice){if(pressed.has(InputAction::Confirm)){shop.stage=ShopStage::Items;shop.firstMaterial=shop.secondMaterial=0;shop.notice.clear();sound();}return;}
@@ -232,7 +279,10 @@ void FieldInteraction::upgradeStep(InputActions pressed) {
         settle();
         if(before != shop.row) sound(SoundSignal::Cursor);
         if(pressed.has(InputAction::Cancel)) {
-            shop.stage = ShopStage::Action;
+            shop.stage = ShopStage::ForgeChoice;
+            shop.forge = true;
+            shop.upgrade = false;
+            shop.operation = 1;
             sound();
         } else if(pressed.has(InputAction::Confirm) && !targets.empty()) {
             if(capped())
@@ -313,8 +363,9 @@ void FieldInteraction::upgradeStep(InputActions pressed) {
         if(pressed.has(InputAction::East)) shop.donorRow = (shop.donorRow + 1) % donorCount;
         if(oldDonor != shop.donorRow)
             shop.upgradeTier = shopWorld.coveredUpgradeTier(targets.at(shop.row), donors.at(shop.donorRow));
-        shop.upgradeTier = std::max(direct->destTier, std::min(shop.upgradeTier, kMaxEquipmentTier));
-        if(pressed.has(InputAction::North) && shop.upgradeTier < kMaxEquipmentTier) ++shop.upgradeTier;
+        const unsigned maxTier = std::min(shopWorld.upgradeTierCap(), equipmentTier(donors.at(shop.donorRow)));
+        shop.upgradeTier = std::max(direct->destTier, std::min(shop.upgradeTier, maxTier));
+        if(pressed.has(InputAction::North) && shop.upgradeTier < maxTier) ++shop.upgradeTier;
         if(pressed.has(InputAction::South) && shop.upgradeTier > direct->destTier) --shop.upgradeTier;
         if(oldDonor != shop.donorRow || oldTier != shop.upgradeTier) sound(SoundSignal::Cursor);
         if(pressed.has(InputAction::Cancel)) {

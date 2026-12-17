@@ -201,13 +201,29 @@ int main(int argc,char** argv){
         armor.wearer = extendedId;
         armor.slot = tt::EquipmentSlot::Armor;
         uint64_t gold = 1000000;
-        for(unsigned step = 0; step < 5; ++step)
+        // Lv.65 unlocks up to +3; attempting +4 before a higher-level member joins is rejected.
+        check(economy.maxUpgradeTier(&tiers) == 3, "Lv.65 party did not unlock +3 tier cap");
+        for(unsigned step = 0; step < 3; ++step)
             check(economy.upgradeEquipment(armor, stock, gold, &tiers) == tt::InventoryResult::Success,
-                  "A worn armor step was rejected");
+                  "A worn armor step within the party level cap was rejected");
+        check(economy.upgradeEquipment(armor, stock, gold, &tiers) == tt::InventoryResult::InvalidQuantity &&
+                  tiers.character(extendedId).equipment[3] == 3407 && gold == 1000000 - 39922,
+              "Upgrading bypassed the party max-level soft cap");
+        // A Lv.225 reserve member unlocks the full +10 cap for the whole roster.
+        tiers.recruit(1);
+        tiers.replaceRecord(1, rules.createCharacter(1, 225));
+        auto capSlots = tiers.snapshot().formation;
+        capSlots[4] = capSlots[1];
+        capSlots[1] = 0;
+        tiers.setFormation(capSlots);
+        check(economy.maxUpgradeTier(&tiers) == 10, "A Lv.225 reserve member did not unlock +10");
+        for(unsigned step = 3; step < 5; ++step)
+            check(economy.upgradeEquipment(armor, stock, gold, &tiers) == tt::InventoryResult::Success,
+                  "A worn armor step was rejected after unlocking +10");
         const auto upgraded = tiers.character(extendedId);
         check(upgraded.equipment[3] == 5407 && rules.equipmentStats(upgraded).maxHp == 416 &&
                   upgraded.equipmentHp == worn.equipmentHp + 173 && upgraded.maxHp == worn.maxHp + 173 &&
-                  upgraded.hp == worn.hp + 173 && gold == 1000000 - 54877,
+                  upgraded.hp == worn.hp + 173 && gold == 1000000 - 116761,
               "A worn armor +5 did not move equipmentHp, maxHp and hp by the tier difference");
         const auto encoded = tiers.encode();
         tt::PartyRoster restored(rules, 8);
@@ -216,27 +232,29 @@ int main(int argc,char** argv){
                   restored.character(extendedId).equipmentHp == 416 &&
                   rules.equipmentStats(restored.character(extendedId)).maxHp == 416,
               "A tiered worn identity did not survive encode/decode");
-        check(economy.inheritUpgrade(armor, 4407, 8, stock, gold, &tiers) == tt::InventoryResult::MissingItems &&
-                  tiers.encode() == encoded && gold == 1000000 - 54877,
-              "A missing donor changed the worn armor or the purse");
-        check(stock.add(4407) &&
-                  economy.inheritUpgrade(armor, 4407, 8, stock, gold, &tiers) == tt::InventoryResult::Success,
-              "A worn armor inheritance was rejected");
+        // Lower-tier donor (4407) cannot feed a +5 target; missing +8 donor is rejected atomically.
+        check(economy.inheritUpgrade(armor, 4407, 8, stock, gold, &tiers) == tt::InventoryResult::InvalidQuantity &&
+                  economy.inheritUpgrade(armor, 8407, 8, stock, gold, &tiers) == tt::InventoryResult::MissingItems &&
+                  tiers.encode() == encoded && gold == 1000000 - 116761,
+              "A lower-tier or missing donor changed the worn armor or the purse");
+        check(stock.add(8407) &&
+                  economy.inheritUpgrade(armor, 8407, 8, stock, gold, &tiers) == tt::InventoryResult::Success,
+              "A worn armor inheritance from a higher-tier donor was rejected");
         const auto inherited = tiers.character(extendedId);
         check(inherited.equipment[3] == 8407 && rules.equipmentStats(inherited).maxHp == 579 &&
                   inherited.equipmentHp == upgraded.equipmentHp + 163 && inherited.maxHp == upgraded.maxHp + 163 &&
-                  inherited.hp == upgraded.hp + 163 && stock.quantity(4407) == 0 && gold == 1000000 - 54877 - 102182,
+                  inherited.hp == upgraded.hp + 163 && stock.quantity(8407) == 0 && gold == 1000000 - 116761 - 10048,
               "A worn armor inheritance did not settle donor, tier, HP and net gold");
         for(unsigned step = 8; step < 10; ++step)
             check(economy.upgradeEquipment(armor, stock, gold, &tiers) == tt::InventoryResult::Success,
                   "A worn armor step toward +10 was rejected");
         const auto maxed = tiers.character(extendedId);
         check(maxed.equipment[3] == 10407 && rules.equipmentStats(maxed).maxHp == 696 &&
-                  maxed.maxHp == worn.maxHp + 453 && maxed.hp == worn.hp + 453 && gold == 1000000 - 321325,
+                  maxed.maxHp == worn.maxHp + 453 && maxed.hp == worn.hp + 453 && gold == 1000000 - 556474,
               "A worn armor +10 did not reach its calibration or total cost");
         const auto maxedState = tiers.encode();
         check(economy.upgradeEquipment(armor, stock, gold, &tiers) == tt::InventoryResult::InvalidQuantity &&
-                  tiers.encode() == maxedState && gold == 1000000 - 321325,
+                  tiers.encode() == maxedState && gold == 1000000 - 556474,
               "A worn +10 armor was upgraded past the cap");
         check(economy.upgradeEquipment(tt::EquipmentUpgradeTarget{}, stock, gold, &tiers) ==
                       tt::InventoryResult::InvalidItem &&

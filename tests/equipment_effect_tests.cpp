@@ -614,11 +614,22 @@ void upgradeTierCatalog(const tt::Content& content, const tt::CombatRules& rules
               tiered(407, 10).passive == tt::EquipmentPassive::All && tiered(407, 10).rate == 3,
           "407:真龙圣甲 +10 HP/intelligence/passive calibration changed");
 
+    // 1b. 全队最高等级 1:25 软锁强化上限。
+    check(tt::maxUpgradeTierForLevel(1) == 1 && tt::maxUpgradeTierForLevel(24) == 1 &&
+              tt::maxUpgradeTierForLevel(25) == 2 && tt::maxUpgradeTierForLevel(49) == 2 &&
+              tt::maxUpgradeTierForLevel(50) == 3 && tt::maxUpgradeTierForLevel(75) == 4 &&
+              tt::maxUpgradeTierForLevel(100) == 5 && tt::maxUpgradeTierForLevel(125) == 6 &&
+              tt::maxUpgradeTierForLevel(150) == 7 && tt::maxUpgradeTierForLevel(175) == 8 &&
+              tt::maxUpgradeTierForLevel(200) == 9 && tt::maxUpgradeTierForLevel(225) == 10 &&
+              tt::maxUpgradeTierForLevel(270) == 10,
+          "Party level soft-lock tier table drifted from 1:25 progression");
+
     // 3. 零买价装锚定：401..410 按主属性推导参考价，费用高于固定底费，派生后仍不可出售。
     const std::array<uint64_t, 10> forgedReference{
         29750, 26600, 19200, 19600, 18000, 17600, 34020, 33600, 33320, 33880
     };
-    const std::array<uint64_t, 11> baseFees{ 0, 250, 500, 1000, 2000, 3500, 6000, 10000, 15000, 22000, 30000 };
+    const std::array<uint64_t, 11> baseFees{ 0, 300, 700, 1500, 3500, 7000, 14000, 24000, 40000, 62000, 87000 };
+    const std::array<unsigned, 11> ratios{ 0, 20, 35, 55, 80, 115, 160, 220, 290, 370, 455 };
     for(unsigned id = 401; id <= 410; ++id) {
         const auto* base = stock.itemDefinition(id);
         check(base && base->price == 0 && !base->sellable(), "The forged fixture row changed its price or sale state");
@@ -629,18 +640,8 @@ void upgradeTierCatalog(const tt::Content& content, const tt::CombatRules& rules
               "A forged item's reference price left its slot formula");
         for(unsigned tier = 1; tier <= tt::kMaxEquipmentTier; ++tier) {
             check(tt::stepCost(slot, base->price, stats, tier) > baseFees[tier] &&
-                      tt::stepCost(slot, base->price, stats, tier) == baseFees[tier] + forgedReference[id - 401] *
-                                                                                           (tier == 1   ? 12
-                                                                                            : tier == 2 ? 18
-                                                                                            : tier == 3 ? 25
-                                                                                            : tier == 4 ? 35
-                                                                                            : tier == 5 ? 50
-                                                                                            : tier == 6 ? 70
-                                                                                            : tier == 7 ? 95
-                                                                                            : tier == 8 ? 120
-                                                                                            : tier == 9 ? 150
-                                                                                                        : 180) /
-                                                                                           100,
+                      tt::stepCost(slot, base->price, stats, tier) ==
+                          baseFees[tier] + forgedReference[id - 401] * ratios[tier] / 100,
                   "A forged item's step cost left the fixed fee plus ratio table");
             const auto* row = stock.itemDefinition(tt::upgradedEquipmentId(id, tier));
             check(row && !row->sellable() && !row->sellPrice.has_value() && row->price == forgedReference[id - 401],
@@ -648,7 +649,7 @@ void upgradeTierCatalog(const tt::Content& content, const tt::CombatRules& rules
         }
     }
 
-    // 4. 防套利：卖价增量严格等于累计费用的 35%（总回本 < 100%），传承折抵严格为 75%，溢出不退现。
+    // 4. 防套利：卖价增量严格等于累计费用的 20%（总回本 < 100%），传承折抵严格为 70%，溢出不退现。
     for(const auto& [id, definition] : stock.items()) {
         if(tt::equipmentTier(id) || !definition.isUpgradeable() || !definition.sellable()) continue;
         const auto slot = definition.upgradeSlot();
@@ -659,15 +660,15 @@ void upgradeTierCatalog(const tt::Content& content, const tt::CombatRules& rules
             cumulative += tt::stepCost(slot, definition.price, stats, tier);
             const auto* row = stock.itemDefinition(tt::upgradedEquipmentId(id, tier));
             check(row &&
-                      row->sellPrice == std::optional<tt::GoldBalance>(*definition.sellPrice + cumulative * 35 / 100) &&
-                      *row->sellPrice - *definition.sellPrice == cumulative * 35 / 100 &&
+                      row->sellPrice == std::optional<tt::GoldBalance>(*definition.sellPrice + cumulative * 20 / 100) &&
+                      *row->sellPrice - *definition.sellPrice == cumulative * 20 / 100 &&
                       *row->sellPrice - *definition.sellPrice < cumulative,
-                  "A tiered sell price stopped returning exactly 35% of its cumulative cost");
-            const auto credit = cumulative * 75 / 100;
+                  "A tiered sell price stopped returning exactly 20% of its cumulative cost");
+            const auto credit = cumulative * 70 / 100;
             check(tt::inheritanceCredit(slot, definition.price, stats, tier) == credit && credit < cumulative &&
                       tt::netGold(cumulative, credit) == cumulative - credit && tt::netGold(credit, cumulative) == 0 &&
                       tt::netGold(cumulative, cumulative) == 0,
-                  "The 75% inheritance credit or its no-change rule left the integer formula");
+                  "The 70% inheritance credit or its no-change rule left the integer formula");
         }
     }
 }

@@ -538,20 +538,27 @@ int main(int argc, char** argv) {
         require(!sameRegion(shopLow, shopHigh, 208, 16, 264, 32), "Long shop gold was not rendered");
         require(sameRegion(shopLow, shopHigh, 208, 24, 214, 32), "Packed shop gold painted a white background");
 
-        // The upgrade entry sits beside buy/sell/forge, and every tier screen has its own preview.
-        auto actionBar = [&](bool upgrade) {
+        // Forge opens a horizontal choice box (合成 / 强化) with spacing between the two options.
+        auto forgeChoice = [&](unsigned operation) {
             tt::ShopPresentation shop;
             shop.frame = 0;
-            shop.state.stage = tt::ShopStage::Action;
-            shop.state.upgrade = upgrade;
+            shop.state.stage = tt::ShopStage::ForgeChoice;
+            shop.state.forge = true;
+            shop.state.operation = operation;
             shop.gold = 123;
             shop.labels = &content.economy().labels();
             return interfaceView.shop(shop);
         };
-        const auto forgeBar = actionBar(false), upgradeBar = actionBar(true);
-        require(sameRegion(forgeBar, upgradeBar, 56, 16, 104, 32), "The upgrade entry replaced the buy/sell captions");
-        require(sameRegion(forgeBar, upgradeBar, 152, 16, 184, 32), "The upgrade entry label shifted when selected");
-        require(!sameRegion(forgeBar, upgradeBar, 136, 16, 152, 32), "The upgrade entry cursor was not drawn");
+        const auto chooseSynthesis = forgeChoice(0), chooseUpgrade = forgeChoice(1);
+        require(sameRegion(chooseSynthesis, chooseUpgrade, 56, 16, 152, 32),
+                "Forge choice changed the top buy/sell/forge bar");
+        require(sameRegion(chooseSynthesis, chooseUpgrade, 96, 48, 128, 64),
+                "The synthesis label shifted when switching forge choice");
+        require(sameRegion(chooseSynthesis, chooseUpgrade, 176, 48, 208, 64),
+                "The upgrade label shifted when switching forge choice");
+        require(!sameRegion(chooseSynthesis, chooseUpgrade, 80, 48, 96, 64) &&
+                    !sameRegion(chooseSynthesis, chooseUpgrade, 160, 48, 176, 64),
+                "The forge choice cursor did not move between synthesis and upgrade");
         tt::Inventory tierCatalog(content);
         const auto* bronzeSword = tierCatalog.itemDefinition(50);
         const auto* bronzeSwordOne = tierCatalog.itemDefinition(1050);
@@ -572,10 +579,11 @@ int main(int argc, char** argv) {
             shop.upgradeCurrent = *bronzeSword;
             shop.upgradeNext = *bronzeSwordOne;
             shop.upgradeDestination = *bronzeSwordThree;
-            shop.upgradeQuote = tt::UpgradeQuote{ 50, 0, 1, 280, 0, 280 };
-            shop.inheritQuote = tt::UpgradeQuote{ 50, 0, 3, 1062, 210, 852 };
-            shop.donors = { 1050 };
-            shop.donor = 1050;
+            shop.upgradeQuote = tt::UpgradeQuote{ 50, 0, 1, 350, 0, 350 };
+            shop.inheritQuote = tt::UpgradeQuote{ 50, 0, 3, 2774, 1941, 833 };
+            shop.donors = { 3050 };
+            shop.donor = 3050;
+            shop.upgradeTierCap = 4;
             return interfaceView.shop(shop);
         };
         const auto upgradeList = upgradeView(tt::ShopStage::UpgradeList);

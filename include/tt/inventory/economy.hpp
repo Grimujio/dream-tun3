@@ -89,9 +89,10 @@ public:
     // and roster exactly as they were. A worn target needs the party roster.
     InventoryResult upgradeEquipment(const EquipmentUpgradeTarget& target, Inventory& inventory, GoldBalance& gold,
                                      PartyRoster* party = nullptr) const;
-    // Pays for destTier with 75% of what the idle bag donor's own tiers cost.
+    // Pays for destTier with 70% of what a higher-tier idle bag donor spent.
     InventoryResult inheritUpgrade(const EquipmentUpgradeTarget& target, unsigned donorItem, unsigned destTier,
                                    Inventory& inventory, GoldBalance& gold, PartyRoster* party = nullptr) const;
+    unsigned maxUpgradeTier(const PartyRoster* party = nullptr) const;
     // Pricing preview; destTier 0 quotes the next single step. nullopt when the
     // target is not an upgradeable item below +10.
     std::optional<UpgradeQuote> quoteUpgrade(const EquipmentUpgradeTarget& target, const Inventory& inventory,

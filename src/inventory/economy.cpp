@@ -88,6 +88,16 @@ bool isTieredEquipment(const Inventory& inventory, unsigned item) {
     const auto* definition = inventory.itemDefinition(item);
     return definition && definition->isUpgradeable() && equipmentTier(item) > 0;
 }
+uint64_t highestPartyLevel(const PartyRoster* party) {
+    if(!party) return 0;
+    uint64_t highest = 0;
+    for(const auto id : party->snapshot().formation)
+        if(id) highest = std::max<uint64_t>(highest, party->character(id).level);
+    return highest;
+}
+unsigned unlockedUpgradeTier(const PartyRoster* party) {
+    return party ? maxUpgradeTierForLevel(highestPartyLevel(party)) : kMaxEquipmentTier;
+}
 }
 // The economy belongs to the inventory layer, so the content layer only
 // declares the accessor and the decoded instance is owned here.
@@ -186,16 +196,17 @@ InventoryResult Economy::settleUpgrade(const EquipmentUpgradeTarget& target, uns
     UpgradePlan plan;
     if(const auto result = resolveUpgradeTarget(target, inventory, party, plan); result != InventoryResult::Success)
         return result;
-    if(plan.tier >= kMaxEquipmentTier) return InventoryResult::InvalidQuantity;
+    const unsigned tierCap = unlockedUpgradeTier(party);
+    if(plan.tier >= tierCap) return InventoryResult::InvalidQuantity;
     if(!destTier) destTier = plan.tier + 1;
-    if(destTier <= plan.tier || destTier > kMaxEquipmentTier) return InventoryResult::InvalidQuantity;
+    if(destTier <= plan.tier || destTier > tierCap) return InventoryResult::InvalidQuantity;
     uint64_t credit = 0;
     if(inherit) {
         UpgradePlan donor;
         if(!resolveUpgradeItem(donorItem, inventory, donor) || !donor.tier) return InventoryResult::InvalidItem;
-        // A bag target that is itself the donor's identity needs a second copy to consume.
-        const unsigned needed = target.bagEntry && donorItem == plan.item ? 2 : 1;
-        if(inventory.quantity(donorItem) < needed) return InventoryResult::MissingItems;
+        // High-to-low iron rule: inheritance only feeds a lower-tier target up to the donor's tier.
+        if(plan.tier >= donor.tier || destTier > donor.tier) return InventoryResult::InvalidQuantity;
+        if(inventory.quantity(donorItem) < 1) return InventoryResult::MissingItems;
         credit = inheritanceCredit(donor.slot, donor.price, donor.stats, donor.tier);
     }
     const auto net = netGold(plan.cost(destTier), credit);
@@ -203,9 +214,14 @@ InventoryResult Economy::settleUpgrade(const EquipmentUpgradeTarget& target, uns
     const auto upgraded = upgradedEquipmentId(plan.baseId, destTier);
     auto candidate = inventory;
     auto cash = gold;
+    if(inherit) {
+        // High-to-low guarantees donorItem != plan.item, so consuming the donor
+        // first never touches the target slot and avoids colliding when upgraded == donorItem.
+        const auto result = candidate.transact({ { donorItem, 1 } }, {}, {}, cash);
+        if(result != InventoryResult::Success) return result;
+    }
     std::optional<PartyRoster> nextParty;
     if(target.bagEntry) {
-        // The target moves first so a same-identity donor can only come from another stack.
         const auto result =
             candidate.swapEntry(candidate.referenceAt(target.bagEntry->slot), upgraded, GoldTransfer::debit(net), cash);
         if(result != InventoryResult::Success) return result;
@@ -213,10 +229,6 @@ InventoryResult Economy::settleUpgrade(const EquipmentUpgradeTarget& target, uns
         nextParty = *party;
         if(!nextParty->replaceEquippedItem(target.wearer, target.slot, upgraded)) return InventoryResult::InvalidItem;
         const auto result = candidate.transact({}, {}, GoldTransfer::debit(net), cash);
-        if(result != InventoryResult::Success) return result;
-    }
-    if(inherit) {
-        const auto result = candidate.transact({ { donorItem, 1 } }, {}, {}, cash);
         if(result != InventoryResult::Success) return result;
     }
     if(nextParty) *party = std::move(*nextParty);
@@ -232,19 +244,21 @@ InventoryResult Economy::inheritUpgrade(const EquipmentUpgradeTarget& target, un
                                         Inventory& inventory, GoldBalance& gold, PartyRoster* party) const {
     return settleUpgrade(target, donorItem, true, destTier, inventory, gold, party);
 }
+unsigned Economy::maxUpgradeTier(const PartyRoster* party) const { return unlockedUpgradeTier(party); }
 std::optional<UpgradeQuote> Economy::quoteUpgrade(const EquipmentUpgradeTarget& target, const Inventory& inventory,
                                                   const PartyRoster* party, unsigned donorItem,
                                                   unsigned destTier) const {
     UpgradePlan plan;
-    if(resolveUpgradeTarget(target, inventory, party, plan) != InventoryResult::Success ||
-       plan.tier >= kMaxEquipmentTier)
+    const unsigned tierCap = unlockedUpgradeTier(party);
+    if(resolveUpgradeTarget(target, inventory, party, plan) != InventoryResult::Success || plan.tier >= tierCap)
         return std::nullopt;
     if(!destTier) destTier = plan.tier + 1;
-    if(destTier <= plan.tier || destTier > kMaxEquipmentTier) return std::nullopt;
+    if(destTier <= plan.tier || destTier > tierCap) return std::nullopt;
     UpgradeQuote quote{ plan.item, plan.tier, destTier, plan.cost(destTier), 0, 0 };
     if(donorItem) {
         UpgradePlan donor;
         if(!resolveUpgradeItem(donorItem, inventory, donor) || !donor.tier) return std::nullopt;
+        if(plan.tier >= donor.tier || destTier > donor.tier) return std::nullopt;
         quote.credit = inheritanceCredit(donor.slot, donor.price, donor.stats, donor.tier);
     }
     quote.netGold = netGold(quote.rawCost, quote.credit);
@@ -254,8 +268,9 @@ unsigned Economy::coveredTier(const EquipmentUpgradeTarget& target, const Invent
                               const PartyRoster* party, unsigned donorItem) const {
     const auto direct = quoteUpgrade(target, inventory, party, donorItem);
     if(!direct) return 0;
+    const unsigned maxDest = std::min(unlockedUpgradeTier(party), equipmentTier(donorItem));
     unsigned best = direct->destTier;
-    for(unsigned tier = direct->destTier + 1; tier <= kMaxEquipmentTier; ++tier)
+    for(unsigned tier = direct->destTier + 1; tier <= maxDest; ++tier)
         if(const auto quote = quoteUpgrade(target, inventory, party, donorItem, tier); quote && !quote->netGold)
             best = tier;
     return best;
@@ -263,14 +278,13 @@ unsigned Economy::coveredTier(const EquipmentUpgradeTarget& target, const Invent
 std::vector<unsigned> Economy::idleUpgrades(const Inventory& inventory, const EquipmentUpgradeTarget& target,
                                             const PartyRoster* party) const {
     UpgradePlan plan;
-    const bool bagTarget =
-        target.bagEntry && resolveUpgradeTarget(target, inventory, party, plan) == InventoryResult::Success;
+    const bool hasTarget = resolveUpgradeTarget(target, inventory, party, plan) == InventoryResult::Success;
     std::vector<std::pair<uint64_t, unsigned>> ranked;
     for(const auto& entry : inventory.entries()) {
         if(entry.empty()) continue;
         UpgradePlan donor;
         if(!resolveUpgradeItem(entry.item, inventory, donor) || !donor.tier) continue;
-        if(bagTarget && entry.item == plan.item && inventory.quantity(entry.item) < 2) continue;
+        if(hasTarget && donor.tier <= plan.tier) continue;
         ranked.emplace_back(inheritanceCredit(donor.slot, donor.price, donor.stats, donor.tier), entry.item);
     }
     std::stable_sort(ranked.begin(), ranked.end(),

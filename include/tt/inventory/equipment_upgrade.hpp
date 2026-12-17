@@ -15,6 +15,13 @@ namespace tt {
 
 inline constexpr unsigned kMaxEquipmentTier = 10;
 inline constexpr unsigned kEquipmentTierStride = 1000;
+// Soft-lock the blacksmith tier cap by the highest level in the recruited party
+// (1:25 ratio: Lv.1=+1, Lv.25=+2, ..., Lv.225=+10).
+inline constexpr unsigned kUpgradeLevelsPerTier = 25;
+inline constexpr unsigned maxUpgradeTierForLevel(uint64_t maxPartyLevel) {
+    const uint64_t unlocked = 1 + maxPartyLevel / kUpgradeLevelsPerTier;
+    return unlocked > kMaxEquipmentTier ? kMaxEquipmentTier : unsigned(unlocked);
+}
 
 // Primary stat and positive secondary stat multiplier M(t), in percent.
 inline constexpr std::array<unsigned, 11> kTierMultiplierPercent = { 100, 110, 120, 130, 140, 150,
@@ -26,14 +33,16 @@ inline constexpr std::array<uint32_t, 11> kShieldDefenseFlat = { 0, 2, 5, 8, 12,
 inline constexpr std::array<uint32_t, 11> kHelmetMagicDefenseFlat = { 0, 2, 5, 8, 12, 16, 22, 29, 37, 46, 55 };
 inline constexpr std::array<uint64_t, 11> kArmorMaxHpFlat = { 0, 8, 16, 26, 38, 52, 68, 86, 106, 128, 150 };
 
-// Fixed fee of the single step from t-1 to t, and the share of the reference
-// price charged on top of it.
-inline constexpr std::array<uint64_t, 11> kUpgradeBaseFee = { 0,   250,   500,   1000,  2000,  3500,
-                                                              6000, 10000, 15000, 22000, 30000 };
-inline constexpr std::array<unsigned, 11> kUpgradePriceRatioPercent = { 0, 12, 18, 25, 35, 50, 70, 95, 120, 150, 180 };
+// Multi-sink fee table (BaseFee sum 240,000; Ratio sum 1,800%).
+inline constexpr std::array<uint64_t, 11> kUpgradeBaseFee = { 0,     300,   700,   1500,  3500, 7000,
+                                                              14000, 24000, 40000, 62000, 87000 };
+inline constexpr std::array<unsigned, 11> kUpgradePriceRatioPercent = {
+    0, 20, 35, 55, 80, 115, 160, 220, 290, 370, 455
+};
 
-inline constexpr unsigned kUpgradeSellReturnPercent = 35;
-inline constexpr unsigned kInheritanceCreditPercent = 75;
+// 70% experience inheritance (30% loss + smelting fee) and 20% shop sell recovery.
+inline constexpr unsigned kUpgradeSellReturnPercent = 20;
+inline constexpr unsigned kInheritanceCreditPercent = 70;
 
 enum class UpgradeSlot : uint8_t { None, Weapon, Shield, Helmet, Armor };
 

@@ -160,6 +160,7 @@ public:
     InventoryResult upgradeEquipment(const EquipmentUpgradeTarget& target);
     InventoryResult inheritUpgrade(const EquipmentUpgradeTarget& target, unsigned donorItem, unsigned destTier);
     bool upgradeable(unsigned item) const;
+    unsigned upgradeTierCap() const;
     std::vector<unsigned> idleUpgrades(const EquipmentUpgradeTarget& target) const;
     std::optional<UpgradeQuote> upgradeQuote(const EquipmentUpgradeTarget& target, unsigned donor = 0,
                                              unsigned destTier = 0) const;
