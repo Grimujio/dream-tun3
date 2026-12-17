@@ -28,4 +28,9 @@
     3. 同步两处写死的遭遇总数断言（遭遇 80 → 81，可逃跑阵型 288 → 296）。
   - **完成摘要**：战斗背景按遭遇编号一一绑定，袁术洞的遭遇 `5` 绑山洞背景、森林遭遇 `6` 绑 `bg_00.png`，故新增遭遇 `80`（`formations`、音乐等照搬 `5`），`battle_art.json` 的 `backgrounds` 与背景清单各新增 `80`（照搬 `6`），两张前道的 `map_encounters` 改为 `80`；`complete_resource_tool_tests` 遭遇总数断言 80 → 81，`battle_session_domain` 可逃跑阵型断言 288 → 296（等级回绕用例仍为 32 组、7 个编号不变）。在虎牢前道撞怪进入实战并导出战斗帧，确认遭遇编号 80、森林背景、敌人为斧手与剑子手。`validate`（1210 resources）、全量 CTest 27/28（仅 `resource_tools` 因 2 个既有 Python 工具测试失败）、`check_format` / `check_rule_dependencies` 通过；候选包同步背景图集与清单，`content/` 1,455 份清单文件 SHA-256 `0 errors`，`tunshi_windows_checks.exe launch` 通过。
 
+- [x] **HULAO-MONSTER-04**：安卓安装改为先卸载旧版再装新版 `[DONE]`
+  - **改动白名单**：`tools/android_install.py`、`README.md`、`build/release-check/candidate/`。
+  - **核心内容**：新增安装命令：卸载设备上的旧包（连同其应用数据）后再安装新 APK，避免覆盖安装后启动即闪退。
+  - **完成摘要**：新增 [android_install.py](tools/android_install.py)：卸载 `com.tunshi.game`（连同应用数据）后安装 APK，默认装候选包的 `吞食天地3v1.5.6.apk`，支持 `--apk`、`--adb`、`--serial`；非 ASCII 路径先暂存为 ASCII 文件名再安装。`README.md` 补用法。排查结论：覆盖安装后的闪退发生在开始界面之前，存档只在进入开始界面后于后台读取且读不了的槽位被忽略，故不是存档不兼容；12 月 13 日的资源清单与现行清单对比无"文件/目录"路径冲突，具体崩溃点需设备日志才能确定。未连接设备，卸载与安装的实际执行未验证，仅验证了无设备、找不到 adb 两条失败路径。
+
 ---
