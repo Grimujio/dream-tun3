@@ -117,10 +117,10 @@ inline constexpr unsigned upgradeRequiredLevel(UpgradeSlot slot, const Equipment
     requireTier(tier);
     if(tier == 0 || slot == UpgradeSlot::None) return 0;
     constexpr std::array<std::array<unsigned, 4>, 4> cutoffs = {
-        { { 65, 130, 195, 260 }, { 18, 36, 54, 72 }, { 20, 40, 60, 80 }, { 50, 100, 150, 200 } }
+        { { 35, 130, 195, 260 }, { 15, 36, 54, 72 }, { 16, 40, 60, 80 }, { 35, 100, 150, 200 } }
     };
     constexpr std::array<unsigned, 5> firstLevel = { 1, 10, 20, 30, 45 };
-    constexpr std::array<unsigned, 5> levelsPerTier = { 15, 16, 17, 19, 20 };
+    constexpr std::array<unsigned, 5> levelsPerTier = { 3, 7, 12, 17, 20 };
     const auto stat = primaryStat(slot, base);
     unsigned band = 0;
     for(const auto cutoff : cutoffs[unsigned(slot) - 1])

@@ -616,17 +616,20 @@ void upgradeTierCatalog(const tt::Content& content, const tt::CombatRules& rules
 
     using tt::upgradeRequiredLevel;
     using tt::UpgradeSlot;
-    check(upgradeRequiredLevel(UpgradeSlot::Weapon, { 64 }, 1) == 1 &&
-              upgradeRequiredLevel(UpgradeSlot::Weapon, { 65 }, 1) == 10 &&
+    check(upgradeRequiredLevel(UpgradeSlot::Weapon, { 34 }, 1) == 1 &&
+              upgradeRequiredLevel(UpgradeSlot::Weapon, { 35 }, 1) == 10 &&
               upgradeRequiredLevel(UpgradeSlot::Weapon, { 130 }, 1) == 20 &&
               upgradeRequiredLevel(UpgradeSlot::Weapon, { 195 }, 1) == 30 &&
               upgradeRequiredLevel(UpgradeSlot::Weapon, { 260 }, 1) == 45 &&
-              upgradeRequiredLevel(UpgradeSlot::Weapon, { 64 }, 10) == 136 &&
+              upgradeRequiredLevel(UpgradeSlot::Weapon, { 34 }, 10) == 28 &&
+              upgradeRequiredLevel(UpgradeSlot::Weapon, { 35 }, 10) == 73 &&
+              upgradeRequiredLevel(UpgradeSlot::Weapon, { 130 }, 10) == 128 &&
+              upgradeRequiredLevel(UpgradeSlot::Weapon, { 195 }, 10) == 183 &&
               upgradeRequiredLevel(UpgradeSlot::Weapon, { 260 }, 10) == 225,
           "Weapon upgrade requirements did not follow the five power bands");
-    check(upgradeRequiredLevel(UpgradeSlot::Shield, { 0, 18 }, 2) == 26 &&
-              upgradeRequiredLevel(UpgradeSlot::Helmet, { 0, 0, 40 }, 2) == 37 &&
-              upgradeRequiredLevel(UpgradeSlot::Armor, { 0, 0, 0, 150 }, 2) == 49,
+    check(upgradeRequiredLevel(UpgradeSlot::Shield, { 0, 15 }, 2) == 17 &&
+              upgradeRequiredLevel(UpgradeSlot::Helmet, { 0, 0, 40 }, 2) == 32 &&
+              upgradeRequiredLevel(UpgradeSlot::Armor, { 0, 0, 0, 150 }, 2) == 47,
           "A defense slot used the wrong base stat or power cutoffs");
 
     // 3. 零买价装锚定：401..410 按主属性推导参考价，费用高于固定底费，派生后仍不可出售。

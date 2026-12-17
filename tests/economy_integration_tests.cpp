@@ -259,7 +259,7 @@ struct EconomyFixture {
         check(stage() == ShopStage::UpgradeList, "The upgrade entry did not open its candidate list");
         {
             const auto list = world.shopPresentation();
-            check(list.upgradeAccess && list.upgradeAccess->tierCap == 7 && list.upgradeRows.size() == 6 &&
+            check(list.upgradeAccess && list.upgradeAccess->tierCap == 10 && list.upgradeRows.size() == 6 &&
                       list.upgradeRows[0].item == 49 && list.upgradeRows[0].wearer == 1 &&
                       list.upgradeRows[1].item == 177 && list.upgradeRows[2].item == 241 &&
                       list.upgradeRows[3].item == 289 && list.upgradeRows[3].wearer == 1 &&
@@ -393,6 +393,32 @@ struct EconomyFixture {
         step(*capped, InputAction::Confirm);
         check(ui(*capped).shopState().stage == ShopStage::UpgradeList && capped->bagEntry(1).item == 137,
               "A locked +0 endgame weapon opened a payment menu");
+        for(const unsigned level : { 27u, 28u }) {
+            auto early = session(content, 100000, { { 0, 9050, 1 }, { 1, 52, 1 } });
+            auto party = early->party();
+            party.replaceRecord(1, party.characterAtLevel(1, level));
+            early->commitParty(party.snapshot());
+            enter(*early);
+            for(unsigned i = 0; i < 4; ++i) step(*early, InputAction::South);
+            const auto bronze = early->shopPresentation();
+            check(bronze.upgradeAccess && bronze.upgradeAccess->nextRequiredLevel == 28 &&
+                      bronze.upgradeAccess->tierCap == (level == 28 ? 10 : 9) &&
+                      bronze.upgradeQuote.has_value() == (level == 28),
+                  "Bronze sword +10 did not unlock exactly at Lv.28");
+            step(*early, InputAction::Confirm);
+            if(level == 28) {
+                step(*early, InputAction::Confirm);
+                step(*early, InputAction::Confirm);
+                check(early->bagEntry(0).item == 10050 && gold(*early) < 100000,
+                      "The blacksmith could not complete bronze sword +10 at Lv.28");
+            } else {
+                check(early->bagEntry(0).item == 9050 && ui(*early).shopState().stage == ShopStage::UpgradeList,
+                      "The blacksmith accepted a locked bronze sword upgrade at Lv.27");
+                step(*early, InputAction::South);
+                const auto stronger = early->shopPresentation().upgradeAccess;
+                check(stronger && stronger->tierCap == 3, "A stronger sword used the starter upgrade curve");
+            }
+        }
         // Shop comparison arrows for Helmet (magicDefense) and Armor (maxHp): Same / Increase / Decrease.
         auto compare = session(content, 1000, { { 0, 241, 1 }, { 1, 242, 1 }, { 2, 289, 1 }, { 3, 290, 1 } });
         openShop(*compare);

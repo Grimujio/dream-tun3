@@ -20,6 +20,10 @@
 
 ### 批次：装备强化解锁
 
+- [x] **EQUIP-UNLOCK-02**：入门装备前期解锁满阶，强力装备逐档延后。`[DONE]`
+  - **改动白名单**：`PROJECT_STATUS.md`、`TASKS.md`、`include/tt/inventory/equipment_upgrade.hpp`、`tests/{equipment_effect,economy_integration}_tests.cpp`、`build/release-check/candidate/tunshi_game.exe`。
+  - **完成摘要**：收窄入门档，五档 +10 等级改为 28／73／128／183／225；验证青铜剑 27 级不能升 +10、28 级可在铁匠铺完成强化，费用不变。5 项定向测试和候选包启动通过。
+
 - [x] **EQUIP-UNLOCK-01**：按装备基础强度分档解锁强化，商店提示所选装备的门槛，同步约束传承。`[DONE]`
   - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`include/tt/inventory/{equipment_upgrade,economy}.hpp`、`include/tt/ui/{field_interaction,shop_model}.hpp`、`include/tt/world/session.hpp`、`src/inventory/economy.cpp`、`src/ui/{shop,shop_model}.cpp`、`src/world/field_interaction.cpp`、`src/render/interface_shop_view.cpp`、`tests/{equipment_effect,party_roster,economy_integration,win32_presentation}_tests.cpp`、`build/release-check/candidate/tunshi_game.exe`。
   - **完成摘要**：按 +0 主属性分五档；以全队最高等级判定，+1 需 1／10／20／30／45 级，+10 需 136／154／173／201／225 级。银两强化与传承共用目标装备的上限，已强化装备保持原阶。相关测试、资源校验及 Windows 候选包启动通过。
