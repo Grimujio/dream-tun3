@@ -1,8 +1,8 @@
 # 当前状态
 
-- **状态**：`[DONE]` `BALANCE-NORMAL-APK`：重建并同步 `build/release-check/candidate/吞食天地3v1.6.0.apk`，包含最新平衡表和楷体开屏提示。
-- **Android 验收**：`assembleRelease`、APK v2 签名与旧包证书一致性、两种 ARM ABI、1,456 份内置资源哈希通过。未连接设备，未验证安装或真机启动。
-- **平衡**：一周目 137 条基础仙防减半，0.5 向上取整，最低 1；5 条剧情特殊的 200000 保持原值。
-- **计策**：陨冰／灼热／叶刃／落雷／晶石的威力为 45／55／60／75／95；冰杀／风刃／昧火／暗雷／地动为 110／115／125／145／160。仅修改 `power`，五周目共用；2–5 周目的敌人表不变。
-- **验收**：核对源数据及编译数据的变更范围，确认 `ngplus.csv` 与 `ngplus.json` 字节一致。资源校验、资源构建、格式／文档残留／依赖检查通过；`equipment_effect`、`content_runtime_contract`、`battle_session_domain` 3/3 通过。
-- **Windows**：候选包同步两张编译表及资源清单，1,456 份资源哈希一致，隔离启动通过。
+- **状态**：`[DONE]` `AND-UPGRADE-01`：修复安卓覆盖安装后启动闪退，候选包 `吞食天地3v1.6.0.apk` 已替换为修复版。
+- **根因**：安卓端解压 content 时用 `SDL_IOFromFile("content/…")` 读资源，SDL3 在安卓上对相对路径先查内部存储再回退 APK assets；覆盖安装后旧文件还在，于是重新解压写回的是旧内容，并记下新 stamp。
+- **修复**：`src/app/android.cpp` 改用 NDK AssetManager 直接读 APK 资源，`main` 链接 `android`；`android/app/build.gradle` 的解压 stamp 改用 `build-manifest.json` 的 `content_id`，任何内容变化都会重新解压。
+- **Android 验收**：MuMu（Android 15）上，12 月 17 日包全新安装后覆盖安装修复版可进入标题画面；旧包覆盖装 1.6.0 闪退后再覆盖装修复版也能正常启动。修复版 APK 内 1,456 份清单资源哈希与候选资源一致。
+- **验收**：`check_format`、`check_md_remnants`、`check_rule_dependencies` 通过。
+- **待定**：`tools/android_install.py` 与 `README.md` 仍按「先卸载再安装」描述，覆盖安装已可用，是否改回覆盖安装待用户决定。

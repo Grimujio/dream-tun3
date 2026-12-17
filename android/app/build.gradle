@@ -1,4 +1,3 @@
-import java.security.MessageDigest
 import java.awt.AlphaComposite
 import java.awt.RenderingHints
 import java.awt.image.BufferedImage
@@ -73,12 +72,12 @@ tasks.register('prepareAndroidAssets') {
             }
         }
         relPaths.sort()
-        def md = MessageDigest.getInstance('SHA-256')
-        relPaths.each { rel ->
-            def f = new File(targetContent, rel)
-            md.update("${rel}:${f.length()}\n".getBytes('UTF-8'))
+        // The stamp is the pack's own content hash, so any content change re-extracts on the next
+        // launch, even one that keeps every file size.
+        def stamp = new groovy.json.JsonSlurper().parse(new File(targetContent, 'build-manifest.json')).content_id
+        if (!(stamp instanceof String) || stamp.length() != 64) {
+            throw new GradleException("build-manifest.json has no content_id")
         }
-        def stamp = md.digest().collect { String.format('%02x', it) }.join('')
         def manifest = new File(generatedAssetsDir, 'content_manifest.txt')
         manifest.withWriter('UTF-8') { w ->
             w.writeLine(stamp)

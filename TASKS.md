@@ -18,6 +18,10 @@
 
 ## 当前待办
 
+- [x] **AND-UPGRADE-01**：修复安卓覆盖安装后启动闪退。`[DONE]`
+  - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`src/app/android.cpp`、`CMakeLists.txt`、`android/app/build.gradle`、`build/release-check/candidate/吞食天地3v1.6.0.apk`。
+  - **完成摘要**：根因是 `SDL_IOFromFile` 对相对路径优先查内部存储，覆盖安装后解压读到的是旧版已解压的文件，写回旧内容并记下新 stamp。改为经 NDK AssetManager 直接读 APK 资源，stamp 改用 `build-manifest.json` 的 `content_id`。MuMu（Android 15）实测两条路径均正常进入标题画面：12 月 17 日包全新安装后覆盖安装修复版；旧包覆盖装 1.6.0 闪退后再覆盖装修复版。`check_format` / `check_md_remnants` / `check_rule_dependencies` 通过；候选包 `吞食天地3v1.6.0.apk` 已替换为修复版。
+
 - [x] **BALANCE-NORMAL-APK**：同步包含最新平衡与开屏提示的 Android 安装包。`[DONE]`
   - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`build/release-check/candidate/吞食天地3v1.6.0.apk`。
   - **完成摘要**：`assembleRelease` 通过，APK 实际包含 `arm64-v8a` 和 `armeabi-v7a`；v2 签名与原包证书一致，1,456 份内置资源与候选资源清单逐项匹配。未连接设备，未验证安装或真机启动。

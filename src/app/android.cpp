@@ -1,5 +1,8 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_main.h>
+#include <android/asset_manager.h>
+#include <android/asset_manager_jni.h>
+#include <jni.h>
 #include "tt/render/viewport.hpp"
 #include "windows_application.hpp"
 #include "display_mode_button.hpp"
@@ -20,10 +23,50 @@ uint64_t now() {
             .count());
 }
 
+AAssetManager* loadAssetManager() {
+    auto* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+    auto activity = static_cast<jobject>(SDL_GetAndroidActivity());
+    if(!env || !activity) return nullptr;
+    const jclass activityClass = env->GetObjectClass(activity);
+    const jmethodID getAssets = env->GetMethodID(activityClass, "getAssets", "()Landroid/content/res/AssetManager;");
+    const jobject assets = getAssets ? env->CallObjectMethod(activity, getAssets) : nullptr;
+    const bool failed = env->ExceptionCheck();
+    if(failed) env->ExceptionClear();
+    env->DeleteLocalRef(activityClass);
+    if(failed || !assets) return nullptr;
+    AAssetManager* manager = AAssetManager_fromJava(env, assets);
+    env->DeleteLocalRef(assets);
+    return manager;
+}
+
+// SDL_IOFromFile() resolves a relative path against internal storage before it falls back to the APK
+// assets. The extracted content sits at exactly those paths, so an upgrade would read the previous
+// build's files back instead of the new assets; the asset manager is the only source read here.
+std::string readAsset(const std::string& path) {
+    static AAssetManager* manager = loadAssetManager();
+    AAsset* asset = manager ? AAssetManager_open(manager, path.c_str(), AASSET_MODE_STREAMING) : nullptr;
+    if(!asset) throw std::runtime_error("Cannot open Android asset: " + path);
+    std::string data;
+    if(const off_t length = AAsset_getLength(asset); length > 0) data.reserve(size_t(length));
+    char chunk[65536];
+    for(;;) {
+        const int read = AAsset_read(asset, chunk, sizeof(chunk));
+        if(read < 0) {
+            AAsset_close(asset);
+            throw std::runtime_error("Cannot read Android asset: " + path);
+        }
+        if(read == 0) break;
+        data.append(chunk, size_t(read));
+    }
+    AAsset_close(asset);
+    if(data.empty()) throw std::runtime_error("Empty Android asset: " + path);
+    return data;
+}
+
 tt::fs::path ensureExtractedContent(const tt::fs::path& baseDir) {
     const tt::fs::path contentDir = baseDir / "content";
     const tt::fs::path stampFile = contentDir / ".android_content_stamp";
-    const std::string manifest = TouchUi::readFile("content_manifest.txt");
+    const std::string manifest = readAsset("content_manifest.txt");
     std::istringstream in(manifest);
     std::string stamp;
     if(!std::getline(in, stamp)) throw std::runtime_error("Empty Android content manifest");
@@ -46,7 +89,7 @@ tt::fs::path ensureExtractedContent(const tt::fs::path& baseDir) {
         if(rel.empty()) continue;
         const tt::fs::path target = contentDir / tt::fs::u8path(rel);
         std::filesystem::create_directories(target.parent_path(), ec);
-        const std::string bytes = TouchUi::readFile("content/" + rel);
+        const std::string bytes = readAsset("content/" + rel);
         std::ofstream out(target, std::ios::binary | std::ios::trunc);
         if(!out) throw std::runtime_error("Cannot write extracted asset: " + target.u8string());
         out.write(bytes.data(), std::streamsize(bytes.size()));
