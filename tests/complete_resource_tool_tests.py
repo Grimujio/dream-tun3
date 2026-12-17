@@ -78,7 +78,7 @@ class CompleteResourceTests(unittest.TestCase):
   self.assertEqual(sum(enemies['enemies'][0]['ai'].values()),100)
   encounters=json.loads(self.files['encounters.json'])
   self.assertEqual(encounters['schema'],2)
-  self.assertEqual(len(encounters['encounters']),80)
+  self.assertEqual(len(encounters['encounters']),81)
   ngplus=json.loads(self.files['ngplus.json'])
   self.assertEqual(ngplus['schema'],3)
   expected={row['id'] for row in enemies['enemies'] if row['category']!='story_special'}

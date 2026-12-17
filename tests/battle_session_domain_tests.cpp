@@ -677,7 +677,7 @@ void escapeUsesLivingMeanWithoutTruncation(const tt::Content& content) {
         if(formation.kind == 65 && formation.choice == 6)
             check(total == 266 && rules.meanLivingLevel(setup, false) == 66, "Four-enemy regression mean must be 66");
     }
-    check(formations == 288 && previouslyWrapped == 32 &&
+    check(formations == 296 && previouslyWrapped == 32 &&
               wrappedKinds == std::set<unsigned>{ 46, 60, 62, 63, 64, 65, 75 },
           "Escapable formation regression no longer covers the original wrap cases");
 

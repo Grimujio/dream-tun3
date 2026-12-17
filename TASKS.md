@@ -18,6 +18,14 @@
 
 ## 当前待办
 
-暂无待办任务。已完成批次与历史验收记录可通过 `git log -p -- TASKS.md` 查阅。
+### 批次：虎牢前道游荡怪调整（`HULAO-MONSTER`）
+
+- [x] **HULAO-MONSTER-03**：虎牢前道战斗改为袁术洞的敌人编组配森林背景 `[DONE]`
+  - **改动白名单**：`editable_assets/encounters/encounters.json`、`editable_assets/documents/json/battle_art.json`、`editable_assets/graphics/battle_backgrounds/manifest.json`、`tests/battle_session_domain_tests.cpp`、`tests/complete_resource_tool_tests.py`、`build/release-check/candidate/`。
+  - **核心内容**：
+    1. 新增遭遇 `80`：阵型照搬袁术洞的遭遇 `5`，战斗背景沿用森林遭遇 `6` 的 `bg_00.png` 与调色板。
+    2. `讨董/虎牢前道一`、`前道二` 的遭遇表改为 `80`。
+    3. 同步两处写死的遭遇总数断言（遭遇 80 → 81，可逃跑阵型 288 → 296）。
+  - **完成摘要**：战斗背景按遭遇编号一一绑定，袁术洞的遭遇 `5` 绑山洞背景、森林遭遇 `6` 绑 `bg_00.png`，故新增遭遇 `80`（`formations`、音乐等照搬 `5`），`battle_art.json` 的 `backgrounds` 与背景清单各新增 `80`（照搬 `6`），两张前道的 `map_encounters` 改为 `80`；`complete_resource_tool_tests` 遭遇总数断言 80 → 81，`battle_session_domain` 可逃跑阵型断言 288 → 296（等级回绕用例仍为 32 组、7 个编号不变）。在虎牢前道撞怪进入实战并导出战斗帧，确认遭遇编号 80、森林背景、敌人为斧手与剑子手。`validate`（1210 resources）、全量 CTest 27/28（仅 `resource_tools` 因 2 个既有 Python 工具测试失败）、`check_format` / `check_rule_dependencies` 通过；候选包同步背景图集与清单，`content/` 1,455 份清单文件 SHA-256 `0 errors`，`tunshi_windows_checks.exe launch` 通过。
 
 ---
