@@ -40,9 +40,9 @@ struct AudioEngine::Impl {
     // its own voice, and only a full set of voices replaces the one closest to
     // its end.
     static constexpr std::size_t voiceCount = 8;
-    // Keep the most recent tracks warm (e.g. field, battle, victory) without
-    // retaining every decoded music file in memory for the whole session.
-    static constexpr std::size_t musicCacheLimit = 3;
+    // Keep the most recent tracks warm (e.g. overworld, town, dungeon, battle,
+    // victory) without retaining every decoded music file for the whole session.
+    static constexpr std::size_t musicCacheLimit = 8;
     ResourceBundle resources;
     std::map<MusicId, MusicEntry> tracks;
     std::map<MusicId, CachedMusic> musicCache;
@@ -129,7 +129,14 @@ struct AudioEngine::Impl {
         const auto layout = validateWaveHeader(data, source);
         Wave wave;
         wave.sampleRate = layout.rate;
-        wave.frames.reserve(layout.sampleBytes / layout.frameBytes);
+        const size_t count = layout.sampleBytes / layout.frameBytes;
+        static_assert(sizeof(Wave::Frame) == 4, "Wave::Frame must match tightly packed 16-bit stereo PCM");
+        if(layout.bits == 16 && layout.channels == 2) {
+            wave.frames.resize(count);
+            std::memcpy(wave.frames.data(), layout.samples, layout.sampleBytes);
+            return wave;
+        }
+        wave.frames.reserve(count);
         for(size_t offset = 0; offset < layout.sampleBytes; offset += layout.frameBytes) {
             const auto sample = [&](unsigned channel) {
                 const char* at = layout.samples + offset + channel * (layout.bits / 8);

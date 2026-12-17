@@ -44,6 +44,7 @@ void SdlClientSurface::dropTexture() {
     uiOverlayTexture = nullptr;
     cachedSceneKey = nullptr;
     cachedMapPalette = {};
+    mapOriginX = mapOriginY = 0;
     mapTexW = mapTexH = atlasW = atlasH = 0;
 }
 void SdlClientSurface::reset() {
@@ -198,28 +199,62 @@ bool SdlClientSurface::present(const std::vector<uint32_t>& pixels, FrameViewpor
 }
 
 void SdlClientSurface::ensureMapTextures(const tt::WorldLayeredFrame& frame) {
-    if(mapBgTexture && mapFgTexture && cachedSceneKey == frame.sceneKey && mapTexW == frame.mapWidth &&
-       mapTexH == frame.mapHeight && cachedMapPalette == frame.palette)
-        return;
-    frame.renderMapLayers(mapBgPixels, mapFgPixels);
-    if(!mapBgTexture || mapTexW != frame.mapWidth || mapTexH != frame.mapHeight) {
+    constexpr int localThreshold = 512;
+    constexpr int localWidth = 512, localHeight = 416;
+    constexpr int localMargin = 96;
+    const bool useLocalWindow = frame.renderMapRegion && frame.waveRows.empty() &&
+                                (frame.mapWidth > localThreshold || frame.mapHeight > localThreshold);
+    const bool keyAndPaletteMatch =
+        mapBgTexture && mapFgTexture && cachedSceneKey == frame.sceneKey && cachedMapPalette == frame.palette;
+    int targetOriginX = 0, targetOriginY = 0;
+    int targetW = frame.mapWidth, targetH = frame.mapHeight;
+    if(useLocalWindow) {
+        const int visX0 = std::clamp(int(std::floor(frame.cameraX)), 0, frame.mapWidth);
+        const int visY0 = std::clamp(int(std::floor(frame.cameraY)), 0, frame.mapHeight);
+        const int visX1 = std::clamp(int(std::ceil(frame.cameraX + 320.0)), visX0, frame.mapWidth);
+        const int visY1 = std::clamp(int(std::ceil(frame.cameraY + 224.0)), visY0, frame.mapHeight);
+        if(keyAndPaletteMatch && visX0 >= mapOriginX && visY0 >= mapOriginY && visX1 <= mapOriginX + mapTexW &&
+           visY1 <= mapOriginY + mapTexH)
+            return;
+        targetW = std::min(frame.mapWidth, localWidth);
+        targetH = std::min(frame.mapHeight, localHeight);
+        const int maxOriginX = std::max(0, frame.mapWidth - targetW);
+        const int maxOriginY = std::max(0, frame.mapHeight - targetH);
+        const int rawX = std::max(0, visX0 - localMargin);
+        const int rawY = std::max(0, visY0 - localMargin);
+        targetOriginX = std::min(maxOriginX, (rawX / 32) * 32);
+        targetOriginY = std::min(maxOriginY, (rawY / 32) * 32);
+        if(targetOriginX > visX0) targetOriginX = std::max(0, (visX0 / 32) * 32);
+        if(targetOriginY > visY0) targetOriginY = std::max(0, (visY0 / 32) * 32);
+        if(targetOriginX + targetW < visX1) targetOriginX = std::min(maxOriginX, visX1 - targetW);
+        if(targetOriginY + targetH < visY1) targetOriginY = std::min(maxOriginY, visY1 - targetH);
+        frame.renderMapRegion(mapBgPixels, mapFgPixels, targetOriginX, targetOriginY, targetW, targetH);
+    } else {
+        if(keyAndPaletteMatch && mapOriginX == 0 && mapOriginY == 0 && mapTexW == frame.mapWidth &&
+           mapTexH == frame.mapHeight)
+            return;
+        frame.renderMapLayers(mapBgPixels, mapFgPixels);
+    }
+    if(!mapBgTexture || mapTexW != targetW || mapTexH != targetH) {
         if(mapBgTexture) SDL_DestroyTexture(mapBgTexture);
         if(mapFgTexture) SDL_DestroyTexture(mapFgTexture);
-        mapBgTexture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, frame.mapWidth,
-                                         frame.mapHeight);
+        mapBgTexture =
+            SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, targetW, targetH);
         check(mapBgTexture != nullptr);
         check(SDL_SetTextureScaleMode(mapBgTexture, SDL_SCALEMODE_NEAREST));
         check(SDL_SetTextureBlendMode(mapBgTexture, SDL_BLENDMODE_NONE));
-        mapFgTexture = SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, frame.mapWidth,
-                                         frame.mapHeight);
+        mapFgTexture =
+            SDL_CreateTexture(renderer, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, targetW, targetH);
         check(mapFgTexture != nullptr);
         check(SDL_SetTextureScaleMode(mapFgTexture, SDL_SCALEMODE_NEAREST));
         check(SDL_SetTextureBlendMode(mapFgTexture, SDL_BLENDMODE_BLEND));
-        mapTexW = frame.mapWidth;
-        mapTexH = frame.mapHeight;
+        mapTexW = targetW;
+        mapTexH = targetH;
     }
-    check(SDL_UpdateTexture(mapBgTexture, nullptr, mapBgPixels.data(), frame.mapWidth * 4));
-    check(SDL_UpdateTexture(mapFgTexture, nullptr, mapFgPixels.data(), frame.mapWidth * 4));
+    check(SDL_UpdateTexture(mapBgTexture, nullptr, mapBgPixels.data(), targetW * 4));
+    check(SDL_UpdateTexture(mapFgTexture, nullptr, mapFgPixels.data(), targetW * 4));
+    mapOriginX = targetOriginX;
+    mapOriginY = targetOriginY;
     cachedSceneKey = frame.sceneKey;
     cachedMapPalette = frame.palette;
 }
@@ -272,10 +307,13 @@ bool SdlClientSurface::presentLayered(const tt::WorldLayeredFrame& frame, bool f
             std::vector<PackedSprite> packed;
             packed.reserve(frame.sprites.size());
             if(!frame.sprites.empty()) {
-                void* base = nullptr;
-                int pitch = 0;
-                check(SDL_LockTexture(spriteAtlas, nullptr, &base, &pitch));
                 int penX = 0, penY = 0, rowHeight = 0;
+                struct Slot {
+                    int x, y;
+                    const tt::LayeredSprite* sprite;
+                };
+                std::vector<Slot> layout;
+                layout.reserve(frame.sprites.size());
                 for(const auto& sprite : frame.sprites) {
                     if(sprite.width <= 0 || sprite.height <= 0 || sprite.width > packSide || sprite.height > packSide)
                         continue;
@@ -285,24 +323,35 @@ bool SdlClientSurface::presentLayered(const tt::WorldLayeredFrame& frame, bool f
                         rowHeight = 0;
                     }
                     if(penY + sprite.height > packSide) break;
-                    for(int y = 0; y < sprite.height; ++y) {
-                        auto* dstRow =
-                            static_cast<unsigned char*>(base) + size_t(penY + y) * size_t(pitch) + size_t(penX) * 4;
-                        std::memcpy(dstRow, sprite.pixels.data() + size_t(y) * size_t(sprite.width),
-                                    size_t(sprite.width) * 4);
-                    }
-                    const double sx = sprite.screenSpace ? sprite.x : sprite.x - frame.cameraX;
-                    const double sy = sprite.screenSpace ? sprite.y : sprite.y - frame.cameraY;
-                    const SDL_FRect src{ float(penX), float(penY), float(sprite.width), float(sprite.height) };
-                    const SDL_FRect dst{ originX + std::round(float(sx * scaleX)),
-                                         originY + std::round(float(sy * scaleY)),
-                                         std::round(float(sprite.width * scaleX)),
-                                         std::round(float(sprite.height * scaleY)) };
-                    packed.push_back({ src, dst, sprite.overForeground });
+                    layout.push_back({ penX, penY, &sprite });
                     penX += sprite.width;
                     rowHeight = std::max(rowHeight, sprite.height);
                 }
-                SDL_UnlockTexture(spriteAtlas);
+                const int usedHeight = penY + rowHeight;
+                if(usedHeight > 0) {
+                    const SDL_Rect dirty{ 0, 0, packSide, usedHeight };
+                    void* base = nullptr;
+                    int pitch = 0;
+                    check(SDL_LockTexture(spriteAtlas, &dirty, &base, &pitch));
+                    for(const auto& slot : layout) {
+                        const auto& sprite = *slot.sprite;
+                        for(int y = 0; y < sprite.height; ++y) {
+                            auto* dstRow = static_cast<unsigned char*>(base) + size_t(slot.y + y) * size_t(pitch) +
+                                           size_t(slot.x) * 4;
+                            std::memcpy(dstRow, sprite.pixels.data() + size_t(y) * size_t(sprite.width),
+                                        size_t(sprite.width) * 4);
+                        }
+                        const double sx = sprite.screenSpace ? sprite.x : sprite.x - frame.cameraX;
+                        const double sy = sprite.screenSpace ? sprite.y : sprite.y - frame.cameraY;
+                        const SDL_FRect src{ float(slot.x), float(slot.y), float(sprite.width), float(sprite.height) };
+                        const SDL_FRect dst{ originX + std::round(float(sx * scaleX)),
+                                             originY + std::round(float(sy * scaleY)),
+                                             std::round(float(sprite.width * scaleX)),
+                                             std::round(float(sprite.height * scaleY)) };
+                        packed.push_back({ src, dst, sprite.overForeground });
+                    }
+                    SDL_UnlockTexture(spriteAtlas);
+                }
             }
             auto drawMapLayer = [&](SDL_Texture* layer) {
                 if(frame.waveRows.size() == 224) {
@@ -319,11 +368,23 @@ bool SdlClientSurface::presentLayered(const tt::WorldLayeredFrame& frame, bool f
                     }
                     return;
                 }
-                const SDL_FRect mapDst{ originX + std::round(float(-frame.cameraX * scaleX)),
-                                        originY + std::round(float(-frame.cameraY * scaleY)),
-                                        std::round(float(frame.mapWidth * scaleX)),
-                                        std::round(float(frame.mapHeight * scaleY)) };
-                check(SDL_RenderTexture(renderer, layer, nullptr, &mapDst));
+                // Only submit the visible viewport sub-rect instead of rasterizing the full overworld texture.
+                const double visLeft = std::max(0.0, frame.cameraX);
+                const double visTop = std::max(0.0, frame.cameraY);
+                const double visRight = std::min(double(frame.mapWidth), frame.cameraX + 320.0);
+                const double visBottom = std::min(double(frame.mapHeight), frame.cameraY + 224.0);
+                if(visRight <= visLeft || visBottom <= visTop) return;
+                const int srcX = int(std::floor(visLeft));
+                const int srcY = int(std::floor(visTop));
+                const int srcW = std::min(frame.mapWidth - srcX, int(std::ceil(visRight)) - srcX);
+                const int srcH = std::min(frame.mapHeight - srcY, int(std::ceil(visBottom)) - srcY);
+                if(srcW <= 0 || srcH <= 0) return;
+                const SDL_FRect src{ float(srcX - mapOriginX), float(srcY - mapOriginY), float(srcW), float(srcH) };
+                const SDL_FRect mapDst{ originX + std::round(float((double(srcX) - frame.cameraX) * scaleX)),
+                                        originY + std::round(float((double(srcY) - frame.cameraY) * scaleY)),
+                                        std::round(float(double(srcW) * scaleX)),
+                                        std::round(float(double(srcH) * scaleY)) };
+                check(SDL_RenderTexture(renderer, layer, &src, &mapDst));
             };
             drawMapLayer(mapBgTexture);
             for(const auto& item : packed)

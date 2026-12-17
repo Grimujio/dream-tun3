@@ -82,6 +82,7 @@ bool WorldSession::buildLayeredFrame(WorldLayeredFrame& out, double renderAlpha)
         out.cameraX = double(camera.x());
         out.cameraY = double(camera.y());
         out.renderMapLayers = nullptr;
+        out.renderMapRegion = nullptr;
         return true;
     }
     const bool interpolate = renderAlpha >= 0.0 && renderAlpha < 1.0 && !previousActorPositions.empty();
@@ -98,6 +99,9 @@ bool WorldSession::buildLayeredFrame(WorldLayeredFrame& out, double renderAlpha)
     }
     out.renderMapLayers = [this](std::vector<uint32_t>& bg, std::vector<uint32_t>& fg) {
         scene.renderLayers(bg, fg, &livePalette);
+    };
+    out.renderMapRegion = [this](std::vector<uint32_t>& bg, std::vector<uint32_t>& fg, int x, int y, int w, int h) {
+        scene.renderLayerRegion(bg, fg, x, y, w, h, &livePalette);
     };
     const auto colors = SpriteColors::sheet(livePalette, Palette::standardSize);
     auto emitPart = [&](const SpriteBank& images, const SpritePart& part, double originX, double originY,

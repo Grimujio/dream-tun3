@@ -7,8 +7,55 @@
 #include "../platform/game_preferences.hpp"
 #include "tt/platform/crash_report.hpp"
 #include <chrono>
+#include <cmath>
 
 namespace {
+uint64_t displayRefreshIntervalNs(SDL_Window* window) {
+    if(!window) return 0;
+    const SDL_DisplayID display = SDL_GetDisplayForWindow(window);
+    if(!display) return 0;
+    const SDL_DisplayMode* mode = SDL_GetCurrentDisplayMode(display);
+    if(!mode || mode->refresh_rate < 24.0f || mode->refresh_rate > 1000.0f) return 0;
+    return uint64_t(std::llround(1.0e9 / double(mode->refresh_rate)));
+}
+// Snap small DWM VSync wake-up jitter to the active monitor's nominal VBlank
+// cadence while gently phase-locking to wall time so scrolling stays uniform.
+struct VSyncClockSmoother {
+    uint64_t lastRaw = 0;
+    uint64_t paced = 0;
+    bool active = false;
+    void reset() { active = false; }
+    uint64_t advance(uint64_t rawNow, bool vsync, uint64_t nominalNs) {
+        if(!vsync || !nominalNs || !active || rawNow < lastRaw) {
+            lastRaw = rawNow;
+            paced = rawNow;
+            active = true;
+            return rawNow;
+        }
+        const uint64_t rawDt = rawNow - lastRaw;
+        lastRaw = rawNow;
+        if(rawDt == 0 || rawDt > nominalNs * 4) {
+            paced = rawNow;
+            return rawNow;
+        }
+        const int64_t vblanks = std::llround(double(rawDt) / double(nominalNs));
+        const int64_t expected = vblanks * int64_t(nominalNs);
+        const int64_t jitter = int64_t(rawDt) - expected;
+        const int64_t tolerance = int64_t(nominalNs) * 45 / 100;
+        if(vblanks >= 1 && vblanks <= 3 && std::abs(jitter) <= tolerance) {
+            uint64_t next = paced + uint64_t(expected);
+            const int64_t drift = int64_t(rawNow) - int64_t(next);
+            const int64_t maxNudge = std::max<int64_t>(1, int64_t(nominalNs) / 64);
+            const int64_t nudge = std::clamp(drift / 8, -maxNudge, maxNudge);
+            next = uint64_t(int64_t(next) + nudge);
+            if(next < paced) next = paced;
+            paced = next;
+            return paced;
+        }
+        paced = rawNow;
+        return rawNow;
+    }
+};
 struct Options {
     tt::fs::path content, saves, load;
     tt::fs::path touchUi;
@@ -200,6 +247,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int show) {
         bool quit = false;
         bool focused = (SDL_GetWindowFlags(surface.sdlWindow()) & SDL_WINDOW_INPUT_FOCUS) != 0;
         uint64_t previousFrame = now();
+        VSyncClockSmoother vsyncClock;
         while(!quit) {
             SDL_Event event{};
             while(SDL_PollEvent(&event)) {
@@ -209,10 +257,12 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int show) {
                 case SDL_EVENT_WINDOW_CLOSE_REQUESTED: quit = true; break;
                 case SDL_EVENT_WINDOW_FOCUS_GAINED:
                     focused = true;
+                    vsyncClock.reset();
                     app.focus(true);
                     break;
                 case SDL_EVENT_WINDOW_FOCUS_LOST:
                     focused = false;
+                    vsyncClock.reset();
                     app.focus(false);
                     touch.releaseAll();
                     break;
@@ -257,12 +307,15 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int show) {
             }
             if(quit) break;
             if(SDL_GetWindowFlags(surface.sdlWindow()) & SDL_WINDOW_MINIMIZED) {
+                vsyncClock.reset();
                 SDL_Delay(16);
                 continue;
             }
-            const uint64_t frame = now();
-            touch.advance(double(frame - previousFrame) / 1.0e6);
-            previousFrame = frame;
+            const uint64_t rawFrame = now();
+            const uint64_t frame =
+                vsyncClock.advance(rawFrame, surface.vsync() && focused, displayRefreshIntervalNs(surface.sdlWindow()));
+            touch.advance(double(rawFrame - previousFrame) / 1.0e6);
+            previousFrame = rawFrame;
             if(config.touchUiEnabled) {
                 for(const auto action : touch.drainPressed()) {
                     const auto& row = app.bindings().entries()[size_t(action)];

@@ -128,31 +128,44 @@ std::vector<uint32_t> Scene::render(int cx, int cy, int w, int h, const Palette*
 }
 void Scene::renderLayers(std::vector<uint32_t>& background, std::vector<uint32_t>& foreground,
                          const Palette* paletteOverride) const {
+    renderLayerRegion(background, foreground, 0, 0, width * 32, height * 32, paletteOverride);
+}
+void Scene::renderLayerRegion(std::vector<uint32_t>& background, std::vector<uint32_t>& foreground, int regionX,
+                              int regionY, int regionW, int regionH, const Palette* paletteOverride) const {
     const auto& source = body();
     const auto& colors = paletteOverride ? *paletteOverride : source.palette;
     if(colors.size() < source.palette.size()) throw std::invalid_argument("Scene colour override is too short");
     const int mapWidth = width * 32, mapHeight = height * 32;
-    const size_t total = size_t(mapWidth) * size_t(mapHeight);
+    if(regionW <= 0 || regionH <= 0 || regionX < 0 || regionY < 0 || regionX + regionW > mapWidth ||
+       regionY + regionH > mapHeight)
+        throw std::invalid_argument("Invalid scene layer region");
+    const size_t total = size_t(regionW) * size_t(regionH);
     background.assign(total, 0xff000000u | (colors[0] & 0xffffffu));
     foreground.assign(total, 0u);
-    const int cellsWide = width * 4, cellsHigh = height * 4;
+    const int cellsWide = width * 4;
+    const int txBegin = regionX / 8, txEnd = (regionX + regionW + 7) / 8;
+    const int tyBegin = regionY / 8, tyEnd = (regionY + regionH + 7) / 8;
     const auto* cellsData = source.cells.data();
     const auto* tileData = source.tilePixels.data();
-    for(int ty = 0; ty < cellsHigh; ++ty) {
-        for(int tx = 0; tx < cellsWide; ++tx) {
+    for(int ty = tyBegin; ty < tyEnd; ++ty) {
+        const int pyBegin = std::max(0, regionY - ty * 8);
+        const int pyEnd = std::min(8, regionY + regionH - ty * 8);
+        for(int tx = txBegin; tx < txEnd; ++tx) {
             const auto& cell = cellsData[size_t(ty) * cellsWide + size_t(tx)];
             if(cell.tile == emptyTile) continue;
             const uint8_t* tile = tileData + size_t(cell.tile) * 64;
             const unsigned bankOffset = unsigned(cell.paletteBank) * 16;
             const bool fg = cell.foreground;
-            for(unsigned py = 0; py < 8; ++py) {
-                const unsigned sy = cell.flipY ? 7 - py : py;
-                const size_t rowOffset = size_t(ty * 8 + int(py)) * size_t(mapWidth) + size_t(tx * 8);
-                for(unsigned px = 0; px < 8; ++px) {
-                    const unsigned sx = cell.flipX ? 7 - px : px;
+            const int pxBegin = std::max(0, regionX - tx * 8);
+            const int pxEnd = std::min(8, regionX + regionW - tx * 8);
+            for(int py = pyBegin; py < pyEnd; ++py) {
+                const unsigned sy = cell.flipY ? 7u - unsigned(py) : unsigned(py);
+                const size_t rowOffset = size_t(ty * 8 + py - regionY) * size_t(regionW) + size_t(tx * 8 - regionX);
+                for(int px = pxBegin; px < pxEnd; ++px) {
+                    const unsigned sx = cell.flipX ? 7u - unsigned(px) : unsigned(px);
                     const uint8_t value = tile[sy * 8 + sx];
                     const uint32_t rgb = colors[value ? bankOffset + value : 0] & 0xffffffu;
-                    const size_t idx = rowOffset + px;
+                    const size_t idx = rowOffset + size_t(px);
                     background[idx] = 0xff000000u | rgb;
                     if(fg && value) foreground[idx] = 0xff000000u | rgb;
                 }

@@ -52,6 +52,7 @@ private:
     SDL_Texture* uiOverlayTexture = nullptr;
     const void* cachedSceneKey = nullptr;
     tt::Palette cachedMapPalette{};
+    int mapOriginX = 0, mapOriginY = 0;
     int mapTexW = 0, mapTexH = 0;
     int atlasW = 0, atlasH = 0;
     std::vector<uint32_t> mapBgPixels, mapFgPixels;

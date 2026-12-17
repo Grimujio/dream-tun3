@@ -39,6 +39,9 @@ struct Scene {
     // Rasterize the full scene into an opaque background buffer and an ARGB8888 foreground occlusion mask.
     void renderLayers(std::vector<uint32_t>& background, std::vector<uint32_t>& foreground,
                       const Palette* paletteOverride = nullptr) const;
+    // Rasterize a sub-rectangle [regionX, regionX+regionW) x [regionY, regionY+regionH) of the scene layers.
+    void renderLayerRegion(std::vector<uint32_t>& background, std::vector<uint32_t>& foreground, int regionX,
+                           int regionY, int regionW, int regionH, const Palette* paletteOverride = nullptr) const;
     // Whether the map cell at a world position draws a foreground pixel over the actors.
     bool hasForegroundPixel(int worldX,int worldY) const;
 

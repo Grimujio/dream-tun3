@@ -22,6 +22,7 @@ struct WorldLayeredFrame {
     Palette palette{};
     std::vector<int16_t> waveRows;
     std::function<void(std::vector<uint32_t>&, std::vector<uint32_t>&)> renderMapLayers;
+    std::function<void(std::vector<uint32_t>&, std::vector<uint32_t>&, int, int, int, int)> renderMapRegion;
     std::vector<LayeredSprite> sprites;
     // Optional 320x224 ARGB8888 screen-space overlay (dialogue box, treasure/tactic popup).
     std::vector<uint32_t> uiOverlay;
