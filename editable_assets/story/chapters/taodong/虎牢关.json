@@ -50,10 +50,10 @@
           "targets": {"west": "东口进入", "north": "东口进入", "east": "西口进入", "south": "西口进入"}
         },
         {"name": "东口进入", "op": "fade_out"},
-        {"op": "prepare_scene", "map": "讨董·虎牢前道一·南入"},
+        {"op": "prepare_scene", "map": "讨董·虎牢前道一·东入"},
         {"op": "jump", "target": "提交前道场景"},
         {"name": "西口进入", "op": "fade_out"},
-        {"op": "prepare_scene", "map": "讨董·虎牢前道二·北返"},
+        {"op": "prepare_scene", "map": "讨董·虎牢前道二·西返"},
         {"name": "提交前道场景", "op": "commit_scene"},
         {"op": "request_map_music"},
         {"op": "fade_in"},
@@ -83,7 +83,7 @@
       ],
       "steps": [
         {"op": "fade_out"},
-        {"op": "prepare_scene", "map": "讨董·虎牢前道二·南入"},
+        {"op": "prepare_scene", "map": "讨董·虎牢前道二·东入"},
         {"op": "commit_scene"},
         {"op": "request_map_music"},
         {"op": "fade_in"},
@@ -98,7 +98,7 @@
       ],
       "steps": [
         {"op": "fade_out"},
-        {"op": "prepare_scene", "map": "讨董·虎牢前道一·北返"},
+        {"op": "prepare_scene", "map": "讨董·虎牢前道一·西返"},
         {"op": "commit_scene"},
         {"op": "request_map_music"},
         {"op": "fade_in"},
