@@ -18,7 +18,7 @@ class FieldDeclarations(unittest.TestCase):
         validate_field(copy.deepcopy(self.source if document is None else document),self.catalog)
     def test_current_declarations_preserve_order_and_have_unique_names(self):
         self.validate()
-        self.assertEqual(sum(len(scene['objects']) for scene in self.source['maps'].values()),701)
+        self.assertEqual(sum(len(scene['objects']) for scene in self.source['maps'].values()),707)
         self.assertTrue(all('name' in actor for scene in self.source['maps'].values() for actor in scene['objects']))
         source=load_chapters(ROOT/'editable_assets').entry
         self.assertNotIn('field_object_counts',source['world'])

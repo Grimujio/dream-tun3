@@ -18,15 +18,14 @@
 
 ## 当前待办
 
-### 批次：虎牢前道宝箱修复（`HULAO-CHEST`）
+### 批次：虎牢前道游荡怪调整（`HULAO-MONSTER`）
 
-- [x] **HULAO-CHEST-01**：修复讨董/虎牢前道一、前道二共 6 处罐子可被人物穿过且无法开启 `[DONE]`
-  - **改动白名单**：`editable_assets/scenes/700E_0001|0002/scene.json`、`700F_0001|0002/scene.json`、`tools/scene_wfc_compose.py`、`docs/scene_wfc_guide.md`、`editable_assets/story/chapters/taodong/虎牢关.json`、`editable_assets/story/chapters/world.json`、`tools/map_triggers.py`、`tools/resource_build.py`、`tests/map_triggers_tool_tests.py`、`tests/event_domain_tests.cpp`、`build/release-check/candidate/`。
+- [x] **HULAO-MONSTER-01**：虎牢前道一、前道二的游荡怪换成袁术洞的持枪兵并减量 `[DONE]`
+  - **改动白名单**：`editable_assets/documents/json/field.json`、`tests/field_state_tool_tests.py`、`build/release-check/candidate/`。
   - **核心内容**：
-    1. 四份场景的宝箱格 `passage` 改为 `blocked`，拼图工具新增 `B` 掩码符号保证重新生成不回退。
-    2. 补 6 个宝箱 `interact → treasure` 事件与 4 项缺失的奖励声明。
-    3. 资源管线新增宝箱契约校验（阻挡格 + 同奖励的开启触发），防止后续原创地图重犯。
-    4. 领域测试覆盖阻挡、开启、落盘与不可重复领取。
-  - **完成摘要**：四份 `scene.json` 的 6 个宝箱格（`700E/700F` × 视觉 `0001/0002`）`passage` 由 `open` 改为 `blocked`，`scene_wfc_compose.py` 新增 `B` 掩码符号并把可达性改为"阻挡目标须有可达相邻格"，重新生成后全文件仅 12 行差异；`虎牢关.json` 补 6 个 `interact → treasure` 事件，`world.json` 补 `战利品·800金 / 玄铁剑 / 羽帽 / 青铜铠` 4 项奖励；`map_triggers.check_treasures` 接入 `resource_build.py` 全量构建，带坐标宝箱在地图每个视觉场景中必须为 `blocked` 且有 `interact` 触发指向同奖励的 `treasure` 节点（分别还原旧场景、旧章节均被 `validate` 拒绝）；`event_domain` 新增 `hulaoPassChests`（6 箱 × 2 视觉：阻挡、开启、发放并落盘、读档后不可重复领取，修复前数据下失败）。`validate`（1210 resources）、全量 CTest 27/28（仅 `resource_tools` 因 3 个既有 Python 工具测试失败，与本次无关）、`map_triggers_tool_tests` 4/4、`check_format` / `check_md_remnants`（64/64 = 0）/ `check_rule_dependencies` 通过；候选包 `content/` 1,455 份清单文件 SHA-256 `0 errors`，`tunshi_windows_checks.exe launch` 通过。
+    1. 两张图的 `graphics` 改为 `0009`（bank 0），游荡怪行动类型 `id` 改为 `7` / `6`，与 `白马关/关道一` 一致。
+    2. 游荡怪由 5 + 6 只减为每张图 3 只，站位避开宝箱相邻格。
+    3. 同步 `field_state_tool_tests` 的游荡怪总数断言。
+  - **完成摘要**：`field.json` 中 `讨董/虎牢前道一`、`前道二` 的游荡怪由老虎（`0015`）与蝙蝠（`0016`）改为 `白马关/关道一`（徐州篇袁术洞）的持枪兵 `0009`（bank 0），行动类型由 `id 2 / 3 / 5` 改为 `id 7 / 6`；数量由 5 + 6 只减为每张图 3 只（前道一 `(22,7) (9,10) (5,11)`，前道二 `(22,8) (10,4) (5,6)`），全部落在可走格且不与宝箱相邻；`field_state_tool_tests` 游荡怪总数断言由 701 更新为 707。`validate`（1210 resources）、全量 CTest 27/28（仅 `resource_tools` 因 2 个既有 Python 工具测试失败：`balance_csv` 往返字节、`character_pipeline` 特性演出）、`field_state_tool_tests` 5/5、`check_md_remnants`（64/64 = 0）通过；候选包同步 `field.json` 与清单，`content/` 1,455 份清单文件 SHA-256 `0 errors`，`tunshi_windows_checks.exe launch` 通过。
 
 ---
