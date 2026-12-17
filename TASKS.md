@@ -18,6 +18,10 @@
 
 ## 当前待办
 
+- [x] **BALANCE-NORMAL-APK**：同步包含最新平衡与开屏提示的 Android 安装包。`[DONE]`
+  - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`build/release-check/candidate/吞食天地3v1.6.0.apk`。
+  - **完成摘要**：`assembleRelease` 通过，APK 实际包含 `arm64-v8a` 和 `armeabi-v7a`；v2 签名与原包证书一致，1,456 份内置资源与候选资源清单逐项匹配。未连接设备，未验证安装或真机启动。
+
 - [x] **BALANCE-NORMAL-01**：一周目基础仙防减半，调整 10 个初、中阶计策的共用威力。`[DONE]`
   - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`editable_assets/{enemies/enemies.json,skills/skills.json}`、`build/release-check/candidate/content/{build-manifest.json,enemies.json,skills.json}`。
   - **完成摘要**：137 条基础仙防减半（0.5 向上取整，最低 1），5 条剧情特殊的 200000 保持原值；10 个计策仅变更 `power`，继续五周目共用。确认源 `ngplus.csv` 和编译 `ngplus.json` 均未变；3 项定向测试与候选包启动通过。
