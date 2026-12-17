@@ -18,6 +18,10 @@
 
 ## 当前待办
 
+- [x] **TITLE-NOTICE-01**：在开场和开始／继续选项页添加楷体提示「684941358 新版本进群下载」。`[DONE]`
+  - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`editable_assets/opening/{manifest.json,download_notice.png}`、`tools/opening_assets.py`、`tests/resource_publication_tool_tests.py`、`src/app/title_screen.hpp`、`build/release-check/candidate/{tunshi_game.exe,content/opening.json,content/build-manifest.json,content/assets/interface/download_notice.png}`。
+  - **完成摘要**：以楷体烘焙透明提示图，在两页底部居中并随转场淡入淡出。资源校验、发布测试、开场截图与候选包启动通过。
+
 - [x] **BATTLE-MENU-01**：修复战斗中从道具列表切换到计策时的 `map::at` 异常。`[DONE]`
   - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`src/ui/battle_interaction.cpp`、`tests/battle_interaction_tests.cpp`、`build/release-check/candidate/tunshi_game.exe`。
   - **完成摘要**：在吕虔遭遇中打开地动符列表、退出并切到计策可复现异常；目标规则延后到选择目标时解析。回归测试验证可打开计策列表、正常选中吕虔，且未消耗道具。3 项定向测试及 Windows 候选包启动通过。

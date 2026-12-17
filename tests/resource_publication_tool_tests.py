@@ -13,8 +13,9 @@ from resource_build import ROOT, publish_runtime
 class PublicationTests(unittest.TestCase):
     def test_declared_title_assets_survive_bank_cleanup(self):
         opening = compile_opening(ROOT / 'editable_assets/opening')
-        self.assertEqual(len(opening), 5)
+        self.assertEqual(len(opening), 6)
         definition=json.loads(opening['opening.json'])
+        self.assertEqual(definition['images']['notice'], 'assets/interface/download_notice.png')
         self.assertEqual(set(definition['images'].values()),set(opening)-{'opening.json'})
         files = dict(opening)
         files.update({

@@ -10,9 +10,9 @@ def compile_opening(source):
         return {}
     manifest=read_json(source/'manifest.json')
     fields(manifest,('schema','images','channel_levels','menu_transition'))
-    if type(manifest['schema']) is not int or manifest['schema']!=2:
+    if type(manifest['schema']) is not int or manifest['schema']!=3:
         raise ValueError('Unsupported opening source schema')
-    images=manifest['images'];fields(images,('background','start','continue','attract'))
+    images=manifest['images'];fields(images,('background','start','continue','attract','notice'))
     levels=manifest['channel_levels']
     if not isinstance(levels,list) or len(levels)!=8:raise ValueError('Title needs eight channel levels')
     levels=[number(value,255) for value in levels]
@@ -47,10 +47,12 @@ def compile_opening(source):
                     if image.size!=(320,224) or image.info.get('duration',0)<=0:
                         raise ValueError('Invalid opening animation frame timing')
                     validate_channels(image)
-            else:
+            elif role != 'notice':
                 image.load()
                 validate_channels(image)
+            elif image.mode != 'RGBA' or image.getchannel('A').getextrema()[0] != 0:
+                raise ValueError('Opening notice must be an RGBA overlay with a transparent background')
         paths[role]=output;result[output]=data
-    result['opening.json']=(json.dumps({'schema':1,'images':paths,'channel_levels':levels,
+    result['opening.json']=(json.dumps({'schema':2,'images':paths,'channel_levels':levels,
                                      'menu_transition':transition},ensure_ascii=False,indent=2)+'\n').encode('utf-8')
     return result

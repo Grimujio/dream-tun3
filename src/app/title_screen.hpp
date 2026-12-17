@@ -22,7 +22,7 @@ class TitleScreen {
             if(ptr) stbi_image_free(ptr);
         }
     };
-    std::vector<uint32_t> background, start, continuation;
+    std::vector<uint32_t> background, start, continuation, notice;
     std::vector<std::vector<uint32_t>> movieFrames;
     std::vector<uint32_t> frameEnds;
     struct Attract {
@@ -125,7 +125,7 @@ public:
     explicit TitleScreen(const tt::ResourceBundle& resources) {
         const auto& definition = resources.json("opening.json");
         tt::json_checks::fields(definition, { "schema", "images", "channel_levels", "menu_transition" });
-        if(tt::json_checks::bounded(definition.at("schema"), 1) != 1)
+        if(tt::json_checks::bounded(definition.at("schema"), 2) != 2)
             throw std::runtime_error("Unsupported title presentation schema");
         const auto ordered = [&](const tt::Json& values, auto& target, unsigned maximum) {
             if(!values.is_array() || values.size() != target.size())
@@ -146,10 +146,11 @@ public:
         if(!fadeOut.front() || fadeOut.back() >= fadeIn.front())
             throw std::runtime_error("Invalid title black interval");
         const auto& images = definition.at("images");
-        tt::json_checks::fields(images, { "background", "start", "continue", "attract" });
+        tt::json_checks::fields(images, { "background", "start", "continue", "attract", "notice" });
         background = loadRgba(resources, images.at("background"));
         start = loadRgba(resources, images.at("start"));
         continuation = loadRgba(resources, images.at("continue"));
+        notice = loadRgba(resources, images.at("notice"));
         loadAttract(resources, images.at("attract"));
     }
     TitleScreen(const TitleScreen&) = delete;
@@ -173,11 +174,13 @@ public:
                 unsigned(std::upper_bound(frameEnds.begin(), frameEnds.end(), time) - frameEnds.begin());
             pixels = movieFrames[index < movieFrames.size() ? index : movieFrames.size() - 1];
         }
+        unsigned noticeOpacity = 255;
         if(transition) {
             const bool entering = transition->frame >= fadeIn.front();
             const auto& times = entering ? fadeIn : fadeOut;
             const unsigned steps =
                 unsigned(std::upper_bound(times.begin(), times.end(), transition->frame) - times.begin());
+            noticeOpacity = levels[entering ? steps : levels.size() - 1 - steps];
             for(auto& pixel : pixels) {
                 uint32_t graded = 0;
                 for(unsigned shift : { 0u, 8u, 16u }) {
@@ -191,6 +194,10 @@ public:
                 }
                 pixel = graded;
             }
+        }
+        for(size_t i = 0; i < pixels.size(); ++i) {
+            const unsigned alpha = (notice[i] >> 24) * noticeOpacity / 255;
+            if(alpha) pixels[i] = tt::blendRgb(pixels[i], notice[i] & 0xffffffu, alpha);
         }
         return pixels;
     }
