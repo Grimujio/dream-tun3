@@ -161,15 +161,20 @@ std::vector<PlaybackRequest> BattleInteraction::step(const InputFrame& input,boo
             index = menu.list.index();
         }
     }
-    const bool choosingSkill=menu.command==BattleCommandKind::Tactic||menu.command==BattleCommandKind::Special;
-    const unsigned skill=choosingSkill&&menu.skillIndex<menu.listIds.size()?menu.listIds[menu.skillIndex]:0;
+    const bool targeting = menu.stage == BattleMenuStage::Target;
+    const bool choosingSkill =
+        targeting && (menu.command == BattleCommandKind::Tactic || menu.command == BattleCommandKind::Special);
+    const unsigned skill = choosingSkill && menu.skillIndex < menu.listIds.size() ? menu.listIds[menu.skillIndex] : 0;
     std::optional<BattleItemChoice> item;
-    if(menu.command==BattleCommandKind::Item&&menu.itemIndex<menu.listEntries.size())
-        item=battle.itemChoice(menu.actor,menu.listEntries[menu.itemIndex]);
+    if(targeting && menu.command == BattleCommandKind::Item && menu.itemIndex < menu.listEntries.size())
+        item = battle.itemChoice(menu.actor, menu.listEntries[menu.itemIndex]);
     std::optional<TargetPolicy> policy;
-    if(menu.command==BattleCommandKind::Attack)policy=TargetPolicy{};
-    else if(item)policy=item->targets;
-    else if(skill)policy=battle.rules.skillTargetPolicy(skill);
+    if(targeting && menu.command == BattleCommandKind::Attack)
+        policy = TargetPolicy{};
+    else if(item)
+        policy = item->targets;
+    else if(skill)
+        policy = battle.rules.skillTargetPolicy(skill);
     auto queue=[&](bool rememberTarget){
         const bool deferred=menu.command!=BattleCommandKind::Attack;
         bool accepted=false;

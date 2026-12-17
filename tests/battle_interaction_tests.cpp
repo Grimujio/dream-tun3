@@ -303,6 +303,56 @@ void verifyWideInspectionNumbers(const tt::Content& content) {
                   render(unsigned(hiddenEnemies.front()), maxUint, maxUint), false, false);
 }
 
+void verifyItemToTacticSwitch(const tt::Content& content) {
+    constexpr unsigned talisman = 31, tactic = 30;
+    tt::Inventory inventory(content);
+    check(inventory.add(talisman), "Could not put the Earthquake Talisman in the bag");
+    const auto stock = inventory.snapshot();
+    tt::BattleSession session(content);
+    const auto& battle = session.runtime();
+    check(!battle.rules.definitions().hasSkill(talisman), "Expected a battle item without a matching skill ID");
+    tt::PartyRoster party(battle.rules);
+    party.recruit(1);
+    auto hero = party.characterAtLevel(1, 30);
+    hero.tactics = { tactic };
+    party.replaceRecord(1, hero);
+
+    tt::BattlePrepared prepared;
+    prepared.setup =
+        battle.rules.prepareBattle(1028, tt::FormationBattle{ 11 }, { { hero, 0, false } }, prepared.random);
+    for(unsigned slot = 1; slot < 8; ++slot) prepared.setup.clock.pause(slot);
+    prepared.setup.clock.markReady(0);
+    prepared.menuMemory[0].command = tt::battleCommandGridIndex(tt::BattleCommandKind::Item);
+    session.beginPrepared(party, prepared, &inventory);
+    while(battle.phase == tt::BattlePhase::Opening) session.step();
+
+    tt::BattleInteraction interaction(session);
+    const auto tap = [&](tt::InputAction button) {
+        interaction.step({ button, button }, false);
+        for(unsigned frame = 0; frame < 180; ++frame) {
+            interaction.step({}, false);
+            if(!battle.menuPresentation.busy()) return;
+        }
+        throw std::runtime_error("Item-to-tactic panel transition did not finish");
+    };
+    const auto& menu = interaction.state();
+    tap(tt::InputAction::Confirm);
+    tap(tt::InputAction::Confirm);
+    check(menu.stage == tt::BattleMenuStage::List && menu.listIds == std::vector<unsigned>{ talisman },
+          "The item list did not select the talisman");
+    tap(tt::InputAction::Cancel);
+    tap(tt::InputAction::West);
+    check(menu.stage == tt::BattleMenuStage::Command && menu.command == tt::BattleCommandKind::Tactic,
+          "Could not switch from items to tactics");
+    tap(tt::InputAction::Confirm);
+    check(menu.stage == tt::BattleMenuStage::List && menu.listIds == std::vector<unsigned>{ tactic },
+          "The tactic list retained the item ID");
+    tap(tt::InputAction::Confirm);
+    check(menu.stage == tt::BattleMenuStage::Target && battle.targetMenuInitialized && menu.target == 4 &&
+              inventory.snapshot() == stock,
+          "Tactic targeting did not select Lu Qian or changed the bag");
+}
+
 void verifyBattleItemLastPage(const tt::Content& official, const tt::fs::path& output) {
     const tt::ResourceBundle resources(official);
     auto items = resources.json("items.json");
@@ -564,6 +614,7 @@ int main(int argc, char** argv) {
             std::cout << "PASS authored skill " << id << " menu, MP cost, reused visual and health settlement\n";
             return 0;
         }
+        verifyItemToTacticSwitch(content);
         verifyBattleItemLastPage(content, output);
         verifyWideInspectionNumbers(content);
         verifyWideTacticCosts(content, output);

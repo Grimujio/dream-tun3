@@ -18,6 +18,10 @@
 
 ## 当前待办
 
+- [x] **BATTLE-MENU-01**：修复战斗中从道具列表切换到计策时的 `map::at` 异常。`[DONE]`
+  - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`src/ui/battle_interaction.cpp`、`tests/battle_interaction_tests.cpp`、`build/release-check/candidate/tunshi_game.exe`。
+  - **完成摘要**：在吕虔遭遇中打开地动符列表、退出并切到计策可复现异常；目标规则延后到选择目标时解析。回归测试验证可打开计策列表、正常选中吕虔，且未消耗道具。3 项定向测试及 Windows 候选包启动通过。
+
 ### 批次：装备强化解锁
 
 - [x] **EQUIP-UNLOCK-02**：入门装备前期解锁满阶，强力装备逐档延后。`[DONE]`
