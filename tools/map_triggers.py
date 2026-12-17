@@ -1,7 +1,7 @@
-"""Link explicit map trigger declarations to named runtime event nodes."""
+"""Link explicit map trigger declarations to named runtime event nodes and guard positioned chests."""
 
 from editable_assets import validate_scene_extent
-from story_schema import fields, number
+from story_schema import PASSAGE_VALUES, fields, number
 
 
 def event_tiles(project, linker):
@@ -116,3 +116,26 @@ def compile_map_triggers(files, events, progress, declarations, catalog):
                     f"map_progress.json/maps/{map_key}/{index}",
                 )
     return {"schema": 2, "scenes": scenes}
+
+
+def check_treasures(scenes, files, inventory, nodes, declaration_path="inventory.json/treasures/objects"):
+    """A positioned chest blocks its cell in every visual and an interact trigger opens it with its reward."""
+    treasures = {}
+    for index, treasure in enumerate(inventory['treasures']['objects']):
+        if 'x' in treasure:
+            treasures.setdefault(treasure['map'], []).append((index, treasure))
+    checked = set()
+    for key, cells in scenes.items():
+        map_id = int(key[:4], 16)
+        for index, treasure in treasures.get(map_id, []):
+            checked.add(map_id)
+            cell, reward = treasure['cell'], treasure['reward']
+            if files[f'assets/scenes/{key}/scene'].passage[cell] != PASSAGE_VALUES['blocked']:
+                raise ValueError(f"{declaration_path}/{index}: chest cell {cell} must stay blocked in {key}")
+            tile = cells.get(str(cell), {})
+            target = nodes.get(tile.get('target'), {})
+            if tile.get('on') != 'interact' or target.get('op') != 'treasure' or target.get('reward') != reward:
+                raise ValueError(f"{declaration_path}/{index}: chest cell {cell} needs an interact trigger to a "
+                                 f"treasure node granting {reward} in {key}")
+    for map_id in sorted(set(treasures) - checked):
+        raise ValueError(f'{declaration_path}: map {map_id} has no compiled visual scenes')

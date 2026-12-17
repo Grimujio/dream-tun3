@@ -19,6 +19,9 @@ Method (Zero-Defect 2x2 Quad Grammar)
      - ``T`` : solid canopy (top border, e.g. ``{53, 71, 72, 105, 111}``)
      - ``#`` : blocked terrain (``passage != "open"``)
      - ``.`` : open walkable road/clearing (``passage == "open"``)
+     - ``B`` : treasure cell: solved as open ground like ``.`` so the jar sits on a
+       clearing block, then published with ``passage == "blocked"`` so the party
+       cannot walk through the chest
      - ``g`` : pure grass block (block ``10`` for forest tileset)
      - `` `` : flexible transition zone (solver picks exact artist border/trunk/slope)
 3. Solve the ``(W-1) x (H-1)`` grid of overlapping ``2x2`` quads using AC-3
@@ -27,7 +30,9 @@ Method (Zero-Defect 2x2 Quad Grammar)
 4. Post-verify:
      - Every ``2x2`` window on the generated map exists verbatim in the original
        artist's quad table (mathematically preventing half-cut/mismatched tiles).
-     - BFS reachability from entrance to exit and all treasure/POI coordinates.
+     - BFS reachability from entrance to exit and all treasure/POI coordinates: an
+       open target must be reachable, a blocked target (a chest) must have a
+       reachable neighbour to face it from.
 
 Usage examples
 --------------
@@ -238,7 +243,7 @@ def solve_wfc_scene(
                 cell_allowed[y][x] = canopy_blocks
             elif ch == "#":
                 cell_allowed[y][x] = blocked_blocks
-            elif ch == ".":
+            elif ch in ".B":
                 cell_allowed[y][x] = open_blocks
             elif ch == "g" and grass_blocks:
                 cell_allowed[y][x] = grass_blocks
@@ -353,6 +358,11 @@ def solve_wfc_scene(
                 raise AssertionError(f"Unverified 2x2 quad at ({x},{y}): {q}")
 
     passage = [[block_pass[layout[y][x]] for x in range(w)] for y in range(h)]
+    # A chest keeps its clearing block but blocks the party like every authored jar cell.
+    for y, row in enumerate(terrain_mask):
+        for x, ch in enumerate(row):
+            if ch == "B":
+                passage[y][x] = "blocked"
     scene = dict(ref)
     scene["width"] = w
     scene["height"] = h
@@ -362,6 +372,7 @@ def solve_wfc_scene(
 
 
 def verify_reachability(scene: dict, start: tuple[int, int], targets: Iterable[tuple[str, tuple[int, int]]]) -> bool:
+    """An open target must be reachable; a blocked target (a chest) needs a reachable neighbour."""
     w, h = scene["width"], scene["height"]
     pas = scene["passage"]
     if pas[start[1]][start[0]] != "open":
@@ -375,7 +386,14 @@ def verify_reachability(scene: dict, start: tuple[int, int], targets: Iterable[t
             if 0 <= nx < w and 0 <= ny < h and (nx, ny) not in seen and pas[ny][nx] == "open":
                 seen.add((nx, ny))
                 q.append((nx, ny))
-    return all(pos in seen for _, pos in targets)
+
+    def faceable(pos: tuple[int, int]) -> bool:
+        x, y = pos
+        if pas[y][x] == "open":
+            return pos in seen
+        return any((x + dx, y + dy) in seen for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)))
+
+    return all(faceable(pos) for _, pos in targets)
 
 
 def with_entry(scene: dict, x_cell: int, y_cell: int, direction: str, cam_x: int, cam_y: int) -> dict:
@@ -389,11 +407,13 @@ def with_entry(scene: dict, x_cell: int, y_cell: int, direction: str, cam_x: int
 # =============================================================================
 # Approved Presets: 讨董/虎牢前道一 (700E) & 讨董/虎牢前道二 (700F)
 # =============================================================================
+# B marks a treasure cell declared in editable_assets/documents/json/inventory.json:
+# it solves as clearing ground and is published as a blocked passage.
 HULAO_MASK_1 = [
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTT",  # 0  北林顶（纯密林树冠）
     "############################",  # 1
     "##                        ##",  # 2  北林缘过渡
-    "##  ....   ##   ....      ##",  # 3  B3(5,3) 与 B1(18,3)
+    "##  .B..   ##   ..B.      ##",  # 3  B3(5,3) 与 B1(18,3)
     "##  ....   ##   ....      ##",  # 4
     "##  ..            ..   ...  ",  # 5
     "   ...   ######   ..   .....",  # 6  中央密林带
@@ -401,7 +421,7 @@ HULAO_MASK_1 = [
     "......   ######   ..........",  # 8
     "   ...            ..   ...  ",  # 9
     "##  ....   ....   ..      ##",  # 10
-    "##  ....   ....   ..      ##",  # 11 B2(12,11)
+    "##  ....   .B..   ..      ##",  # 11 B2(12,11)
     "##                        ##",  # 12 南林缘过渡
     "############################",  # 13
     "############################",  # 14 南林底
@@ -411,14 +431,14 @@ HULAO_MASK_2 = [
     "TTTTTTTTTTTTTTTTTTTTTTTTTTTT",  # 0
     "############################",  # 1
     "##               ######   ##",  # 2  东段北林伸出
-    "##  ....   ....  ######   ##",  # 3  B5(13,3)
+    "##  ....   ..B.  ######   ##",  # 3  B5(13,3)
     "##  ....   ....           ##",  # 4
     "##  ..     ....         ..  ",  # 5
     "   ...     ..             ..",  # 6
     "......     ..   ###    .....",  # 7  西口(0,7) <---- 东口(27,7)
     "......     ###  ###    .....",  # 8  中央南林丘
     "   ..     ####         ...  ",  # 9
-    "##  ....  ####   .....    ##",  # 10 B6(5,10) & B4(20,10)
+    "##  .B..  ####   ...B.    ##",  # 10 B6(5,10) & B4(20,10)
     "##  ....  ####   .....    ##",  # 11
     "##        ####            ##",  # 12
     "############################",  # 13

@@ -18,6 +18,15 @@
 
 ## 当前待办
 
-暂无待办任务。已完成批次与历史验收记录可通过 `git log -p -- TASKS.md` 查阅。
+### 批次：虎牢前道宝箱修复（`HULAO-CHEST`）
+
+- [x] **HULAO-CHEST-01**：修复讨董/虎牢前道一、前道二共 6 处罐子可被人物穿过且无法开启 `[DONE]`
+  - **改动白名单**：`editable_assets/scenes/700E_0001|0002/scene.json`、`700F_0001|0002/scene.json`、`tools/scene_wfc_compose.py`、`docs/scene_wfc_guide.md`、`editable_assets/story/chapters/taodong/虎牢关.json`、`editable_assets/story/chapters/world.json`、`tools/map_triggers.py`、`tools/resource_build.py`、`tests/map_triggers_tool_tests.py`、`tests/event_domain_tests.cpp`、`build/release-check/candidate/`。
+  - **核心内容**：
+    1. 四份场景的宝箱格 `passage` 改为 `blocked`，拼图工具新增 `B` 掩码符号保证重新生成不回退。
+    2. 补 6 个宝箱 `interact → treasure` 事件与 4 项缺失的奖励声明。
+    3. 资源管线新增宝箱契约校验（阻挡格 + 同奖励的开启触发），防止后续原创地图重犯。
+    4. 领域测试覆盖阻挡、开启、落盘与不可重复领取。
+  - **完成摘要**：四份 `scene.json` 的 6 个宝箱格（`700E/700F` × 视觉 `0001/0002`）`passage` 由 `open` 改为 `blocked`，`scene_wfc_compose.py` 新增 `B` 掩码符号并把可达性改为"阻挡目标须有可达相邻格"，重新生成后全文件仅 12 行差异；`虎牢关.json` 补 6 个 `interact → treasure` 事件，`world.json` 补 `战利品·800金 / 玄铁剑 / 羽帽 / 青铜铠` 4 项奖励；`map_triggers.check_treasures` 接入 `resource_build.py` 全量构建，带坐标宝箱在地图每个视觉场景中必须为 `blocked` 且有 `interact` 触发指向同奖励的 `treasure` 节点（分别还原旧场景、旧章节均被 `validate` 拒绝）；`event_domain` 新增 `hulaoPassChests`（6 箱 × 2 视觉：阻挡、开启、发放并落盘、读档后不可重复领取，修复前数据下失败）。`validate`（1210 resources）、全量 CTest 27/28（仅 `resource_tools` 因 3 个既有 Python 工具测试失败，与本次无关）、`map_triggers_tool_tests` 4/4、`check_format` / `check_md_remnants`（64/64 = 0）/ `check_rule_dependencies` 通过；候选包 `content/` 1,455 份清单文件 SHA-256 `0 errors`，`tunshi_windows_checks.exe launch` 通过。
 
 ---

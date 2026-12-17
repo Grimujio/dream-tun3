@@ -122,7 +122,7 @@ def compile_story_project(source, files, documents, chapter=None):
     from mainline_compiler import compile_mainline
     from campaign_compiler import compile_campaign, compile_namespace
     from event_operations import declared_party_capacity
-    from map_triggers import compile_map_triggers, event_tiles, place_tiles
+    from map_triggers import check_treasures, compile_map_triggers, event_tiles, place_tiles
 
     project = load_chapters(source)
     catalog = load_map_catalog(source)
@@ -163,9 +163,10 @@ def compile_story_project(source, files, documents, chapter=None):
         validate_rewards(namespace, documents['inventory.json'], documents['items.json'], documents['skills.json'])
     buildings = compile_mainline(source, project, documents, glyphs, linker, files=files, catalog=catalog)
     compile_campaign(source, project, documents, linker, known, catalog)
-    documents['map_triggers.json'] = compile_map_triggers(
-        files, documents['events.json'], documents['map_progress.json'],
-        event_tiles(project, linker), catalog=catalog)
+    triggers = compile_map_triggers(files, documents['events.json'], documents['map_progress.json'],
+                                    event_tiles(project, linker), catalog=catalog)
+    check_treasures(triggers['scenes'], files, documents['inventory.json'], documents['events.json']['nodes'])
+    documents['map_triggers.json'] = triggers
     from building_compiler import finalize_buildings
     finalize_buildings(source, files, documents, buildings)
     return len(documents['map_triggers.json']['scenes']), None

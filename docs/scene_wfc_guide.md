@@ -19,14 +19,15 @@
    - 用 ASCII 文本先画目标尺寸（如 `28×15`）的地形骨架：
      - `T`：顶部纯密林树冠（如 `{53, 71, 72, 105, 111}`），防止地图最顶边漏草地
      - `#`：明确阻挡区域（密林/山体内部）
-     - `.`：明确可通行主道、岔路与宝箱空地
+     - `.`：明确可通行主道与岔路
+     - `B`：宝箱格——按 `.` 的可通行地面块求解（罐子落在空地上），但输出 `passage` 固定为 `blocked`，与原版全部宝箱格一致，人物不能穿过
      - `g`：纯草地（可选）
      - 空格 `' '`：**1~2 格宽的柔性过渡带**——交给求解器自动挑选原版树干、树影、斜坡、松树尖与土路，严禁把 `#` 和 `.` 在没有过渡带的情况下硬贴死
 3. **2×2 重叠约束求解（AC-3 + MRV 回溯）**
    - 变量是 `(W-1) × (H-1)` 个 `2×2` 窗口；相邻窗口必须在共享的 2 个 block 上完全一致。
    - **数学级零断边保证**：只要解存在，整张地图上每一处 `2×2` 窗口都 100% 真实存在于原版原画师的作品中，**从根源上杜绝半截树、高低错位与断边土路**。
 4. **自动可达性与视觉复核**
-   - 脚本自动跑 BFS 校验入口 → 出口及全部宝箱坐标可达。
+   - 脚本自动跑 BFS 校验入口 → 出口可达，且每个宝箱格（阻挡格）至少有一格相邻的可达空地供人物站立开启。
    - 渲染全尺寸 PNG 预览图，人工目视复核无误后再写入 `editable_assets/scenes/`。
 
 ---
@@ -56,6 +57,7 @@ python tools/scene_wfc_compose.py `
 
 ### 3. 接入新场景的检查清单
 1. **双向入口朝向**：每个支持双向通行的过道地图配两份视觉场景（`*_0001` 东口进朝西、`*_0002` 西口进朝东），并核对 `entry`（像素坐标 = 格坐标 × 32）与 `camera_cells`（`{ "x": ..., "y": ... }`）。
-2. **宝箱坐标**：在 `editable_assets/documents/json/inventory.json` 中同步 `cell = y * width + x`、`x = x * 32`、`y = y * 32`。
-3. **触发格**：在对应章节故事脚本中确保边缘出入口的 `step` 触发格落在 `passage == "open"` 的格子上。
-4. **编译与验收**：执行 `python tools/resource_build.py validate` 与 `compile`，并同步 `content/` 到 `build/release-check/candidate/content/`。
+2. **宝箱坐标**：在 `editable_assets/documents/json/inventory.json` 中同步 `cell = y * width + x`、`x = x * 32`、`y = y * 32`；掩码中该格必须标 `B`（输出 `passage == "blocked"`，人物不能穿过）。
+3. **宝箱开启事件**：在对应章节故事脚本中为每个宝箱格声明 `{"map": …, "on": "interact", "at": [x, y]}` 触发，事件体为 `{"op": "treasure", "reward": "战利品·…"}`；奖励在 `world.json` 的 `rewards` 中声明，且与 `inventory.json` 里该宝箱的 `reward` 完全一致。
+4. **触发格**：在对应章节故事脚本中确保边缘出入口的 `step` 触发格落在 `passage == "open"` 的格子上。
+5. **编译与验收**：执行 `python tools/resource_build.py validate` 与 `compile`，并同步 `content/` 到 `build/release-check/candidate/content/`。`validate` 会校验每个带坐标的宝箱：所在格为 `blocked`，且有 `interact` 触发指向发放同一奖励的 `treasure` 节点；不满足时报 `inventory.json/treasures/objects/<序号>` 错误。

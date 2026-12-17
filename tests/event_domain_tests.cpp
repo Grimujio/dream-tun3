@@ -914,6 +914,106 @@ struct EventFixture {
         for(const auto location : boundaries)
             check(!collected(observed, location), "Next playthrough inherited a treasure at a word boundary");
     }
+    static void hulaoPassChests(const Content& content) {
+        // Original forest roads 700E/700F: every authored jar blocks its cell and opens from beside it.
+        constexpr unsigned pass = 0x700e, width = 28;
+        struct Chest {
+            unsigned cell;
+            std::string id;
+            Reward reward;
+        };
+        std::map<unsigned, std::vector<Chest>> chests;
+        const ResourceBundle resources(content);
+        for(const auto& row : resources.json("inventory.json").at("treasures").at("objects")) {
+            const auto map = row.at("map").get<unsigned>();
+            if((map != pass && map != pass + 1) || !row.contains("x")) continue;
+            chests[map].push_back(
+                { row.at("cell").get<unsigned>(), row.at("id").get<std::string>(), decodeReward(row.at("reward")) });
+        }
+        check(chests.size() == 2 && chests.at(pass).size() == 3 && chests.at(pass + 1).size() == 3,
+              "Hulao pass chest declarations changed");
+        const auto base = test::stableNewGameCheckpoint(content);
+        constexpr int dx[4] = { 0, 0, -1, 1 }, dy[4] = { -1, 1, 0, 0 };
+        const InputAction keys[4] = { InputAction::North, InputAction::South, InputAction::West, InputAction::East };
+        const auto place = [&](unsigned map, unsigned visual, int x, int y) {
+            auto checkpoint = base;
+            checkpoint.at("field")["map"] = map;
+            checkpoint.at("field")["visual"] = visual;
+            return WorldSession::fromCheckpoint(content, test::faceLeader(std::move(checkpoint), x * 32, y * 32, 0));
+        };
+        const auto settle = [](WorldSession& world) {
+            for(unsigned frame = 0; frame < 60 && !world.canSave(); ++frame) world.step();
+            check(world.canSave() && !world.battling(), "Hulao pass chest did not return to a stable field");
+        };
+        const auto gold = [](const WorldSession& world) { return world.observe().at("gold").get<GoldBalance>(); };
+        for(const auto& [map, rows] : chests)
+            for(const unsigned visual : { 1u, 2u })
+                for(const auto& chest : rows) {
+                    const int cx = int(chest.cell % width), cy = int(chest.cell / width);
+                    const auto item = chest.reward.kind == RewardKind::Item ? chest.reward.id : 0;
+                    const auto paid = [&](const WorldSession& world, GoldBalance before, unsigned items) {
+                        return gold(world) - before ==
+                                   (chest.reward.kind == RewardKind::Cash ? chest.reward.amount : 0) &&
+                               test::inventoryQuantity(world, item) - items ==
+                                   (chest.reward.kind == RewardKind::Item ? 1u : 0u);
+                    };
+                    const auto recorded = [&](const WorldSession& world) {
+                        const auto ids = world.checkpoint().at("inventory").at("collected_ids");
+                        return std::find(ids.begin(), ids.end(), Json(chest.id)) != ids.end();
+                    };
+                    bool opened = false;
+                    for(unsigned side = 0; side < 4 && !opened; ++side) {
+                        const int sx = cx + dx[side], sy = cy + dy[side];
+                        auto world = place(map, visual, sx, sy);
+                        const auto* jar = world->terrainCell(cx, cy);
+                        check(jar && !jar->walkable() && world->mapTrigger(cx, cy, MapTriggerKind::Interact),
+                              "Hulao pass chest cell is walkable or has no interact trigger");
+                        const auto* standing = world->terrainCell(sx, sy);
+                        if(!standing || !standing->walkable()) continue;
+                        const auto goldBefore = gold(*world);
+                        const auto itemsBefore = test::inventoryQuantity(*world, item);
+                        // Turning towards the jar from the neighbour on this side must not step onto it.
+                        world->step(keys[side ^ 1]);
+                        settle(*world);
+                        const auto& stayed = leader(*world).position;
+                        check(stayed.x == sx * 32 && stayed.y == sy * 32,
+                              "Hulao pass chest let the leader walk through it");
+                        world->step(InputAction::Confirm);
+                        for(unsigned frame = 0;
+                            frame < 12 && world->interaction().kind != WorldInteractionKind::Treasure; ++frame)
+                            world->step();
+                        const auto& shown = world->fieldInteraction().treasureState().reward;
+                        check(world->interaction().kind == WorldInteractionKind::Treasure &&
+                                  shown.kind == chest.reward.kind && shown.id == chest.reward.id &&
+                                  shown.amount == chest.reward.amount,
+                              "Hulao pass chest did not open with its declared reward");
+                        world->step();
+                        world->step(InputAction::Confirm);
+                        settle(*world);
+                        const auto goldAfter = gold(*world);
+                        const auto itemsAfter = test::inventoryQuantity(*world, item);
+                        check(recorded(*world) && paid(*world, goldBefore, itemsBefore) &&
+                                  !world->mapTrigger(cx, cy, MapTriggerKind::Interact) &&
+                                  !world->terrainCell(cx, cy)->walkable(),
+                              "Hulao pass chest did not grant and record its reward");
+                        const auto saved = world->checkpoint();
+                        world = WorldSession::fromCheckpoint(content, saved);
+                        check(world->observe().at("map") == map && world->observe().at("visual") == visual &&
+                                  world->checkpoint().at("inventory") == saved.at("inventory") &&
+                                  gold(*world) == goldAfter && test::inventoryQuantity(*world, item) == itemsAfter &&
+                                  recorded(*world) && !world->mapTrigger(cx, cy, MapTriggerKind::Interact),
+                              "Reload lost the claimed Hulao pass chest");
+                        world->step(keys[side ^ 1]);
+                        world->step(InputAction::Confirm);
+                        settle(*world);
+                        check(world->interaction().kind == WorldInteractionKind::None && gold(*world) == goldAfter &&
+                                  test::inventoryQuantity(*world, item) == itemsAfter,
+                              "Claimed Hulao pass chest opened again");
+                        opened = true;
+                    }
+                    check(opened, "Hulao pass chest has no cell to open it from");
+                }
+    }
     static void xuzhouCourtHasNoMessenger(const Content& content) {
         constexpr auto messengerName = u8"讨董信使";
         const auto checkpoint = test::stableNewGameCheckpoint(content);
@@ -1599,6 +1699,7 @@ int main(int argc, char** argv) {
         Access::taodongInnAcceptsAndDeclines(content);
         Access::jiangxiaRescueAndXiangyangFort(content, output);
         Access::treasureCapacityAndTacticDuplicates(content);
+        Access::hulaoPassChests(content);
         Access::xuzhouCourtHasNoMessenger(content);
         Access::taodongOrderStillComesFromLousang(content);
         Access::taodongTrainingRewardCanBeClaimedOnce(content);

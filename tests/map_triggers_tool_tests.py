@@ -1,17 +1,18 @@
-"""Named map triggers, including map-wide visual broadcasts."""
+"""Named map triggers, including map-wide visual broadcasts and positioned chests."""
 import sys
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 from map_catalog import MapCatalog, MapRecord, SceneRecord
-from map_triggers import compile_map_triggers
+from map_triggers import check_treasures, compile_map_triggers
 
 
 class _Scene:
     def __init__(self, width, height):
         self.width = width
         self.height = height
+        self.passage = bytes([1]) * (width * height)
 
 
 def scene(map_id, visual, width, height):
@@ -77,6 +78,43 @@ class MapTriggerTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "16384-cell map budget"):
             compile_map_triggers(scene(0x7000, 0x0300, 145, 113), self.events, self.progress, declarations,
                                  catalog=self.catalog)
+
+    def test_positioned_chest_blocks_its_cell_and_is_opened_by_interact(self):
+        reward = {"kind": "item", "id": 1}
+        chest = {"map": 0x7000, "cell": 6, "x": 64, "y": 32, "reward": reward}
+        opener = {"on": "interact", "target": "chest"}
+        nodes = {"door": {"op": "end"}, "chest": {"op": "treasure", "reward": reward}}
+        blocked, open_cells = [1] * 6 + [0] + [1] * 5, [1] * 12
+        for visual, passage in (("0300", blocked), ("0301", blocked)):
+            self.files[f"assets/scenes/7000_{visual}/scene"].passage = bytes(passage)
+        scenes = {"7000_0300": {"6": opener}, "7000_0301": {"6": opener}, "7001_0307": {}}
+
+        def rejected(treasures, message, tile=opener, first=blocked, second=blocked):
+            for visual, passage in (("0300", first), ("0301", second)):
+                self.files[f"assets/scenes/7000_{visual}/scene"].passage = bytes(passage)
+            with self.assertRaisesRegex(ValueError, message):
+                check_treasures({**scenes, "7000_0300": {"6": tile}, "7000_0301": {"6": tile}},
+                                self.files, {"treasures": {"objects": treasures}}, nodes)
+
+        check_treasures(scenes, self.files, {"treasures": {"objects": [chest]}}, nodes)
+        # A chest collected through a story event has no world position to guard.
+        check_treasures(scenes, self.files, {"treasures": {"objects": [
+            {key: value for key, value in chest.items() if key not in ("x", "y")}]}}, nodes)
+        for passage in (open_cells, [2] * 12):
+            with self.subTest(passage=passage[0]):
+                rejected([chest], "objects/0: chest cell 6 must stay blocked in 7000_0300", first=passage)
+        rejected([chest], "objects/0: chest cell 6 must stay blocked in 7000_0301", second=open_cells)
+        for label, tile, granted in (
+                ("missing", {}, reward), ("step", {"on": "step", "target": "chest"}, reward),
+                ("bump", {"on": "bump", "target": "chest"}, reward),
+                ("another event", {"on": "interact", "target": "door"}, reward),
+                ("another reward", {"on": "interact", "target": "chest"}, {"kind": "cash", "amount": 1}),
+                ("unknown node", {"on": "interact", "target": "missing"}, reward)):
+            with self.subTest(tile=label):
+                nodes["chest"]["reward"] = granted
+                rejected([chest], "objects/0: chest cell 6 needs an interact trigger", tile=tile)
+        nodes["chest"]["reward"] = reward
+        rejected([{**chest, "map": 0x7002}], "treasures/objects: map 28674 has no compiled visual scenes")
 
 
 if __name__ == "__main__":

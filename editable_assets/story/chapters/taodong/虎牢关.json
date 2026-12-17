@@ -120,6 +120,60 @@
         {"op": "end"}
       ]
     },
+    "讨董·虎牢前道一·宝箱·银仙丹": {
+      "tiles": [
+        {"map": "讨董/虎牢前道一", "on": "interact", "at": [18, 3]}
+      ],
+      "steps": [
+        {"op": "treasure", "reward": "战利品·银仙丹"},
+        {"op": "end"}
+      ]
+    },
+    "讨董·虎牢前道一·宝箱·羽帽": {
+      "tiles": [
+        {"map": "讨董/虎牢前道一", "on": "interact", "at": [12, 11]}
+      ],
+      "steps": [
+        {"op": "treasure", "reward": "战利品·羽帽"},
+        {"op": "end"}
+      ]
+    },
+    "讨董·虎牢前道一·宝箱·800金": {
+      "tiles": [
+        {"map": "讨董/虎牢前道一", "on": "interact", "at": [5, 3]}
+      ],
+      "steps": [
+        {"op": "treasure", "reward": "战利品·800金"},
+        {"op": "end"}
+      ]
+    },
+    "讨董·虎牢前道二·宝箱·玄铁剑": {
+      "tiles": [
+        {"map": "讨董/虎牢前道二", "on": "interact", "at": [20, 10]}
+      ],
+      "steps": [
+        {"op": "treasure", "reward": "战利品·玄铁剑"},
+        {"op": "end"}
+      ]
+    },
+    "讨董·虎牢前道二·宝箱·青铜铠": {
+      "tiles": [
+        {"map": "讨董/虎牢前道二", "on": "interact", "at": [13, 3]}
+      ],
+      "steps": [
+        {"op": "treasure", "reward": "战利品·青铜铠"},
+        {"op": "end"}
+      ]
+    },
+    "讨董·虎牢前道二·宝箱·回生药": {
+      "tiles": [
+        {"map": "讨董/虎牢前道二", "on": "interact", "at": [5, 10]}
+      ],
+      "steps": [
+        {"op": "treasure", "reward": "战利品·回生药"},
+        {"op": "end"}
+      ]
+    },
     "讨董·虎牢关守将": {
       "steps": [
         {"op": "condition", "when": "讨董·虎牢放行", "yes": "关口已开", "no": "核验放行条件"},
