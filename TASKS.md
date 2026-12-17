@@ -18,14 +18,6 @@
 
 ## 当前待办
 
-### 批次：虎牢前道游荡怪调整（`HULAO-MONSTER`）
-
-- [x] **HULAO-MONSTER-01**：虎牢前道一、前道二的游荡怪换成袁术洞的持枪兵并减量 `[DONE]`
-  - **改动白名单**：`editable_assets/documents/json/field.json`、`tests/field_state_tool_tests.py`、`build/release-check/candidate/`。
-  - **核心内容**：
-    1. 两张图的 `graphics` 改为 `0009`（bank 0），游荡怪行动类型 `id` 改为 `7` / `6`，与 `白马关/关道一` 一致。
-    2. 游荡怪由 5 + 6 只减为每张图 3 只，站位避开宝箱相邻格。
-    3. 同步 `field_state_tool_tests` 的游荡怪总数断言。
-  - **完成摘要**：`field.json` 中 `讨董/虎牢前道一`、`前道二` 的游荡怪由老虎（`0015`）与蝙蝠（`0016`）改为 `白马关/关道一`（徐州篇袁术洞）的持枪兵 `0009`（bank 0），行动类型由 `id 2 / 3 / 5` 改为 `id 7 / 6`；数量由 5 + 6 只减为每张图 3 只（前道一 `(22,7) (9,10) (5,11)`，前道二 `(22,8) (10,4) (5,6)`），全部落在可走格且不与宝箱相邻；`field_state_tool_tests` 游荡怪总数断言由 701 更新为 707。`validate`（1210 resources）、全量 CTest 27/28（仅 `resource_tools` 因 2 个既有 Python 工具测试失败：`balance_csv` 往返字节、`character_pipeline` 特性演出）、`field_state_tool_tests` 5/5、`check_md_remnants`（64/64 = 0）通过；候选包同步 `field.json` 与清单，`content/` 1,455 份清单文件 SHA-256 `0 errors`，`tunshi_windows_checks.exe launch` 通过。
+暂无待办任务。已完成批次与历史验收记录可通过 `git log -p -- TASKS.md` 查阅。
 
 ---

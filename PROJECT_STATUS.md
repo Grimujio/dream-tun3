@@ -1,11 +1,13 @@
 # 当前状态
 
-- **状态**：`[DONE]` 已把虎牢前道两张林道地图的游荡怪换成袁术洞的持枪兵并减到每张图 3 只，完成校验、全量测试与候选包同步。
+- **状态**：`[DONE]` 两张虎牢前道已统一使用袁术洞的遭遇表，800 钱罐的开启提示已改为"获得八百两"，并完成全量测试与候选包同步。
 - **本次改动**：
-  1. [field.json](editable_assets/documents/json/field.json)：`讨董/虎牢前道一`、`讨董/虎牢前道二` 的游荡怪由老虎（`0015`）与蝙蝠（`0016`）改为 `白马关/关道一`（徐州篇袁术洞）的持枪兵 `0009`（bank 0），行动类型由 `id 2 / 3 / 5` 改为 `id 7 / 6`；数量由 5 + 6 只减为每张图 3 只。
-  2. [field_state_tool_tests.py](tests/field_state_tool_tests.py)：游荡怪总数断言由 701 更新为 707。
+  1. [encounters.json](editable_assets/encounters/encounters.json)：`讨董/虎牢前道二` 的遭遇表由 6 改为 5，与前道一及 `白马关/关道一`、`关道二`（袁术洞）一致。
+  2. [interface.json](editable_assets/documents/json/interface.json)：`cash_names` 在"获得五百两"之后插入"获得八百两"。
+  3. [interface_menu_view.cpp](src/render/interface_menu_view.cpp)、[interface_assets.cpp](src/content/interface_assets.cpp)：宝箱弹窗金额档位加入 800；文案表长度 20 → 21，状态页"必杀技"标签下标 11 → 12。
+  4. [win32_presentation_tests.cpp](tests/win32_presentation_tests.cpp)：新增 800 弹窗断言（与其他金额共用"获得"前缀、区别于数字回退），并导出 800 / 1000 弹窗帧。
 - **最新验收**：
-  - 游荡怪站位：前道一 `(22,7) (9,10) (5,11)`，前道二 `(22,8) (10,4) (5,6)`，均为可走格且不与宝箱相邻；离线预览确认 6 个持枪兵均站在空地上。
-  - `validate` 1210 resources 通过；全量 CTest 27/28 通过，唯一失败的 `resource_tools` 为 2 个既有 Python 工具测试（`balance_csv` 往返字节、`character_pipeline` 特性演出），所读文件均未改动。
-  - `field_state_tool_tests` 5/5、`check_format.py --base HEAD`、`check_md_remnants.py`（64/64 = 0）通过。
-  - 候选包已同步 `field.json` 与 2 个客户端，`content/` 1,455 份清单文件 SHA-256 `0 errors`，`tunshi_windows_checks.exe launch` 通过；临时目录已清理。
+  - 800 弹窗导出帧目视为"获得八百两"；去掉 800 档位后新断言失败，恢复后通过。
+  - `validate` 1210 resources 通过；全量 CTest 27/28 通过，唯一失败的 `resource_tools` 为 2 个既有 Python 工具测试（`balance_csv` 往返字节、`character_pipeline` 特性演出）。
+  - `check_format.py --base HEAD`（3 files）、`check_md_remnants.py`（64/64 = 0）、`check_rule_dependencies.py` 通过。
+  - 候选包已同步 `encounters.json`、`interface.json`、`font_glyphs.json` 与 2 个客户端，`content/` 1,455 份清单文件 SHA-256 `0 errors`，`tunshi_windows_checks.exe launch` 通过；临时目录已清理。

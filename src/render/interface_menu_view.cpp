@@ -199,7 +199,8 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
             if(contributions[i] < 0) v.map(a.minus, 1, 2, amount < 100 ? 27 : 26, 8 + i * 2);
         }
         v.number(c->remainingXp, 5, 29, 23);
-        v.text(assets->cashSkillNames.at(11), a.textTileBase);
+        // "必杀技" is the second skill label, right after the authored money lines.
+        v.text(assets->cashSkillNames.at(12), a.textTileBase);
         constexpr unsigned skillRowTiles = 16;
         const size_t slots = (a.skillTileEnd - a.skillTileBase) / skillRowTiles;
         if(slots && !c->specialSkills.empty()) {
@@ -617,7 +618,7 @@ void InterfaceView::treasure(const TreasurePresentation& presentation, std::vect
     const auto& reward = treasure.reward;
     std::vector<uint32_t> glyphs;
     if(reward.kind == RewardKind::Cash) {
-        static constexpr unsigned cashTiers[] = { 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000 };
+        static constexpr unsigned cashTiers[] = { 100, 200, 500, 800, 1000, 2000, 5000, 10000, 20000, 50000, 100000 };
         const auto tier = std::find(std::begin(cashTiers), std::end(cashTiers), reward.amount);
         if(tier != std::end(cashTiers))
             glyphs = assets->cashSkillNames.at(size_t(tier - std::begin(cashTiers)));

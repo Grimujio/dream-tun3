@@ -262,7 +262,8 @@ InterfaceAssets::InterfaceAssets(const Content& content) : characterResources(co
         this->treasure.partyNames.push_back(glyphArray<2>(row, "treasure party name"));
 
     keyNameGlyphs = glyphLists(definitions->at("key_names"), "key names", 10, 0);
-    cashSkillNames = glyphLists(definitions->at("skill_names"), "cash skill names", 20, 0);
+    // Eleven authored money lines, then the ten skill labels.
+    cashSkillNames = glyphLists(definitions->at("skill_names"), "cash skill names", 21, 0);
     prompts = glyphLists(definitions->at("prompts"), "prompts", 5, 0);
 
     std::map<std::string, CharacterInterface> presentationInterfaces;

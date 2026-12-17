@@ -635,12 +635,19 @@ int main(int argc, char** argv) {
             return pixels;
         };
         const auto cash100 = renderCashPopup(100);
+        const auto cash800 = renderCashPopup(800);
         const auto cash1000 = renderCashPopup(1000);
         const auto cash100000 = renderCashPopup(100000);
         require(renderCashPopup(10000000) != cash100 && renderCashPopup(UINT64_MAX) != renderCashPopup(UINT32_MAX),
                 "Cash popup lost an authored amount outside the preset tiers");
         require(cash100 != cash1000 && cash1000 != cash100000 && cash100 != cash100000,
                 "Cash treasure popups rendered identical text for different amounts");
+        // 800 opens with its authored money line: the shared "获得" prefix, not digits.
+        require(sameRegion(cash800, cash1000, 112, 40, 144, 56) && cash800 != cash1000 &&
+                    !sameRegion(cash800, renderCashPopup(700), 112, 40, 144, 56),
+                "The 800 cash treasure did not show its authored money line");
+        writePpm("test-output/win32-presentation/treasure-cash-800.ppm", cash800);
+        writePpm("test-output/win32-presentation/treasure-cash-1000.ppm", cash1000);
 
         tt::WorldSession world(content);
         world.newGame();
