@@ -9999,6 +9999,144 @@
     "讨董/界桥关": {
       "objects": [],
       "graphics": []
+    },
+    "讨董/虎牢前道一": {
+      "objects": [
+        {
+          "id": 2,
+          "x": 160,
+          "y": 96,
+          "bank": 1,
+          "name": "hulao-pass1-mon1",
+          "behavior": "wander",
+          "facing": "east",
+          "walking": false
+        },
+        {
+          "id": 3,
+          "x": 416,
+          "y": 128,
+          "bank": 2,
+          "name": "hulao-pass1-mon2",
+          "behavior": "wander",
+          "facing": "east",
+          "walking": false
+        },
+        {
+          "id": 5,
+          "x": 576,
+          "y": 224,
+          "bank": 1,
+          "name": "hulao-pass1-mon3",
+          "behavior": "wander",
+          "facing": "east",
+          "walking": false
+        },
+        {
+          "id": 3,
+          "x": 448,
+          "y": 352,
+          "bank": 2,
+          "name": "hulao-pass1-mon4",
+          "behavior": "wander",
+          "facing": "east",
+          "walking": false
+        },
+        {
+          "id": 2,
+          "x": 192,
+          "y": 384,
+          "bank": 1,
+          "name": "hulao-pass1-mon5",
+          "behavior": "wander",
+          "facing": "east",
+          "walking": false
+        }
+      ],
+      "graphics": [
+        {
+          "art": "0015",
+          "bank": 1
+        },
+        {
+          "art": "0016",
+          "bank": 2
+        }
+      ]
+    },
+    "讨董/虎牢前道二": {
+      "objects": [
+        {
+          "id": 2,
+          "x": 640,
+          "y": 544,
+          "bank": 1,
+          "name": "hulao-pass2-mon1",
+          "behavior": "wander",
+          "facing": "west",
+          "walking": false
+        },
+        {
+          "id": 3,
+          "x": 448,
+          "y": 352,
+          "bank": 2,
+          "name": "hulao-pass2-mon2",
+          "behavior": "wander",
+          "facing": "east",
+          "walking": false
+        },
+        {
+          "id": 5,
+          "x": 160,
+          "y": 352,
+          "bank": 1,
+          "name": "hulao-pass2-mon3",
+          "behavior": "wander",
+          "facing": "east",
+          "walking": false
+        },
+        {
+          "id": 2,
+          "x": 480,
+          "y": 160,
+          "bank": 1,
+          "name": "hulao-pass2-mon4",
+          "behavior": "wander",
+          "facing": "west",
+          "walking": false
+        },
+        {
+          "id": 3,
+          "x": 768,
+          "y": 320,
+          "bank": 2,
+          "name": "hulao-pass2-mon5",
+          "behavior": "wander",
+          "facing": "west",
+          "walking": false
+        },
+        {
+          "id": 5,
+          "x": 864,
+          "y": 64,
+          "bank": 1,
+          "name": "hulao-pass2-mon6",
+          "behavior": "wander",
+          "facing": "west",
+          "walking": false
+        }
+      ],
+      "graphics": [
+        {
+          "art": "0015",
+          "bank": 1
+        },
+        {
+          "art": "0016",
+          "bank": 2
+        }
+      ]
     }
   }
 }
