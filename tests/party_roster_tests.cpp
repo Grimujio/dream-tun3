@@ -189,6 +189,7 @@ int main(int argc,char** argv){
         const auto& economy = content.economy();
         tt::PartyRoster tiers(rules, 8);
         tiers.recruit(extendedId);
+        tiers.replaceRecord(extendedId, rules.createCharacter(extendedId, 85));
         tt::Inventory stock(content);
         check(stock.add(407) &&
                   tiers.changeEquipment(stock, extendedId, tt::EquipmentSlot::Armor, stock.referenceAt(0)),
@@ -201,14 +202,25 @@ int main(int argc,char** argv){
         armor.wearer = extendedId;
         armor.slot = tt::EquipmentSlot::Armor;
         uint64_t gold = 1000000;
-        // Lv.65 unlocks up to +3; attempting +4 before a higher-level member joins is rejected.
-        check(economy.maxUpgradeTier(&tiers) == 3, "Lv.65 party did not unlock +3 tier cap");
+        // Lv.85 unlocks +3 on this endgame armor; neither payment method can reach +4 yet.
+        const auto access = economy.upgradeAccess(armor, stock, &tiers);
+        check(access && access->tierCap == 3, "Lv.85 party did not unlock +3 on endgame armor");
+        check(stock.add(8407) && economy.coveredTier(armor, stock, &tiers, 8407) == 3 &&
+                  !economy.quoteUpgrade(armor, stock, &tiers, 8407, 4),
+              "Inheritance preview exceeded the target armor's cap with a high-tier donor");
         for(unsigned step = 0; step < 3; ++step)
             check(economy.upgradeEquipment(armor, stock, gold, &tiers) == tt::InventoryResult::Success,
                   "A worn armor step within the party level cap was rejected");
         check(economy.upgradeEquipment(armor, stock, gold, &tiers) == tt::InventoryResult::InvalidQuantity &&
                   tiers.character(extendedId).equipment[3] == 3407 && gold == 1000000 - 39922,
               "Upgrading bypassed the party max-level soft cap");
+        check(economy.coveredTier(armor, stock, &tiers, 8407) == 0 &&
+                  economy.inheritUpgrade(armor, 8407, 4, stock, gold, &tiers) == tt::InventoryResult::InvalidQuantity &&
+                  stock.quantity(8407) == 1 && tiers.character(extendedId).equipment[3] == 3407 &&
+                  gold == 1000000 - 39922,
+              "Inheritance bypassed the target armor's level gate");
+        check(stock.transact({ { 8407, 1 } }, {}, {}, gold) == tt::InventoryResult::Success,
+              "Failed to clear donor for the missing-donor check");
         // A Lv.225 reserve member unlocks the full +10 cap for the whole roster.
         tiers.recruit(1);
         tiers.replaceRecord(1, rules.createCharacter(1, 225));
@@ -216,7 +228,8 @@ int main(int argc,char** argv){
         capSlots[4] = capSlots[1];
         capSlots[1] = 0;
         tiers.setFormation(capSlots);
-        check(economy.maxUpgradeTier(&tiers) == 10, "A Lv.225 reserve member did not unlock +10");
+        const auto reserveAccess = economy.upgradeAccess(armor, stock, &tiers);
+        check(reserveAccess && reserveAccess->tierCap == 10, "A Lv.225 reserve member did not unlock +10");
         for(unsigned step = 3; step < 5; ++step)
             check(economy.upgradeEquipment(armor, stock, gold, &tiers) == tt::InventoryResult::Success,
                   "A worn armor step was rejected after unlocking +10");

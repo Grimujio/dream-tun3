@@ -95,8 +95,12 @@ uint64_t highestPartyLevel(const PartyRoster* party) {
         if(id) highest = std::max<uint64_t>(highest, party->character(id).level);
     return highest;
 }
-unsigned unlockedUpgradeTier(const PartyRoster* party) {
-    return party ? maxUpgradeTierForLevel(highestPartyLevel(party)) : kMaxEquipmentTier;
+unsigned unlockedUpgradeTier(const UpgradePlan& plan, const PartyRoster* party) {
+    if(!party) return kMaxEquipmentTier;
+    const auto level = highestPartyLevel(party);
+    unsigned tier = 0;
+    while(tier < kMaxEquipmentTier && level >= upgradeRequiredLevel(plan.slot, plan.stats, tier + 1)) ++tier;
+    return tier;
 }
 }
 // The economy belongs to the inventory layer, so the content layer only
@@ -196,7 +200,7 @@ InventoryResult Economy::settleUpgrade(const EquipmentUpgradeTarget& target, uns
     UpgradePlan plan;
     if(const auto result = resolveUpgradeTarget(target, inventory, party, plan); result != InventoryResult::Success)
         return result;
-    const unsigned tierCap = unlockedUpgradeTier(party);
+    const unsigned tierCap = unlockedUpgradeTier(plan, party);
     if(plan.tier >= tierCap) return InventoryResult::InvalidQuantity;
     if(!destTier) destTier = plan.tier + 1;
     if(destTier <= plan.tier || destTier > tierCap) return InventoryResult::InvalidQuantity;
@@ -244,17 +248,26 @@ InventoryResult Economy::inheritUpgrade(const EquipmentUpgradeTarget& target, un
                                         Inventory& inventory, GoldBalance& gold, PartyRoster* party) const {
     return settleUpgrade(target, donorItem, true, destTier, inventory, gold, party);
 }
-unsigned Economy::maxUpgradeTier(const PartyRoster* party) const { return unlockedUpgradeTier(party); }
+std::optional<UpgradeAccess> Economy::upgradeAccess(const EquipmentUpgradeTarget& target, const Inventory& inventory,
+                                                    const PartyRoster* party) const {
+    UpgradePlan plan;
+    if(resolveUpgradeTarget(target, inventory, party, plan) != InventoryResult::Success) return std::nullopt;
+    UpgradeAccess access{ unlockedUpgradeTier(plan, party) };
+    if(plan.tier < kMaxEquipmentTier) {
+        access.nextTier = plan.tier + 1;
+        access.nextRequiredLevel = upgradeRequiredLevel(plan.slot, plan.stats, access.nextTier);
+    }
+    return access;
+}
 std::optional<UpgradeQuote> Economy::quoteUpgrade(const EquipmentUpgradeTarget& target, const Inventory& inventory,
                                                   const PartyRoster* party, unsigned donorItem,
                                                   unsigned destTier) const {
     UpgradePlan plan;
-    const unsigned tierCap = unlockedUpgradeTier(party);
-    if(resolveUpgradeTarget(target, inventory, party, plan) != InventoryResult::Success || plan.tier >= tierCap)
-        return std::nullopt;
+    if(resolveUpgradeTarget(target, inventory, party, plan) != InventoryResult::Success) return std::nullopt;
+    const unsigned tierCap = unlockedUpgradeTier(plan, party);
     if(!destTier) destTier = plan.tier + 1;
     if(destTier <= plan.tier || destTier > tierCap) return std::nullopt;
-    UpgradeQuote quote{ plan.item, plan.tier, destTier, plan.cost(destTier), 0, 0 };
+    UpgradeQuote quote{ plan.item, plan.tier, destTier, plan.cost(destTier), 0, 0, tierCap };
     if(donorItem) {
         UpgradePlan donor;
         if(!resolveUpgradeItem(donorItem, inventory, donor) || !donor.tier) return std::nullopt;
@@ -268,7 +281,7 @@ unsigned Economy::coveredTier(const EquipmentUpgradeTarget& target, const Invent
                               const PartyRoster* party, unsigned donorItem) const {
     const auto direct = quoteUpgrade(target, inventory, party, donorItem);
     if(!direct) return 0;
-    const unsigned maxDest = std::min(unlockedUpgradeTier(party), equipmentTier(donorItem));
+    const unsigned maxDest = std::min(direct->tierCap, equipmentTier(donorItem));
     unsigned best = direct->destTier;
     for(unsigned tier = direct->destTier + 1; tier <= maxDest; ++tier)
         if(const auto quote = quoteUpgrade(target, inventory, party, donorItem, tier); quote && !quote->netGold)

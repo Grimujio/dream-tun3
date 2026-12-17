@@ -221,13 +221,14 @@ std::vector<uint32_t> InterfaceView::upgrading(const ShopPresentation& presentat
         }
         if(state.stage == ShopStage::UpgradeList)
             view.cursor(image, 40, 56 + 16 * int(state.row - state.first), presentation.frame);
-        const unsigned cap = std::min(presentation.upgradeTierCap, kMaxEquipmentTier);
-        view.utf8(image,
-                  cap < kMaxEquipmentTier
-                      ? "上限+" + std::to_string(cap) + " " + std::to_string(cap * kUpgradeLevelsPerTier) + "级解锁+" +
-                            std::to_string(cap + 1)
-                      : "当前上限+10 已满级",
-                  48, 144, 268);
+        if(const auto& access = presentation.upgradeAccess) {
+            const std::string cap = "上限+" + std::to_string(access->tierCap);
+            view.utf8(image,
+                      access->nextTier ? cap + " 升+" + std::to_string(access->nextTier) + "需" +
+                                             std::to_string(access->nextRequiredLevel) + "级"
+                                       : "已强化至+10",
+                      48, 144, 268);
+        }
     } else if(presentation.upgradeCurrent && presentation.upgradeNext) {
         const auto& current = *presentation.upgradeCurrent;
         const bool inheriting = state.stage == ShopStage::UpgradeInherit || state.stage == ShopStage::UpgradeOverflow;

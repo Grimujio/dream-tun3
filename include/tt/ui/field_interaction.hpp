@@ -57,7 +57,6 @@ public:
     virtual InventoryResult craftAtMerchant(unsigned first, unsigned second) = 0;
     // Silver tier flow.
     virtual bool upgradeable(unsigned item) const = 0;
-    virtual unsigned upgradeTierCap() const = 0;
     virtual std::vector<unsigned> idleUpgrades(const EquipmentUpgradeTarget& target) const = 0;
     virtual std::optional<UpgradeQuote> upgradeQuote(const EquipmentUpgradeTarget& target, unsigned donor = 0,
                                                      unsigned destTier = 0) const = 0;

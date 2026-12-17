@@ -264,7 +264,7 @@ void FieldInteraction::upgradeStep(InputActions pressed) {
         shop.stage = ShopStage::UpgradeNotice;
         sound(result == InventoryResult::Success ? SoundSignal::Confirm : SoundSignal::Rejected);
     };
-    // A null quote means the selected item reached +10 and cannot move further.
+    // A null quote means the selected item cannot advance at the party's current level.
     // Candidates are read again because a settled step invalidates bag references.
     auto capped = [&] {
         const auto current = upgradeTargets();
@@ -363,7 +363,7 @@ void FieldInteraction::upgradeStep(InputActions pressed) {
         if(pressed.has(InputAction::East)) shop.donorRow = (shop.donorRow + 1) % donorCount;
         if(oldDonor != shop.donorRow)
             shop.upgradeTier = shopWorld.coveredUpgradeTier(targets.at(shop.row), donors.at(shop.donorRow));
-        const unsigned maxTier = std::min(shopWorld.upgradeTierCap(), equipmentTier(donors.at(shop.donorRow)));
+        const unsigned maxTier = std::min(direct->tierCap, equipmentTier(donors.at(shop.donorRow)));
         shop.upgradeTier = std::max(direct->destTier, std::min(shop.upgradeTier, maxTier));
         if(pressed.has(InputAction::North) && shop.upgradeTier < maxTier) ++shop.upgradeTier;
         if(pressed.has(InputAction::South) && shop.upgradeTier > direct->destTier) --shop.upgradeTier;

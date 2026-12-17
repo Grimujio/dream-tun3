@@ -184,7 +184,6 @@ bool WorldSession::upgradeable(unsigned item) const {
     const auto* definition = inventory.itemDefinition(item);
     return definition && definition->isUpgradeable();
 }
-unsigned WorldSession::upgradeTierCap() const { return economy.maxUpgradeTier(&roster); }
 std::vector<unsigned> WorldSession::idleUpgrades(const EquipmentUpgradeTarget& target) const {
     return economy.idleUpgrades(inventory, target, &roster);
 }

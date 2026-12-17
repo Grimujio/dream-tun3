@@ -583,7 +583,7 @@ int main(int argc, char** argv) {
             shop.inheritQuote = tt::UpgradeQuote{ 50, 0, 3, 2774, 1941, 833 };
             shop.donors = { 3050 };
             shop.donor = 3050;
-            shop.upgradeTierCap = 4;
+            shop.upgradeAccess = tt::UpgradeAccess{ 4, 1, 1 };
             return interfaceView.shop(shop);
         };
         const auto upgradeList = upgradeView(tt::ShopStage::UpgradeList);

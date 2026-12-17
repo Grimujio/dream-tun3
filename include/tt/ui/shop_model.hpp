@@ -38,6 +38,6 @@ struct ShopPresentation {
     std::optional<UpgradeQuote> upgradeQuote, inheritQuote;
     std::vector<unsigned> donors;
     unsigned donor = 0;
-    unsigned upgradeTierCap = kMaxEquipmentTier;
+    std::optional<UpgradeAccess> upgradeAccess;
 };
 }

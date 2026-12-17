@@ -15,13 +15,6 @@ namespace tt {
 
 inline constexpr unsigned kMaxEquipmentTier = 10;
 inline constexpr unsigned kEquipmentTierStride = 1000;
-// Soft-lock the blacksmith tier cap by the highest level in the recruited party
-// (1:25 ratio: Lv.1=+1, Lv.25=+2, ..., Lv.225=+10).
-inline constexpr unsigned kUpgradeLevelsPerTier = 25;
-inline constexpr unsigned maxUpgradeTierForLevel(uint64_t maxPartyLevel) {
-    const uint64_t unlocked = 1 + maxPartyLevel / kUpgradeLevelsPerTier;
-    return unlocked > kMaxEquipmentTier ? kMaxEquipmentTier : unsigned(unlocked);
-}
 
 // Primary stat and positive secondary stat multiplier M(t), in percent.
 inline constexpr std::array<unsigned, 11> kTierMultiplierPercent = { 100, 110, 120, 130, 140, 150,
@@ -117,6 +110,22 @@ inline constexpr uint64_t primaryStat(UpgradeSlot slot, const EquipmentUpgradeSt
     case UpgradeSlot::None: break;
     }
     return 0;
+}
+
+// Four inclusive cutoffs split each slot's authored +0 primary stat into five bands.
+inline constexpr unsigned upgradeRequiredLevel(UpgradeSlot slot, const EquipmentUpgradeStats& base, unsigned tier) {
+    requireTier(tier);
+    if(tier == 0 || slot == UpgradeSlot::None) return 0;
+    constexpr std::array<std::array<unsigned, 4>, 4> cutoffs = {
+        { { 65, 130, 195, 260 }, { 18, 36, 54, 72 }, { 20, 40, 60, 80 }, { 50, 100, 150, 200 } }
+    };
+    constexpr std::array<unsigned, 5> firstLevel = { 1, 10, 20, 30, 45 };
+    constexpr std::array<unsigned, 5> levelsPerTier = { 15, 16, 17, 19, 20 };
+    const auto stat = primaryStat(slot, base);
+    unsigned band = 0;
+    for(const auto cutoff : cutoffs[unsigned(slot) - 1])
+        if(stat >= cutoff) ++band;
+    return firstLevel[band] + levelsPerTier[band] * (tier - 1);
 }
 // floor(base * M(t) / 100) + F_slot(t)
 inline constexpr uint64_t upgradedPrimary(uint64_t base, UpgradeSlot slot, unsigned tier) {

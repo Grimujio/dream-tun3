@@ -42,6 +42,11 @@ struct EquipmentUpgradeTarget {
 struct UpgradeQuote {
     unsigned item = 0, currentTier = 0, destTier = 0;
     GoldBalance rawCost = 0, credit = 0, netGold = 0;
+    unsigned tierCap = 0;
+};
+struct UpgradeAccess {
+    unsigned tierCap = 0;
+    unsigned nextTier = 0, nextRequiredLevel = 0;
 };
 struct LootProgress {
     uint32_t random=0x6d2b79f5;
@@ -92,9 +97,10 @@ public:
     // Pays for destTier with 70% of what a higher-tier idle bag donor spent.
     InventoryResult inheritUpgrade(const EquipmentUpgradeTarget& target, unsigned donorItem, unsigned destTier,
                                    Inventory& inventory, GoldBalance& gold, PartyRoster* party = nullptr) const;
-    unsigned maxUpgradeTier(const PartyRoster* party = nullptr) const;
+    std::optional<UpgradeAccess> upgradeAccess(const EquipmentUpgradeTarget& target, const Inventory& inventory,
+                                               const PartyRoster* party) const;
     // Pricing preview; destTier 0 quotes the next single step. nullopt when the
-    // target is not an upgradeable item below +10.
+    // target or requested tier is unavailable.
     std::optional<UpgradeQuote> quoteUpgrade(const EquipmentUpgradeTarget& target, const Inventory& inventory,
                                              const PartyRoster* party, unsigned donorItem = 0,
                                              unsigned destTier = 0) const;

@@ -13,7 +13,6 @@ ShopPresentation WorldSession::shopPresentation() const {
 
     if(result.state.upgrade && result.state.stage != ShopStage::Action &&
        result.state.stage != ShopStage::ForgeChoice) {
-        result.upgradeTierCap = economy.maxUpgradeTier(&roster);
         const auto targets = interactions.upgradeTargets();
         for(const auto& target : targets) {
             const unsigned item = target.bagEntry
@@ -30,6 +29,7 @@ ShopPresentation WorldSession::shopPresentation() const {
         if(result.state.donorRow < result.donors.size()) result.donor = result.donors[result.state.donorRow];
         if(result.state.row < targets.size()) {
             const auto& target = targets[result.state.row];
+            result.upgradeAccess = economy.upgradeAccess(target, inventory, &roster);
             if(const auto quote = economy.quoteUpgrade(target, inventory, &roster)) {
                 const unsigned baseId = equipmentBaseId(quote->item);
                 result.upgradeQuote = *quote;

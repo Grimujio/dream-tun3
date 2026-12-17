@@ -259,12 +259,12 @@ struct EconomyFixture {
         check(stage() == ShopStage::UpgradeList, "The upgrade entry did not open its candidate list");
         {
             const auto list = world.shopPresentation();
-            check(list.upgradeTierCap == 5 && list.upgradeRows.size() == 6 && list.upgradeRows[0].item == 49 &&
-                      list.upgradeRows[0].wearer == 1 && list.upgradeRows[1].item == 177 &&
-                      list.upgradeRows[2].item == 241 && list.upgradeRows[3].item == 289 &&
-                      list.upgradeRows[3].wearer == 1 && list.upgradeRows[4].item == 50 &&
-                      list.upgradeRows[4].wearer == 0 && list.upgradeRows[5].item == 4050 &&
-                      list.donors == std::vector<unsigned>{ 4050 },
+            check(list.upgradeAccess && list.upgradeAccess->tierCap == 7 && list.upgradeRows.size() == 6 &&
+                      list.upgradeRows[0].item == 49 && list.upgradeRows[0].wearer == 1 &&
+                      list.upgradeRows[1].item == 177 && list.upgradeRows[2].item == 241 &&
+                      list.upgradeRows[3].item == 289 && list.upgradeRows[3].wearer == 1 &&
+                      list.upgradeRows[4].item == 50 && list.upgradeRows[4].wearer == 0 &&
+                      list.upgradeRows[5].item == 4050 && list.donors == std::vector<unsigned>{ 4050 },
                   "The upgrade list is not worn equipment first, then the bag in slot order");
         }
         shot("upgrade-list.ppm");
@@ -373,9 +373,11 @@ struct EconomyFixture {
         step(world, InputAction::Cancel);
         check(!ui(world).active(), "The upgrade flow did not close the shop");
         // At Lv.1 the party soft cap is +1, so a +1 candidate cannot open the payment menu.
-        auto capped = session(content, 100000, { { 0, 1050, 1 } });
+        auto capped = session(content, 100000, { { 0, 1050, 1 }, { 1, 137, 1 } });
         enter(*capped);
-        check(capped->shopPresentation().upgradeTierCap == 1, "Lv.1 party did not report a +1 upgrade cap");
+        const auto starterAccess = capped->shopPresentation().upgradeAccess;
+        check(starterAccess && starterAccess->tierCap == 1 && starterAccess->nextRequiredLevel == 1,
+              "Lv.1 party did not unlock +1 on the starter weapon");
         for(unsigned i = 0; i < 4; ++i) step(*capped, InputAction::South);
         check(ui(*capped).shopState().row == 4 && ui(*capped).shopState().stage == ShopStage::UpgradeList,
               "The capped fixture row was not selected");
@@ -383,6 +385,14 @@ struct EconomyFixture {
         check(ui(*capped).shopState().stage == ShopStage::UpgradeList && gold(*capped) == 100000 &&
                   capped->bagEntry(0).item == 1050,
               "A tier-capped candidate opened a payment menu");
+        step(*capped, InputAction::South);
+        const auto endgame = capped->shopPresentation();
+        check(endgame.upgradeAccess && endgame.upgradeAccess->tierCap == 0 && endgame.upgradeAccess->nextTier == 1 &&
+                  endgame.upgradeAccess->nextRequiredLevel == 45 && !endgame.upgradeQuote,
+              "Selecting the endgame weapon did not show its own Lv.45 requirement");
+        step(*capped, InputAction::Confirm);
+        check(ui(*capped).shopState().stage == ShopStage::UpgradeList && capped->bagEntry(1).item == 137,
+              "A locked +0 endgame weapon opened a payment menu");
         // Shop comparison arrows for Helmet (magicDefense) and Armor (maxHp): Same / Increase / Decrease.
         auto compare = session(content, 1000, { { 0, 241, 1 }, { 1, 242, 1 }, { 2, 289, 1 }, { 3, 290, 1 } });
         openShop(*compare);

@@ -614,15 +614,20 @@ void upgradeTierCatalog(const tt::Content& content, const tt::CombatRules& rules
               tiered(407, 10).passive == tt::EquipmentPassive::All && tiered(407, 10).rate == 3,
           "407:真龙圣甲 +10 HP/intelligence/passive calibration changed");
 
-    // 1b. 全队最高等级 1:25 软锁强化上限。
-    check(tt::maxUpgradeTierForLevel(1) == 1 && tt::maxUpgradeTierForLevel(24) == 1 &&
-              tt::maxUpgradeTierForLevel(25) == 2 && tt::maxUpgradeTierForLevel(49) == 2 &&
-              tt::maxUpgradeTierForLevel(50) == 3 && tt::maxUpgradeTierForLevel(75) == 4 &&
-              tt::maxUpgradeTierForLevel(100) == 5 && tt::maxUpgradeTierForLevel(125) == 6 &&
-              tt::maxUpgradeTierForLevel(150) == 7 && tt::maxUpgradeTierForLevel(175) == 8 &&
-              tt::maxUpgradeTierForLevel(200) == 9 && tt::maxUpgradeTierForLevel(225) == 10 &&
-              tt::maxUpgradeTierForLevel(270) == 10,
-          "Party level soft-lock tier table drifted from 1:25 progression");
+    using tt::upgradeRequiredLevel;
+    using tt::UpgradeSlot;
+    check(upgradeRequiredLevel(UpgradeSlot::Weapon, { 64 }, 1) == 1 &&
+              upgradeRequiredLevel(UpgradeSlot::Weapon, { 65 }, 1) == 10 &&
+              upgradeRequiredLevel(UpgradeSlot::Weapon, { 130 }, 1) == 20 &&
+              upgradeRequiredLevel(UpgradeSlot::Weapon, { 195 }, 1) == 30 &&
+              upgradeRequiredLevel(UpgradeSlot::Weapon, { 260 }, 1) == 45 &&
+              upgradeRequiredLevel(UpgradeSlot::Weapon, { 64 }, 10) == 136 &&
+              upgradeRequiredLevel(UpgradeSlot::Weapon, { 260 }, 10) == 225,
+          "Weapon upgrade requirements did not follow the five power bands");
+    check(upgradeRequiredLevel(UpgradeSlot::Shield, { 0, 18 }, 2) == 26 &&
+              upgradeRequiredLevel(UpgradeSlot::Helmet, { 0, 0, 40 }, 2) == 37 &&
+              upgradeRequiredLevel(UpgradeSlot::Armor, { 0, 0, 0, 150 }, 2) == 49,
+          "A defense slot used the wrong base stat or power cutoffs");
 
     // 3. 零买价装锚定：401..410 按主属性推导参考价，费用高于固定底费，派生后仍不可出售。
     const std::array<uint64_t, 10> forgedReference{
