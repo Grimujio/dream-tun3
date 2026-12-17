@@ -18,6 +18,10 @@
 
 ## 当前待办
 
+- [x] **BALANCE-NORMAL-01**：一周目基础仙防减半，调整 10 个初、中阶计策的共用威力。`[DONE]`
+  - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`editable_assets/{enemies/enemies.json,skills/skills.json}`、`build/release-check/candidate/content/{build-manifest.json,enemies.json,skills.json}`。
+  - **完成摘要**：137 条基础仙防减半（0.5 向上取整，最低 1），5 条剧情特殊的 200000 保持原值；10 个计策仅变更 `power`，继续五周目共用。确认源 `ngplus.csv` 和编译 `ngplus.json` 均未变；3 项定向测试与候选包启动通过。
+
 - [x] **TITLE-NOTICE-01**：在开场和开始／继续选项页添加楷体提示「684941358 新版本进群下载」。`[DONE]`
   - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`editable_assets/opening/{manifest.json,download_notice.png}`、`tools/opening_assets.py`、`tests/resource_publication_tool_tests.py`、`src/app/title_screen.hpp`、`build/release-check/candidate/{tunshi_game.exe,content/opening.json,content/build-manifest.json,content/assets/interface/download_notice.png}`。
   - **完成摘要**：以楷体烘焙透明提示图，在两页底部居中并随转场淡入淡出。资源校验、发布测试、开场截图与候选包启动通过。

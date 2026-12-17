@@ -317,7 +317,7 @@
       "all_targets": false,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 18,
+      "power": 55,
       "element": "fire",
       "stat_scale_percent": 50,
       "mdef_pierce_percent": 0
@@ -345,7 +345,7 @@
       "all_targets": true,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 81,
+      "power": 125,
       "element": "fire",
       "stat_scale_percent": 65,
       "mdef_pierce_percent": 0
@@ -373,7 +373,7 @@
       "all_targets": false,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 32,
+      "power": 75,
       "element": "thunder",
       "stat_scale_percent": 50,
       "mdef_pierce_percent": 0
@@ -401,7 +401,7 @@
       "all_targets": true,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 123,
+      "power": 145,
       "element": "thunder",
       "stat_scale_percent": 65,
       "mdef_pierce_percent": 0
@@ -429,7 +429,7 @@
       "all_targets": false,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 56,
+      "power": 95,
       "element": "earth",
       "stat_scale_percent": 50,
       "mdef_pierce_percent": 0
@@ -457,7 +457,7 @@
       "all_targets": true,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 105,
+      "power": 160,
       "element": "earth",
       "stat_scale_percent": 65,
       "mdef_pierce_percent": 0
@@ -485,7 +485,7 @@
       "all_targets": false,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 13,
+      "power": 45,
       "element": "wind",
       "stat_scale_percent": 50,
       "mdef_pierce_percent": 0
@@ -513,7 +513,7 @@
       "all_targets": true,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 63,
+      "power": 110,
       "element": "wind",
       "stat_scale_percent": 65,
       "mdef_pierce_percent": 0
@@ -541,7 +541,7 @@
       "all_targets": false,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 24,
+      "power": 60,
       "element": "ice",
       "stat_scale_percent": 50,
       "mdef_pierce_percent": 0
@@ -569,7 +569,7 @@
       "all_targets": true,
       "operation": "elemental_damage",
       "learnable": true,
-      "power": 70,
+      "power": 115,
       "element": "ice",
       "stat_scale_percent": 65,
       "mdef_pierce_percent": 0
