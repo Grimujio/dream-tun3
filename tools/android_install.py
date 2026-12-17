@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Install the Android release APK on a connected device, removing the previous build first.
+"""Install the Android release APK on a connected device, keeping the installed build's data.
 
-An overwrite install keeps the older build's app data, and the new build crashed at startup on top of
-it (seen 2026-12-17), so the old package is uninstalled together with its data before the new APK is
-installed. Saves on the device are lost.
+An overwrite install keeps saves and settings: the app re-extracts its content whenever the APK's
+content differs from what is on the device (see ensureExtractedContent in src/app/android.cpp).
 
 Usage:
   python tools/android_install.py                   # install the synced candidate APK
@@ -23,12 +22,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PACKAGE = "com.tunshi.game"
-CANDIDATE_APK = ROOT / "build" / "release-check" / "candidate" / "吞食天地3v1.5.6.apk"
+CANDIDATE_APK = ROOT / "build" / "release-check" / "candidate" / "吞食天地3v1.6.0.apk"
 BUILT_APK = ROOT / "android" / "app" / "build" / "outputs" / "apk" / "release" / "app-release.apk"
 STAGED_APK = ROOT / "build" / "tmp" / "android-install" / "app-release.apk"
-# adb reports these when no device can take the install; the uninstall step is skipped for the rest.
-DEVICE_PROBLEMS = ("no devices", "more than one device", "device offline", "device unauthorized", "device not found")
 
 
 def find_adb(explicit):
@@ -54,17 +50,6 @@ def run(adb, *arguments):
     return result.returncode, output
 
 
-def uninstall(adb):
-    code, output = run(adb, "uninstall", PACKAGE)
-    if output.startswith("Success"):
-        print(f"removed {PACKAGE} with its data")
-        return
-    if any(problem in output for problem in DEVICE_PROBLEMS):
-        raise SystemExit("no device can take the install; connect one and authorize this computer")
-    if output:
-        print(f"{PACKAGE} was not installed; nothing to remove")
-
-
 def installable(apk):
     """adb on Windows can mangle a non-ASCII path, so such an APK is staged under an ASCII name."""
     if str(apk).isascii():
@@ -78,7 +63,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--apk", type=Path, help="APK to install (default: the synced candidate APK)")
     parser.add_argument("--adb", help="path to the adb executable")
-    parser.add_argument("--serial", help="target device when several are connected")
+    parser.add_argument("--serial", help="target device when several devices are connected")
     arguments = parser.parse_args()
     apk = arguments.apk or (CANDIDATE_APK if CANDIDATE_APK.is_file() else BUILT_APK)
     if not apk.is_file():
@@ -86,16 +71,16 @@ def main():
     adb = [find_adb(arguments.adb)]
     if arguments.serial:
         adb += ["-s", arguments.serial]
-    uninstall(adb)
     staged, staging = installable(apk)
     try:
-        code, output = run(adb, "install", str(staged))
+        code, output = run(adb, "install", "-r", str(staged))
     finally:
         if staging:
             shutil.rmtree(staging, ignore_errors=True)
-    if code or not output.startswith("Success"):
+    # A streamed install prints its progress first, so the verdict is the last line.
+    if code or output.splitlines()[-1:] != ["Success"]:
         raise SystemExit("the APK was not installed; see the adb message above")
-    print(f"installed {PACKAGE} from {apk}")
+    print(f"installed {apk}")
     return 0
 
 

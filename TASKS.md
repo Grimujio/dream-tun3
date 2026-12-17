@@ -18,6 +18,10 @@
 
 ## 当前待办
 
+- [x] **AND-UPGRADE-02**：清理过时的「先卸载再安装」流程与候选包残留文件。`[DONE]`
+  - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`tools/android_install.py`、`README.md`、`build/release-check/candidate/{吞食天地3v1.6.0.apk,1.6需卸载原版不然会闪退.apk,content/report.json,content/assets/scene_bodies/}`。
+  - **完成摘要**：`android_install.py` 去掉卸载步骤、改用 `adb install -r`，默认 APK 改为 `吞食天地3v1.6.0.apk`，README 同步。删除候选包旧 APK `1.6需卸载原版不然会闪退.apk`（与 `build/tmp/android-balance-normal/previous-app-release.apk` 的 SHA-256 一致）；删除候选 content 里不在 `build-manifest.json` 的 `report.json`（测试报告）和 3 个 `.ttsc`（哈希在 content 中无任何引用）。重建并同步 APK：1,456 份资源哈希与候选一致，stamp 等于 `content_id`，无多余文件。MuMu 实测：旧包全新安装后用工具覆盖安装候选 APK 正常进入标题画面；设备不存在时工具报错退出。三项检查通过。
+
 - [x] **AND-UPGRADE-01**：修复安卓覆盖安装后启动闪退。`[DONE]`
   - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`src/app/android.cpp`、`CMakeLists.txt`、`android/app/build.gradle`、`build/release-check/candidate/吞食天地3v1.6.0.apk`。
   - **完成摘要**：根因是 `SDL_IOFromFile` 对相对路径优先查内部存储，覆盖安装后解压读到的是旧版已解压的文件，写回旧内容并记下新 stamp。改为经 NDK AssetManager 直接读 APK 资源，stamp 改用 `build-manifest.json` 的 `content_id`。MuMu（Android 15）实测两条路径均正常进入标题画面：12 月 17 日包全新安装后覆盖安装修复版；旧包覆盖装 1.6.0 闪退后再覆盖装修复版。`check_format` / `check_md_remnants` / `check_rule_dependencies` 通过；候选包 `吞食天地3v1.6.0.apk` 已替换为修复版。

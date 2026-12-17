@@ -55,6 +55,6 @@ python -m unittest discover -s tests -p "*tool_tests.py"
 python tools/check_project.py --build-dir build/windows-mingw --output build/release-check
 ```
 
-- 安卓 APK 装到已连接设备：`python tools/android_install.py`。它会先卸载设备上的旧版及其数据（存档会被清除）再安装；adb 不在 PATH 时加 `--adb <adb 路径>`。
+- 安卓 APK 装到已连接设备：`python tools/android_install.py`。它会覆盖安装并保留设备上的存档与设置；adb 不在 PATH 时加 `--adb <adb 路径>`。
 
 开发规范见 [AGENTS.md](AGENTS.md)，任务队列与最新现状见 [TASKS.md](TASKS.md) 与 [PROJECT_STATUS.md](PROJECT_STATUS.md)。
