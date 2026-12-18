@@ -1,6 +1,6 @@
 # 当前状态
 
-- **状态**：`[DONE]` `EQUIP-ROUTE-B-01`：装备强化已切换为纯倍率成长（100%→280%）、连续平滑解锁（`score>=85` 走 25/50/…/225，其余按 `score*100/85` 线性，`+1` 恒为 Lv.1）与纯实力估值定价（P_val × Ratio[t] / 100）。
+- **状态**：`[DONE]` `EQUIP-ROUTE-B-APK`：候选包 `吞食天地3v1.6.0.apk` 已替换为包含路线 B 装备强化的 release APK。`assembleRelease` 通过；双 ABI（`arm64-v8a`、`armeabi-v7a`）的 `libmain.so` 均已更新；签名证书与旧包一致，可覆盖安装；内置 1,457 份资源与候选包 `content/` 逐文件哈希一致。未连接设备，未验证安装或真机启动。
 - **接口**：现有函数签名全部保留，`price` 形参不再参与计算；`referencePrice` 已删除，换成 `equipmentReferenceValue(slot, stats)`；副属性与智力仍按 M(t) 缩放；解锁仍按全队最高等级判定。
 - **卖价口径**：强化后物品的卖价 = 原基础卖价 + 累计强化费 × 20%，不读虚拟物品的 `price`（即 P_val）。242 头巾 +1 卖 90（买 150 + 强化 78），215 镶钻护手 +1 卖 30001，303 丝缎服 +1 卖 10038；无刷钱、无暴跌，公式未改。
 - **接口**：现有函数签名全部保留，`price` 形参不再参与计算；`referencePrice` 已删除，换成 `equipmentReferenceValue(slot, stats)`；副属性与智力仍按 M(t) 缩放；解锁仍按全队最高等级判定。

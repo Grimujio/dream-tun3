@@ -29,6 +29,11 @@
     4. 更新五份测试的断言值，新增终局档全等级无倒挂与同阶高白值 ≥ 低白值断言。
   - **完成摘要**：倍率表改为 100%→280%，删除四张固定底薪表、`primaryFlat` 与 `kUpgradeBaseFee`；主属性 `max(base+t, base*M(t)/100)`，副属性与智力沿用 M(t)。解锁改为 `score>=85` 统一 25/50/…/225、其余按 `score*100/85` 线性、`+1` 恒为 Lv.1。定价改为 P_val × Ratio[t] / 100，`referencePrice` 删除并换成 `equipmentReferenceValue`，现有函数签名全部保留（`price` 形参不再参与计算）。7 组精确断言、终局档全等级无倒挂与同阶高白值 ≥ 低白值断言写入 `equipment_effect_tests`。全量 CTest 27/28：仅 `resource_tools` 因 2 个既有 Python 工具测试失败（`balance_csv` 往返字节不一致、`character_pipeline` 图标帧集合不符，与本任务无关）。`check_format`（7 个文件）、`check_md_remnants`、`check_rule_dependencies` 通过；候选包 `tunshi_game.exe` 已替换为新构建，`tunshi_windows_checks.exe launch` 通过。补查卖价口径：强化卖价 = 原基础卖价 + 累计费 20%，不读虚拟物品的 `price`，公式未改；新增 2 条断言（242 头巾 +1 卖 90，低于 买 150 + 强化 78；215 镶钻护手 +1 卖 30001、303 丝缎服 +1 卖 10038，均不低于原卖价），并把 `upgradedSellPrice` 注释里的 35% 改成 20%。
 
+- [x] **EQUIP-ROUTE-B-APK**：同步包含路线 B 装备强化的 Android 安装包。`[DONE]`
+  - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`build/release-check/candidate/吞食天地3v1.6.0.apk`。
+  - **核心内容**：用 `D:/tools/android` 下的 Gradle/JDK/SDK 重建 release APK，替换候选包里的 `吞食天地3v1.6.0.apk`；本任务未改资源，候选包 `content/` 不动。
+  - **完成摘要**：`assembleRelease` 通过（2 分 34 秒）。新 APK 含 `arm64-v8a` 与 `armeabi-v7a`，两个 ABI 的 `libmain.so` 均与旧包不同；签名证书与旧包一致（Android Debug，SHA-256 `f86e1082…b454`），可覆盖安装。APK 内 `assets/content/` 的 1,457 份文件与候选包 `content/` 逐文件哈希一致，`content_manifest.txt` 的 stamp 等于 `content_id`。已替换候选包的 `吞食天地3v1.6.0.apk`（173,641,305 字节）。未连接设备，未验证安装或真机启动。
+
 - [x] **AND-UPGRADE-02**：清理过时的「先卸载再安装」流程与候选包残留文件。`[DONE]`
   - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`tools/android_install.py`、`README.md`、`build/release-check/candidate/{吞食天地3v1.6.0.apk,1.6需卸载原版不然会闪退.apk,content/report.json,content/assets/scene_bodies/}`。
   - **完成摘要**：`android_install.py` 去掉卸载步骤、改用 `adb install -r`，默认 APK 改为 `吞食天地3v1.6.0.apk`，README 同步。删除候选包旧 APK `1.6需卸载原版不然会闪退.apk`（与 `build/tmp/android-balance-normal/previous-app-release.apk` 的 SHA-256 一致）；删除候选 content 里不在 `build-manifest.json` 的 `report.json`（测试报告）和 3 个 `.ttsc`（哈希在 content 中无任何引用）。重建并同步 APK：1,456 份资源哈希与候选一致，stamp 等于 `content_id`，无多余文件。MuMu 实测：旧包全新安装后用工具覆盖安装候选 APK 正常进入标题画面；设备不存在时工具报错退出。三项检查通过。
