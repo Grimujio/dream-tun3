@@ -271,7 +271,7 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
                 arrowX = 64 + int(menu.action) * 56;
                 arrowY = 16;
             } else if(menu.stage == MenuStage::Filter) {
-                arrowX = 8 + int(menu.itemFilter) * 44;
+                arrowX = 6 + int(menu.itemFilter) * 44;
                 arrowY = 48;
             } else if(!visibleKeys.empty()) {
                 const unsigned index = std::min(menu.row, unsigned(visibleKeys.size() - 1));
@@ -290,7 +290,7 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
                 arrowX = 64 + int(menu.action) * 56;
                 arrowY = 16;
             } else if(menu.stage == MenuStage::Filter) {
-                arrowX = 8 + int(menu.itemFilter) * 44;
+                arrowX = 6 + int(menu.itemFilter) * 44;
                 arrowY = 48;
             } else if(!entries.empty()) {
                 const unsigned index = std::min(menu.row, unsigned(entries.size() - 1));
@@ -527,12 +527,12 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
         if(menu.stage == MenuStage::Overview || menu.stage == MenuStage::Filter) {
             static constexpr const char* filterLabels[5] = { "全部", "消耗", "武器", "防具", "道具" };
             for(unsigned i = 0; i < 5; ++i) {
-                const bool active = unsigned(menu.itemFilter) == i;
-                const int x = 22 + int(i) * 44;
-                panelUtf8Line(content, out, filterLabels[i], x, 48, x + 36, active ? v.palette[2] : v.palette[3]);
+                const int x = int(Viewport::left) + 22 + int(i) * 44;
+                panelUtf8Line(content, out, filterLabels[i], x, 48, x + 36, v.palette[2]);
             }
         } else if(menu.stage == MenuStage::List && menu.itemFilter == ItemFilter::Key) {
-            panelUtf8Line(content, out, "剧情关键道具", 24, 48, 224, v.palette[2]);
+            panelUtf8Line(content, out, "剧情关键道具", int(Viewport::left) + 24, 48, int(Viewport::left) + 224,
+                          v.palette[2]);
         }
     }
     if(menu.page == MenuPage::Equipment && c) {
@@ -626,13 +626,25 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
                      false);
     }
     if(menu.page == MenuPage::Reserve || menu.page == MenuPage::Barracks) {
+        constexpr uint32_t popupBg = 0x00003800u;
         if(menu.stage == MenuStage::Confirm) {
+            for(unsigned y = 88; y < 120; ++y)
+                for(unsigned x = Viewport::left + 88; x < Viewport::left + 176; ++x)
+                    out[size_t(y) * Viewport::width + x] = popupBg;
             const char* firstOption = menu.page == MenuPage::Barracks ? "进入队伍" : "换位";
             const char* secondOption = menu.page == MenuPage::Barracks ? "换位" : "移入军营";
-            panelUtf8Line(content, out, firstOption, 100, 88, 172, v.palette[2]);
-            panelUtf8Line(content, out, secondOption, 100, 104, 172, v.palette[2]);
+            panelUtf8Line(content, out, firstOption, int(Viewport::left) + 102, 88, int(Viewport::left) + 174,
+                          v.palette[2]);
+            panelUtf8Line(content, out, secondOption, int(Viewport::left) + 102, 104, int(Viewport::left) + 174,
+                          v.palette[2]);
         }
-        if(!menu.notice.empty()) panelUtf8Line(content, out, menu.notice, 56, 184, 200, v.palette[2]);
+        if(!menu.notice.empty()) {
+            for(unsigned y = 184; y < 200; ++y)
+                for(unsigned x = Viewport::left + 56; x < Viewport::left + 200; ++x)
+                    out[size_t(y) * Viewport::width + x] = popupBg;
+            panelUtf8Line(content, out, menu.notice, int(Viewport::left) + 56, 184, int(Viewport::left) + 200,
+                          v.palette[2]);
+        }
     }
     if((menu.page == MenuPage::Reserve || menu.page == MenuPage::Barracks) && menu.partyFrom &&
        (presentation.frame & 3) > 1) {
