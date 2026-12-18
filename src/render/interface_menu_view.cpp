@@ -130,7 +130,7 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
         v.number(presentation.gold, 7, 9, 23);
         v.map(s.currency, 1, 2, 10, 23);
         for(unsigned i = 0; i < 4; ++i) {
-            if(!presentation.actors[i].present) break;
+            if(!presentation.actors[i].present) continue;
             int y = 2 + i * 6;
             portrait(presentation.actors[i].sprite, presentation.actors[i].rear ? 15 : 13, y);
             summary(i, 19, y);
@@ -165,8 +165,8 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
         const bool group =
             menu.page == MenuPage::Items ? presentation.selectedItemGroup : presentation.selectedTacticGroup;
         if(group) {
-            for(unsigned i = 0; i < 4 && presentation.actors[i].sprite; ++i)
-                v.cursor(out, 136, 16 + i * 48, presentation.frame);
+            for(unsigned i = 0; i < 4; ++i)
+                if(presentation.actors[i].present) v.cursor(out, 136, 16 + i * 48, presentation.frame);
         } else
             v.cursor(out, 136, 16 + menu.recipient * 48, presentation.frame);
         return out;

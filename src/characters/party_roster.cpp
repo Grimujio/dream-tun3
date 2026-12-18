@@ -188,13 +188,15 @@ bool PartyRoster::moveToBarracks(size_t partySeat) {
     candidate.formation[partySeat] = 0;
     candidate.barracks[target] = id;
     candidate.rear.erase(id);
-    // Keep slot 0 (field leader) occupied so scene control and saving remain valid.
-    if(!candidate.formation[0]) {
-        for(size_t slot = 1; slot < activeCapacity; ++slot) {
+    // Compact active seats 0..3 when an active member moves to barracks so slot 0
+    // stays occupied and root menu / field followers have no leading gaps.
+    if(partySeat < activeCapacity) {
+        size_t write = 0;
+        for(size_t slot = 0; slot < activeCapacity; ++slot) {
             if(candidate.formation[slot]) {
-                candidate.formation[0] = candidate.formation[slot];
+                const CharacterId activeId = candidate.formation[slot];
                 candidate.formation[slot] = 0;
-                break;
+                candidate.formation[write++] = activeId;
             }
         }
     }

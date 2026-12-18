@@ -297,12 +297,15 @@ int main(int argc,char** argv){
         tt::PartyRoster singleActive(rules);
         singleActive.recruit(1);
         check(!singleActive.moveToBarracks(0), "Last active member must not move to barracks");
-        // Moving 2 of 3 active members into barracks must succeed and keep slot 0 occupied.
+        // Moving active members into barracks compacts slots 0..3 with no gaps.
         singleActive.recruit(2);
         singleActive.recruit(3);
-        check(singleActive.moveToBarracks(0) && singleActive.moveToBarracks(0) &&
-                  singleActive.snapshot().formation[0] == 3 && singleActive.barracksMembers().size() == 2,
-              "Moving two of three active members to barracks must succeed and keep slot 0 occupied");
+        check(singleActive.moveToBarracks(0) && singleActive.snapshot().formation[0] == 2 &&
+                  singleActive.snapshot().formation[1] == 3 && singleActive.snapshot().formation[2] == 0,
+              "Moving leader to barracks must compact active slots 0..3");
+        check(singleActive.moveToBarracks(0) && singleActive.snapshot().formation[0] == 3 &&
+                  singleActive.barracksMembers().size() == 2,
+              "Moving second active member to barracks must succeed and keep slot 0 occupied");
         std::cout<<"Party records, ordered membership, eight/four slots, persistent records, rank and atomic restore passed\n";
         return 0;
     }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}
