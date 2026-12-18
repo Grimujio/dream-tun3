@@ -19,6 +19,7 @@ void BattleRuntime::beginPrepared(CombatSetup candidate, CombatRandom clock) {
     pendingItem.reset();
     scratch = {};
     goldReward = xpReward = 0;
+    reserveParty.clear();
     elapsed = actionsCompleted = 0;
     phase = BattlePhase::Opening;
     outcome = BattlePhase::Inactive;

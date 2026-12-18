@@ -8,6 +8,8 @@ void BattleRuntime::enterResultStage(ResultStage stage,unsigned delay){
 void BattleRuntime::beginOutcome(BattlePhase result){
     phase=outcome=result;
     resultSlot=resultShare=resultFadeSteps=resultLootIndex=resultGrowthLevel=0;
+    resultLearnedSkills.clear();
+    resultLearnedIndex = 0;
     resultGrowth.reset();
     if(result==BattlePhase::Victory){
         enterResultStage(ResultStage::VictoryNotice,16);
@@ -62,39 +64,60 @@ void BattleRuntime::stepResultExit(InputActions pressed){
     }
 }
 void BattleRuntime::stepGrowthResult(){
-    if(resultStage==ResultStage::LevelNotice){
-        auto& character=state.party[resultSlot];
-        character.level=resultGrowth->levels.at(resultGrowthLevel).character.level;
-        view.resultNotice(BattleNotice::Level,character.id);
-        enterResultStage(ResultStage::LearnedNotice,60);
-        return;
+    const unsigned totalSlots = state.clock.allyCount + unsigned(reserveParty.size());
+    if(resultStage == ResultStage::LearnedNotice) {
+        if(resultLearnedIndex < resultLearnedSkills.size()) {
+            const unsigned actorId = resultSlot < state.clock.allyCount
+                                         ? state.party[resultSlot].id
+                                         : reserveParty[resultSlot - state.clock.allyCount].id;
+            view.resultNotice(BattleNotice::Learned, actorId, 0, resultLearnedSkills[resultLearnedIndex++]);
+            enterResultStage(ResultStage::LearnedNotice, 60);
+            return;
+        }
+        resultLearnedSkills.clear();
+        resultLearnedIndex = 0;
+        resultGrowth.reset();
+        resultGrowthLevel = 0;
+        ++resultSlot;
+        resultStage = ResultStage::Growth;
     }
-    if(resultStage==ResultStage::LearnedNotice){
-        const auto& level=resultGrowth->levels.at(resultGrowthLevel++);
-        state.party[resultSlot]=level.character;
-        if(level.learnedSkill)view.resultNotice(BattleNotice::Learned,level.character.id,0,*level.learnedSkill);
-        enterResultStage(ResultStage::Growth,60);
-        return;
-    }
-    while(resultSlot<state.clock.allyCount){
-        auto& character=state.party[resultSlot];
-        auto& unit=state.units[resultSlot];
-        if(!unit.outOfFight()){
-            if(!resultGrowth)resultGrowth=rules.gainExperience(character,resultShare);
-            if(resultGrowthLevel<resultGrowth->levels.size()){
-                character.xp=resultGrowth->levels[resultGrowthLevel].character.xp;
-                enterResultStage(ResultStage::LevelNotice,60);
+    while(resultSlot < totalSlots) {
+        const bool active = resultSlot < state.clock.allyCount;
+        CharacterCombatData& character =
+            active ? static_cast<CharacterCombatData&>(state.party[resultSlot])
+                   : static_cast<CharacterCombatData&>(reserveParty[resultSlot - state.clock.allyCount]);
+        const bool eligible =
+            active ? !state.units[resultSlot].outOfFight() : reserveParty[resultSlot - state.clock.allyCount].hp > 0;
+        if(eligible) {
+            const uint64_t share = active ? resultShare : (resultShare * 80 / 100);
+            resultGrowth = rules.gainExperience(character, share);
+            character = resultGrowth->character;
+            if(resultGrowth->restoreResources) {
+                if(active) {
+                    state.units[resultSlot].hp = character.maxHp;
+                    state.units[resultSlot].mp = character.maxMp;
+                } else {
+                    auto& reserve = reserveParty[resultSlot - state.clock.allyCount];
+                    reserve.hp = reserve.maxHp;
+                    reserve.mp = reserve.maxMp;
+                }
+            }
+            if(active) refundItem(resultSlot);
+            if(!resultGrowth->levels.empty()) {
+                resultLearnedSkills.clear();
+                resultLearnedIndex = 0;
+                for(const auto& lvl : resultGrowth->levels)
+                    if(lvl.learnedSkill) resultLearnedSkills.push_back(*lvl.learnedSkill);
+                view.resultNotice(BattleNotice::Level, character.id, uint64_t(resultGrowth->levels.size()));
+                enterResultStage(ResultStage::LearnedNotice, 60);
                 return;
             }
-            character=resultGrowth->character;
-            if(resultGrowth->restoreResources){unit.hp=character.maxHp;unit.mp=character.maxMp;}
-            refundItem(resultSlot);
             resultGrowth.reset();
-            resultGrowthLevel=0;
+            resultGrowthLevel = 0;
         }
         ++resultSlot;
     }
-    enterResultStage(ResultStage::ReturnPrompt,60);
+    enterResultStage(ResultStage::ReturnPrompt, 60);
 }
 void BattleRuntime::stepOutcome(InputActions pressed){
     switch(resultStage){

@@ -130,6 +130,18 @@ void WorldSession::exchangePartySlots(size_t first,size_t second){
     auto candidate=roster;candidate.exchange(first,second);
     publishPartyRoster(std::move(candidate));
 }
+bool WorldSession::movePartyToBarracks(size_t partySeat) {
+    auto candidate = roster;
+    if(!candidate.moveToBarracks(partySeat)) return false;
+    publishPartyRoster(std::move(candidate));
+    return true;
+}
+bool WorldSession::moveBarracksToParty(size_t barracksSeat) {
+    auto candidate = roster;
+    if(!candidate.moveFromBarracks(barracksSeat)) return false;
+    publishPartyRoster(std::move(candidate));
+    return true;
+}
 void WorldSession::togglePartyRank(size_t seat){
     const auto id=roster.snapshot().formation.at(seat);
     if(!id)throw std::runtime_error("Cannot change the rank of an empty party slot");

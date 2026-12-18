@@ -33,6 +33,8 @@ public:
     virtual unsigned battleDisplayMode() const = 0;
     virtual void chooseBattleDisplayMode(unsigned mode) = 0;
     virtual void exchangePartySlots(size_t first, size_t second) = 0;
+    virtual bool movePartyToBarracks(size_t partySeat) = 0;
+    virtual bool moveBarracksToParty(size_t barracksSeat) = 0;
     virtual void togglePartyRank(size_t seat) = 0;
     virtual bool canPrepareFieldTactic(CharacterId actor, unsigned skill) const = 0;
     virtual bool useFieldTactic(CharacterId actor, unsigned row, size_t recipient) = 0;

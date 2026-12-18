@@ -129,6 +129,17 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
         v.frame(2, 22, 9, 3);
         v.frame(12, 1, 18, 24);
         v.map(a.rootMap, 4, 18, 3, 2);
+        v.clear(3, 10, 4, 2);
+        const auto barracksLabel = utf8Glyphs("军营");
+        const auto barracksTile = v.allocateTiles(unsigned(barracksLabel.size()) * 4);
+        TileCells<8> barracksCells{};
+        for(unsigned i = 0; i < barracksLabel.size() && i < 2; ++i) {
+            const auto tile = barracksTile + i * 4;
+            v.glyph(barracksLabel[i], tile);
+            for(unsigned part = 0; part < 4; ++part)
+                barracksCells[(part / 2) * 4 + i * 2 + part % 2] = TileCell{ uint16_t(tile + part) };
+        }
+        v.map(barracksCells, 4, 2, 3, 10);
         v.number(presentation.gold, 7, 9, 23);
         v.map(s.currency, 1, 2, 10, 23);
         for(unsigned i = 0; i < 4; ++i) {
@@ -383,19 +394,19 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
                 arrowY = 16 + int(menu.recipient) * 16;
             }
         }
-    } else if(menu.page == MenuPage::Keys) {
-        v.frame(1, 1, 29, 25);
-        v.map(a.keyMap, 28, 24, 2, 2);
-        for(const auto& item : presentation.keyItems)
-            if(!item.empty() && item.id < 10)
-                v.text(assets->keyNameGlyphs.at(item.id), a.textTileBase + item.position * 16);
-        showArrow = false;
-    } else if(menu.page == MenuPage::Reserve) {
-        const unsigned capacity = unsigned(presentation.actors.size());
-        const auto layout = partyLayout(capacity);
+    } else if(menu.page == MenuPage::Reserve || menu.page == MenuPage::Barracks) {
+        const bool isBarracks = menu.page == MenuPage::Barracks;
+        const size_t totalActors = presentation.actors.size();
+        const size_t offset = isBarracks ? std::min<size_t>(totalActors, PartyRoster::partyCapacity) : 0;
+        const unsigned slotCount =
+            isBarracks
+                ? unsigned(totalActors > PartyRoster::partyCapacity ? totalActors - PartyRoster::partyCapacity : 0)
+                : unsigned(std::min<size_t>(totalActors, PartyRoster::partyCapacity));
+        const unsigned displayCapacity = std::max(slotCount, unsigned(PartyRoster::partyCapacity));
+        const auto layout = partyLayout(displayCapacity);
         for(const auto& [x, width] : layout) v.frame(int(x), 1, width, 26);
-        for(unsigned slot = 0; slot < capacity; ++slot) {
-            const auto& member = presentation.actors[slot];
+        for(unsigned slot = 0; slot < slotCount; ++slot) {
+            const auto& member = presentation.actors[offset + slot];
             if(!member.present) continue;
             unsigned column = 0, row = 0;
             if(slot >= PartyRoster::activeCapacity) {
@@ -413,15 +424,29 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
             v.small(member.maxHp, 3, contentX + 4, y + 4);
             v.small(member.maxMp, 3, contentX + 4, y + 5);
         }
-        unsigned column = 0, row = 0;
-        if(menu.row >= PartyRoster::activeCapacity) {
-            const unsigned reserve = menu.row - PartyRoster::activeCapacity;
-            column = 1 + reserve / PartyRoster::activeCapacity;
-            row = reserve % PartyRoster::activeCapacity;
-        } else
-            row = menu.row;
-        arrowX = int(layout.at(column).first) * 8 + 4;
-        arrowY = (2 + int(row * 6)) * 8 + 16;
+        if(menu.stage == MenuStage::Confirm) {
+            v.clear(10, 10, 13, 6);
+            v.frame(10, 10, 12, 5);
+            arrowX = 84;
+            arrowY = (11 + int(menu.action) * 2) * 8;
+        } else if(slotCount) {
+            unsigned column = 0, row = 0;
+            const unsigned clamped = std::min(menu.row, slotCount - 1);
+            if(clamped >= PartyRoster::activeCapacity) {
+                const unsigned reserve = clamped - PartyRoster::activeCapacity;
+                column = 1 + reserve / PartyRoster::activeCapacity;
+                row = reserve % PartyRoster::activeCapacity;
+            } else
+                row = clamped;
+            arrowX = int(layout.at(column).first) * 8 + 4;
+            arrowY = (2 + int(row * 6)) * 8 + 16;
+        } else {
+            showArrow = false;
+        }
+        if(!menu.notice.empty()) {
+            v.clear(6, 22, 20, 4);
+            v.frame(6, 22, 19, 3);
+        }
     } else if(menu.page == MenuPage::Display) {
         root();
         v.frame(2, 20, 9, 5);
@@ -557,7 +582,24 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
             v.cursor(out, 8 + (menu.row & 1) * 112, 112 + ((menu.row - menu.first) / 2) * 16, presentation.frame,
                      false);
     }
-    if(menu.page == MenuPage::Reserve && menu.partyFrom && (presentation.frame & 3) > 1) {
+    if(menu.page == MenuPage::Reserve || menu.page == MenuPage::Barracks) {
+        if(menu.stage == MenuStage::Confirm) {
+            const char* firstOption = menu.page == MenuPage::Barracks ? "进入队伍" : "换位";
+            const char* secondOption = menu.page == MenuPage::Barracks ? "换位" : "移入军营";
+            panelUtf8Line(content, out, firstOption, 100, 88, 172, v.palette[2]);
+            panelUtf8Line(content, out, secondOption, 100, 104, 172, v.palette[2]);
+        }
+        if(!menu.notice.empty()) panelUtf8Line(content, out, menu.notice, 56, 184, 200, v.palette[2]);
+    }
+    if((menu.page == MenuPage::Reserve || menu.page == MenuPage::Barracks) && menu.partyFrom &&
+       (presentation.frame & 3) > 1) {
+        const bool isBarracks = menu.page == MenuPage::Barracks;
+        const size_t totalActors = presentation.actors.size();
+        const unsigned slotCount =
+            isBarracks
+                ? unsigned(totalActors > PartyRoster::partyCapacity ? totalActors - PartyRoster::partyCapacity : 0)
+                : unsigned(std::min<size_t>(totalActors, PartyRoster::partyCapacity));
+        const unsigned displayCapacity = std::max(slotCount, unsigned(PartyRoster::partyCapacity));
         unsigned column = 0, row = 0;
         if(*menu.partyFrom >= PartyRoster::activeCapacity) {
             const unsigned reserve = *menu.partyFrom - PartyRoster::activeCapacity;
@@ -565,7 +607,7 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
             row = reserve % PartyRoster::activeCapacity;
         } else
             row = *menu.partyFrom;
-        const auto layout = partyLayout(unsigned(presentation.actors.size()));
+        const auto layout = partyLayout(displayCapacity);
         v.cursor(out, int(layout.at(column).first) * 8 + 4, (2 + int(row * 6)) * 8 + 16, presentation.frame, true);
     }
     if(menu.page == MenuPage::Display) v.cursor(out, 8, 16 + menu.rootRow * 16, presentation.frame, false);

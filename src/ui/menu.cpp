@@ -17,6 +17,7 @@ void FieldInteraction::menuStep(InputActions pressed){
             menu.armed.reset();
             menu.partyFrom.reset();
             menu.choosingActor = false;
+            menu.notice.clear();
         };
         auto move = [&](unsigned& row, unsigned count) {
             if(!count) return;
@@ -120,9 +121,9 @@ void FieldInteraction::menuStep(InputActions pressed){
             move(menu.row, 9);
             menu.rootRow = menu.row;
             if(pressed.has(InputAction::Confirm)) {
-                constexpr MenuPage pages[] = { MenuPage::Items,     MenuPage::Tactics, MenuPage::Equipment,
-                                               MenuPage::Status,    MenuPage::Keys,    MenuPage::Reserve,
-                                               MenuPage::Formation, MenuPage::Display, MenuPage::Records };
+                constexpr MenuPage pages[] = { MenuPage::Items,     MenuPage::Tactics,  MenuPage::Equipment,
+                                               MenuPage::Status,    MenuPage::Barracks, MenuPage::Reserve,
+                                               MenuPage::Formation, MenuPage::Display,  MenuPage::Records };
                 menu.nextPage = pages[menu.row];
                 menu.stage = MenuStage::Overview;
                 menu.first = 0;
@@ -143,7 +144,7 @@ void FieldInteraction::menuStep(InputActions pressed){
             }
             return;
         }
-        if(menu.page == MenuPage::Formation || menu.page == MenuPage::Reserve) {
+        if(menu.page == MenuPage::Formation) {
             if(pressed.has(InputAction::Cancel)) {
                 if(menu.partyFrom) {
                     menu.row = *menu.partyFrom;
@@ -153,16 +154,12 @@ void FieldInteraction::menuStep(InputActions pressed){
                 sound();
                 return;
             }
-            if(menu.page == MenuPage::Reserve)
-                moveParty(menu.row, unsigned(menuWorld.party().formationCapacity()));
-            else {
-                if(pressed.has(InputAction::North) && menu.row) {
-                    --menu.row;
-                    sound(SoundSignal::Cursor);
-                } else if(pressed.has(InputAction::South) && menu.row < 3) {
-                    ++menu.row;
-                    sound(SoundSignal::Cursor);
-                }
+            if(pressed.has(InputAction::North) && menu.row) {
+                --menu.row;
+                sound(SoundSignal::Cursor);
+            } else if(pressed.has(InputAction::South) && menu.row < 3) {
+                ++menu.row;
+                sound(SoundSignal::Cursor);
             }
             if(pressed.has(InputAction::Confirm)) {
                 const unsigned slot = menu.row;
@@ -173,7 +170,7 @@ void FieldInteraction::menuStep(InputActions pressed){
                 if(!menu.partyFrom) {
                     menu.partyFrom = menu.row;
                 } else {
-                    if(menu.page == MenuPage::Formation && *menu.partyFrom == menu.row)
+                    if(*menu.partyFrom == menu.row)
                         menuWorld.togglePartyRank(slot);
                     else
                         menuWorld.exchangePartySlots(*menu.partyFrom, slot);
@@ -184,10 +181,146 @@ void FieldInteraction::menuStep(InputActions pressed){
             }
             return;
         }
-        if(menu.page == MenuPage::Keys) {
+        if(menu.page == MenuPage::Reserve) {
+            const unsigned partySlots = unsigned(menuWorld.party().partySlotCapacity());
+            if(menu.stage == MenuStage::Confirm) {
+                move(menu.action, 2);
+                if(pressed.has(InputAction::Cancel)) {
+                    menu.stage = MenuStage::Overview;
+                    menu.notice.clear();
+                    sound();
+                    return;
+                }
+                if(pressed.has(InputAction::Confirm)) {
+                    if(menu.action == 0) {
+                        menu.partyFrom = menu.row;
+                        menu.stage = MenuStage::Overview;
+                        menu.notice.clear();
+                        sound();
+                    } else {
+                        const bool moved = menuWorld.movePartyToBarracks(menu.row);
+                        menu.stage = MenuStage::Overview;
+                        if(moved) {
+                            menu.notice.clear();
+                            sound();
+                        } else {
+                            menu.notice = (menu.row < PartyRoster::activeCapacity &&
+                                           menuWorld.party().activeMembers().size() <= 1)
+                                              ? "至少保留一人出战"
+                                              : "军营已满";
+                            sound(SoundSignal::Rejected);
+                        }
+                    }
+                }
+                return;
+            }
             if(pressed.has(InputAction::Cancel)) {
-                root();
+                menu.notice.clear();
+                if(menu.partyFrom) {
+                    menu.row = *menu.partyFrom;
+                    menu.partyFrom.reset();
+                } else
+                    root();
                 sound();
+                return;
+            }
+            const unsigned previousRow = menu.row;
+            moveParty(menu.row, partySlots);
+            if(menu.row != previousRow) menu.notice.clear();
+            if(pressed.has(InputAction::Confirm)) {
+                const unsigned slot = menu.row;
+                if(!menu.partyFrom) {
+                    if(!menuWorld.formalCharacter(slot)) {
+                        sound(SoundSignal::Rejected);
+                        return;
+                    }
+                    menu.stage = MenuStage::Confirm;
+                    menu.action = 0;
+                    menu.notice.clear();
+                    sound();
+                } else {
+                    const unsigned from = *menu.partyFrom;
+                    if(from != slot && from < PartyRoster::activeCapacity && slot >= PartyRoster::activeCapacity &&
+                       !menuWorld.formalCharacter(slot) && menuWorld.party().activeMembers().size() <= 1) {
+                        menu.notice = "至少保留一人出战";
+                        sound(SoundSignal::Rejected);
+                        return;
+                    }
+                    if(from != slot) menuWorld.exchangePartySlots(from, slot);
+                    menu.row = from;
+                    menu.partyFrom.reset();
+                    menu.notice.clear();
+                    sound();
+                }
+            }
+            return;
+        }
+        if(menu.page == MenuPage::Barracks) {
+            const unsigned barracksSlots = unsigned(menuWorld.party().barracksCapacity());
+            if(menu.stage == MenuStage::Confirm) {
+                move(menu.action, 2);
+                if(pressed.has(InputAction::Cancel)) {
+                    menu.stage = MenuStage::Overview;
+                    menu.notice.clear();
+                    sound();
+                    return;
+                }
+                if(pressed.has(InputAction::Confirm)) {
+                    if(menu.action == 0) {
+                        const bool moved = menuWorld.moveBarracksToParty(PartyRoster::partyCapacity + menu.row);
+                        menu.stage = MenuStage::Overview;
+                        if(moved) {
+                            menu.notice.clear();
+                            sound();
+                        } else {
+                            menu.notice = "队伍已满";
+                            sound(SoundSignal::Rejected);
+                        }
+                    } else {
+                        menu.partyFrom = menu.row;
+                        menu.stage = MenuStage::Overview;
+                        menu.notice.clear();
+                        sound();
+                    }
+                }
+                return;
+            }
+            if(pressed.has(InputAction::Cancel)) {
+                menu.notice.clear();
+                if(menu.partyFrom) {
+                    menu.row = *menu.partyFrom;
+                    menu.partyFrom.reset();
+                } else
+                    root();
+                sound();
+                return;
+            }
+            const unsigned previousRow = menu.row;
+            moveParty(menu.row, barracksSlots);
+            if(menu.row != previousRow) menu.notice.clear();
+            if(pressed.has(InputAction::Confirm)) {
+                if(!barracksSlots || menu.row >= barracksSlots) {
+                    sound(SoundSignal::Rejected);
+                    return;
+                }
+                const size_t absoluteSlot = PartyRoster::partyCapacity + menu.row;
+                if(!menu.partyFrom) {
+                    if(!menuWorld.formalCharacter(absoluteSlot)) {
+                        sound(SoundSignal::Rejected);
+                        return;
+                    }
+                    menu.stage = MenuStage::Confirm;
+                    menu.action = 0;
+                    menu.notice.clear();
+                    sound();
+                } else {
+                    const size_t fromSlot = PartyRoster::partyCapacity + *menu.partyFrom;
+                    if(fromSlot != absoluteSlot) menuWorld.exchangePartySlots(fromSlot, absoluteSlot);
+                    menu.row = *menu.partyFrom;
+                    menu.partyFrom.reset();
+                    menu.notice.clear();
+                    sound();
+                }
             }
             return;
         }

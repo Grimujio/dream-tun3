@@ -139,6 +139,8 @@ public:
     ShopPresentation shopPresentation() const;
     TreasurePresentation treasurePresentation() const;
     void exchangePartySlots(size_t first, size_t second);
+    bool movePartyToBarracks(size_t partySeat);
+    bool moveBarracksToParty(size_t barracksSeat);
     void togglePartyRank(size_t seat);
     unsigned battleDisplayMode() const { return battleDisplay; }
     void chooseBattleDisplayMode(unsigned mode);

@@ -34,10 +34,9 @@ void BattleView::resultNotice(BattleNotice notice,unsigned actor,uint64_t value,
     };
     if(notice==BattleNotice::Level)commands(characterLevelNames.at(actor));
     commands(art->resultNotice(unsigned(notice)));
-    if(notice == BattleNotice::Experience || notice == BattleNotice::Gold) {
+    auto drawRewardDigits = [&](unsigned tile, uint64_t amount) {
         const auto& digits = art->rewardDigits();
-        unsigned tile = notice == BattleNotice::Experience ? 0x443 : 0x43f;
-        const auto decimal = std::to_string(value);
+        const auto decimal = std::to_string(amount);
         const auto& banner = banners.at(3);
         if(banner.width < 2 || banner.height < 3 || banner.cells.size() / banner.width < 3)
             throw std::runtime_error("Invalid battle result banner");
@@ -92,6 +91,22 @@ void BattleView::resultNotice(BattleNotice notice,unsigned actor,uint64_t value,
                     atlas.at(size_t(target) * tilePixelCount + (y % 8) * 8 + x % 8) = uint8_t(color);
                 }
         }
+    };
+    if(notice == BattleNotice::Experience || notice == BattleNotice::Gold)
+        drawRewardDigits(notice == BattleNotice::Experience ? 0x443 : 0x43f, value);
+    if(notice == BattleNotice::Level && value > 0) {
+        const auto& left = content.dialogueGlyph(unsigned(' '));
+        const auto& right = content.dialogueGlyph(unsigned('+'));
+        for(unsigned t = 0; t < 4; ++t)
+            for(unsigned y = 0; y < 8; ++y) {
+                const auto row = (t / 2) * 8 + y;
+                const unsigned bits = (unsigned(left[row]) >> 4) << 8 | (unsigned(right[row]) >> 4);
+                for(unsigned x = 0; x < 8; ++x) {
+                    const unsigned shift = 15 - ((t % 2) * 8 + x);
+                    atlas.at((0x43b + t) * tilePixelCount + y * 8 + x) = uint8_t((bits & (1u << shift)) ? 2 : 11);
+                }
+            }
+        drawRewardDigits(0x43f, value);
     }
     if(notice == BattleNotice::Learned) {
         const auto& name = art->skillNameGlyphs(skill);

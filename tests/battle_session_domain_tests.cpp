@@ -1389,14 +1389,14 @@ void playthroughRewards(const tt::Content& content) {
         const tt::CombatRules battleRules(battleContent.combatCatalog(cycle));
         tt::PartyRoster party(battleRules);
         std::vector<tt::BattleParticipant> participants;
-        for(unsigned id = 1; id <= 5; ++id) {
+        for(unsigned id = 1; id <= 9; ++id) {
             party.recruit(id);
             auto hero = battleRules.createCharacter(id, 5000);
             if(casualty && id == 4) hero.hp = 0;
             party.replaceRecord(id, hero);
             if(id <= 4) participants.push_back({ hero, id - 1, false });
         }
-        party.setFormation({ 1, 2, 3, 4, 5 });
+        party.setFormation({ 1, 2, 3, 4, 5, 6, 7, 8, 9 });
         const auto before = party.snapshot();
         tt::BattlePrepared prepared;
         prepared.playthrough = cycle;
@@ -1431,10 +1431,12 @@ void playthroughRewards(const tt::Content& content) {
         check(runtime.xpReward == xp && runtime.goldReward == gold, "Rewards must sum only defeated enemies");
         check(battle.settle(party) == gold, "Battle settlement lost gold");
         const unsigned survivors = casualty ? 3 : 4;
-        for(unsigned id = 1; id <= 5; ++id) {
-            const auto share = id <= survivors ? xp / survivors : 0;
+        const auto activeShare = xp / survivors;
+        const auto reserveShare = activeShare * 80 / 100;
+        for(unsigned id = 1; id <= 9; ++id) {
+            const auto share = id <= survivors ? activeShare : (id >= 5 && id <= 8 ? reserveShare : 0);
             check(party.character(id).xp == before.records.at(id).xp + share,
-                  "Only surviving combatants should receive the floor of their share");
+                  "Active survivors get 100%, party reserves get 80%, barracks get 0%");
         }
     };
     verify(0, 0, 2 * 5800, 200);

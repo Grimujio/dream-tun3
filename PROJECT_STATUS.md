@@ -1,11 +1,9 @@
 # 当前状态
 
-- **状态**：`[DONE]` `EQUIP-ROUTE-B-APK`：候选包 `吞食天地3v1.6.0.apk` 已替换为包含路线 B 装备强化的 release APK。`assembleRelease` 通过；双 ABI（`arm64-v8a`、`armeabi-v7a`）的 `libmain.so` 均已更新；签名证书与旧包一致，可覆盖安装；内置 1,457 份资源与候选包 `content/` 逐文件哈希一致。未连接设备，未验证安装或真机启动。
-- **接口**：现有函数签名全部保留，`price` 形参不再参与计算；`referencePrice` 已删除，换成 `equipmentReferenceValue(slot, stats)`；副属性与智力仍按 M(t) 缩放；解锁仍按全队最高等级判定。
-- **卖价口径**：强化后物品的卖价 = 原基础卖价 + 累计强化费 × 20%，不读虚拟物品的 `price`（即 P_val）。242 头巾 +1 卖 90（买 150 + 强化 78），215 镶钻护手 +1 卖 30001，303 丝缎服 +1 卖 10038；无刷钱、无暴跌，公式未改。
-- **验收**：全量 CTest 27/28，仅 `resource_tools` 因 2 个既有 Python 工具测试失败；`check_format`、`check_md_remnants`、`check_rule_dependencies` 通过；候选包 `tunshi_game.exe` 已替换为新构建，`tunshi_windows_checks.exe launch` 通过。
-- **遗留**：
-  - 终局档（`score>=85`）全等级无倒挂；档外仍有倒挂（最差 Lv.190 七星刀 +10 的 650 高于养由弓 +9 的 593），按拍板未处理。
-  - `win32_presentation_tests` 里强化预览的展示数字（350 / 2774 / 1941 / 833）是纯渲染夹具，仍是旧值，未改。
-  - `equipment_upgrade.hpp` 里 `inheritanceCredit` 的注释仍写 75%，常量是 70%，未改。
-  - 候选包目录是任务外的未提交改动，未随本任务提交。
+- **状态**：`[IN_PROGRESS]` `MENU-BARRACKS-01`：菜单「道具」改为「军营」，原队伍拆分为现队伍（8 席）与军营，替补席获 80% 经验并合并多次升级提示（原版瓦片数字）。
+- **锁定白名单**：`PROJECT_STATUS.md`、`TASKS.md`、`include/tt/characters/party_roster.hpp`、`src/characters/party_roster.cpp`、`include/tt/battle/{battle,session}.hpp`、`src/battle/{runtime_outcome,session}.cpp`、`src/render/battle_result_view.cpp`、`include/tt/ui/{field_state,field_interaction}.hpp`、`include/tt/world/session.hpp`、`src/ui/menu.cpp`、`src/world/party.cpp`、`src/render/interface_menu_view.cpp`、`tests/{party_roster,battle_session_domain,win32_presentation,economy_integration}_tests.cpp`。
+- **预期改动**：
+  1. `PartyRoster` 增加 `partyCapacity = 8`、`barracksMembers()`、`moveToBarracks`、`moveFromBarracks`，`reserveMembers()` 语义收窄为席位 `4..7`。
+  2. `BattleSession` / `BattleRuntime` 传递并结算现队伍替补席（4..7 且 HP>0）的 80% `resultShare` 经验与升级提示；单次结算多次升级合并为一次 `BattleNotice::Level` 提示并在 `BattleView::resultNotice` 用原版瓦片数字渲染 `+N`。
+  3. 菜单 `MenuPage::Keys` 替换为 `MenuPage::Barracks`（根菜单第 5 项渲染「军营」）；「队伍」恢复 4 人两列（8 席）并加「换位 / 移入军营」弹出框；「军营」显示 8..capacity-1 网格并加「进入队伍 / 换位」弹出框与满员提示。
+- **验收命令**：`cmake --build build/windows-mingw --target tunshi_game party_roster_tests battle_session_domain_tests win32_presentation_tests economy_integration_tests` 及对应 CTest 用例。

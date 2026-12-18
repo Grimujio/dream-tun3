@@ -22,12 +22,15 @@ enum class RecruitmentResult {Joined,AlreadyInParty,PartyFull};
 class PartyRoster {
 public:
     static constexpr size_t activeCapacity=4;
+    static constexpr size_t partyCapacity = 8;
     static constexpr size_t recordPreviewCapacity = 8;
     // A zero capacity uses every authored playable character. World sessions
     // pass the compiled party-role count so story and roster capacities share
     // one source of truth.
     explicit PartyRoster(const CombatRules& rules, size_t formationCapacity = 0);
     size_t formationCapacity() const { return capacity; }
+    size_t partySlotCapacity() const { return capacity < partyCapacity ? capacity : partyCapacity; }
+    size_t barracksCapacity() const { return capacity > partyCapacity ? capacity - partyCapacity : 0; }
     const PartySnapshot& snapshot() const {return state;}
     bool inParty(CharacterId id) const;
     const Character& character(CharacterId id) const;
@@ -37,6 +40,7 @@ public:
     bool isRear(CharacterId id) const;
     std::vector<CharacterId> activeMembers() const;
     std::vector<CharacterId> reserveMembers() const;
+    std::vector<CharacterId> barracksMembers() const;
 
     RecruitmentResult recruit(CharacterId id);
     void replaceRecord(CharacterId id,const Character& record);
@@ -48,6 +52,8 @@ public:
     void setRear(CharacterId id,bool rear);
     void setFormation(PartyFormation formation);
     void exchange(size_t first,size_t second);
+    bool moveToBarracks(size_t partySeat);
+    bool moveFromBarracks(size_t barracksSeat);
     void assemble(PartyFormation members, const std::vector<CharacterId>& retained);
     // Import/load validates the complete candidate before replacing live state.
     void restore(PartySnapshot candidate);

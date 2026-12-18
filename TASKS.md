@@ -18,6 +18,22 @@
 
 ## 当前待办
 
+### 批次：军营拆分、替补经验与物品筛选（`MENU-BARRACKS` / `ITEM-FILTER`）
+
+- [x] **MENU-BARRACKS-01**：菜单「道具」改为「军营」，原队伍拆分为现队伍（8席）与军营，替补席获 80% 经验并合并多次升级提示（原版瓦片数字）。`[DONE]`
+  - **改动白名单**：`PROJECT_STATUS.md`、`TASKS.md`、`include/tt/characters/party_roster.hpp`、`src/characters/party_roster.cpp`、`include/tt/battle/{battle,session}.hpp`、`src/battle/{runtime,runtime_outcome,session}.cpp`、`src/render/battle_result_view.cpp`、`include/tt/ui/{field_state,field_interaction}.hpp`、`include/tt/world/session.hpp`、`src/ui/menu.cpp`、`src/world/party.cpp`、`src/render/interface_menu_view.cpp`、`tests/{party_roster,battle_session_domain}_tests.cpp`。
+  - **核心内容**：
+    1. `PartyRoster` 划定 `partyCapacity = 8`（0..3 出战、4..7 替补、8..capacity-1 军营），新增 `barracksMembers()`、`moveToBarracks(seat)`、`moveFromBarracks(seat)`；军营武将不获经验，仍计入全队最高等级解锁与铁匠铺强化候选。
+    2. 战斗结算：按出战存活人数算出 `resultShare`，出战存活者拿 100%，现队伍替补席（4..7 且 HP>0）同步获 80% 并升级回满 HP/MP；出战与替补席单次结算多次升级合并提示一次「等级提升 +N」（`N` 使用原版瓦片数字 `rewardDigits`）。
+    3. 根菜单第 5 项「道具」改为「军营」（`MenuPage::Barracks`）；「队伍」恢复 4 人两列（8 席），确认弹出「换位 / 移入军营」（前 4 席仅剩 1 人时禁止移入）；「军营」采用同款多列网格，确认弹出「进入队伍 / 换位」（现队伍满 8 人时提示已满）。
+  - **完成摘要**：完成 `PartyRoster` 8 席队伍与军营划分、`BattleSession`/`BattleRuntime` 替补 80% 经验与单次连升合并提示（原版 `rewardDigits` 渲染 `+N`）、根菜单「军营」字样与队伍/军营双页面交互。`party_roster`、`battle_session_domain`、`win32_presentation`、`economy_integration`、`inventory_transaction` 与 `check_format` 全部通过。
+
+- [ ] **ITEM-FILTER-01**：物品栏中间格改为筛选格（5 分类含道具），进下方列表后展示物品属性。
+  - **改动白名单**：`PROJECT_STATUS.md`、`TASKS.md`、`include/tt/ui/{field_state,field_interaction,menu_model}.hpp`、`include/tt/world/session.hpp`、`src/ui/{menu,menu_model}.cpp`、`src/world/field_interaction.cpp`、`src/render/interface_menu_view.cpp`、`tests/{win32_presentation,inventory_transaction}_tests.cpp`、`build/release-check/candidate/tunshi_game.exe`。
+  - **核心内容**：
+    1. 物品栏流程改为：顶部动作栏（使用/整理/丢弃）→ 中间筛选格（`全部 / 消耗 / 武器 / 防具 / 道具`，左右切换实时预览）→ 下方物品列表（中间格切换为展示选中物品属性/描述；丢弃确认显示提示）；按取消逐级退回。
+    2. 「全部」显示完整 254 格普通背包（保留两两换位与二次确认）；「消耗 / 武器 / 防具」紧凑显示匹配非空物品，确认直接触发使用/丢弃；「道具」只读展示 `Inventory::keys` 剧情关键道具，不可使用/丢弃/出售。
+
 ### 批次：装备强化改版（纯倍率成长）
 
 - [x] **EQUIP-ROUTE-B-01**：装备强化切换为纯倍率成长、连续平滑解锁与纯实力估值定价。`[DONE]`

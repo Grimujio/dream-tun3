@@ -273,6 +273,29 @@ int main(int argc,char** argv){
                       tt::InventoryResult::InvalidItem &&
                   tiers.encode() == maxedState,
               "An empty target was accepted");
+
+        // Barracks split: slots 0..3 active, 4..7 reserve, 8..N-1 barracks.
+        tt::PartyRoster barracksRoster(rules);
+        check(barracksRoster.partySlotCapacity() == tt::PartyRoster::partyCapacity &&
+                  barracksRoster.barracksCapacity() >= 1,
+              "Full roster must expose 8 party slots plus barracks capacity");
+        for(unsigned id = 1; id <= 9; ++id)
+            check(barracksRoster.recruit(id) == tt::RecruitmentResult::Joined,
+                  "Recruiting 9 generals must fill party and spill 9th into barracks");
+        check(barracksRoster.activeMembers().size() == 4 && barracksRoster.reserveMembers().size() == 4 &&
+                  barracksRoster.barracksMembers().size() == 1 && barracksRoster.barracksMembers().front() == 9,
+              "9th general must land in barracks while reserves hold slots 4..7");
+        check(!barracksRoster.moveFromBarracks(8), "Barracks transfer must fail when party has all 8 slots full");
+        check(barracksRoster.moveToBarracks(4), "Moving reserve slot to barracks must succeed");
+        check(barracksRoster.reserveMembers().size() == 3 && barracksRoster.barracksMembers().size() == 2,
+              "Reserve count and barracks count did not update after moveToBarracks");
+        check(barracksRoster.moveFromBarracks(8), "Moving barracks member into empty party slot must succeed");
+        check(barracksRoster.reserveMembers().size() == 4 && barracksRoster.barracksMembers().size() == 1,
+              "Party did not receive moved barracks member");
+        // Active party must keep at least 1 general when moving to barracks.
+        tt::PartyRoster singleActive(rules);
+        singleActive.recruit(1);
+        check(!singleActive.moveToBarracks(0), "Last active member must not move to barracks");
         std::cout<<"Party records, ordered membership, eight/four slots, persistent records, rank and atomic restore passed\n";
         return 0;
     }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}

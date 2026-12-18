@@ -72,6 +72,7 @@ public:
     CombatSetup state;
     uint64_t goldReward = 0;
     uint64_t xpReward=0;
+    std::vector<Character> reserveParty;
     std::vector<PlaybackRequest> audioRequests;
     std::vector<LootLine> lootRewards;
     std::array<BattleMenuMemory,4> menuMemory{};
@@ -148,6 +149,8 @@ private:
     unsigned resultTicks=0,resultSlot=0,resultFadeSteps=0;
     unsigned resultLootIndex=0;
     unsigned resultGrowthLevel=0;
+    std::vector<unsigned> resultLearnedSkills;
+    unsigned resultLearnedIndex = 0;
     unsigned actionSerial = 0, actingSerial = 0;
     DamageModifiers actionModifiers{};
     // Kill-triggered ATB advances apply after the acting unit's gauge is

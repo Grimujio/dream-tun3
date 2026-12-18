@@ -56,6 +56,7 @@ private:
     Json partyAtStart;
     std::array<CharacterId, 4> participants{};
     unsigned participantCount = 0;
+    std::vector<CharacterId> reserveParticipants;
     bool pending = false;
     BattleDifficulty battleDifficulty = BattleDifficulty::Easy;
 };

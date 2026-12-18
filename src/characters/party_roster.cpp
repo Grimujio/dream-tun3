@@ -36,8 +36,15 @@ std::vector<CharacterId> PartyRoster::activeMembers() const {
 }
 std::vector<CharacterId> PartyRoster::reserveMembers() const {
     std::vector<CharacterId> result;
-    for(size_t slot = activeCapacity; slot < capacity; ++slot)
-        if(state.formation[slot])result.push_back(state.formation[slot]);
+    const size_t limit = partySlotCapacity();
+    for(size_t slot = activeCapacity; slot < limit; ++slot)
+        if(state.formation[slot]) result.push_back(state.formation[slot]);
+    return result;
+}
+std::vector<CharacterId> PartyRoster::barracksMembers() const {
+    std::vector<CharacterId> result;
+    for(size_t slot = partyCapacity; slot < capacity; ++slot)
+        if(state.formation[slot]) result.push_back(state.formation[slot]);
     return result;
 }
 
@@ -127,6 +134,44 @@ void PartyRoster::exchange(size_t first,size_t second){
     auto candidate=state;
     std::swap(candidate.formation[first],candidate.formation[second]);
     restore(std::move(candidate));
+}
+bool PartyRoster::moveToBarracks(size_t partySeat) {
+    const size_t partyLimit = partySlotCapacity();
+    if(partySeat >= partyLimit || !state.formation[partySeat]) return false;
+    if(partySeat < activeCapacity && activeMembers().size() <= 1) return false;
+    size_t target = capacity;
+    for(size_t slot = partyCapacity; slot < capacity; ++slot) {
+        if(!state.formation[slot]) {
+            target = slot;
+            break;
+        }
+    }
+    if(target == capacity) return false;
+    auto candidate = state;
+    const CharacterId id = candidate.formation[partySeat];
+    candidate.formation[partySeat] = 0;
+    candidate.formation[target] = id;
+    candidate.rear.erase(id);
+    restore(std::move(candidate));
+    return true;
+}
+bool PartyRoster::moveFromBarracks(size_t barracksSeat) {
+    if(barracksSeat < partyCapacity || barracksSeat >= capacity || !state.formation[barracksSeat]) return false;
+    const size_t partyLimit = partySlotCapacity();
+    size_t target = partyLimit;
+    for(size_t slot = 0; slot < partyLimit; ++slot) {
+        if(!state.formation[slot]) {
+            target = slot;
+            break;
+        }
+    }
+    if(target == partyLimit) return false;
+    auto candidate = state;
+    const CharacterId id = candidate.formation[barracksSeat];
+    candidate.formation[barracksSeat] = 0;
+    candidate.formation[target] = id;
+    restore(std::move(candidate));
+    return true;
 }
 void PartyRoster::assemble(PartyFormation members, const std::vector<CharacterId>& retained) {
     if(members.size() > capacity) throw std::runtime_error("Assembled formation size is outside capacity");

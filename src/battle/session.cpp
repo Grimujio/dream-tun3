@@ -25,6 +25,8 @@ void BattleSession::reset() {
     partyAtStart = Json{};
     participants = {};
     participantCount = 0;
+    reserveParticipants.clear();
+    engine.reserveParty.clear();
     inventory = nullptr;
     enemyIds.clear();
     plannedLoot.reset();
@@ -64,6 +66,13 @@ void BattleSession::begin(const BattleRequest& request, const PartyRoster& party
     std::vector<unsigned> enemies;
     for(unsigned i = 0; i < setup.clock.enemyCount; ++i) enemies.push_back(setup.units[i + 4].enemyId);
     engine.beginPrepared(std::move(setup), seed);
+    reserveParticipants.clear();
+    for(const auto id : party.reserveMembers()) {
+        if(!used.count(id)) {
+            reserveParticipants.push_back(id);
+            engine.reserveParty.push_back(party.character(id));
+        }
+    }
     if(inventory) engine.bindInventory(*inventory);
     this->inventory = inventory;
     enemyIds = std::move(enemies);
@@ -124,6 +133,13 @@ void BattleSession::beginPrepared(const PartyRoster& party, const BattlePrepared
     std::vector<unsigned> enemies;
     for(unsigned slot = 4; slot < 4u + setup.clock.enemyCount; ++slot) enemies.push_back(setup.units[slot].enemyId);
     engine.beginPrepared(setup, prepared.random);
+    reserveParticipants.clear();
+    for(const auto id : party.reserveMembers()) {
+        if(!used.count(id)) {
+            reserveParticipants.push_back(id);
+            engine.reserveParty.push_back(party.character(id));
+        }
+    }
     engine.menuMemory = prepared.menuMemory;
     if(inventory) engine.bindInventory(*inventory);
     this->inventory = inventory;
@@ -160,6 +176,16 @@ uint64_t BattleSession::settle(PartyRoster& party, LootProgress* loot, BattleExi
         candidate.records.at(id) = record;
     }
     const bool victory = engine.outcome == BattlePhase::Victory;
+    if(victory) {
+        if(engine.reserveParty.size() != reserveParticipants.size())
+            throw std::runtime_error("Invalid battle reserve result state");
+        for(size_t i = 0; i < reserveParticipants.size(); ++i) {
+            const auto id = reserveParticipants[i];
+            const auto& record = engine.reserveParty[i];
+            if(!id || record.id != id) throw std::runtime_error("Battle reserve character identity mismatch");
+            candidate.records.at(id) = record;
+        }
+    }
     if(victory && inventory) {
         if(!loot) throw std::runtime_error("Victory settlement requires loot progress");
         prepareLoot(*loot);
@@ -169,6 +195,8 @@ uint64_t BattleSession::settle(PartyRoster& party, LootProgress* loot, BattleExi
     if(victory && inventory) std::move(*plannedLoot).publish(*inventory, *loot);
     pending = false;
     plannedLoot.reset();
+    reserveParticipants.clear();
+    engine.reserveParty.clear();
     return victory ? engine.goldReward : 0;
 }
 }
