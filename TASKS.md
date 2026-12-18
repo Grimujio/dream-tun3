@@ -23,7 +23,7 @@
 - [x] **ART-GUANYU-01**：将关羽状态栏头像（`menu.png`）蓝色系头巾/肩甲改为高区分度翡翠绿配色。`[DONE]`
   - **改动白名单**：`PROJECT_STATUS.md`、`TASKS.md`、`editable_assets/characters/art/guanyu/ui/menu.png`、`build/release-check/candidate/content/`。
   - **核心内容**：将关羽 `menu.png` 中的 4 个蓝紫阶像素替换为 3-bit 翡翠绿阶（深墨青影 `(0,36,36)`、明翠主体 `(36,219,109)`、玉白绿高光 `(182,255,182)`、淡玉领边 `(109,182,146)`），保持 16 色 4bpp 规范并与菜单暗草绿背景清晰区分；重编并同步候选包资源。
-  - **完成摘要**：修改 `editable_assets/characters/art/guanyu/ui/menu.png`（318 像素改翡翠绿阶 + 2 处眼白高光保持纯白，总色数仍为 16 色 3-bit 规范）；`resource_build.py validate` 与 `compile` 1211 项资源通过，已同步候选包 `content/` 并通过 `tunshi_windows_checks.exe launch` 与实机截图验收。
+  - **完成摘要**：将 `guanyu/ui/menu.png` 改为 24 位真彩青玉绿阶（墨青影 `(14,58,52)`、青玉主体 `(42,168,122)`、玉青高光 `(148,232,192)`、领边 `(84,152,128)`）并修复关羽、孔明、张飞、黄忠 4 名角色状态栏头像的蓝/青眼像素（统一改为深茶黑瞳仁与自然柔白眼白）；`resource_build.py validate` 与 `compile` 1211 项资源通过，已同步候选包 `content/` 并通过 `tunshi_windows_checks.exe launch` 与实机截图验收。
 
 - [x] **BATTLE-EXP-FIX-01**：堵上替补经验「送死刷经验」与多周目 `storyFormation` 漏发/重复发放边界。`[DONE]`
   - **改动白名单**：`PROJECT_STATUS.md`、`TASKS.md`、`src/battle/{runtime_outcome,session}.cpp`、`tests/battle_session_domain_tests.cpp`、`build/release-check/candidate/tunshi_game.exe`。
