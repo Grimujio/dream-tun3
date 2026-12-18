@@ -67,8 +67,11 @@ void BattleSession::begin(const BattleRequest& request, const PartyRoster& party
     for(unsigned i = 0; i < setup.clock.enemyCount; ++i) enemies.push_back(setup.units[i + 4].enemyId);
     engine.beginPrepared(std::move(setup), seed);
     reserveParticipants.clear();
-    for(const auto id : party.reserveMembers()) {
-        if(!used.count(id)) {
+    const auto& formation = party.snapshot().formation;
+    const size_t partyLimit = party.partySlotCapacity();
+    for(size_t slot = 0; slot < partyLimit; ++slot) {
+        const auto id = formation[slot];
+        if(id && !used.count(id)) {
             reserveParticipants.push_back(id);
             engine.reserveParty.push_back(party.character(id));
         }
@@ -134,8 +137,11 @@ void BattleSession::beginPrepared(const PartyRoster& party, const BattlePrepared
     for(unsigned slot = 4; slot < 4u + setup.clock.enemyCount; ++slot) enemies.push_back(setup.units[slot].enemyId);
     engine.beginPrepared(setup, prepared.random);
     reserveParticipants.clear();
-    for(const auto id : party.reserveMembers()) {
-        if(!used.count(id)) {
+    const auto& formation = party.snapshot().formation;
+    const size_t partyLimit = party.partySlotCapacity();
+    for(size_t slot = 0; slot < partyLimit; ++slot) {
+        const auto id = formation[slot];
+        if(id && !used.count(id)) {
             reserveParticipants.push_back(id);
             engine.reserveParty.push_back(party.character(id));
         }

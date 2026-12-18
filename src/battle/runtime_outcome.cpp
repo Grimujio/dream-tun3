@@ -89,7 +89,8 @@ void BattleRuntime::stepGrowthResult(){
         const bool eligible =
             active ? !state.units[resultSlot].outOfFight() : reserveParty[resultSlot - state.clock.allyCount].hp > 0;
         if(eligible) {
-            const uint64_t share = active ? resultShare : (resultShare * 80 / 100);
+            const uint64_t reserveBaseShare = state.clock.allyCount ? (xpReward / state.clock.allyCount) : 0;
+            const uint64_t share = active ? resultShare : (reserveBaseShare * 80 / 100);
             resultGrowth = rules.gainExperience(character, share);
             character = resultGrowth->character;
             if(resultGrowth->restoreResources) {

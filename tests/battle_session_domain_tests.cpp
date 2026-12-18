@@ -1432,11 +1432,11 @@ void playthroughRewards(const tt::Content& content) {
         check(battle.settle(party) == gold, "Battle settlement lost gold");
         const unsigned survivors = casualty ? 3 : 4;
         const auto activeShare = xp / survivors;
-        const auto reserveShare = activeShare * 80 / 100;
+        const auto reserveShare = (xp / 4) * 80 / 100;
         for(unsigned id = 1; id <= 9; ++id) {
             const auto share = id <= survivors ? activeShare : (id >= 5 && id <= 8 ? reserveShare : 0);
             check(party.character(id).xp == before.records.at(id).xp + share,
-                  "Active survivors get 100%, party reserves get 80%, barracks get 0%");
+                  "Active survivors get 100%, party reserves get 80% of deployed-count base, barracks get 0%");
         }
     };
     verify(0, 0, 2 * 5800, 200);
@@ -1445,6 +1445,40 @@ void playthroughRewards(const tt::Content& content) {
     verify(0, 1, 5800 + 2 * 5000, 240);
     verify(4, 5, 2 * 7000 + 2 * 7200, 1000);
     verify(76, 0, 40000, 300);
+    {
+        // Temporary story-formation style battle: deploy only {5, 6} out of party {1..8} + barracks {9}.
+        const tt::CombatRules storyRules(content.combatCatalog());
+        tt::PartyRoster party(storyRules);
+        for(unsigned id = 1; id <= 9; ++id) {
+            party.recruit(id);
+            party.replaceRecord(id, storyRules.createCharacter(id, 5000));
+        }
+        party.setFormation({ 1, 2, 3, 4, 5, 6, 7, 8, 9 });
+        const auto before = party.snapshot();
+        tt::BattleRequest request{ 0, tt::FormationBattle{ 0 }, std::array<tt::CharacterId, 4>{ 5, 6, 0, 0 } };
+        tt::BattleSession battle(content);
+        battle.begin(request, party, tt::CombatRandom{ 0 });
+        const auto& runtime = battle.runtime();
+        for(unsigned frame = 0; frame < 30000 && runtime.phase != tt::BattlePhase::Finished; ++frame) {
+            for(auto actor : runtime.readyAllies()) {
+                if(const auto target = runtime.preferredTarget(actor, {}))
+                    battle.command({ actor, tt::BattleAttack{ *target } });
+            }
+            battle.step(frame % 17 == 0 ? tt::InputAction::Confirm : tt::InputActions{});
+        }
+        check(runtime.phase == tt::BattlePhase::Finished && runtime.outcome == tt::BattlePhase::Victory,
+              "Story-formation reserve fixture did not win");
+        const uint64_t xp = runtime.xpReward;
+        battle.settle(party);
+        const uint64_t activeShare = xp / 2;
+        const uint64_t reserveShare = (xp / 2) * 80 / 100;
+        for(unsigned id = 1; id <= 9; ++id) {
+            const uint64_t expected = (id == 5 || id == 6) ? activeShare : (id <= 8 ? reserveShare : 0);
+            check(party.character(id).xp == before.records.at(id).xp + expected,
+                  "Temporary formation battle must grant reserve exp to all non-deployed party members without "
+                  "duplicates");
+        }
+    }
     auto enemies = tt::ResourceBundle(content).json("enemies.json");
     for(auto& enemy : enemies.at("enemies")) {
         const auto id = enemy.at("id").get<unsigned>();

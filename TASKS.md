@@ -20,6 +20,13 @@
 
 ### 批次：军营拆分、替补经验与物品筛选（`MENU-BARRACKS` / `ITEM-FILTER`）
 
+- [x] **BATTLE-EXP-FIX-01**：堵上替补经验「送死刷经验」与多周目 `storyFormation` 漏发/重复发放边界。`[DONE]`
+  - **改动白名单**：`PROJECT_STATUS.md`、`TASKS.md`、`src/battle/{runtime_outcome,session}.cpp`、`tests/battle_session_domain_tests.cpp`、`build/release-check/candidate/tunshi_game.exe`。
+  - **核心内容**：
+    1. 后队替补经验基准改为 `xpReward / state.clock.allyCount`（按本场实际出战人数含阵亡者）再乘 `80 / 100`，杜绝前队送死放大后队经验。
+    2. 替补结算名单改为现队伍（席位 `0..partySlotCapacity()-1`）中不在本场实际出战名单 `used` 的全部武将，兼容多周目 `storyFormation` 临时编队且不重复、不漏发，军营仍为 0。
+  - **完成摘要**：`runtime_outcome.cpp` 后队基准切换为 `xpReward / state.clock.allyCount` 再乘 80%；`session.cpp` 改为扫描现队伍全 8 席并排除本场 `used` 出战成员；`battle_session_domain_tests.cpp` 更新阵亡用例断言并新增 2 人临时编队 `{5, 6}` 回归用例。`battle_session_domain`、`check_format`、候选包同步与 `tunshi_windows_checks.exe launch` 全部通过。
+
 - [x] **MENU-BARRACKS-01**：菜单「道具」改为「军营」，原队伍拆分为现队伍（8席）与军营，替补席获 80% 经验并合并多次升级提示（原版瓦片数字）。`[DONE]`
   - **改动白名单**：`PROJECT_STATUS.md`、`TASKS.md`、`include/tt/characters/party_roster.hpp`、`src/characters/party_roster.cpp`、`include/tt/battle/{battle,session}.hpp`、`src/battle/{runtime,runtime_outcome,session}.cpp`、`src/render/battle_result_view.cpp`、`include/tt/ui/{field_state,field_interaction}.hpp`、`include/tt/world/session.hpp`、`src/ui/menu.cpp`、`src/world/party.cpp`、`src/render/interface_menu_view.cpp`、`tests/{party_roster,battle_session_domain}_tests.cpp`。
   - **核心内容**：
