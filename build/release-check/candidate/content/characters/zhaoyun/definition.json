@@ -178,5 +178,13 @@
       "id": 10,
       "min_level": 28
     }
-  ]
+  ],
+  "special_scaling": {
+    "attack": 65,
+    "defense": 90,
+    "intelligence": 0,
+    "magic_defense": 0,
+    "speed": 0,
+    "max_hp": 0
+  }
 }

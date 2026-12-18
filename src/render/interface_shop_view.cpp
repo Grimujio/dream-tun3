@@ -38,10 +38,8 @@ public:
     void number(uint64_t value, unsigned digits, int right, int y) {
         plane.number(value,digits,column(right),row(y),numberBank);
     }
-    void levelBadge(unsigned tier, int x, int y) {
-        plane.map(plane.menu.status, 2, 1, column(x), row(y));
-        plane.small(tier, 2, column(x) + 3, row(y), numberBank);
-    }
+    void levelBadge(unsigned tier, int x, int y) { plane.levelBadge(tier, column(x), row(y), numberBank); }
+    bool isUpgradeableEquipment(unsigned id) const { return plane.isUpgradeableEquipment(id); }
     void itemIcon(unsigned encodedType,int x,int y){
         const unsigned type=encodedType&15;
         if(type && type <= 12) plane.map(shop.icons, 2, 2, column(x), row(y), (type - 1) * 4);
@@ -128,6 +126,7 @@ std::vector<uint32_t> InterfaceView::shop(const ShopPresentation& presentation)c
             view.currency(192,y);
         }
         view.number(selected?presentation.selectedQuantity:0,5,264,96);
+        if(view.isUpgradeableEquipment(selected)) view.levelBadge(equipmentTier(selected), 224, 128);
     }
     if(state.stage==ShopStage::Quantity){
         const auto price = presentation.price;

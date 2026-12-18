@@ -32,7 +32,7 @@ struct BattleHudPresentation {
     std::vector<unsigned> listIds,listValues;
     BattleCommandKind command=BattleCommandKind::Attack;
     unsigned actor=0;
-    std::array<bool,6> commandEnabled{};
+    std::array<bool, 7> commandEnabled{};
     // The menu and cursor state the HUD draws.
     BattleMenuStage stage=BattleMenuStage::Ready;
     unsigned target=0,listCursor=0;

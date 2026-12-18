@@ -40,10 +40,35 @@ struct EnemyTraitTriggerEvent {
 using BattleSettlementEvent=std::variant<HealingSettlementEvent,AttackSettlementEvent,SkillSettlementEvent,EnemyTraitTriggerEvent>;
 enum class BattlePhase {Inactive,Opening,Running,Victory,Defeat,Escaped,Finished};
 enum class BattleActionStage {
-    Idle,AttackWindup,AttackNotice,Leap,StartSwing,SwingSound,SwingHit,SwingEnd,Recoil,EnemyStrike,
-    CastWindup,CastNotice,CastApproach,CastImpact,EnemyCast,CastEffects,
-    Retreat,Effects,Wait,EscapeWindup,EscapeNotice,EscapeRoll,PartyDeparture,
-    EnemyDepartureNotice,EnemyDeparture,EscapeRecoil,EscapeFailed
+    Idle,
+    AttackWindup,
+    AttackNotice,
+    Leap,
+    StartSwing,
+    SwingSound,
+    SwingHit,
+    SwingEnd,
+    Recoil,
+    EnemyStrike,
+    CastWindup,
+    CastNotice,
+    CastApproach,
+    CastImpact,
+    EnemyCast,
+    CastEffects,
+    Retreat,
+    Effects,
+    Wait,
+    EscapeWindup,
+    EscapeNotice,
+    EscapeRoll,
+    PartyDeparture,
+    EnemyDepartureNotice,
+    EnemyDeparture,
+    EscapeRecoil,
+    EscapeFailed,
+    SwitchOut,
+    SwitchIn
 };
 struct BattleSkillChoice {unsigned id=0,cost=0;};
 struct BattleItemChoice {
@@ -51,10 +76,15 @@ struct BattleItemChoice {
     unsigned id=0,quantity=0;
     TargetPolicy targets;
 };
+struct BattleSwitchChoice {
+    unsigned id = 0;
+    uint64_t hp = 0, maxHp = 0, level = 0;
+};
 struct BattleCommandOptions {
-    std::array<bool,6> enabled{};
+    std::array<bool, 7> enabled{};
     std::vector<BattleSkillChoice> tactics,special;
     std::vector<BattleItemChoice> items;
+    std::vector<BattleSwitchChoice> reserves;
     bool allows(BattleCommandKind kind) const {return enabled.at(unsigned(kind));}
 };
 // The menu keeps one choice per participant for the duration of a battle.
@@ -124,7 +154,11 @@ private:
     struct PendingItem {unsigned identity=0;std::vector<unsigned> targets;};
     std::optional<PendingItem> pendingItem;
     AttackScratch retriedScratch{};
-    struct PendingGuardCounter { unsigned guardSlot=8,targetSlot=8; uint64_t amount=0; };
+    struct PendingGuardCounter {
+        unsigned guardSlot = 8, targetSlot = 8;
+        uint64_t amount = 0;
+        std::optional<DerivedAction> strike;
+    };
     std::optional<PendingGuardCounter> pendingGuardCounter;
     struct ActionChainTracker {
         bool active = false;
@@ -159,6 +193,10 @@ private:
     bool attackGuarded = false, attackRetriedAfterMiss = false, playingRetryArrow = false;
     bool castFollowUpInPlace = false;
     bool attackWillDetonate = false;
+    std::array<bool, 4> switchedInDirectAttack{};
+    bool isReserveClaimed(unsigned characterId, unsigned ignoreActor = 8) const;
+    bool performSwitch(unsigned actor, unsigned incomingId);
+    void stepSwitch(unsigned actor);
     void resolvePendingItem(unsigned actor);
     void presentSkill(unsigned actor, unsigned skill, const std::vector<unsigned>& selected, bool fromItem,
                       bool fullRevive = false);
@@ -185,6 +223,8 @@ private:
     void stepAttackMotion(unsigned actor);
     void prepareAttack(unsigned actor);
     void applyAttackImpact(unsigned actor);
+    void resolveGuardCounterStrike(unsigned guardSlot, unsigned targetSlot, const DerivedAction& strike,
+                                   bool presentVisual);
     void resolvePhysicalDamage(const DamageContext& hit,AttackScratch& attack,DamageSettlementDetail* detail=nullptr);
     void applyElementalFollowUp(unsigned attacker,unsigned defender,unsigned element,uint64_t amount,
                                 bool* weaknessOut=nullptr,uint64_t* lostOut=nullptr);

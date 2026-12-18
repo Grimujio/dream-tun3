@@ -9999,6 +9999,86 @@
     "28685": {
       "objects": [],
       "graphics": []
+    },
+    "28686": {
+      "objects": [
+        {
+          "id": 7,
+          "x": 704,
+          "y": 224,
+          "bank": 0,
+          "name": "hulao-pass1-mon1",
+          "behavior": "wander",
+          "facing": "west",
+          "walking": false
+        },
+        {
+          "id": 6,
+          "x": 288,
+          "y": 320,
+          "bank": 0,
+          "name": "hulao-pass1-mon2",
+          "behavior": "wander",
+          "facing": "west",
+          "walking": false
+        },
+        {
+          "id": 7,
+          "x": 160,
+          "y": 352,
+          "bank": 0,
+          "name": "hulao-pass1-mon3",
+          "behavior": "wander",
+          "facing": "east",
+          "walking": false
+        }
+      ],
+      "graphics": [
+        {
+          "art": "0009",
+          "bank": 0
+        }
+      ]
+    },
+    "28687": {
+      "objects": [
+        {
+          "id": 7,
+          "x": 704,
+          "y": 256,
+          "bank": 0,
+          "name": "hulao-pass2-mon1",
+          "behavior": "wander",
+          "facing": "west",
+          "walking": false
+        },
+        {
+          "id": 6,
+          "x": 320,
+          "y": 128,
+          "bank": 0,
+          "name": "hulao-pass2-mon2",
+          "behavior": "wander",
+          "facing": "east",
+          "walking": false
+        },
+        {
+          "id": 7,
+          "x": 160,
+          "y": 192,
+          "bank": 0,
+          "name": "hulao-pass2-mon3",
+          "behavior": "wander",
+          "facing": "east",
+          "walking": false
+        }
+      ],
+      "graphics": [
+        {
+          "art": "0009",
+          "bank": 0
+        }
+      ]
     }
   },
   "sprites": "assets/field/sprites.json"

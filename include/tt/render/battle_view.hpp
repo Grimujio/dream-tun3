@@ -58,6 +58,7 @@ public:
     BattleFeedback feedback(BattleCue cue, const CombatSetup& setup, unsigned actor) const override;
     void cancelMotion(unsigned actor, bool returnToStart);
     void resetCastPosition(unsigned actor);
+    void prepareSwitchIn(const CombatSetup& setup, unsigned actor);
     void markEnemyCaster(unsigned actor) { flashWhite.at(actor) = true; }
     void walkOff(const CombatSetup& setup);
     void pose(const CombatSetup& setup, unsigned slot, const std::string& name);
@@ -150,11 +151,12 @@ public:
     const auto& actorOffsetY() const { return offsetY; }
     const auto& actorFlashes() const { return flash; }
     const auto& actorWhiteFlashes() const { return flashWhite; }
+    const auto& actorFlippedX() const { return flipX; }
 
 private:
     std::array<unsigned, 8> frameIds{};
     std::array<int, 8> offsetX{}, offsetY{};
-    std::array<bool, 8> flash{}, flashWhite{};
+    std::array<bool, 8> flash{}, flashWhite{}, flipX{};
     struct MotionState {
         std::optional<BattleMotion> kind;
         unsigned elapsed = 0;

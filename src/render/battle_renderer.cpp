@@ -163,6 +163,7 @@ std::vector<uint32_t> BattleView::render(const CombatSetup& setup, bool windowDe
         bool isAfterimage=false;uint8_t afterimageAlpha=255;std::array<uint8_t,3> afterimageTint{140,190,235};
         std::string library{},frameKey{};
         std::vector<uint32_t> tintPalette{};
+        bool flipX = false;
     };
     std::vector<Sprite> sprites;
     for(unsigned slot=0;slot<8;++slot){const auto& unit=setup.units[slot];bool ghost=koPending[slot]||koTicks[slot];if((!unit.active&&!ghost)||!frameIds[slot]||(layer&&(layer->partyHidden[slot]||(layer->effectCasterHidden&&slot==layer->effectCaster))))continue;unsigned age=koTicks[slot]?49-koTicks[slot]:0;if(koTicks[slot]&&(age>=48||(age>=28&&((((age-28)/2)&1)==0))))continue;
@@ -177,7 +178,25 @@ std::vector<uint32_t> BattleView::render(const CombatSetup& setup, bool windowDe
         }
         int depth = layer && layer->effectDepth[slot] ? layer->effectDepth[slot] : y + height;
         if(guardLeaps[slot].phase!=GuardLeapState::Phase::Inactive)depth=std::max(depth,280);
-        sprites.push_back({frameIds[slot],0,x,y,depth,flash[slot]||bool(koTicks[slot]),bool(koTicks[slot]),age,std::nullopt,flashWhite[slot],bool(layer&&layer->effectTint[slot]),int(slot),false,255,{},frameLibraries[slot]});
+        sprites.push_back({ frameIds[slot],
+                            0,
+                            x,
+                            y,
+                            depth,
+                            flash[slot] || bool(koTicks[slot]),
+                            bool(koTicks[slot]),
+                            age,
+                            std::nullopt,
+                            flashWhite[slot],
+                            bool(layer && layer->effectTint[slot]),
+                            int(slot),
+                            false,
+                            255,
+                            {},
+                            frameLibraries[slot],
+                            {},
+                            {},
+                            flipX[slot] });
         const auto& ai=afterimages[slot];
         if((ai.active||ai.fading)&&!ai.history.empty()){
             const unsigned fadeNum=ai.fading?ai.fadeRemaining:ai.fadeFrames;
@@ -336,7 +355,8 @@ std::vector<uint32_t> BattleView::render(const CombatSetup& setup, bool windowDe
                     for(unsigned col = 0; col < width; ++col) {
                         const int dx = left + int(col), dy = top + int(row);
                         if(dx < 0 || dx >= fieldWidth || dy < 0 || dy >= fieldHeight) continue;
-                        const unsigned x = (2 * col + 1) * part.width / (2 * width);
+                        const unsigned rawX = (2 * col + 1) * part.width / (2 * width);
+                        const unsigned x = sprite.flipX ? (part.width - 1 - rawX) : rawX;
                         const unsigned y = (2 * row + 1) * part.height / (2 * height);
                         const uint32_t rawRgba = images.rgba(part, x, y);
                         const unsigned alpha = rawRgba >> 24;

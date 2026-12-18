@@ -32,6 +32,7 @@ void BattleRuntime::beginPrepared(CombatSetup candidate, CombatRandom clock) {
     attackGuarded = attackRetriedAfterMiss = playingRetryArrow = false;
     retriedScratch = {};
     attackWillDetonate = false;
+    switchedInDirectAttack = {};
     pendingGuardCounter.reset();
     settlementEventLog.clear();
     derivedActions.clear();
@@ -144,6 +145,18 @@ std::optional<BattleItemChoice> BattleRuntime::itemChoice(unsigned actor, Invent
     if(policy.candidates(state, actor).empty()) return std::nullopt;
     return BattleItemChoice{ entry, selected->item, selected->quantity, policy };
 }
+bool BattleRuntime::isReserveClaimed(unsigned characterId, unsigned ignoreActor) const {
+    if(menuCommand && menuCommand->actor != ignoreActor) {
+        if(const auto* sw = std::get_if<BattleSwitch>(&menuCommand->action); sw && sw->incoming == characterId)
+            return true;
+    }
+    for(unsigned slot = 0; slot < state.clock.allyCount; ++slot) {
+        if(slot == ignoreActor) continue;
+        if(!state.clock.queued(slot) && (!active || *active != slot)) continue;
+        if(const auto* sw = std::get_if<BattleSwitch>(&actions[slot]); sw && sw->incoming == characterId) return true;
+    }
+    return false;
+}
 BattleCommandOptions BattleRuntime::availableCommands(unsigned actor) const {
     BattleCommandOptions options;
     if(!canChooseCommand(actor)) return options;
@@ -162,12 +175,16 @@ BattleCommandOptions BattleRuntime::availableCommands(unsigned actor) const {
             if(!entry.empty())
                 if(const auto item = itemChoice(actor, inventory->referenceAt(entry.slot)))
                     options.items.push_back(*item);
+    for(const auto& member : reserveParty)
+        if(member.id && member.hp > 0 && !isReserveClaimed(member.id, actor))
+            options.reserves.push_back({ member.id, member.hp, member.maxHp, member.level });
     options.enabled = { !TargetPolicy{}.candidates(state, actor).empty(),
                         !options.tactics.empty(),
                         !options.special.empty(),
                         !options.items.empty(),
                         true,
-                        rules.canEscape(state.kind) };
+                        rules.canEscape(state.kind),
+                        !options.reserves.empty() };
     return options;
 }
 bool BattleRuntime::command(const BattleCommand& cmd, bool deferUntilMenuCloses) {
@@ -175,6 +192,14 @@ bool BattleRuntime::command(const BattleCommand& cmd, bool deferUntilMenuCloses)
        std::holds_alternative<BattleWait>(cmd.action) || std::holds_alternative<BattleItem>(cmd.action))
         return false;
     if(std::holds_alternative<BattleEscape>(cmd.action) && !rules.canEscape(state.kind)) return false;
+    if(const auto* sw = std::get_if<BattleSwitch>(&cmd.action)) {
+        if(!sw->incoming || isReserveClaimed(sw->incoming, cmd.actor)) return false;
+        if(sw->target && !canTarget(cmd.actor, *sw->target, TargetPolicy{})) return false;
+        const auto found = std::find_if(reserveParty.begin(), reserveParty.end(), [&](const Character& member) {
+            return member.id == sw->incoming && member.hp > 0;
+        });
+        if(found == reserveParty.end()) return false;
+    }
     if(const auto* attack = std::get_if<BattleAttack>(&cmd.action);
        attack && (!attack->target || !canTarget(cmd.actor, *attack->target, TargetPolicy{})))
         return false;
@@ -267,7 +292,13 @@ void BattleRuntime::step(InputActions pressed) {
                 !view.hasActiveGuardLeap(counter.guardSlot) || state.units[counter.guardSlot].outOfFight();
             if(hitNow || fallback) {
                 pendingGuardCounter.reset();
-                if(hitNow && state.units[counter.targetSlot].hp && !state.units[counter.targetSlot].outOfFight()) {
+                if(counter.strike) {
+                    if((hitNow || fallback) && !state.units[counter.guardSlot].outOfFight() &&
+                       state.units[counter.targetSlot].hp && !state.units[counter.targetSlot].outOfFight()) {
+                        resolveGuardCounterStrike(counter.guardSlot, counter.targetSlot, *counter.strike, hitNow);
+                    }
+                } else if(hitNow && state.units[counter.targetSlot].hp &&
+                          !state.units[counter.targetSlot].outOfFight()) {
                     requestAudio(view.attackSound(state, counter.guardSlot));
                     view.attackImpact(state, counter.guardSlot, counter.targetSlot);
                     change({ counter.targetSlot, counter.amount, CombatChange::DamageHp }, RecoverySource::None,
@@ -305,7 +336,10 @@ void BattleRuntime::step(InputActions pressed) {
         rules.chooseEnemyAction(state, actions, random,
                                 performing ? std::optional<unsigned>(performing->action.actor) : std::nullopt);
         if(!active) {
-            if(reached(BattleCue::EffectsComplete)) {
+            bool guardLeapActive = pendingGuardCounter.has_value();
+            for(unsigned i = 0; i < state.clock.allyCount && !guardLeapActive; ++i)
+                if(view.hasActiveGuardLeap(i)) guardLeapActive = true;
+            if(!guardLeapActive && reached(BattleCue::EffectsComplete)) {
                 checkOutcome();
                 if(phase == BattlePhase::Running) {
                     if(!startDerivedAction()) {

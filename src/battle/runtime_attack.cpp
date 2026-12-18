@@ -227,11 +227,24 @@ void BattleRuntime::applyAttackImpact(unsigned actor) {
                                                    actingSerial, effects.actions);
         }
         if(traitReflected && unit.hp && !unit.outOfFight()) {
-            if(guardedActual && !defender.outOfFight()) {
-                pendingGuardCounter = PendingGuardCounter{ target, actor, traitReflected };
+            if(guardedActual && !defender.outOfFight() && view.hasActiveGuardLeap(target)) {
+                pendingGuardCounter = PendingGuardCounter{ target, actor, traitReflected, std::nullopt };
                 view.triggerGuardCounter(state, target);
             } else {
                 change({ actor, traitReflected, CombatChange::DamageHp }, RecoverySource::None, target);
+            }
+        }
+        if(guardedActual && !defender.outOfFight() && !pendingGuardCounter && view.hasActiveGuardLeap(target) &&
+           unit.hp && !unit.outOfFight()) {
+            const auto counterIt =
+                std::find_if(effects.actions.begin(), effects.actions.end(), [&](const DerivedAction& strike) {
+                    return strike.actor == target && strike.origin == StrikeOrigin::Counter && !strike.tactic &&
+                           strike.target == actor;
+                });
+            if(counterIt != effects.actions.end()) {
+                pendingGuardCounter = PendingGuardCounter{ target, actor, 0, *counterIt };
+                effects.actions.erase(counterIt);
+                view.triggerGuardCounter(state, target);
             }
         }
         if(guardedActual && !defender.outOfFight()) combat_traits::onGuardSurvived(state, rules.definitions(), target);
@@ -267,6 +280,73 @@ void BattleRuntime::applyAttackImpact(unsigned actor) {
         combat_traits::qimouFollowUp(state, rules.definitions(), random, actor, std::nullopt, false, target,
                                      hasEligible, elapsed, actingSerial, derivedActions);
     }
+}
+void BattleRuntime::resolveGuardCounterStrike(unsigned guardSlot, unsigned targetSlot, const DerivedAction& strike,
+                                              bool presentVisual) {
+    if(guardSlot >= state.units.size() || targetSlot >= state.units.size()) return;
+    auto& guardian = state.units[guardSlot];
+    auto& enemy = state.units[targetSlot];
+    if(guardian.outOfFight() || !enemy.hp || enemy.outOfFight()) return;
+    TargetPolicy policy;
+    if(!policy.accepts(state, guardSlot, targetSlot)) return;
+
+    DamageModifiers resolved{};
+    combat_traits::resolveAttack(state, rules.definitions(), random, guardSlot, targetSlot, elapsed, resolved, nullptr,
+                                 false, combatantDefense(guardSlot), combatantSpeed(guardSlot));
+    AttackScratch counterScratch{};
+    auto samples = random.attack();
+    if(guardian.ally)
+        rules.partyPower(state.party[guardSlot], guardian, samples, counterScratch, resolved.criticalChancePoints);
+    else
+        rules.enemyPower(guardian, rules.enemy(enemy.enemyId).level, samples, counterScratch,
+                         resolved.criticalChancePoints);
+    if(counterScratch.hit) {
+        if(resolved.flatAttackBonus) counterScratch.power = checkedAdd(counterScratch.power, resolved.flatAttackBonus);
+        if(strike.flatPowerBonus) counterScratch.power = checkedAdd(counterScratch.power, strike.flatPowerBonus);
+        const DamageContext hit{ guardSlot,           targetSlot, DamageOrigin::DerivedAttack,
+                                 counterScratch.type, false,      std::nullopt };
+        DamageSettlementDetail detail{};
+        auto savedModifiers = actionModifiers;
+        actionModifiers = resolved;
+        resolvePhysicalDamage(hit, counterScratch, &detail);
+        actionModifiers = savedModifiers;
+        if(strike.powerPercent != 100 && counterScratch.damage)
+            counterScratch.damage =
+                std::max<uint64_t>(1, combat_arithmetic::percent(counterScratch.damage, strike.powerPercent));
+        for(const auto tid : detail.triggeredEnemyTraits)
+            recordSettlementEvent(EnemyTraitTriggerEvent{ targetSlot, tid });
+        if(presentVisual) {
+            requestAudio(view.attackSound(state, guardSlot));
+            view.attackImpact(state, guardSlot, targetSlot);
+        }
+        const auto beforeHp = enemy.hp;
+        change({ targetSlot, counterScratch.damage, CombatChange::DamageHp }, RecoverySource::None, guardSlot);
+        const auto lost = beforeHp - enemy.hp;
+        AttackSettlementEvent attackEvent{ guardSlot,
+                                           targetSlot,
+                                           targetSlot,
+                                           false,
+                                           true,
+                                           counterScratch.critical,
+                                           false,
+                                           counterScratch.critical && resolved.criticalPiercePercent > 0,
+                                           detail.traitSplit ? std::min(lost, detail.baseAmount) : lost,
+                                           detail.traitSplit ? (lost - std::min(lost, detail.baseAmount)) : 0,
+                                           0,
+                                           false,
+                                           false,
+                                           enemy.outOfFight(),
+                                           {} };
+        recordSettlementEvent(std::move(attackEvent));
+    } else {
+        if(presentVisual) {
+            requestAudio(view.attackSound(state, guardSlot));
+            view.hurt(state, targetSlot, false);
+            view.popup(state, targetSlot, 0, 5);
+        }
+        recordSettlementEvent(AttackSettlementEvent{ guardSlot, targetSlot, targetSlot, false, false, false, false });
+    }
+    checkOutcome();
 }
 void BattleRuntime::resolvePhysicalDamage(const DamageContext& hit, AttackScratch& attack,
                                           DamageSettlementDetail* detail) {

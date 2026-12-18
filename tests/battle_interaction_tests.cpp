@@ -742,7 +742,9 @@ int main(int argc, char** argv) {
                   "Menu tactic availability disagrees with command submission");
         }
         {
-            const tt::Json input = { { "formation", { 1, 2, 3, 0 } }, { "memory_command", 4 }, { "half_time", false } };
+            const tt::Json input = { { "formation", { 1, 2, 3, 0 } },
+                                     { "memory_command", tt::battleCommandGridIndex(tt::BattleCommandKind::Guard) },
+                                     { "half_time", false } };
             world = prepare(content, input);
             settle();
             tap(tt::InputAction::Confirm);
@@ -1220,6 +1222,84 @@ int main(int argc, char** argv) {
                 world->step(tt::InputActions{});
             }
             check(battle.actionsCompleted > 0, "Grudge counter ATB-ready scenario did not execute actions");
+        }
+        {
+            // Mid-battle switch command menu navigation, reserve list rendering, and execution.
+            tt::BattleSession session(content);
+            const auto& battle = session.runtime();
+            tt::PartyRoster party(battle.rules);
+            for(const unsigned id : { 1u, 2u, 3u, 4u, 5u }) {
+                party.recruit(id);
+                party.replaceRecord(id, party.characterAtLevel(id, 15));
+            }
+            tt::BattlePrepared prepared;
+            std::vector<tt::BattleParticipant> active;
+            for(unsigned slot = 0; slot < 4; ++slot) active.push_back({ party.character(slot + 1), slot, false });
+            prepared.setup = battle.rules.prepareBattle(512, tt::FormationBattle{ 0 }, active, prepared.random);
+            for(unsigned slot = 0; slot < 8; ++slot) prepared.setup.clock.pause(slot);
+            prepared.setup.clock.meters[0] = tt::CombatClock::fullMeter;
+            prepared.setup.clock.markReady(0);
+            session.beginPrepared(party, prepared);
+            for(unsigned frame = 0; frame < 400 && battle.phase == tt::BattlePhase::Opening; ++frame) session.step();
+            check(battle.phase == tt::BattlePhase::Running, "Switch UI fixture did not finish opening");
+
+            tt::BattleInteraction interaction(session);
+            const tt::InterfaceView interfaceView(content);
+            auto press = [&](tt::InputActions actions) {
+                interaction.step({ actions, actions }, true);
+                for(unsigned i = 0; i < 20 && battle.menuPresentation.busy(); ++i)
+                    interaction.step({ tt::InputActions{}, tt::InputActions{} }, true);
+            };
+            press(tt::InputAction::Confirm); // Ready -> Command (Attack)
+            check(interaction.state().stage == tt::BattleMenuStage::Command, "Switch UI did not open command menu");
+            press(tt::InputAction::South); // Attack -> Tactic
+            press(tt::InputAction::South); // Tactic -> Switch (变阵, original Guard slot)
+            check(interaction.state().command == tt::BattleCommandKind::Switch,
+                  "Command grid navigation did not reach Switch (变阵) at row 3 col 1");
+            press(tt::InputAction::South); // Switch -> Page 2 slot 0: Guard (防御)
+            check(interaction.state().command == tt::BattleCommandKind::Guard,
+                  "Pressing South past bottom of page 1 did not flip to Guard (防御) on page 2");
+            {
+                auto bg = battle.render();
+                const auto hud = tt::buildBattleHud(battle, interaction.state());
+                const auto frame = interfaceView.battle(hud, bg, true);
+                check(frame.size() == 320 * 224, "Page 2 Guard command window HUD render failed");
+            }
+            press(tt::InputAction::North); // Guard -> back to Switch (变阵)
+            check(interaction.state().command == tt::BattleCommandKind::Switch,
+                  "Pressing North from page 2 Guard did not return to Switch (变阵)");
+            {
+                auto bg = battle.render();
+                const auto hud = tt::buildBattleHud(battle, interaction.state());
+                const auto frame = interfaceView.battle(hud, bg, true);
+                check(frame.size() == 320 * 224, "Page 1 command window HUD render failed");
+            }
+            press(tt::InputAction::Confirm); // Command -> List (reserves)
+            check(interaction.state().stage == tt::BattleMenuStage::List && interaction.state().listIds.size() == 1 &&
+                      interaction.state().listIds.front() == 5,
+                  "Switch list did not display reserve character 5");
+            {
+                auto bg = battle.render();
+                const auto hud = tt::buildBattleHud(battle, interaction.state());
+                const auto frame = interfaceView.battle(hud, bg, true);
+                check(frame.size() == 320 * 224, "Switch reserve list HUD render failed");
+            }
+            press(tt::InputAction::Confirm); // Confirm reserve 5 -> Target
+            press(tt::InputActions{});       // Target initialization tick
+            check(interaction.state().stage == tt::BattleMenuStage::Target,
+                  "Confirming reserve did not enter enemy target selection");
+            const unsigned chosenTarget = interaction.state().target;
+            const auto enemyHpBefore = battle.state.units[chosenTarget].hp;
+            press(tt::InputAction::Confirm); // Confirm target -> Ready & queued
+            check(interaction.state().stage == tt::BattleMenuStage::Ready,
+                  "Confirming switch target did not close menu");
+            for(unsigned frame = 0;
+                frame < 400 && battle.actionsCompleted == 0 && battle.phase == tt::BattlePhase::Running; ++frame)
+                interaction.step({ tt::InputActions{}, tt::InputActions{} }, true);
+            check(battle.actionsCompleted == 1 && battle.state.party[0].id == 5 &&
+                      battle.state.units[chosenTarget].hp < enemyHpBefore && battle.state.clock.meters[0] == 0 &&
+                      !battle.state.clock.ready(0),
+                  "UI-driven switch did not swap in character 5, immediately attack, and clear ATB");
         }
         std::cout << "PASS " << scenarios << " constructed menu/cancel scenarios, " << renders
                   << " renders; normal-clock held-confirm victory and world return (explicit battle fixtures)\n";

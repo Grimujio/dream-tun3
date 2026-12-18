@@ -2214,7 +2214,7 @@ void vfx04ZhaoYunMaChao(const tt::Content& content){
             auto setup=h.prepare(party,seed,fx);
             h.battle.beginPrepared(setup,tt::CombatRandom(uint16_t(seed)));
             h.runOpening();h.pauseAll();h.ready(4);
-            bool moved=false,sawGuardFrame=false,sawPopupWhileGuarding=false,sawCounter=false;
+            bool moved = false, sawGuardFrame = false, sawPopupWhileGuarding = false, sawCounterWhileDisplaced = false;
             for(unsigned i=0;i<400&&h.battle.actionsCompleted==0;++i){
                 h.battle.step();
                 const bool displaced=h.battle.view.actorOffsetX()[zhaoSlot]!=0||h.battle.view.actorOffsetY()[zhaoSlot]!=0;
@@ -2222,7 +2222,9 @@ void vfx04ZhaoYunMaChao(const tt::Content& content){
                 if(h.battle.view.actorFrames()[zhaoSlot]==41)sawGuardFrame=true;
                 if(displaced&&h.battle.view.actorFrames()[zhaoSlot]==41&&!h.battle.view.activePopups(zhaoSlot).empty())
                     sawPopupWhileGuarding=true;
-                if(h.battle.view.actorFrames()[zhaoSlot]==22||h.battle.view.actorFrames()[zhaoSlot]==26)sawCounter=true;
+                if(displaced &&
+                   (h.battle.view.actorFrames()[zhaoSlot] == 22 || h.battle.view.actorFrames()[zhaoSlot] == 26))
+                    sawCounterWhileDisplaced = true;
                 check(!h.battle.view.activeEnemyTraitNotice(),"Ally guard must not show trait notice banner");
             }
             for(const auto& ev:h.battle.settlementEvents())
@@ -2231,13 +2233,20 @@ void vfx04ZhaoYunMaChao(const tt::Content& content){
             if(sawGuard){
                 for(unsigned i = 0; i < 240; ++i) {
                     h.battle.step();
-                    if(h.battle.view.actorFrames()[zhaoSlot]==22||h.battle.view.actorFrames()[zhaoSlot]==26)sawCounter=true;
-                    if(h.battle.actionStage() == tt::BattleActionStage::Idle &&
+                    const bool displaced =
+                        h.battle.view.actorOffsetX()[zhaoSlot] != 0 || h.battle.view.actorOffsetY()[zhaoSlot] != 0;
+                    if(displaced &&
+                       (h.battle.view.actorFrames()[zhaoSlot] == 22 || h.battle.view.actorFrames()[zhaoSlot] == 26))
+                        sawCounterWhileDisplaced = true;
+                    if(!h.battle.view.hasActiveGuardLeap(zhaoSlot) &&
+                       h.battle.actionStage() == tt::BattleActionStage::Idle &&
                        h.battle.view.actorOffsetX()[zhaoSlot] == 0 && h.battle.view.actorOffsetY()[zhaoSlot] == 0)
                         break;
                 }
-                check(moved&&sawGuardFrame&&sawPopupWhileGuarding&&sawCounter,
-                      "Zhong Yong guard leap must leap, guard through damage popup, counter, and return");
+                check(moved && sawGuardFrame && sawPopupWhileGuarding && sawCounterWhileDisplaced,
+                      "Zhong Yong guard leap must leap, guard through damage popup, counter in place beside teammate, "
+                      "and return");
+                check(h.enemyHp() < fx.enemyHp, "Zhong Yong + Long Dan guard counter did not damage the attacker");
                 check(h.battle.view.actorOffsetX()[zhaoSlot]==0&&h.battle.view.actorOffsetY()[zhaoSlot]==0,
                       "Zhong Yong did not return to original slot");
             }

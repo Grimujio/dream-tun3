@@ -95,11 +95,30 @@ std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud, st
             for(unsigned j = 0; j < 6; ++j) right[dest + j] = bar[j];
         }
     }
-    if(commands){
-        for(unsigned i=0;i<battleCommandGrid.size();++i){
-            const bool enabled=hud.commandEnabled[i];
-            for(unsigned j = 0; j < 2; ++j)
-                font(a.commandFonts[i * 5 + j * 2], a.commandFonts[i * 5 + j * 2 + 1], enabled ? 2 : 7);
+    const unsigned commandIndex = battleCommandGridIndex(hud.command);
+    const unsigned commandPage = commandIndex / 6;
+    if(commandPage > 0) {
+        for(unsigned r = 1; r < 9; ++r)
+            for(unsigned c = 0; c < 9; ++c) command[r * 9 + c] = TileCell{ 259 };
+        for(unsigned r = 1; r <= 2; ++r)
+            for(unsigned c = 0; c < 4; ++c) command[r * 9 + c] = a.commandWindow[r * 9 + c];
+    }
+    if(commands) {
+        if(commandPage == 0) {
+            for(unsigned i = 0; i < 6; ++i) {
+                const unsigned ink = hud.commandEnabled[i] ? 2u : 7u;
+                if(i == 4) {
+                    font(0x53D8u, a.commandFonts[4 * 5 + 1], ink);
+                    font(0x9635u, a.commandFonts[4 * 5 + 3], ink);
+                } else {
+                    for(unsigned j = 0; j < 2; ++j)
+                        font(a.commandFonts[i * 5 + j * 2], a.commandFonts[i * 5 + j * 2 + 1], ink);
+                }
+            }
+        } else {
+            const unsigned ink = hud.commandEnabled[6] ? 2u : 7u;
+            font(a.commandFonts[4 * 5 + 0], a.commandFonts[0 * 5 + 1], ink);
+            font(a.commandFonts[4 * 5 + 2], a.commandFonts[0 * 5 + 3], ink);
         }
     }
     struct EnemyBarRow { unsigned row=0,slot=4; std::vector<unsigned> glyphs; uint64_t hp=0,maxHp=0,meter=0; };
@@ -160,9 +179,14 @@ std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud, st
             int entry = display.rows[logical];
             if(entry < 0 || unsigned(entry) >= ids.size()) continue;
             unsigned id = ids[unsigned(entry)];
-            const auto& glyphs =
-                (hud.command == BattleCommandKind::Item ? this->assets->itemNames : this->assets->skillNames).at(id);
-            v.text(glyphs, assets->battle.listTextTileBase + row * 16, 4, 2, 11);
+            if(hud.command == BattleCommandKind::Switch) {
+                v.text(assets->characterInterface(id).nameGlyphs, assets->battle.listTextTileBase + row * 16, 4, 2, 11);
+            } else {
+                const auto& glyphs =
+                    (hud.command == BattleCommandKind::Item ? this->assets->itemNames : this->assets->skillNames)
+                        .at(id);
+                v.text(glyphs, assets->battle.listTextTileBase + row * 16, 4, 2, 11);
+            }
             const auto value = costs.at(unsigned(entry));
             if(value > 99) {
                 // Two 8x16 cells, stored column first. Keep the original sheet for one or two digits.
@@ -304,11 +328,11 @@ std::vector<uint32_t> InterfaceView::battle(const BattleHudPresentation& hud, st
     const bool listCursor=(!ui.busy()&&ui.panel==BattlePanel::List&&hud.stage>=BattleMenuStage::List)||(ui.completing()&&ui.to==BattlePanel::List);
     const bool pendingTarget=hud.stage==BattleMenuStage::Target&&!hud.targetMenuInitialized;
     if(commandCursor) {
-        unsigned index = battleCommandGridIndex(hud.command);
+        const unsigned localIndex = commandIndex % 6;
         const bool animate =
             hud.stage == BattleMenuStage::Command || pendingTarget || (ui.busy() && ui.to == BattlePanel::List);
-        cursor(0x7c8, a.commandXy[index * 2],
-               a.commandXy[index * 2 + 1] - (animate && hud.menuCursorAlternate ? 2 : 0));
+        cursor(0x7c8, a.commandXy[localIndex * 2],
+               a.commandXy[localIndex * 2 + 1] - (animate && hud.menuCursorAlternate ? 2 : 0));
     }
     if(listCursor){
         const int selected=int(hud.listCursor);

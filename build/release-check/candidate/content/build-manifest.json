@@ -1,8 +1,8 @@
 {
   "schema": 3,
   "format": "tunshi-resource-pack",
-  "content_id": "919dc16e456b5ee9008f5c1073c50eafc5290eee98000d2aae92aeec9636f865",
-  "source_id": "cf0cd6c19fed88e09a81fc521cef75a90bd242ae0c9535b0fb3d99becc395b08",
+  "content_id": "a8f990343ba8ded40cd11df53db50597129b11651d2c2d6d9c38d21c60d99757",
+  "source_id": "df7b9093f0c0d5d1525fe40f70ad22b12999515f825d2c5d04a24fe2b29636e5",
   "inputs": {
     "actors/01.png": "017b6408ca38cdee4154ef47e634c2928c8bf2f32bdc3b1ef09cf362a204ffc7",
     "actors/02.png": "92fd81ff6150ce14f7d8f4068f4a7b4c7c1ec0a1edbd69f1bc956add026d7c9a",
@@ -121,7 +121,7 @@
     "characters/art/guanyu/battle/frames/8.png": "d055f190f5ef16ca38d25af69aa1f14e1c391474552a864bf4af283a5d35fb07",
     "characters/art/guanyu/battle/frames/9.png": "a30f7db5f6f2a7df3dbcd119f645c35de613cb2ae075686356200c3072e052a7",
     "characters/art/guanyu/battle/manifest.json": "d35db0fb93e633b4c0579ee4de8b2187f1cb639e1f20f773ad159586d54c1087",
-    "characters/art/guanyu/ui/menu.png": "11de0cb8e064dac8732051fe4b247924ee9ab36b37bc121d313c80ebb1e4bb41",
+    "characters/art/guanyu/ui/menu.png": "7f272d3cc97982ac6b94ef2cf5dfd65fa96ff9158768a4d2ac06de6313f637b4",
     "characters/art/guanyu/ui/record.png": "e7d5d9ce4ba1bbb8fc7824895360bfd8cbe289b185b24049051009679c5c0cb6",
     "characters/art/guanyu/ui/shop_first.png": "e7d5d9ce4ba1bbb8fc7824895360bfd8cbe289b185b24049051009679c5c0cb6",
     "characters/art/guanyu/ui/shop_second.png": "115e4d41a45358600a97f0340c7c1134c7c66025613cd81ecd7e61bfd1ffb486",
@@ -193,7 +193,7 @@
     "characters/art/huangzhong/battle/frames/8.png": "78bce4a52d1c85b4b362dacf0458ba548963d76c8bd785979cfd405dc7d8fd84",
     "characters/art/huangzhong/battle/frames/9.png": "ad2e824149340bb656a4dc113262eebb9cbf4bb64833ff7302cf36dcbb4b9b88",
     "characters/art/huangzhong/battle/manifest.json": "e9d61b5ebfd67ae4eb7ae2cac1e8b3f5c039b7b79f19d98825450f31556d85fb",
-    "characters/art/huangzhong/ui/menu.png": "558053381edd922989785a659dca2ecf096eda7bdcdf4168dc6d2126284f119c",
+    "characters/art/huangzhong/ui/menu.png": "faf1d414c00db3936f1f9a7bc2898fe98b17c42f503ba2f7c293f11b30ff81d6",
     "characters/art/huangzhong/ui/record.png": "4761f51eebf759a8f2f3d4cf481b7fd818df9583b9603afff20cf8ee7cad9652",
     "characters/art/huangzhong/ui/shop_first.png": "4761f51eebf759a8f2f3d4cf481b7fd818df9583b9603afff20cf8ee7cad9652",
     "characters/art/huangzhong/ui/shop_second.png": "2f7bfdd8821716d345b0be6d4803d53374d412ccfdb61c9cb3a9d092526a3d52",
@@ -303,7 +303,7 @@
     "characters/art/kongming/battle/frames/8.png": "45e1028f31feb4cdae4e5f6a096fadf27330c7a9d0631c5b1671ff5a728d97b1",
     "characters/art/kongming/battle/frames/9.png": "3225af61b47b9b82ba713c59781ef744662883235de54788ffa2ea15723c58fc",
     "characters/art/kongming/battle/manifest.json": "fe8933f33c2e23c1dc7faaaf073baaf33430031b904230c90ecf5d2bd9bf1aec",
-    "characters/art/kongming/ui/menu.png": "5e78c6dbdd3037c6e4aa2e790c7d25dde5401d1e42137def88caa94ad8594947",
+    "characters/art/kongming/ui/menu.png": "c32d429c6bbc0aa7cc4991421216834c6566be2ab5cdfe5fb70e19340aa8847c",
     "characters/art/kongming/ui/record.png": "2bb8b63d9d631b01046ea6a9cad40ad11cda31760538e67bc8ee7d1551655685",
     "characters/art/kongming/ui/shop_first.png": "2bb8b63d9d631b01046ea6a9cad40ad11cda31760538e67bc8ee7d1551655685",
     "characters/art/kongming/ui/shop_second.png": "bc83aab4ecdaff423f5b00531ddd482ea66623cba9ab102fd6fe37a19697855c",
@@ -560,7 +560,7 @@
     "characters/art/zhangfei/battle/frames/8.png": "0e6690449adea25feca4c7fb4d36271122eeb8ed33ad0ff134344c9953d3f4cb",
     "characters/art/zhangfei/battle/frames/9.png": "57743ab16644cd7a1ce415c6c78d72c511d246c9362bf93394d44f9fa3904848",
     "characters/art/zhangfei/battle/manifest.json": "b6128912aa5059559cc9e1d166d5f052132bef03d90249083d9c92fb069b838d",
-    "characters/art/zhangfei/ui/menu.png": "52e5c1318e45749535a1f4bdfc14040387417b11bb231178688c48d27d042bec",
+    "characters/art/zhangfei/ui/menu.png": "08ec78dbe94f67f69ccd1c89fc9dae806ab3a7f4e1e704016b154045cf9ff342",
     "characters/art/zhangfei/ui/record.png": "be54c1337bcd34136d44590e1834d00ffa4da8135294af519ef8cc117ac9003d",
     "characters/art/zhangfei/ui/shop_first.png": "be54c1337bcd34136d44590e1834d00ffa4da8135294af519ef8cc117ac9003d",
     "characters/art/zhangfei/ui/shop_second.png": "230273b73b9357efb7b133e117c1d151bc6e2abb1a11304aa976078a0b9d6a24",
@@ -654,34 +654,34 @@
     "characters/art/zhaoyun/world/frames/pose-15.png": "725011735af9477082af72a60b9ac64672c9b8406fc297093354991be0543415",
     "characters/art/zhaoyun/world/frames/pose-16.png": "80c69d3c9009a10c8923f666f4291232d15f90cf4c7baed0b732c20c93c9433e",
     "characters/experience.json": "6b827d754d672eccd20a94f30eb463a1702cea36faa900aa4eeb07856f28a2af",
-    "characters/guanyu.json": "dea3cb1e56792fbdbac90f36b8247cb6500f93a3a57a0ae324d93378816be69f",
-    "characters/huangzhong.json": "7c32ecf758edb1a8f8fe00eb2876891efbf8960ae6362f7ed85aa52c1f033b4e",
-    "characters/jiangwei.json": "f717d79c21de08a8954b1d1fc85d1e0eb7051742df2fe07feddec55a8efff4fd",
-    "characters/kongming.json": "f5e50897ac34997391b5bf94eea12c575058d6f13135f250b24875392690d077",
-    "characters/liubei.json": "7270e73fd28ff01a17e057e3d94052c68d4cceac3a6ed4b2f306bb6336c14b24",
-    "characters/machao.json": "5ec12bf9e2e4c42fa5334f9da17a66eaf4f4b9d1a3ed6e504e7d43343078fd0f",
+    "characters/guanyu.json": "36d536373638f395f8851b3f53473caa7b5628d415a42323dfae9879d74d7507",
+    "characters/huangzhong.json": "bea7386925cc47ac38d013757d41951dbee378836303635fe87a70f6c116bdae",
+    "characters/jiangwei.json": "db4efba518b9db67db0573558dc146071a0bcea7c9dab94467b5ac4e649d7e9c",
+    "characters/kongming.json": "8d57c22e5aa3d3c89bfc51b419f5e7c05c4ab86e6e3487d2ff9adf167db48038",
+    "characters/liubei.json": "3ee10e7ab91d96e4570ff4f0d3978d5ae983b1add00a26117ecba691192934ca",
+    "characters/machao.json": "b8de2128ff5520e9440f8b7198a527893013d102a888f4344fc7ebb9206f4dfe",
     "characters/packages.json": "0c3160b465524ae376fa7ea78035d2381845e7870fe7be82b9430df64cb08589",
-    "characters/weiyan.json": "1c1cf0d18d3b5b82abacdabf6a57706d87aaf03522d5ff591660b370ef7e1916",
-    "characters/zhangfei.json": "18e02a1bf1d66797aaffa11ac9ae44f1190030bf314bd2b5209ed32eda067847",
-    "characters/zhaoyun.json": "70c4a28efa9b9e12df61bb9e446cec1354ecff827765297ba84baf2ed42e065f",
-    "combat/rules.json": "14f7aec58a05261c4ffc1c4e012ea0d1e1e9bb5c8e05754265d30cd2b529fc90",
+    "characters/weiyan.json": "5a08502ed5c4ad1c2eeb8d12706906ce12fd8a8bf6ae9bf0c8889073254e0ff8",
+    "characters/zhangfei.json": "55079c7bb3fdd0e8bcc873a13ee0bfc982e7bf87dfd4d17cee9e483f38e54150",
+    "characters/zhaoyun.json": "f238571d28257d331f1d95518c6d55f0f1a19c022184406e49163b5fb238dc20",
+    "combat/rules.json": "2231f6dc75f9d7bda65d4c895611f4d22c55028f121b172fdba8ebce7a98f9b8",
     "dialogue/dialogue_choice.png": "d98bb22d56fce4cb485f8e796c5495bfb63a2fe61e70443ae8190903712df895",
     "dialogue/dialogue_frame.png": "4bb621250d59a3a0a4b79b818a4af321d03c58e69aebefc8e19803c0710338b8",
     "dialogue/manifest.json": "e7ce459b8da8989ef5951526dbb9ef658bebd460e54a93f4c18196c81dbd9820",
     "documents/interface/list_digits.png": "b7b3691cc0a8ecc4d9d71e74e83a6e62441d553032c6f6e44e3818e2127249aa",
-    "documents/json/battle_art.json": "4e4ae329b3ece3c58f1655dc72b0426c24532c10128fd345122110acfdea48d6",
-    "documents/json/battle_traits.json": "a388df1d908ef6bb0e87e63e0a824c77366db806b2569357871fd2c35f029c1f",
+    "documents/json/battle_art.json": "e5184a5d59df2b3ae104e3df3ac6e66146b1ed54c39030fe713b10a7efcd8c9d",
+    "documents/json/battle_traits.json": "5dad2ec9906563b0968a085fe96ad844fdd8a75b180a6984786458e231c8f68c",
     "documents/json/credits.json": "44e4caee2f1a95673f504b21c646f942a0c4d3f14e32254a075336907f3fd6a5",
     "documents/json/decorations.json": "97e5eaca7245cb12825177a188db3632aa970603c2fbab5be224d001dea0000f",
-    "documents/json/field.json": "ecd185e82d1f4a53f3746c9e57895a14b74ab30effb6a41724588ec07f7b8dbf",
-    "documents/json/interface.json": "46383ffa460764fb779ffffe615fd7f5e31adf8a8fa24a23f92633234c6bf2ee",
-    "documents/json/inventory.json": "87dca9d81ca13a1004d549e61f16fd309d56ab8a2e92187838792a444db29bbe",
+    "documents/json/field.json": "a2ef08fc70ac72c82553bdb99a55cd5772e65f68392164ce33ff1d32cffdc84c",
+    "documents/json/interface.json": "230b080c6d918ffc56b081afd1cb5a26bbd83d4212f124ed94691a1a66cdd97f",
+    "documents/json/inventory.json": "a4841d57d623e3d7ff254045028c519dba36f42c282e7b4da19aa6e03b3387e7",
     "documents/json/narration.json": "c40dbf067d2895979cc51d77a83089184296eedc99684e96b80f9656be430626",
     "documents/manifest.json": "7100a82355332c81ce378aff2f82c2bfba55d770434053e284515975cd7c85f8",
     "economy/economy.json": "8ddb1254f2daf4193b7c76b712abe2602df3bedbc8bc2579992131ac88bf5b9c",
-    "encounters/encounters.json": "6f6cb29807a14c03bb3e655c59978934bf0cade37dd05319a83c920552be6e2e",
-    "enemies/enemies.json": "1d4f427c0d3ae595916b9917cbc5e5d393c9f18b1b70c2c8c85598fdbb6fb365",
-    "enemies/ngplus.csv": "a8a25982fb2b3eb3d9be6a81c9c517e591a3756b8201c722f4579185c8c06062",
+    "encounters/encounters.json": "4b6de96fbb4d0e867abe5f2df534216a9e6d54510f1d87e170264fde6024ee17",
+    "enemies/enemies.json": "af45f3f5433f12fbf3cc4ec90f4de5faa624ba4af32fc41deae9222828a9f56b",
+    "enemies/ngplus.csv": "bcd7cf20fcf1759f544e1e251ecd5dc5017e1a2d42650bd9db4673d7f3bd71ea",
     "enemies/speed_roles.json": "6dee86d4e94708d10966272b3c9f56c909b6a76acfcd94559e8d9e024ff57b18",
     "graphics/battle/battle_digits.png": "8235dcbd7846747713c2c42ef60c2ae2eca335c0850e1308ddebf0999662c78e",
     "graphics/battle/battle_ui.png": "83508874fb5ee93b732bb829e2c7046be763bbed970fa09b075a2faa9298faba",
@@ -707,7 +707,7 @@
     "graphics/battle_backgrounds/bg_46.png": "9a31ad0190b5f6a73951aa1e0e0aa461e921408a01997b1bf0940226807cb6f2",
     "graphics/battle_backgrounds/bg_55.png": "c6e1b69630a629970f065620679a203a739ff85ac34a28d45f8c5539da2c0889",
     "graphics/battle_backgrounds/bg_57.png": "d05185df98a1c42eefc40dcbd1b6adbd476105e58891a2eec020eb2bb2ea4ff0",
-    "graphics/battle_backgrounds/manifest.json": "0e12b0795eb33c9d5736f2c0c5bf25aa8337915b0f54c6699d90e47f72a78375",
+    "graphics/battle_backgrounds/manifest.json": "4ee82c49cc87f8db92001f174702655badde1c0d9d325e28a0d4f8a5954e9e65",
     "graphics/battle_effects/hit_01_115.png": "1dc02ac52ee534894b8080cc7a448994dea34ab7f3ee9f7d86149c18ecf19ce2",
     "graphics/battle_effects/hit_01_116.png": "6f1c9fc5daa45daad6d81ad0760c9c1bac6f7844cf34cc32338806400c225623",
     "graphics/battle_effects/hit_01_117.png": "ea968014b5bd3d52110263ef8e44741e96e26761909ae1af542e810c4a821c8e",
@@ -1673,7 +1673,8 @@
     "music/000F.wav": "e0afb503fda8006e772f50dfa69a72209dbff512ae7d16f6bd0da5f899a0fcaf",
     "music/0013.wav": "f4073b947fb972c681c54c2e090928dfb644052a86b6c2a3710b0404c5f85abd",
     "music/music.json": "536185ba2088c2442886dcdfad26d46cf75bc4a5e3e57c46c7639b5ab45d95f8",
-    "opening/manifest.json": "ebdc7aada52a903999f62673297604008b191dc849d0c7d9a4f20d4bef972e74",
+    "opening/download_notice.png": "ba4f2ecb2019b79bbaa90598a455e1d449d383d6f900226fc813c744b174b258",
+    "opening/manifest.json": "d84cad44d94eb8d5423f29d935aa2df3d1f0cbfeb84b6c2a2e55d3ae572058b4",
     "opening/opening.gif": "530c4a2cdab0ce1e13b7af6317f103be3fb7f085264591b27243484e45b9e872",
     "opening/title.png": "3e22bd06e87554198a143acbe8a77616184ce60487468fe06b8fdcb8d7d2bbec",
     "opening/title_continue.png": "74691f4d0ec4ad8615ff442deae9f1889e3a118978b6244eddbf1588deb6c003",
@@ -2320,8 +2321,12 @@
     "scenes/700B_0205/scene.json": "87f8cd6fcee75ce0b6fc4dbe9bbe3c55be64ed883854a2e5aa93331e559ac49e",
     "scenes/700C_0700/scene.json": "18b960f151cc24f4ea1e1e9e5b977c5f735c5db4096f95e8006f68d7fe11fd04",
     "scenes/700D_0700/scene.json": "18b960f151cc24f4ea1e1e9e5b977c5f735c5db4096f95e8006f68d7fe11fd04",
-    "scenes/maps.json": "4f42753c50cbfc938f31e1c1ddfea704f8350d83374e40d4c28c5452bb5cdee9",
-    "scenes/overworld_locations.json": "c0385bac30ca287a01aebee40c9937495ba563b2087bc3da889e001f7bd45be8",
+    "scenes/700E_0001/scene.json": "3f7e1725b25e52816f0fe837a24ed9125af0179fd7ca6ed7e206e395a71dbbd6",
+    "scenes/700E_0002/scene.json": "26dd432758b53fb56fc7f7435de01c8af8658899dbe59fe32ed158b357ea26ba",
+    "scenes/700F_0001/scene.json": "32c6d29a2bac833530bdb68ecb13bf2012352fd5bff5a0f70e717322c8442586",
+    "scenes/700F_0002/scene.json": "ca9970c6c4a5ea70d98692c45b48414760493104a0c6e40ca7b11e27eba22987",
+    "scenes/maps.json": "f19648402322035996a7736ccf9b05edad3af5e3413167c00bc44ce4e21117da",
+    "scenes/overworld_locations.json": "3b275803b757e147b8878d50f3d80de3a046afd41405b36101fc301cab4bff12",
     "scenes/tilesets/0142540a4625c6c1.png": "0142540a4625c6c15defbac41c96c47deb218d6d0883952194515a4b5db0f6a6",
     "scenes/tilesets/1533a673a4444200.png": "1533a673a444420027b37a490aa942c8c2dbc050360f5f00fc64a293e06aa388",
     "scenes/tilesets/1cf6226d4ab5c80d.png": "1cf6226d4ab5c80d5e27a150d514d5d23160a082dadb8d5258347e744de81d8f",
@@ -2528,7 +2533,7 @@
     "sfx/sfx-175.wav": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
     "sfx/sfx-176.wav": "4526ce02d97b9f0a578b004eac093328bd82a9632bd59a910fd9b7439f92d99d",
     "sfx/sfx.json": "99c8dfd64eb58afa1db764295f3ec8388dd273caaad69cd805c907e86bb70d4f",
-    "skills/skills.json": "c811451763bb3ffe32c3527945f8a1a8a341d9095049b4b50c75b535e864cc5d",
+    "skills/skills.json": "a7d1ba0ff94f528d8ca16ec53f8533df65cb53331091f8453a60f85b7bf052b7",
     "story/bindings.json": "a51756eaacb33332ce91f950756937d3a66fdb89e25eda437ed0116ab8acf86a",
     "story/campaign.json": "8302612ac06ce09ab42e5b91f705f3131fc2a6d2917130591311b515889083e0",
     "story/chapters/bowang-chaishang/博望坡山道·曹仁败退后孔明提议借船.json": "a7a036e59cb2db1965e72009e02cb9307f64548cf006f08d193ca8ec34867a44",
@@ -2651,7 +2656,7 @@
     "story/chapters/taodong/汜水关.json": "74764ead147364ccdb20beaf40fda99e4f069a729c319cac23412571ad25456c",
     "story/chapters/taodong/燕山关与界桥关.json": "00954af1683fe566e9a3edf3d22e6b4edf8f76e0ecf3c17a5a5b9aea55281f80",
     "story/chapters/taodong/离开幽州校场.json": "cbf2891af550d170586de4514ab9e76b7075774976abff9697a01b290ae7d193",
-    "story/chapters/taodong/虎牢关.json": "74590deb86cc4adb96687643c257fbf8290e37b1715b84848c5bfdb296b956d6",
+    "story/chapters/taodong/虎牢关.json": "243be7207bbb045f6e427117159363e675fe06d9b003862e6ed77431d6cf4e52",
     "story/chapters/taodong/补领校场赠药.json": "60193a228d25913bfca9ed89bb385e91270e5e81d7599b660e76f8c951ad42bc",
     "story/chapters/taodong/西口老者迎候.json": "e310a8f26d3fe11d077a08bbdf6df3d4a79bf4d977d82bbc0fc494135976adf5",
     "story/chapters/taodong/读檄文受令.json": "7458e3dc0b9e1405e41a94be13f3721d08f6ef9d923131a6e8476478698a5ff4",
@@ -2662,7 +2667,7 @@
     "story/chapters/taodong/进入郿坞.json": "c94c5f02bbd17d9a2872f59f57783f4253626e7834dfb0c1c0ac30f0f18561f6",
     "story/chapters/taodong/驿馆.json": "77258e9c176872e29bdd7fcd0b71161f96cce0b7ef9248b4855fb2a06d141e8a",
     "story/chapters/taodong.json": "505818884c4536be7733c30441aea16f236c06bcc10ecb6e31209a342108bdc9",
-    "story/chapters/world.json": "67c0d3b750d2087a6a18b146593f8ebebca0d1747a0f1e0d7893986ff38f99ea",
+    "story/chapters/world.json": "e741b04d582a77b17c08d3dcfd54586c5dc0d6f11e3627b74eae599a3d384865",
     "story/chapters/xiangyang-yiling/夷陵洞窟·击退剑奴救阿勇.json": "0040301c701fb8d53d272ed90e5a745fc9fe42c34c260707c332bf07ae888fd6",
     "story/chapters/xiangyang-yiling/左慈洞府丹房·通过左慈试炼.json": "16745b1b08a15362df65ab2b22b5fdaca3829ea997247874543aefc8a708fb6d",
     "story/chapters/xiangyang-yiling/襄阳水寨·黄忠试武入队并交付船只.json": "8d4329c49568a1cdc236186efbe2f6bf48f89df505cf417f377894fe94c79ccb",
@@ -2685,7 +2690,7 @@
     "story/chapters/yellow-turbans.json": "ebb9fa4a4bdedefd42b544a1a332237ad9d7e1da357b5d7de703cbbcf36ad1ce",
     "story/map_progress.json": "c8c1e165f522dd56a0130abcd33d61a4b59ebb5533cf701953b0b654aec51562",
     "story/npc_dialogues.json": "e2c6f97da27e0447945a9397f290af4468cd6e5bfbc3b92e04d85e8320748ea6",
-    "story/npc_scenes.json": "6d2e6477a44a3137345bfe60cd59aaedbd846b939c6a55a5597cf9c00fe23c30",
+    "story/npc_scenes.json": "f6dcdb94354682a7f8196d1f042b2592a1a3a06ae959b8e3adebfad1cdbb59cf",
     "world_layouts.json": "5948f334a94eb444470ada16b5121a78b5f5200f0108b75e52997d9997cf04fa"
   },
   "files": {
@@ -2762,16 +2767,16 @@
       "bytes": 1445
     },
     "assets/battle/backgrounds.json": {
-      "sha256": "4c76a7fa16bde493a0bed9061524ff5f8575e6fe967c9638788ee9e1f658b8db",
-      "bytes": 20331
+      "sha256": "5ee9d26d7c3f4659dbafea71d6d9abcecb1f1e3c7402056759c60866ba91c99b",
+      "bytes": 20587
     },
     "assets/battle/backgrounds.rgba": {
-      "sha256": "e2c618d09ebb49cbc46bad903b0b965ca76b24cfb05db9963a5099001a5c028a",
-      "bytes": 627617
+      "sha256": "de237db3b43839f3fdbe74c0de20bf3decd0dc867030a7c643ca011fb8839012",
+      "bytes": 637949
     },
     "assets/battle/backgrounds.roles": {
-      "sha256": "39fcd772c02673e6bba2304534344158f3bc04737f568850d000f2e7f5b3f6f7",
-      "bytes": 552726
+      "sha256": "5c96fe53b1e2c6a28347fd4510ffde9a080e6016045b6f845947766ecd069e88",
+      "bytes": 561705
     },
     "assets/battle/battle_digits.atlas": {
       "sha256": "137f626a2e9d0790e8dee516310a86cb9edc455e65bb5e3f896a9e30bb1ea3f9",
@@ -2861,6 +2866,10 @@
       "sha256": "3f4534e96e1332bd3b5cba0a2fac86baef7a2eafa3b42edaee3e2dc985c23d8f",
       "bytes": 36192
     },
+    "assets/interface/download_notice.png": {
+      "sha256": "ba4f2ecb2019b79bbaa90598a455e1d449d383d6f900226fc813c744b174b258",
+      "bytes": 10971
+    },
     "assets/interface/opening.gif": {
       "sha256": "530c4a2cdab0ce1e13b7af6317f103be3fb7f085264591b27243484e45b9e872",
       "bytes": 11662803
@@ -2936,6 +2945,10 @@
     "assets/scene_bodies/02c669825da98a966af4204ce982fdd8fd0bc099f6d717e512116e435f8c0a13.ttsc": {
       "sha256": "92626da73abf71cf72c4a56ce03ebb243e15f73644727bd632172acedd2b40fd",
       "bytes": 12146
+    },
+    "assets/scene_bodies/02f220d2d7a7326ff04ae3a29a0fbbcfebfc0b248589f8e289528c81dff73805.ttsc": {
+      "sha256": "2f5a5685fed24544db7f7dc7fc5107cc3ddd03fcff5810bd0b25575c338b1b21",
+      "bytes": 18599
     },
     "assets/scene_bodies/02f71c1f5e1a7505377e4e51262398733a8f762c145ba02dfb3987b3e942471c.ttsc": {
       "sha256": "c2d22f3d3ae4f3f7795c911bec70e7f2473b4239045c9792c14c7cc399c3e73a",
@@ -3124,6 +3137,10 @@
     "assets/scene_bodies/260a27195471f3dc99ffca1fe9f8ca86d117616f9067d346ba674fdd4c7c92d9.ttsc": {
       "sha256": "19ee0566471f700101f18a565c93853310b484fb578e5f60cb0bee97db995a8a",
       "bytes": 13201
+    },
+    "assets/scene_bodies/28432c4f3a55623247257134bc4e9ddc126e67a5a8980fa412446e2e5f3e1de6.ttsc": {
+      "sha256": "61b6d146853a9daad718305d0af9b9060ff24b05f8cdc4f8cd1467373b1319a6",
+      "bytes": 18453
     },
     "assets/scene_bodies/28d2b74508b8b8478b608483a6ad78cd55ae42d04768026859e1474fba20510b.ttsc": {
       "sha256": "6dd6c89c3a27d8df52ee383af8b99660b2e8c47a8cc68a1a5a3db3b2064d34e9",
@@ -4203,6 +4220,14 @@
     },
     "assets/scenes/0000_004D/scene.ttsc": {
       "sha256": "8b19fdb093c133127611f8d2c95d990dae6bbfd6b755ab8c609e920461e2aa77",
+      "bytes": 82
+    },
+    "assets/scenes/0000_004E/scene.ttsc": {
+      "sha256": "0482d932652fef807cae52472942a3e03ce0e7b001e33f88ec66e8e16acac5ad",
+      "bytes": 82
+    },
+    "assets/scenes/0000_004F/scene.ttsc": {
+      "sha256": "da03075b0866585de973804805809f95af399ed3f5aa7b4f4691394c57be8a41",
       "bytes": 82
     },
     "assets/scenes/0100_0100/scene.ttsc": {
@@ -6769,6 +6794,22 @@
       "sha256": "29beb6aaee30c3298b8522fe1c1fa8de2ab487b6fbd71161969c5a0104557b96",
       "bytes": 82
     },
+    "assets/scenes/700E_0001/scene.ttsc": {
+      "sha256": "711fb2c01ee62d9eca4f2f7186109a74756809ee03b033338c3a9e27606706d6",
+      "bytes": 82
+    },
+    "assets/scenes/700E_0002/scene.ttsc": {
+      "sha256": "ef90f649266723601862579407fa41dd4fcc8df4a68376eb9dcbf00dc71941d1",
+      "bytes": 82
+    },
+    "assets/scenes/700F_0001/scene.ttsc": {
+      "sha256": "22f7d855cc755d45b31ca6f20cbb045dee1690f808960a5349ccc2d305986cdd",
+      "bytes": 82
+    },
+    "assets/scenes/700F_0002/scene.ttsc": {
+      "sha256": "9d7a2c9857f5ec55191baecb81895ac0a3fe862b8184ea84156c33a35ad0b193",
+      "bytes": 82
+    },
     "assets/sfx/sfx-000.wav": {
       "sha256": "7f7ff16908d8b3637ea1607a67d57977b194fc949d5f3e2b3275b8b189d85ae9",
       "bytes": 1514
@@ -7490,16 +7531,16 @@
       "bytes": 463
     },
     "battle_art.json": {
-      "sha256": "7c3b9463a6d8c2caab1b6b1ddab9357a9730fa7a7d2112a522f430e8984adc8e",
-      "bytes": 317233
+      "sha256": "3548c2bad82cb7feb2ac6773f5f08047ea704f3a22745038669cf375fdcecf8d",
+      "bytes": 317538
     },
     "battle_traits.json": {
-      "sha256": "0ed97f9d623bc16b6fd8b943cb6f98e7f2335f48934e064ae80357802c7dfdb9",
-      "bytes": 27116
+      "sha256": "1579e99c1b5dc3d7a62766d44763a8e8ea4577f4e41518f330ccb9d24d20f640",
+      "bytes": 39785
     },
     "buildings.json": {
-      "sha256": "26f2c25bbe176dd93bbde1d03b94deaea9e0336d52701e015e6c601bd592bdda",
-      "bytes": 301357
+      "sha256": "5528ad700c15d34152c281f2a1f92e274320f98d638e959788ee1704d27e997b",
+      "bytes": 301405
     },
     "character_packages.json": {
       "sha256": "731db2dc573804fdcd3717363a20518df51edabc9113796d1ad8eee15ee107e2",
@@ -7514,16 +7555,16 @@
       "bytes": 12778
     },
     "characters/guanyu/definition.json": {
-      "sha256": "ac08ab99831f2c92cf3abe6aa9ae2bedda33167c3a82b2757600abfa4a80b2dd",
-      "bytes": 3670
+      "sha256": "574a3121fe4917f7925bd650aa6d7c27ba0a7e7f09a8fd848794ddfe1d68aa0a",
+      "bytes": 3814
     },
     "characters/guanyu/ui.json": {
       "sha256": "bc748304d535d06ee81bbc239e8467b1ae4078c45311be293203406eb1a17326",
       "bytes": 922
     },
     "characters/guanyu/ui.rgba": {
-      "sha256": "d3aaa0309f2b8d74a3c38640736f381e3a6b514cb4a270324c9c909ecc994d51",
-      "bytes": 1425
+      "sha256": "296b9907cae9ae48d8f047898f9f7cd6053c6a2d39c7f9061ab8639bbc669aa1",
+      "bytes": 1469
     },
     "characters/guanyu/world.json": {
       "sha256": "c30806b0788f9f574d0cde43613ae7135dc68bb633d4d6a82b15ae992b6bb56d",
@@ -7542,16 +7583,16 @@
       "bytes": 11442
     },
     "characters/huangzhong/definition.json": {
-      "sha256": "93559d8dee4e88b66bc22bcf2d7061d814b2d960a758e784b0e74a5fcd034755",
-      "bytes": 3556
+      "sha256": "cedc46ba465ca3452d6b6821f3302d0af8ffee6f46ecef021fb367abfe40e72d",
+      "bytes": 3700
     },
     "characters/huangzhong/ui.json": {
       "sha256": "63e1134afc16e9be35eaf3eeeeaecf930b4a9e4eaa167c9e84ee8bacbf72f498",
       "bytes": 926
     },
     "characters/huangzhong/ui.rgba": {
-      "sha256": "6c88f86f45d1d16e91f9ae8f2f65cff958bae7b473ddc4039947f362b85d4e32",
-      "bytes": 1661
+      "sha256": "a1244e59d81576f1943cf30e2230a6cce9f356762f80bacfa2afcfb7802dd768",
+      "bytes": 1670
     },
     "characters/huangzhong/world.json": {
       "sha256": "c0cc7797aa77c01674595e5154906457aedfb87927e70ae198c8354ec5801195",
@@ -7570,8 +7611,8 @@
       "bytes": 11564
     },
     "characters/jiangwei/definition.json": {
-      "sha256": "470a423c7777c2ed9446890efac90bcdf9e872b5675f6caf6e389fffc99acd09",
-      "bytes": 3539
+      "sha256": "deb34d089962d7d22ee2979e7b5c36e9688c96b5f7a9464069b2b0edf2d4d3f3",
+      "bytes": 3683
     },
     "characters/jiangwei/ui.json": {
       "sha256": "992df3cd2b7a64a72c02bca53ab23615ef336986d43c40f737239d9aca973252",
@@ -7598,16 +7639,16 @@
       "bytes": 11259
     },
     "characters/kongming/definition.json": {
-      "sha256": "a0336187b0570c1feb7ff6e6f91f9e4c35a9e33f3f9af70d2a0cd690454b2fa8",
-      "bytes": 3478
+      "sha256": "5dcabd95d861cadc65e81979098d5ecc661772ff1d2cca9e10a3321c6f70a6bd",
+      "bytes": 3621
     },
     "characters/kongming/ui.json": {
       "sha256": "4fef923b8a4be87cdf9e08fe5667aaa97ccc54de80704f80828fcf0ddecfc752",
       "bytes": 924
     },
     "characters/kongming/ui.rgba": {
-      "sha256": "a14cc188a38f5ddab48b0f04df62f29b7af78fae0d4f102bd4467e9958fd8300",
-      "bytes": 1539
+      "sha256": "987bc39a68c9d3b3cec641f8f4c99731ea07b60239d69e5cde83c04ac6d6b0f7",
+      "bytes": 1550
     },
     "characters/kongming/world.json": {
       "sha256": "cc2502e7a233cfaed2da27a915d605025b4a5e3a42c8c643307a5fa75b8bc660",
@@ -7626,8 +7667,8 @@
       "bytes": 10697
     },
     "characters/liubei/definition.json": {
-      "sha256": "99443e11cb3df64d9d3759cd735a44a34da987047f1b27ba4294502770fd1e54",
-      "bytes": 3668
+      "sha256": "31302d413347e7c8c54c612f804a577991f37308bea0229715c9c0e7adb4d1c6",
+      "bytes": 3813
     },
     "characters/liubei/ui.json": {
       "sha256": "ab8e994aad369430f5e899e856429d3518b049d0e50e9d669c6ccf7dd55fcdb3",
@@ -7654,8 +7695,8 @@
       "bytes": 11606
     },
     "characters/machao/definition.json": {
-      "sha256": "f75ec880ef2243dd71d264ff1a4a8ca12399f69d7f85b77a2e11cd746ea0d027",
-      "bytes": 3578
+      "sha256": "8edefbf7b5554a5f4f6026f98d9b31534b7423c19eb0fd1ed68b0bd88163f03e",
+      "bytes": 3722
     },
     "characters/machao/ui.json": {
       "sha256": "4df819b68f3181d01de7d50f14dfc8ea56295984d16b617ec7f375c575b03e1b",
@@ -7682,8 +7723,8 @@
       "bytes": 11077
     },
     "characters/weiyan/definition.json": {
-      "sha256": "0eac5143b4cbf643ab5d9c2b2fb5e2d71d82ced691c90c2c8f8b97e6021c0948",
-      "bytes": 3668
+      "sha256": "bef37d0c17a89bc99703321c0009f6c3ad3204108b209263b332ac89ec801338",
+      "bytes": 3813
     },
     "characters/weiyan/ui.json": {
       "sha256": "5b084e0b8fa7c0d4285865978f7d9ea0be2e546e7d1807705255ed4081b356b4",
@@ -7710,16 +7751,16 @@
       "bytes": 14750
     },
     "characters/zhangfei/definition.json": {
-      "sha256": "72aa99d4c0d5a6f7eb4f5ab9f27521527557bca74c839389b49a3c928ac8d27d",
-      "bytes": 3646
+      "sha256": "8e6cfe2ffc42e93258a6a3396b21d13869455d895f59178de3e5da5eb9bfd337",
+      "bytes": 3790
     },
     "characters/zhangfei/ui.json": {
       "sha256": "da39beda60619e04c6df9b32be2da07aa208f73975820bdfbd6ed40b3762f0ae",
       "bytes": 924
     },
     "characters/zhangfei/ui.rgba": {
-      "sha256": "b150b4e23b5b0bae10529d57734889b0df63a4c15bef2d58dd791bbe71b72464",
-      "bytes": 1448
+      "sha256": "dd02850bb3ecff93f3bb4229c4caad207e0c0267c9ef2975e16bc2d56c3c8a40",
+      "bytes": 1452
     },
     "characters/zhangfei/world.json": {
       "sha256": "3c226df67de74e658259f42c1320140d03cbaf8dc0aa0a9a9763515c5738d6c6",
@@ -7738,8 +7779,8 @@
       "bytes": 11409
     },
     "characters/zhaoyun/definition.json": {
-      "sha256": "4d6e80cc6ad4760f0a291232818589a11577e8ee0faaa25ffd2e249a2a9bff0a",
-      "bytes": 3781
+      "sha256": "45f7586927194aefe9c5c4e05b6d01db2e884425d64a05f7940261009e069e5e",
+      "bytes": 3925
     },
     "characters/zhaoyun/ui.json": {
       "sha256": "2c23b9b2b9c65599e0a81ed0179ea25fef0b96f025bcb269d42277a21bb3eac5",
@@ -7758,8 +7799,8 @@
       "bytes": 3371
     },
     "combat_rules.json": {
-      "sha256": "460f1eed8c127b711857bf13be61e3c60b5c42a9a53583ae16a1885387678ade",
-      "bytes": 5359
+      "sha256": "86eed048368ee728c91ace28f6f066feb2bc7419580a03772f7942ecbb1bd49f",
+      "bytes": 5600
     },
     "credits.json": {
       "sha256": "16decb920bab2917d52fb736eb7b43bfe29d15aa9a81f32e9629141f3c5ffac6",
@@ -7774,32 +7815,32 @@
       "bytes": 15124
     },
     "encounters.json": {
-      "sha256": "3f1d04720bf6cf71474e6ef94727394209e2ba6b04bb1297cb0254be70f3a14d",
-      "bytes": 148581
+      "sha256": "65443563ac6425c08bab00006b7c59968e7f71911a81462315fe5d7e4916ed06",
+      "bytes": 151808
     },
     "enemies.json": {
-      "sha256": "4417d8b847dc0f750cf27a2f5e592b82d6a1ffc6c2e3de8216b8481db214f241",
-      "bytes": 105180
+      "sha256": "0ed56744a1879fbad3d4cabe9834f5dc23f986c60394cca93a806d4d3fb0ba9f",
+      "bytes": 104914
     },
     "events.json": {
-      "sha256": "c94b16180705506a04aa8fac06a01ec806daa4c7e0748c46b8e80aafedfcce45",
-      "bytes": 4625271
+      "sha256": "789763a54f428e75edabafcf5e6e9201554c83b91af237ecd86924e4b08949bc",
+      "bytes": 4632081
     },
     "field.json": {
-      "sha256": "8948978047723007554ddc6013c32756427b011adf303a1b23f016f466113e0c",
-      "bytes": 210373
+      "sha256": "fe3bbe40e5918842fd6d25976f2d62381f3c512c6bd054ee7ff6b64e19ad271f",
+      "bytes": 212013
     },
     "font_glyphs.json": {
-      "sha256": "217efb7e3f2d5407eabff76a4f6ca9e5f92d7860b366923b1bca8229dd3bd6d4",
-      "bytes": 473269
+      "sha256": "1c76abbf0a1a71ffd09d7fed7d5bf3fe0b6bac21ea807ea89ae872eca2f8f8b4",
+      "bytes": 474736
     },
     "interface.json": {
-      "sha256": "11f47160fb53d3f3439997259f0d276e8631e440e19fc8af7ca2a407287fc2c7",
-      "bytes": 441257
+      "sha256": "e1742abe81d806250563170fc23ca93489d4a535c247be0d20981562f8ba4726",
+      "bytes": 441347
     },
     "inventory.json": {
-      "sha256": "47ed806db2c8ee5295bf008164949e2e53f0b5c50eaa651f85080fe4c7fab9b0",
-      "bytes": 46916
+      "sha256": "7b94bcf2b29c33d8ba5f9d81f49e068ac42f3b7bbef2b1be0283ddaea204b756",
+      "bytes": 48211
     },
     "items.json": {
       "sha256": "3b99b67f833452dde7873951f80185807c64b0db6c8342e3a8163ffcc31d9fa2",
@@ -7818,24 +7859,24 @@
       "bytes": 30658
     },
     "map_triggers.json": {
-      "sha256": "ea75fe5fb64944b308ae6d9075f984703109a0f5526cbb69f0ea13ed8704c62f",
-      "bytes": 1209009
+      "sha256": "14f8942a92d7d842b7336632849d10ca686415aada2d9f7943899f1fe24ec4c8",
+      "bytes": 1233073
     },
     "narration.json": {
       "sha256": "9ee6cad6bc4ab9088567a454bfe1f463a1d1cb386c1b459829b63ce0a505636a",
       "bytes": 11194
     },
     "ngplus.json": {
-      "sha256": "192b37015223d3491965d2d6a138680637fc83390e9941c8faefad9b62becf6c",
-      "bytes": 153890
+      "sha256": "4fb14c7f694959551cd30a2c6908e47ea8d30660b0278ab06365ebcb46b5b4e0",
+      "bytes": 153875
     },
     "npc_dialogues.json": {
       "sha256": "c8131a454ffc54f710bdc475f9bb821a271c8370b61068480a72ccd09e078d14",
       "bytes": 1305386
     },
     "npc_scenes.json": {
-      "sha256": "2a5e7ee193b35795373d776902f720fb354fde2ca5f1c486e3cc4246afb512fe",
-      "bytes": 106365
+      "sha256": "bc38c018f57d6f8047ad13d419ad296a5ec9c20dbb5a296f6dfab8e9993d625f",
+      "bytes": 106447
     },
     "npcs/01/world.json": {
       "sha256": "55efd5fcb252054664d3b9fe424601a4b4c9a30f05464a164e712b210d3b365b",
@@ -8458,8 +8499,8 @@
       "bytes": 407
     },
     "opening.json": {
-      "sha256": "236d70b8aa25b81f2d817f6eb64055f9b2f3d38d1f3964e67d759ee766694fc5",
-      "bytes": 553
+      "sha256": "3604046540c25cea1020eec67bf96fd5c344eeef85f58603be91311ae26c6391",
+      "bytes": 607
     },
     "progress_flags.json": {
       "sha256": "36f27a19aa60e62e61cf96784b22d23e36c8ec613778d4b132924e8a24375b52",
@@ -8474,8 +8515,8 @@
       "bytes": 3465
     },
     "skills.json": {
-      "sha256": "79fe2142154cce67ece106866875459bf2f838b45ab8e9abdaa0597e5934761d",
-      "bytes": 29192
+      "sha256": "904ed975bfad9380f8f6b8bb96be3aa8a1e8d0f1d31d41ca25f1ec0f4eb4aa22",
+      "bytes": 31660
     }
   }
 }

@@ -18,103 +18,45 @@
 
 ## 当前待办
 
-### 批次：军营拆分、替补经验与物品筛选（`MENU-BARRACKS` / `ITEM-FILTER`）
+### 批次：战斗换人（`BATTLE-SWITCH`）
 
-- [x] **MENU-BARRACKS-APK**：同步包含军营拆分、替补经验、物品筛选格及头像精修的候选包与 Android 安装包。`[DONE]`
-  - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`build/release-check/candidate/吞食天地3v1.6.0.apk`。
-  - **核心内容**：使用 `D:/tools/android` 下的 Gradle/JDK/SDK 重建 release APK（含最新 C++ 代码与 `build/release-check/candidate/content/`），校验内置资源与双 ABI 后替换候选包 `吞食天地3v1.6.0.apk`。
-  - **完成摘要**：`assembleRelease` 通过（2 分 39 秒）。新 APK 含 `arm64-v8a` 与 `armeabi-v7a` 双 ABI；内置 `assets/content/` 共 1,457 份文件与候选包 `content/` 逐文件 SHA-256 完全一致，`content_manifest.txt` stamp（`fe72bf8de97e...`）等于 `build-manifest.json` 的 `content_id`。已替换候选包 `吞食天地3v1.6.0.apk`（173,671,557 字节）。未连接设备，未验证真机安装与启动。
+- [x] **ART-GUANYU-02**：为关羽状态栏头像（`guanyu/ui/menu.png`）添加与张飞同款的瞳孔上方高光点并柔化眼白，消除空洞感。`[DONE]`
+  - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`editable_assets/characters/art/guanyu/ui/menu.png`、`build/release-check/candidate/`。
+  - **核心内容**：在关羽双眸瞳孔上方 `(11,15)` 与 `(22,15)` 添加柔和亮白光点 `(242,238,226)`，瞳仁下缘 `(10..12,16)` 与 `(21..23,16)` 统一为深墨瞳色 `(28,24,24)`，眼白柔化为 `(215,206,194)`；重编并同步候选包资源。
+  - **完成摘要**：为 `guanyu/ui/menu.png` 双眸瞳孔上方添加高光点并柔化眼白，`resource_build.py validate` 与 `compile`（1211 项资源）通过，已同步候选包 `content/characters/guanyu/ui.{rgba,json}` 与 `build-manifest.json`，`tunshi_windows_checks.exe launch` 通过。
 
-- [x] **ART-GUANYU-01**：将关羽状态栏头像（`menu.png`）蓝色系头巾/肩甲改为高区分度翡翠绿配色。`[DONE]`
-  - **改动白名单**：`PROJECT_STATUS.md`、`TASKS.md`、`editable_assets/characters/art/guanyu/ui/menu.png`、`build/release-check/candidate/content/`。
-  - **核心内容**：将关羽 `menu.png` 中的 4 个蓝紫阶像素替换为 3-bit 翡翠绿阶（深墨青影 `(0,36,36)`、明翠主体 `(36,219,109)`、玉白绿高光 `(182,255,182)`、淡玉领边 `(109,182,146)`），保持 16 色 4bpp 规范并与菜单暗草绿背景清晰区分；重编并同步候选包资源。
-  - **完成摘要**：将 `guanyu/ui/menu.png` 改为 24 位真彩青玉绿阶（墨青影 `(14,58,52)`、青玉主体 `(42,168,122)`、玉青高光 `(148,232,192)`、领边 `(84,152,128)`）并修复关羽、孔明、张飞、黄忠 4 名角色状态栏头像的蓝/青眼像素（统一改为深茶黑瞳仁与自然柔白眼白）；`resource_build.py validate` 与 `compile` 1211 项资源通过，已同步候选包 `content/` 并通过 `tunshi_windows_checks.exe launch` 与实机截图验收。
-
-- [x] **BATTLE-EXP-FIX-01**：堵上替补经验「送死刷经验」与多周目 `storyFormation` 漏发/重复发放边界。`[DONE]`
-  - **改动白名单**：`PROJECT_STATUS.md`、`TASKS.md`、`src/battle/{runtime_outcome,session}.cpp`、`tests/battle_session_domain_tests.cpp`、`build/release-check/candidate/tunshi_game.exe`。
+- [x] **UI-EQUIP-LV-01**：统一去掉装备名称 `+N` 后缀，全部装备（含 0 级）改用人物等级同款 `LV` 瓦片显示强化等级；装备顶栏右列右移 2 格、下栏属性区收紧 2 格以同时容纳 4 字名、`LV0~LV10` 与数量。`[DONE]`
+  - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`src/render/{interface_plane.hpp,interface_menu_view.cpp,interface_shop_view.cpp}`、`tests/win32_presentation_tests.cpp`、`build/release-check/candidate/tunshi_game.exe`。
   - **核心内容**：
-    1. 后队替补经验基准改为 `xpReward / state.clock.allyCount`（按本场实际出战人数含阵亡者）再乘 `80 / 100`，杜绝前队送死放大后队经验。
-    2. 替补结算名单改为现队伍（席位 `0..partySlotCapacity()-1`）中不在本场实际出战名单 `used` 的全部武将，兼容多周目 `storyFormation` 临时编队且不重复、不漏发，军营仍为 0。
-  - **完成摘要**：`runtime_outcome.cpp` 后队基准切换为 `xpReward / state.clock.allyCount` 再乘 80%；`session.cpp` 改为扫描现队伍全 8 席并排除本场 `used` 出战成员；`battle_session_domain_tests.cpp` 更新阵亡用例断言并新增 2 人临时编队 `{5, 6}` 回归用例。`battle_session_domain`、`check_format`、候选包同步与 `tunshi_windows_checks.exe launch` 全部通过。
+    1. `Plane::name()` 移除 `+N` 拼接，始终完整绘制 4 字原名；新增 `isUpgradeableEquipment()` 与 `levelBadge()`（复用 `menu.status` `LV` 瓦片 + `smallLeft` 小数字）。
+    2. 装备界面顶栏 6 格：右列整体右移 2 格（图标 `x=16`、名称 `x=18..25`、光标 `112px`），左右列均在名称右侧靠下对齐绘制 `LV0~LV10`（`x=12..15` / `26..29`）。
+    3. 装备界面下半区：属性区收紧 2 格至 `x=16..29`，左下候选列表占 `x=2..15`，每件装备右侧上行显示 `LV0~LV10`、下行显示小字数量。
+    4. 物品栏两列列表左移 1 格对齐 28 格内宽（每列 14 格），装备行右侧上行显示 `LV0~LV10`、下行显示小字数量；商店列表选中装备时在右侧库存框内显示 `LV0~LV10`。
+  - **完成摘要**：去掉 `Plane::name()` 的 `+N` 拼接并新增 `isUpgradeableEquipment()` / `levelBadge()`（人物同款 `menu.status` + `smallLeft`）；完成装备界面顶栏右列右移 2 格与底对齐 `LV0~LV10`、下栏属性区收紧至 `x=16..29` 并让左下候选列表与物品栏两列装备行统一上行显示 `LV0~LV10` / 下行显示小字数量、商店库存框同步显示 `LV0~LV10`。`win32_presentation`、`inventory_transaction`、`economy_integration`、`check_format`（21 文件）、`check_md_remnants`、`check_rule_dependencies`、候选包 `tunshi_game.exe` 同步与 `tunshi_windows_checks.exe launch` 全部通过。
 
-- [x] **MENU-BARRACKS-01**：菜单「道具」改为「军营」，原队伍拆分为现队伍（8席）与军营，替补席获 80% 经验并合并多次升级提示（原版瓦片数字）。`[DONE]`
-  - **改动白名单**：`PROJECT_STATUS.md`、`TASKS.md`、`include/tt/characters/party_roster.hpp`、`src/characters/party_roster.cpp`、`include/tt/battle/{battle,session}.hpp`、`src/battle/{runtime,runtime_outcome,session}.cpp`、`src/render/battle_result_view.cpp`、`include/tt/ui/{field_state,field_interaction}.hpp`、`include/tt/world/session.hpp`、`src/ui/menu.cpp`、`src/world/party.cpp`、`src/render/interface_menu_view.cpp`、`tests/{party_roster,battle_session_domain}_tests.cpp`。
+- [x] **BATTLE-SWITCH-02**：优化战斗换人体验——按钮改名「变阵」替换「防御」原位并将「防御」放入第 2 页首格（保留原版 2×3 布局），下场转身向右跳走，上场落地后立即原地普攻并清零 ATB。`[DONE]`
+  - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`include/tt/battle/command.hpp`、`include/tt/render/battle_view.hpp`、`include/tt/ui/battle_interaction.hpp`、`src/battle/{runtime,runtime_presentation}.cpp`、`src/render/{battle_view,battle_renderer,interface_battle_view}.cpp`、`src/ui/battle_interaction.cpp`、`tests/{battle_session_domain,battle_interaction}_tests.cpp`、`build/release-check/candidate/tunshi_game.exe`。
   - **核心内容**：
-    1. `PartyRoster` 划定 `partyCapacity = 8`（0..3 出战、4..7 替补、8..capacity-1 军营），新增 `barracksMembers()`、`moveToBarracks(seat)`、`moveFromBarracks(seat)`；军营武将不获经验，仍计入全队最高等级解锁与铁匠铺强化候选。
-    2. 战斗结算：按出战存活人数算出 `resultShare`，出战存活者拿 100%，现队伍替补席（4..7 且 HP>0）同步获 80% 并升级回满 HP/MP；出战与替补席单次结算多次升级合并提示一次「等级提升 +N」（`N` 使用原版瓦片数字 `rewardDigits`）。
-    3. 根菜单第 5 项「道具」改为「军营」（`MenuPage::Barracks`）；「队伍」恢复 4 人两列（8 席），确认弹出「换位 / 移入军营」（前 4 席仅剩 1 人时禁止移入）；「军营」采用同款多列网格，确认弹出「进入队伍 / 换位」（现队伍满 8 人时提示已满）。
-  - **完成摘要**：完成 `PartyRoster` 8 席队伍与军营划分、`BattleSession`/`BattleRuntime` 替补 80% 经验与单次连升合并提示（原版 `rewardDigits` 渲染 `+N`）、根菜单「军营」字样与队伍/军营双页面交互。`party_roster`、`battle_session_domain`、`win32_presentation`、`economy_integration`、`inventory_transaction` 与 `check_format` 全部通过。
+    1. 指令窗保持原版 2×3 布局与光标坐标：第 1 页为 `攻击/技`、`魔法/物品`、`变阵/逃跑`，第 2 页首格为 `防御`；按方向键下翻到底自动切入第 2 页「防御」。
+    2. 下场跳跃（`SwitchOut`）水平翻转角色朝右跳离画面，消除倒退观感。
+    3. 选「变阵」→ 选替补 → 选普攻目标；上场落地后立即在普通站位发动普攻（不前跳、不退回）并在攻击结束后清零 ATB。
+  - **完成摘要**：指令窗恢复原版 2×3 网格与光标坐标，第 1 页原防御位改为「变阵」、第 2 页首格为「防御」并支持一直按下自然翻页到防御；`BattleView`/`battle_renderer` 新增 `flipX` 使下场角色转身朝右跳离；`SwitchIn` 落地后立即转为 `BattleAttack` 在普通站位直接普攻并在动作结束后清零 ATB。`battle_session_domain`、`battle_interaction`、`battle_traits`、`check_format`（17 文件）、`check_md_remnants`、`check_rule_dependencies`、候选包 `tunshi_game.exe` 同步与 `tunshi_windows_checks.exe launch` 全部通过。
 
-- [x] **ITEM-FILTER-01**：物品栏中间格改为筛选格（5 分类含道具），进下方列表后展示物品属性。`[DONE]`
-  - **改动白名单**：`PROJECT_STATUS.md`、`TASKS.md`、`include/tt/ui/{field_state,field_interaction}.hpp`、`include/tt/world/session.hpp`、`src/ui/{menu,menu_model}.cpp`、`src/world/field_interaction.cpp`、`src/render/interface_menu_view.cpp`、`tests/inventory_transaction_tests.cpp`、`build/release-check/candidate/tunshi_game.exe`。
+- [x] **TRAIT-ZHAOYUN-01**：修复赵云「忠勇 + 龙胆」援护反击动作链，恢复跳到队友身边防御 → 原地反击 → 反击后跳回原位。`[DONE]`
+  - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`include/tt/battle/battle.hpp`、`src/battle/{runtime,runtime_attack}.cpp`、`tests/battle_traits_tests.cpp`、`build/release-check/candidate/tunshi_game.exe`。
   - **核心内容**：
-    1. 物品栏流程改为：顶部动作栏（使用/整理/丢弃）→ 中间筛选格（`全部 / 消耗 / 武器 / 防具 / 道具`，左右切换实时预览）→ 下方物品列表（中间格切换为展示选中物品属性/描述；丢弃确认显示提示）；按取消逐级退回。
-    2. 「全部」显示完整 254 格普通背包（保留两两换位与二次确认）；「消耗 / 武器 / 防具」紧凑显示匹配非空物品，确认直接触发使用/丢弃；「道具」只读展示 `Inventory::keys` 剧情关键道具，不可使用/丢弃/出售。
-  - **完成摘要**：新增 `MenuStage::Filter` 与 5 类 `ItemFilter`（`All / Consumable / Weapon / Armor / Key`）；中间横框筛选前绘制 5 分类筛选栏，进入下方列表后切回展示物品属性/描述或丢弃提示，道具分类只读展示 `Inventory::keys` 且零存档改动。新增 `menuItemFilters` 测试用例覆盖 5 分类筛选与只读道具行为。全量 CTest 27/28（仅既有 2 个 Python `resource_tools` 测试失败），`check_format`、`check_md_remnants`、`check_rule_dependencies` 通过；候选包 `tunshi_game.exe` 已同步，`tunshi_windows_checks.exe launch` 通过。
+    1. 援护受击触发 `StrikeOrigin::Counter` 派生反击时，接入 `pendingGuardCounter` 与 `view.triggerGuardCounter`，在队友身旁完成 `GuardLeap::Counter` 反击帧并结算 80% 威力普攻反击，随后执行 `GuardLeap::Retreat` 跳回原位，不再提前瞬移回原位走普通前跳。
+    2. 下一动作开始前等待 `pendingGuardCounter` 与活跃 `guardLeap` 完整结束，防止中断反击与回跳。
+    3. 强化 `vfx04ZhaoYunMaChao` 断言：验证反击帧发生在援护位移期间（队友身旁）且对敌造成实际反击伤害后再跳回原位。
+  - **完成摘要**：在 [runtime_attack.cpp](src/battle/runtime_attack.cpp) 中将援护受击产生的 `StrikeOrigin::Counter` 派生反击转入 `pendingGuardCounter` 并触发 `view.triggerGuardCounter`，在 [runtime.cpp](src/battle/runtime.cpp) 中于 `consumeGuardCounterHit` 命中帧通过 `resolveGuardCounterStrike` 结算 80% 威力反击伤害与音效/受击表现，并等待 `guardLeap` 完整退场后再启动下一动作。`battle_traits`、`battle_session_domain`、`battle_interaction`、`check_format`（16 文件）、`check_md_remnants`、`check_rule_dependencies`、候选包 `tunshi_game.exe` 同步与 `tunshi_windows_checks.exe launch` 全部通过。
 
-### 批次：装备强化改版（纯倍率成长）
-
-- [x] **EQUIP-ROUTE-B-01**：装备强化切换为纯倍率成长、连续平滑解锁与纯实力估值定价。`[DONE]`
-  - **改动白名单**：`PROJECT_STATUS.md`、`TASKS.md`、`include/tt/inventory/equipment_upgrade.hpp`、`src/inventory/inventory.cpp`、`tests/{equipment_effect,economy_integration,inventory_transaction,party_roster,win32_presentation}_tests.cpp`、`build/release-check/candidate/tunshi_game.exe`。
+- [x] **BATTLE-SWITCH-01**：战斗指令窗新增「换人」入口，支持替补席存活武将换上场（跳走/跳入复用攻击跳跃弧线，上场满 ATB 且首次普攻原地直接出刀，经验按换队后结算，战后恢复原队顺位）。`[DONE]`
+  - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`include/tt/battle/{command,presentation,battle}.hpp`、`include/tt/render/battle_view.hpp`、`include/tt/ui/{battle_interaction,battle_hud_model}.hpp`、`src/battle/{runtime,runtime_presentation,session}.cpp`、`src/render/{battle_view,interface_battle_view}.cpp`、`src/ui/{battle_interaction,battle_hud_model}.cpp`、`tests/{battle_session_domain,battle_interaction}_tests.cpp`、`build/release-check/candidate/tunshi_game.exe`。
   - **核心内容**：
-    1. 倍率表改为 100% → 280%，删除固定底薪与固定底费；主属性 `max(base + t, base * M(t) / 100)`，副属性与智力沿用 M(t)。
-    2. 解锁等级：`score >= 85` 统一走 25/50/…/225，其余按 `score * 100 / 85` 线性缩放，`+1` 恒为 Lv.1，仍按全队最高等级判定。
-    3. 定价改为 P_val × Ratio[t] / 100，抛弃 `price`；现有函数签名不变。
-    4. 更新五份测试的断言值，新增终局档全等级无倒挂与同阶高白值 ≥ 低白值断言。
-  - **完成摘要**：倍率表改为 100%→280%，删除四张固定底薪表、`primaryFlat` 与 `kUpgradeBaseFee`；主属性 `max(base+t, base*M(t)/100)`，副属性与智力沿用 M(t)。解锁改为 `score>=85` 统一 25/50/…/225、其余按 `score*100/85` 线性、`+1` 恒为 Lv.1。定价改为 P_val × Ratio[t] / 100，`referencePrice` 删除并换成 `equipmentReferenceValue`，现有函数签名全部保留（`price` 形参不再参与计算）。7 组精确断言、终局档全等级无倒挂与同阶高白值 ≥ 低白值断言写入 `equipment_effect_tests`。全量 CTest 27/28：仅 `resource_tools` 因 2 个既有 Python 工具测试失败（`balance_csv` 往返字节不一致、`character_pipeline` 图标帧集合不符，与本任务无关）。`check_format`（7 个文件）、`check_md_remnants`、`check_rule_dependencies` 通过；候选包 `tunshi_game.exe` 已替换为新构建，`tunshi_windows_checks.exe launch` 通过。补查卖价口径：强化卖价 = 原基础卖价 + 累计费 20%，不读虚拟物品的 `price`，公式未改；新增 2 条断言（242 头巾 +1 卖 90，低于 买 150 + 强化 78；215 镶钻护手 +1 卖 30001、303 丝缎服 +1 卖 10038，均不低于原卖价），并把 `upgradedSellPrice` 注释里的 35% 改成 20%。
-
-- [x] **EQUIP-ROUTE-B-APK**：同步包含路线 B 装备强化的 Android 安装包。`[DONE]`
-  - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`build/release-check/candidate/吞食天地3v1.6.0.apk`。
-  - **核心内容**：用 `D:/tools/android` 下的 Gradle/JDK/SDK 重建 release APK，替换候选包里的 `吞食天地3v1.6.0.apk`；本任务未改资源，候选包 `content/` 不动。
-  - **完成摘要**：`assembleRelease` 通过（2 分 34 秒）。新 APK 含 `arm64-v8a` 与 `armeabi-v7a`，两个 ABI 的 `libmain.so` 均与旧包不同；签名证书与旧包一致（Android Debug，SHA-256 `f86e1082…b454`），可覆盖安装。APK 内 `assets/content/` 的 1,457 份文件与候选包 `content/` 逐文件哈希一致，`content_manifest.txt` 的 stamp 等于 `content_id`。已替换候选包的 `吞食天地3v1.6.0.apk`（173,641,305 字节）。未连接设备，未验证安装或真机启动。
-
-- [x] **AND-UPGRADE-02**：清理过时的「先卸载再安装」流程与候选包残留文件。`[DONE]`
-  - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`tools/android_install.py`、`README.md`、`build/release-check/candidate/{吞食天地3v1.6.0.apk,1.6需卸载原版不然会闪退.apk,content/report.json,content/assets/scene_bodies/}`。
-  - **完成摘要**：`android_install.py` 去掉卸载步骤、改用 `adb install -r`，默认 APK 改为 `吞食天地3v1.6.0.apk`，README 同步。删除候选包旧 APK `1.6需卸载原版不然会闪退.apk`（与 `build/tmp/android-balance-normal/previous-app-release.apk` 的 SHA-256 一致）；删除候选 content 里不在 `build-manifest.json` 的 `report.json`（测试报告）和 3 个 `.ttsc`（哈希在 content 中无任何引用）。重建并同步 APK：1,456 份资源哈希与候选一致，stamp 等于 `content_id`，无多余文件。MuMu 实测：旧包全新安装后用工具覆盖安装候选 APK 正常进入标题画面；设备不存在时工具报错退出。三项检查通过。
-
-- [x] **AND-UPGRADE-01**：修复安卓覆盖安装后启动闪退。`[DONE]`
-  - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`src/app/android.cpp`、`CMakeLists.txt`、`android/app/build.gradle`、`build/release-check/candidate/吞食天地3v1.6.0.apk`。
-  - **完成摘要**：根因是 `SDL_IOFromFile` 对相对路径优先查内部存储，覆盖安装后解压读到的是旧版已解压的文件，写回旧内容并记下新 stamp。改为经 NDK AssetManager 直接读 APK 资源，stamp 改用 `build-manifest.json` 的 `content_id`。MuMu（Android 15）实测两条路径均正常进入标题画面：12 月 17 日包全新安装后覆盖安装修复版；旧包覆盖装 1.6.0 闪退后再覆盖装修复版。`check_format` / `check_md_remnants` / `check_rule_dependencies` 通过；候选包 `吞食天地3v1.6.0.apk` 已替换为修复版。
-
-- [x] **BALANCE-NORMAL-APK**：同步包含最新平衡与开屏提示的 Android 安装包。`[DONE]`
-  - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`build/release-check/candidate/吞食天地3v1.6.0.apk`。
-  - **完成摘要**：`assembleRelease` 通过，APK 实际包含 `arm64-v8a` 和 `armeabi-v7a`；v2 签名与原包证书一致，1,456 份内置资源与候选资源清单逐项匹配。未连接设备，未验证安装或真机启动。
-
-- [x] **BALANCE-NORMAL-01**：一周目基础仙防减半，调整 10 个初、中阶计策的共用威力。`[DONE]`
-  - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`editable_assets/{enemies/enemies.json,skills/skills.json}`、`build/release-check/candidate/content/{build-manifest.json,enemies.json,skills.json}`。
-  - **完成摘要**：137 条基础仙防减半（0.5 向上取整，最低 1），5 条剧情特殊的 200000 保持原值；10 个计策仅变更 `power`，继续五周目共用。确认源 `ngplus.csv` 和编译 `ngplus.json` 均未变；3 项定向测试与候选包启动通过。
-
-- [x] **TITLE-NOTICE-01**：在开场和开始／继续选项页添加楷体提示「684941358 新版本进群下载」。`[DONE]`
-  - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`editable_assets/opening/{manifest.json,download_notice.png}`、`tools/opening_assets.py`、`tests/resource_publication_tool_tests.py`、`src/app/title_screen.hpp`、`build/release-check/candidate/{tunshi_game.exe,content/opening.json,content/build-manifest.json,content/assets/interface/download_notice.png}`。
-  - **完成摘要**：以楷体烘焙透明提示图，在两页底部居中并随转场淡入淡出。资源校验、发布测试、开场截图与候选包启动通过。
-
-- [x] **BATTLE-MENU-01**：修复战斗中从道具列表切换到计策时的 `map::at` 异常。`[DONE]`
-  - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`src/ui/battle_interaction.cpp`、`tests/battle_interaction_tests.cpp`、`build/release-check/candidate/tunshi_game.exe`。
-  - **完成摘要**：在吕虔遭遇中打开地动符列表、退出并切到计策可复现异常；目标规则延后到选择目标时解析。回归测试验证可打开计策列表、正常选中吕虔，且未消耗道具。3 项定向测试及 Windows 候选包启动通过。
-
-### 批次：装备强化解锁
-
-- [x] **EQUIP-UNLOCK-02**：入门装备前期解锁满阶，强力装备逐档延后。`[DONE]`
-  - **改动白名单**：`PROJECT_STATUS.md`、`TASKS.md`、`include/tt/inventory/equipment_upgrade.hpp`、`tests/{equipment_effect,economy_integration}_tests.cpp`、`build/release-check/candidate/tunshi_game.exe`。
-  - **完成摘要**：收窄入门档，五档 +10 等级改为 28／73／128／183／225；验证青铜剑 27 级不能升 +10、28 级可在铁匠铺完成强化，费用不变。5 项定向测试和候选包启动通过。
-
-- [x] **EQUIP-UNLOCK-01**：按装备基础强度分档解锁强化，商店提示所选装备的门槛，同步约束传承。`[DONE]`
-  - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`include/tt/inventory/{equipment_upgrade,economy}.hpp`、`include/tt/ui/{field_interaction,shop_model}.hpp`、`include/tt/world/session.hpp`、`src/inventory/economy.cpp`、`src/ui/{shop,shop_model}.cpp`、`src/world/field_interaction.cpp`、`src/render/interface_shop_view.cpp`、`tests/{equipment_effect,party_roster,economy_integration,win32_presentation}_tests.cpp`、`build/release-check/candidate/tunshi_game.exe`。
-  - **完成摘要**：按 +0 主属性分五档；以全队最高等级判定，+1 需 1／10／20／30／45 级，+10 需 136／154／173／201／225 级。银两强化与传承共用目标装备的上限，已强化装备保持原阶。相关测试、资源校验及 Windows 候选包启动通过。
-
-### 批次：虎牢前道游荡怪调整（`HULAO-MONSTER`）
-
-- [x] **HULAO-MONSTER-03**：虎牢前道战斗改为袁术洞的敌人编组配森林背景 `[DONE]`
-  - **改动白名单**：`editable_assets/encounters/encounters.json`、`editable_assets/documents/json/battle_art.json`、`editable_assets/graphics/battle_backgrounds/manifest.json`、`tests/battle_session_domain_tests.cpp`、`tests/complete_resource_tool_tests.py`、`build/release-check/candidate/`。
-  - **核心内容**：
-    1. 新增遭遇 `80`：阵型照搬袁术洞的遭遇 `5`，战斗背景沿用森林遭遇 `6` 的 `bg_00.png` 与调色板。
-    2. `讨董/虎牢前道一`、`前道二` 的遭遇表改为 `80`。
-    3. 同步两处写死的遭遇总数断言（遭遇 80 → 81，可逃跑阵型 288 → 296）。
-  - **完成摘要**：战斗背景按遭遇编号一一绑定，袁术洞的遭遇 `5` 绑山洞背景、森林遭遇 `6` 绑 `bg_00.png`，故新增遭遇 `80`（`formations`、音乐等照搬 `5`），`battle_art.json` 的 `backgrounds` 与背景清单各新增 `80`（照搬 `6`），两张前道的 `map_encounters` 改为 `80`；`complete_resource_tool_tests` 遭遇总数断言 80 → 81，`battle_session_domain` 可逃跑阵型断言 288 → 296（等级回绕用例仍为 32 组、7 个编号不变）。在虎牢前道撞怪进入实战并导出战斗帧，确认遭遇编号 80、森林背景、敌人为斧手与剑子手。`validate`（1210 resources）、全量 CTest 27/28（仅 `resource_tools` 因 2 个既有 Python 工具测试失败）、`check_format` / `check_rule_dependencies` 通过；候选包同步背景图集与清单，`content/` 1,455 份清单文件 SHA-256 `0 errors`，`tunshi_windows_checks.exe launch` 通过。
-
-- [x] **HULAO-MONSTER-04**：安卓安装改为先卸载旧版再装新版 `[DONE]`
-  - **改动白名单**：`tools/android_install.py`、`README.md`、`build/release-check/candidate/`。
-  - **核心内容**：新增安装命令：卸载设备上的旧包（连同其应用数据）后再安装新 APK，避免覆盖安装后启动即闪退。
-  - **完成摘要**：新增 [android_install.py](tools/android_install.py)：卸载 `com.tunshi.game`（连同应用数据）后安装 APK，默认装候选包的 `吞食天地3v1.5.6.apk`，支持 `--apk`、`--adb`、`--serial`；非 ASCII 路径先暂存为 ASCII 文件名再安装。`README.md` 补用法。排查结论：覆盖安装后的闪退发生在开始界面之前，存档只在进入开始界面后于后台读取且读不了的槽位被忽略，故不是存档不兼容；12 月 13 日的资源清单与现行清单对比无"文件/目录"路径冲突，具体崩溃点需设备日志才能确定。未连接设备，卸载与安装的实际执行未验证，仅验证了无设备、找不到 adb 两条失败路径。
+    1. 领域与动作：新增 `BattleCommandKind::Switch`、`BattleSwitch`、`BattleMotion::{SwitchOut,SwitchIn}` 与 `BattleActionStage::{SwitchOut,SwitchIn}`；仅限当前存活行动武将将自己与现队伍替补席（`reserveParty`）中存活且未被其他行动预占的武将互换。
+    2. 跳跃表现与直接攻击：下场复用 `partyLeapY` 向右跳离画面，互换数据并重绑特性/ATB 速率后，上场武将从右侧背景外沿 `partyLeapY` 反向跳入原站位落地；上场立刻满 ATB 就绪，且首次普攻直接在普通站位挥刀（跳过前跳与退回）。
+    3. 战斗 UI：指令窗重排为 2×4（攻击/技、魔法/物品、防御/换人、逃跑），选「换人」后在右侧列表选择替补武将（显示姓名与当前 HP）并直接入队。
+    4. 结算与回归：胜利经验按换队后的在场/替补阵营结算，战后全部在场与替补武将状态写回正式名册且保持战前队伍顺位不变；补充领域与交互回归测试。
+  - **完成摘要**：完成 `BattleSwitch` 领域动作、防重复预占校验、特性与 ATB 速率重绑、`BattleMotion::{SwitchOut,SwitchIn}` 复用 `partyLeapY` 跳出/跳入动画、上场满 ATB 且首次普攻原地直接出刀（跳过前跳与退回）、2×4 战斗指令窗与右侧替补列表（姓名+HP）交互，以及按换队后阵营结算经验并保持战前队序的 `BattleSession::settle` 写回。新增 `midBattleSwitchFlowAndSettlement` 与 UI 换人回归用例，`battle_session_domain`、`battle_interaction`、`win32_presentation`、`check_format`、`check_md_remnants`、`check_rule_dependencies`、候选包 `tunshi_game.exe` 同步与 `tunshi_windows_checks.exe launch` 全部通过。
 
 ---

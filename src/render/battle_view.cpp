@@ -126,6 +126,7 @@ void BattleView::begin(const CombatSetup& setup) {
     offsetY = {};
     flash = {};
     flashWhite = {};
+    flipX = {};
     hurtTicks = {};
     koTicks = {};
     hurtPending = {};
@@ -454,7 +455,7 @@ BattleMotionProgress BattleView::advanceMotion(BattleMotion motion, const Combat
         break;
     case BattleMotion::EnemyCast:
         if(state.elapsed == 29) {
-            flash[actor] = flashWhite[actor] = false;
+            flash[actor] = flashWhite[actor] = flipX[actor] = false;
             return complete();
         }
         if(state.elapsed++ % 4 == 0) flash[actor] = !flash[actor];
@@ -474,13 +475,38 @@ BattleMotionProgress BattleView::advanceMotion(BattleMotion motion, const Combat
         offsetX[actor] += (setup.units[actor].ally ? 3 : -3) * (state.elapsed < 4 ? 1 : -1);
         if(++state.elapsed == 8) return complete();
         break;
+    case BattleMotion::SwitchOut: {
+        const auto& leap = art->partyLeapY();
+        if(state.elapsed == leap.size()) {
+            flipX[actor] = false;
+            return complete();
+        }
+        flipX[actor] = true;
+        const int offscreenDelta = std::max(56, battleAreaWidth - int(setup.x.at(actor)));
+        ++state.elapsed;
+        offsetX[actor] = offscreenDelta * int(state.elapsed) / int(leap.size());
+        offsetY[actor] += leap.at(state.elapsed - 1);
+        break;
+    }
+    case BattleMotion::SwitchIn: {
+        const auto& leap = art->partyLeapY();
+        if(state.elapsed == leap.size()) {
+            offsetX[actor] = offsetY[actor] = 0;
+            return complete();
+        }
+        const int offscreenDelta = std::max(56, battleAreaWidth - int(setup.x.at(actor)));
+        ++state.elapsed;
+        offsetX[actor] = offscreenDelta * int(leap.size() - state.elapsed) / int(leap.size());
+        offsetY[actor] += leap.at(state.elapsed - 1);
+        break;
+    }
     }
     return BattleMotionProgress::Moving;
 }
 void BattleView::cancelMotion(unsigned actor, bool returnToStart) {
     motions.at(actor) = {};
     if(returnToStart) offsetX[actor] = offsetY[actor] = 0;
-    flash[actor] = flashWhite[actor] = false;
+    flash[actor] = flashWhite[actor] = flipX[actor] = false;
     animPauseTicks.at(actor) = 0;
     activeAttackFollowThrough.at(actor) = false;
     activeDash.at(actor) = {};
@@ -491,6 +517,21 @@ void BattleView::cancelMotion(unsigned actor, bool returnToStart) {
 void BattleView::resetCastPosition(unsigned actor) {
     motions.at(actor) = {};
     offsetX[actor] = 0;
+}
+void BattleView::prepareSwitchIn(const CombatSetup& setup, unsigned actor) {
+    cancelMotion(actor, true);
+    stopAfterimage(actor, true);
+    hurtTicks.at(actor) = 0;
+    hurtPending.at(actor) = false;
+    hurtLanded.at(actor) = false;
+    koPending.at(actor) = false;
+    koTicks.at(actor) = 0;
+    recoil.at(actor) = 0;
+    attackWeaponTier.at(actor) = 0;
+    attackWeaponElement.at(actor) = 0;
+    pose(setup, actor, "idle");
+    offsetX[actor] = std::max(56, battleAreaWidth - int(setup.x.at(actor)));
+    offsetY[actor] = 0;
 }
 void BattleView::walkOff(const CombatSetup& setup) {
     for(unsigned i = 0; i < setup.clock.allyCount; ++i)

@@ -72,16 +72,16 @@ void verifyPagedPanels(const tt::Content& original) {
     menu.state.stage = tt::MenuStage::List;
     menu.bagEntries = { { 0, 1, 19 }, { 1, 2, 21 } };
     const auto itemsFirst = view.menu(menu);
-    expectGlyph(itemsFirst, 72, 80, itemName.front(), ink);
+    expectGlyph(itemsFirst, 64, 80, itemName.front(), ink);
     menu.frame = 120;
     const auto itemsNext = view.menu(menu);
-    expectGlyph(itemsNext, 72, 80, itemName.back(), ink);
+    expectGlyph(itemsNext, 64, 80, itemName.back(), ink);
     expectGlyph(itemsNext, 48, 48, glyphs[2], ink);
     menu.frame = 240;
     const auto itemsLast = view.menu(menu);
     expectGlyph(itemsLast, 48, 48, glyphs[1], ink);
     for(int y = 80; y < 96; ++y)
-        for(int x = 88; x < 136; ++x)
+        for(int x = 80; x < 128; ++x)
             require(itemsNext[y * 320 + x] != ink, "Item name page left stale text in its slot");
 
     menu.state.page = tt::MenuPage::Tactics;

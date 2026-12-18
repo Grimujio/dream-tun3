@@ -173,25 +173,32 @@ uint64_t BattleSession::settle(PartyRoster& party, LootProgress* loot, BattleExi
         throw std::runtime_error("Battle result is not ready to commit");
     if(party.encode() != partyAtStart) throw std::runtime_error("Formal party changed during battle");
     if(engine.state.clock.allyCount != participantCount) throw std::runtime_error("Invalid battle result state");
+    if(engine.reserveParty.size() != reserveParticipants.size())
+        throw std::runtime_error("Invalid battle reserve result state");
+    std::set<CharacterId> expectedIds;
+    for(unsigned slot = 0; slot < participantCount; ++slot) {
+        if(!participants[slot] || !expectedIds.insert(participants[slot]).second)
+            throw std::runtime_error("Battle result character identity mismatch");
+    }
+    for(const auto id : reserveParticipants) {
+        if(!id || !expectedIds.insert(id).second)
+            throw std::runtime_error("Battle reserve character identity mismatch");
+    }
+    std::set<CharacterId> actualIds;
     auto candidate = party.snapshot();
     for(unsigned slot = 0; slot < participantCount; ++slot) {
-        const auto id = participants[slot];
         auto record = engine.state.participantRecord(slot);
-        if(!id || record.id != id) throw std::runtime_error("Battle result character identity mismatch");
+        if(!record.id || !actualIds.insert(record.id).second || !expectedIds.count(record.id))
+            throw std::runtime_error("Battle result character identity mismatch");
         if(exit == BattleExit::Field && engine.state.units[slot].down()) record.hp = 1;
-        candidate.records.at(id) = record;
+        candidate.records.at(record.id) = record;
+    }
+    for(const auto& record : engine.reserveParty) {
+        if(!record.id || !actualIds.insert(record.id).second || !expectedIds.count(record.id))
+            throw std::runtime_error("Battle reserve character identity mismatch");
+        candidate.records.at(record.id) = record;
     }
     const bool victory = engine.outcome == BattlePhase::Victory;
-    if(victory) {
-        if(engine.reserveParty.size() != reserveParticipants.size())
-            throw std::runtime_error("Invalid battle reserve result state");
-        for(size_t i = 0; i < reserveParticipants.size(); ++i) {
-            const auto id = reserveParticipants[i];
-            const auto& record = engine.reserveParty[i];
-            if(!id || record.id != id) throw std::runtime_error("Battle reserve character identity mismatch");
-            candidate.records.at(id) = record;
-        }
-    }
     if(victory && inventory) {
         if(!loot) throw std::runtime_error("Victory settlement requires loot progress");
         prepareLoot(*loot);

@@ -417,28 +417,83 @@ struct Plane {
         const auto& bytes = banks.at(shop.uiTilesFile);
         sprite(out, bytes, 0, x + (blink && (frame & 15) > 7 ? 2 : 0), y, 16, 16, 0, true);
     }
+    bool isUpgradeableEquipment(unsigned id) const {
+        if(!id) return false;
+        const auto base = equipmentBaseId(id);
+        return base && base < kEquipmentTierStride &&
+               assets.itemNames.find(upgradedEquipmentId(base, 1)) != assets.itemNames.end();
+    }
+    void levelBadge(unsigned tier, int x, int y, unsigned bank = 0) {
+        map(menu.status, 2, 1, x, y, 0, int(bank));
+        smallLeft(tier, 2, x + 2, y, bank);
+    }
+    void miniLevelBadge(unsigned tier, int x, int y, unsigned bank = 0) {
+        static constexpr uint8_t miniGlyphs[12][5] = {
+            { 7, 5, 5, 5, 7 }, // 0
+            { 2, 6, 2, 2, 7 }, // 1
+            { 7, 1, 7, 4, 7 }, // 2
+            { 7, 1, 7, 1, 7 }, // 3
+            { 5, 5, 7, 1, 1 }, // 4
+            { 7, 4, 7, 1, 7 }, // 5
+            { 7, 4, 7, 5, 7 }, // 6
+            { 7, 1, 2, 2, 2 }, // 7
+            { 7, 5, 7, 5, 7 }, // 8
+            { 7, 5, 7, 1, 7 }, // 9
+            { 4, 4, 4, 4, 7 }, // L (10)
+            { 5, 5, 5, 5, 2 }, // V (11)
+        };
+        const unsigned start = allocateTiles(2);
+        auto plot = [&](int px, int py, uint8_t color) {
+            if(px < 0 || px >= 16 || py < 0 || py >= 8) return;
+            tiles[size_t(start + unsigned(px) / 8) * tilePixelCount + unsigned(py) * 8 + unsigned(px) % 8] = color;
+        };
+        std::vector<unsigned> seq{ 10u, 11u };
+        if(tier >= 10) {
+            seq.push_back((tier / 10) % 10);
+            seq.push_back(tier % 10);
+        } else {
+            seq.push_back(tier % 10);
+        }
+        int cursorX = seq.size() == 3 ? 2 : 0;
+        for(size_t idx = 0; idx < seq.size(); ++idx) {
+            const unsigned glyph = seq[idx];
+            const bool isLabel = idx < 2;
+            for(int r = 0; r < 5; ++r) {
+                for(int c = 0; c < 3; ++c) {
+                    if(!(miniGlyphs[glyph][r] & (4u >> c))) continue;
+                    plot(cursorX + c + 1, 2 + r + 1, 1);
+                }
+            }
+            for(int r = 0; r < 5; ++r) {
+                const uint8_t ink = isLabel ? (r < 2 ? 11u : 14u) : 13u;
+                for(int c = 0; c < 3; ++c) {
+                    if(!(miniGlyphs[glyph][r] & (4u >> c))) continue;
+                    plot(cursorX + c, 2 + r, ink);
+                }
+            }
+            cursorX += 4;
+        }
+        front[y * 32 + x] = TileCell{ uint16_t(start), uint8_t(bank) };
+        front[y * 32 + x + 1] = TileCell{ uint16_t(start + 1), uint8_t(bank) };
+    }
     void name(unsigned id, unsigned tile) {
         const auto found = assets.itemNames.find(id);
         if(found == assets.itemNames.end()) return;
         const auto tier = equipmentTier(id);
         const auto base = tier ? assets.itemNames.find(equipmentBaseId(id)) : found;
         if(base == assets.itemNames.end()) return;
-        // A tiered identity is drawn from its authored name: the "+N" suffix
-        // appears only when the row's four glyph slots have room for it, so a
-        // longer name never pages into the next row's tiles.
         auto glyphs = base->second;
         while(!glyphs.empty() && glyphs.back() == 0x3000) glyphs.pop_back();
-        if(tier && tier <= kMaxEquipmentTier && glyphs.size() + (tier >= 10 ? 3u : 2u) <= 4)
-            appendTierSuffix(glyphs, tier);
         text(glyphs, tile);
     }
     void item(unsigned id, unsigned quantity, unsigned tile, int x, int y, bool muted = false) {
         name(id, tile);
         const auto iconIt = assets.itemIcons.find(id);
         const unsigned type = iconIt != assets.itemIcons.end() ? iconIt->second : 0;
-        if(id && type && type <= 12)
-            map(shop.icons, 2, 2, x, y, (type - 1) * 4, muted && !(type >= 10 && type <= 11) ? 1 : -1);
-        if(quantity) number(quantity, 2, x + 11, y, muted && !(type >= 10 && type <= 11) ? 1 : 0, true);
+        const unsigned bank = muted && !(type >= 10 && type <= 11) ? 1u : 0u;
+        if(id && type && type <= 12) map(shop.icons, 2, 2, x, y, (type - 1) * 4, bank ? 1 : -1);
+        if(isUpgradeableEquipment(id)) miniLevelBadge(equipmentTier(id), x + 10, y + 1, bank);
+        if(quantity) number(quantity, 2, x + 13, y, bank, true);
     }
 };
 } // namespace tt

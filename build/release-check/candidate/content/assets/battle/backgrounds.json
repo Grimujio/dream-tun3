@@ -1267,6 +1267,22 @@
           "priority": false
         }
       ]
+    },
+    "80": {
+      "size": [
+        256,
+        144
+      ],
+      "parts": [
+        {
+          "width": 256,
+          "height": 144,
+          "offset": 2912256,
+          "x": 0,
+          "y": 0,
+          "priority": false
+        }
+      ]
     }
   }
 }

@@ -7,6 +7,21 @@ namespace tt {
 void BattleRuntime::finishAction(unsigned actor) {
     auto& unit = state.units[actor];
     if(performing) {
+        if(std::holds_alternative<BattleSwitch>(actions[actor])) {
+            state.clock.complete(actor);
+            actions[actor] = BattleWait{};
+            if(phase == BattlePhase::Running && actor < 4 && !state.units[actor].outOfFight()) {
+                state.clock.meters[actor] = CombatClock::fullMeter;
+                state.clock.fractions[actor] = 0;
+                state.clock.markReady(actor);
+                switchedInDirectAttack[actor] = true;
+            }
+            ++actionsCompleted;
+            active.reset();
+            pendingSkill.reset();
+            pendingItem.reset();
+            return;
+        }
         settleActionChainRecovery(actor);
         // A derived action does not consume ATB: the clock, the poison tick
         // and the enemy gauge reset keep their pre-action semantics, and a
@@ -17,6 +32,15 @@ void BattleRuntime::finishAction(unsigned actor) {
         pendingItem.reset();
         active.reset();
         applyAtbRewards();
+        return;
+    }
+    if(std::holds_alternative<BattleSwitch>(actions[actor])) {
+        state.clock.complete(actor);
+        actions[actor] = BattleWait{};
+        ++actionsCompleted;
+        active.reset();
+        pendingSkill.reset();
+        pendingItem.reset();
         return;
     }
     settleActionChainRecovery(actor);
@@ -80,10 +104,13 @@ void BattleRuntime::startPresentation(unsigned actor) {
     if(!performing) actionChain = { true, actor, actingSerial, 0 };
     actionModifiers = {};
     const auto& action = actions[actor];
+    if(actor < 4 && !std::holds_alternative<BattleAttack>(action)) switchedInDirectAttack[actor] = false;
     if(std::holds_alternative<BattleAttack>(action))
         enterActionStage(BattleActionStage::AttackWindup);
     else if(std::holds_alternative<BattleEscape>(action))
         enterActionStage(BattleActionStage::EscapeWindup);
+    else if(std::holds_alternative<BattleSwitch>(action))
+        enterActionStage(BattleActionStage::SwitchOut);
     else if(std::holds_alternative<BattleSkill>(action) || std::holds_alternative<BattleItem>(action))
         enterActionStage(BattleActionStage::CastWindup);
     else
@@ -98,6 +125,7 @@ void BattleRuntime::completePresentation(unsigned actor) {
 void BattleRuntime::stepPresentation(unsigned actor) {
     const auto& unit = state.units[actor];
     if(unit.actionInterrupted()) {
+        if(actor < 4) switchedInDirectAttack[actor] = false;
         // Cancel the derived actions that the interrupted action caused.
         derivedActions.erase(
             std::remove_if(derivedActions.begin(), derivedActions.end(),
@@ -137,6 +165,8 @@ void BattleRuntime::stepPresentation(unsigned actor) {
     case BattleActionStage::EnemyDeparture:
     case BattleActionStage::EscapeRecoil:
     case BattleActionStage::EscapeFailed: stepEscape(actor); return;
+    case BattleActionStage::SwitchOut:
+    case BattleActionStage::SwitchIn: stepSwitch(actor); return;
     case BattleActionStage::Wait:
         if(++actionFrames == 10) {
             execute(actor);
@@ -149,8 +179,73 @@ void BattleRuntime::stepPresentation(unsigned actor) {
     case BattleActionStage::Idle: throw std::logic_error("An active battle action has no presentation");
     }
 }
+bool BattleRuntime::performSwitch(unsigned actor, unsigned incomingId) {
+    if(actor >= state.clock.allyCount) return false;
+    const auto found = std::find_if(reserveParty.begin(), reserveParty.end(),
+                                    [&](const Character& member) { return member.id == incomingId && member.hp > 0; });
+    if(found == reserveParty.end()) return false;
+    const Character outgoing = state.participantRecord(actor);
+    const Character incoming = *found;
+    *found = outgoing;
+    state.party[actor] = incoming;
+    auto& unit = state.units[actor];
+    unit.hp = incoming.hp;
+    unit.maxHp = incoming.maxHp;
+    unit.mp = incoming.mp;
+    unit.ailment.clear();
+    unit.guarding = false;
+    unit.attackBoost = unit.attackWeaken = unit.defenseBoost = unit.defenseWeaken = unit.haste = unit.slow = 0;
+    combat_traits::expireTacticMarks(state, actor);
+    state.traitsFor(actor) = CombatantTraits{};
+    if(const auto traitEntry = rules.definitions().characterTraits.find(incoming.id);
+       traitEntry != rules.definitions().characterTraits.end()) {
+        for(const auto& binding : traitEntry->second)
+            if(incoming.level >= binding.minLevel) state.traitsFor(actor).bind(binding.id);
+    }
+    state.clock.rates[actor] = rules.atbRate(&state.party[actor], unit);
+    menuMemory[actor] = {};
+    view.prepareSwitchIn(state, actor);
+    return true;
+}
+void BattleRuntime::stepSwitch(unsigned actor) {
+    if(currentActionStage == BattleActionStage::SwitchOut) {
+        if(playback().advanceMotion(BattleMotion::SwitchOut, state, actor) != BattleMotionProgress::Complete) return;
+        const auto incoming = std::get<BattleSwitch>(actions[actor]).incoming;
+        if(performSwitch(actor, incoming)) {
+            enterActionStage(BattleActionStage::SwitchIn);
+        } else {
+            view.cancelMotion(actor, true);
+            completePresentation(actor);
+        }
+        return;
+    }
+    if(currentActionStage == BattleActionStage::SwitchIn) {
+        if(playback().advanceMotion(BattleMotion::SwitchIn, state, actor) != BattleMotionProgress::Complete) return;
+        const auto sw = std::get<BattleSwitch>(actions[actor]);
+        actions[actor] = BattleAttack{ sw.target };
+        prepareAttack(actor);
+        if(lastAttackTarget >= state.units.size()) {
+            completePresentation(actor);
+            return;
+        }
+        switchedInDirectAttack[actor] = true;
+        if(scratch.hit && scratch.critical) {
+            view.criticalNotice(false);
+            enterActionStage(BattleActionStage::AttackNotice);
+        } else {
+            startAttackMotion(actor);
+        }
+        return;
+    }
+    throw std::logic_error("Invalid switch presentation stage");
+}
 void BattleRuntime::startAttackMotion(unsigned actor) {
     if(state.units[actor].ally) {
+        if(actor < 4 && switchedInDirectAttack[actor]) {
+            switchedInDirectAttack[actor] = false;
+            enterActionStage(BattleActionStage::StartSwing);
+            return;
+        }
         const bool isOpening = performing && performing->action.origin == StrikeOrigin::Opening;
         const unsigned weaponTier = actionModifiers.chargedSniperShot ? CombatantTraits::maxSharpArrowStacks
                                                                       : unsigned(state.traitsFor(actor).sharpArrows());
@@ -305,7 +400,7 @@ void BattleRuntime::stepCast(unsigned actor) {
 void BattleRuntime::stepActionRecovery(unsigned actor) {
     if(currentActionStage == BattleActionStage::Recoil) {
         if(lastAttackTarget < 8 && !reached(BattleCue::RecoilComplete, lastAttackTarget)) return;
-        if(state.units[actor].outOfFight()) {
+        if(state.units[actor].outOfFight() || !view.isAtAttackPosition(actor)) {
             view.cancelMotion(actor, true);
             enterActionStage(BattleActionStage::Effects);
         } else {

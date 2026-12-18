@@ -241,7 +241,7 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
         v.frame(1, 9, 29, 17);
         v.map(a.rootMap, 4, 2, 2, 2);
         v.map(a.actions, 18, 2, 10, 2);
-        v.map(a.bagMap, 22, 16, 5, 10);
+        v.map(a.bagMap, 22, 16, 4, 10);
         const bool showFilterBar = menu.stage == MenuStage::Overview || menu.stage == MenuStage::Filter;
         if(!showFilterBar && menu.itemFilter != ItemFilter::Key) v.map(a.description, 28, 2, 2, 6);
         unsigned first = menu.first;
@@ -252,7 +252,7 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
             for(unsigned i = 0; i < 16 && first + i < visibleKeys.size(); ++i) {
                 const auto& item = visibleKeys[first + i];
                 v.text(assets->keyNameGlyphs.at(item.id), a.textTileBase + i * 16);
-                v.map(s.icons, 2, 2, 3 + (i & 1) * 14, 10 + (i / 2) * 2, 11 * 4);
+                v.map(s.icons, 2, 2, 2 + (i & 1) * 14, 10 + (i / 2) * 2, 11 * 4);
             }
             if(menu.stage == MenuStage::Overview) {
                 arrowX = 64 + int(menu.action) * 56;
@@ -262,7 +262,7 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
                 arrowY = 48;
             } else if(!visibleKeys.empty()) {
                 const unsigned index = std::min(menu.row, unsigned(visibleKeys.size() - 1));
-                arrowX = 8 + int(index & 1) * 112;
+                arrowX = int(index & 1) * 112;
                 arrowY = 80 + int((index - first) / 2) * 16;
             } else {
                 showArrow = false;
@@ -271,7 +271,7 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
             const auto& entries = presentation.bagEntries;
             for(unsigned i = 0; i < 16 && first + i < entries.size(); ++i) {
                 const auto& entry = entries[first + i];
-                v.item(entry.item, entry.quantity, a.textTileBase + i * 16, 3 + (i & 1) * 14, 10 + (i / 2) * 2, true);
+                v.item(entry.item, entry.quantity, a.textTileBase + i * 16, 2 + (i & 1) * 14, 10 + (i / 2) * 2, true);
             }
             if(menu.stage == MenuStage::Overview) {
                 arrowX = 64 + int(menu.action) * 56;
@@ -281,7 +281,7 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
                 arrowY = 48;
             } else if(!entries.empty()) {
                 const unsigned index = std::min(menu.row, unsigned(entries.size() - 1));
-                arrowX = 8 + int(index & 1) * 112;
+                arrowX = int(index & 1) * 112;
                 arrowY = 80 + int((index - first) / 2) * 16;
                 const unsigned id = entries.at(index).item;
                 if(menu.stage == MenuStage::Confirm)
@@ -297,16 +297,24 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
         v.frame(1, 1, 29, 7);
         v.frame(1, 9, 29, 3);
         v.frame(1, 13, 29, 13);
-        v.map(a.equipment, 20, 6, 4, 2);
+        for(unsigned r = 0; r < 6; ++r) {
+            for(unsigned col = 0; col < 8; ++col) {
+                v.front[(2 + r) * 32 + 4 + col] = a.equipment[r * 20 + col];
+                v.front[(2 + r) * 32 + 18 + col] = a.equipment[r * 20 + 12 + col];
+            }
+        }
         v.map(a.description, 28, 2, 2, 10);
         for(unsigned i = 0; i < 6; ++i) {
             unsigned id = c->equipmentItems[i];
             const auto iconIt = this->assets->itemIcons.find(id);
             unsigned type = iconIt != this->assets->itemIcons.end() ? iconIt->second : 0;
             v.name(id, 0x358 + i * 16);
-            if(id && type && type <= 12) v.map(s.icons, 2, 2, a.iconXy[i * 2], a.iconXy[i * 2 + 1], (type - 1) * 4);
+            const int iconX = a.iconXy[i * 2] + ((i & 1) ? 2 : 0);
+            const int iconY = a.iconXy[i * 2 + 1];
+            if(id && type && type <= 12) v.map(s.icons, 2, 2, iconX, iconY, (type - 1) * 4);
+            if(v.isUpgradeableEquipment(id)) v.levelBadge(equipmentTier(id), iconX + 10, iconY + 1);
         }
-        arrowX = a.cursorXy[menu.field * 2];
+        arrowX = a.cursorXy[menu.field * 2] + ((menu.field & 1) ? 16 : 0);
         arrowY = a.cursorXy[menu.field * 2 + 1];
         unsigned id = c->equipmentItems[menu.field];
         if((menu.stage != MenuStage::Overview)) {
@@ -316,11 +324,13 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
                 if(rows[menu.first + i]) {
                     const unsigned optId = rows[menu.first + i]->item;
                     const unsigned optQty = rows[menu.first + i]->quantity;
+                    const int rowY = 14 + int(i) * 2;
                     v.name(optId, a.textTileBase + i * 16);
                     const auto iconIt = this->assets->itemIcons.find(optId);
                     const unsigned type = iconIt != this->assets->itemIcons.end() ? iconIt->second : 0;
-                    if(optId && type && type <= 12) v.map(s.icons, 2, 2, 2, 14 + i * 2, (type - 1) * 4);
-                    if(optQty) v.number(optQty, 2, 13, 14 + i * 2, 0, true);
+                    if(optId && type && type <= 12) v.map(s.icons, 2, 2, 2, rowY, (type - 1) * 4);
+                    if(v.isUpgradeableEquipment(optId)) v.miniLevelBadge(equipmentTier(optId), 12, rowY + 1);
+                    if(optQty) v.number(optQty, 2, 15, rowY, 0, true);
                 }
             if(menu.row < rows.size()) {
                 const auto entry = rows[menu.row];
@@ -343,7 +353,7 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
         for(unsigned idx = 0; idx < 8; ++idx) {
             const int col = int(idx / 4);
             const int row = int(idx % 4);
-            const int right = col == 0 ? 20 : 29;
+            const int right = col == 0 ? 22 : 29;
             const int tileY = 14 + row * 3;
             const int64_t value = shownValues[idx];
             const uint64_t amount = value < 0 ? uint64_t(-(value + 1)) + 1 : uint64_t(value);
@@ -351,8 +361,8 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
                                                 : value > currentValues[idx] ? 2u
                                                                              : 0u)
                                              : (value < 0 ? 1u : 0u);
-            v.number(amount, 3, right, tileY, bank);
-            if(value < 0) v.map(a.minus, 1, 2, amount < 100 ? right - 2 : right - 3, tileY);
+            v.number(amount, 2, right, tileY, bank);
+            if(value < 0) v.map(a.minus, 1, 2, amount < 10 ? right - 1 : right - 2, tileY);
         }
         const auto selectedMaxHp = menu.field < c->equipmentMaxHp.size() ? c->equipmentMaxHp[menu.field] : 0;
         if(selectedMaxHp)
@@ -552,7 +562,7 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
         for(unsigned idx = 0; idx < 8; ++idx) {
             const int col = int(idx / 4);
             const int row = int(idx % 4);
-            const int labelX = col == 0 ? 144 : 216;
+            const int labelX = col == 0 ? 168 : 224;
             const int y = (14 + row * 3) * 8;
             panelUtf8Line(content, out, equipLabels[idx], labelX, y, labelX + 32, v.palette[2]);
         }
@@ -680,7 +690,7 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
         v.cursor(out, 140, 18 + *menu.partyFrom * 48, presentation.frame, true);
     if(menu.page == MenuPage::Items && menu.stage == MenuStage::List && menu.armed && *menu.armed >= menu.first &&
        *menu.armed < menu.first + 16 && (presentation.frame & 3) > 1)
-        v.cursor(out, 12 + (*menu.armed & 1) * 112, 82 + ((*menu.armed - menu.first) / 2) * 16, presentation.frame,
+        v.cursor(out, 4 + (*menu.armed & 1) * 112, 82 + ((*menu.armed - menu.first) / 2) * 16, presentation.frame,
                  true);
     if(menu.page == MenuPage::Tactics && menu.stage == MenuStage::List && menu.armed && *menu.armed >= menu.first &&
        *menu.armed < menu.first + 12 && (presentation.frame & 3) > 1)

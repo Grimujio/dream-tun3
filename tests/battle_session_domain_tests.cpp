@@ -1668,6 +1668,101 @@ void criticalAttackNotice(const tt::Content& content, bool enemy, const tt::fs::
     if(view)
         for(unsigned tick = 0; tick < 45; ++tick) advance();
 }
+void midBattleSwitchFlowAndSettlement(const tt::Content& content, const tt::CombatRules& rules) {
+    tt::PartyRoster party(rules);
+    for(const unsigned id : { 1u, 2u, 3u, 4u, 5u, 6u }) party.recruit(id);
+    for(const unsigned id : { 1u, 2u, 3u, 4u, 5u }) party.replaceRecord(id, party.characterAtLevel(id, 15));
+    auto fallenReserve = party.characterAtLevel(6, 15);
+    fallenReserve.hp = 0;
+    party.replaceRecord(6, fallenReserve);
+    const auto initialFormation = party.snapshot().formation;
+    const auto xpBefore1 = party.character(1).xp;
+    const auto xpBefore5 = party.character(5).xp;
+    const auto xpBefore6 = party.character(6).xp;
+
+    tt::BattleSession battle(content);
+    const auto& runtime = battle.runtime();
+    tt::BattlePrepared prepared;
+    std::vector<tt::BattleParticipant> active;
+    for(unsigned slot = 0; slot < 4; ++slot) active.push_back({ party.character(slot + 1), slot, false });
+    prepared.setup = rules.prepareBattle(512, tt::FormationBattle{ 0 }, active, prepared.random);
+    prepared.setup.clock.enemyCount = 1;
+    prepared.setup.units[4].hp = 10;
+    prepared.setup.units[4].maxHp = 10;
+    for(unsigned s = 5; s < 8; ++s) {
+        prepared.setup.units[s].depart();
+        prepared.setup.clock.remove(s);
+    }
+    for(unsigned slot = 0; slot < 8; ++slot) {
+        prepared.setup.clock.pause(slot);
+        prepared.setup.clock.meters[slot] = 0;
+    }
+    prepared.setup.clock.meters[0] = tt::CombatClock::fullMeter;
+    prepared.setup.clock.markReady(0);
+    battle.beginPrepared(party, prepared);
+    for(unsigned frame = 0; frame < 400 && runtime.phase == tt::BattlePhase::Opening; ++frame) battle.step();
+    check(runtime.phase == tt::BattlePhase::Running, "Switch test battle did not finish opening");
+
+    const auto options = runtime.availableCommands(0);
+    check(options.allows(tt::BattleCommandKind::Switch), "Switch command should be enabled with living reserve");
+    check(options.reserves.size() == 1 && options.reserves.front().id == 5,
+          "Only living reserve character 5 should be selectable for switch");
+    check(!battle.command({ 0, tt::BattleSwitch{ 6, 4 } }), "Dead reserve character 6 must not be switchable");
+    check(battle.command({ 0, tt::BattleSwitch{ 5, 4 } }), "Valid switch command for reserve 5 was rejected");
+
+    bool sawSwitchOut = false, sawSwitchIn = false, sawSwitchOutArc = false, sawSwitchInArc = false;
+    bool sawSwitchOutFlipped = false, sawSwing = false, sawLeapOrRetreat = false, sawAttackOffset = false;
+    for(unsigned frame = 0; frame < 600 && runtime.actionsCompleted == 0 && runtime.phase == tt::BattlePhase::Running;
+        ++frame) {
+        battle.step();
+        if(runtime.actionStage() == tt::BattleActionStage::SwitchOut) {
+            sawSwitchOut = true;
+            if(runtime.view.actorFlippedX()[0]) sawSwitchOutFlipped = true;
+            if(runtime.view.actorOffsetX()[0] > 0 && runtime.view.actorOffsetY()[0] < 0) sawSwitchOutArc = true;
+        }
+        if(runtime.actionStage() == tt::BattleActionStage::SwitchIn) {
+            sawSwitchIn = true;
+            check(!runtime.view.actorFlippedX()[0], "Incoming character must face left during SwitchIn");
+            check(runtime.state.party[0].id == 5, "Incoming character 5 was not active during SwitchIn");
+            if(runtime.view.actorOffsetX()[0] > 0 && runtime.view.actorOffsetY()[0] < 0) sawSwitchInArc = true;
+        }
+        if(runtime.actionStage() == tt::BattleActionStage::Leap ||
+           runtime.actionStage() == tt::BattleActionStage::Retreat)
+            sawLeapOrRetreat = true;
+        if(runtime.actionStage() == tt::BattleActionStage::StartSwing ||
+           runtime.actionStage() == tt::BattleActionStage::SwingSound ||
+           runtime.actionStage() == tt::BattleActionStage::SwingHit) {
+            sawSwing = true;
+            if(runtime.view.actorOffsetX()[0] != 0) sawAttackOffset = true;
+        }
+    }
+    check(sawSwitchOut && sawSwitchOutArc && sawSwitchOutFlipped,
+          "SwitchOut did not turn right and jump off-screen along the leap arc");
+    check(sawSwitchIn && sawSwitchInArc, "SwitchIn did not jump in from background along the leap arc");
+    check(sawSwing && !sawLeapOrRetreat && !sawAttackOffset,
+          "Switched-in character did not immediately attack at normal standing position");
+    check(runtime.actionsCompleted == 1, "Switch-and-attack action did not complete");
+    check(runtime.state.party[0].id == 5, "Slot 0 did not hold incoming character 5 after switch");
+    check(runtime.view.actorOffsetX()[0] == 0 && runtime.view.actorOffsetY()[0] == 0,
+          "Incoming character did not finish at normal standing position");
+    check(runtime.state.clock.meters[0] == 0 && !runtime.state.clock.ready(0),
+          "Incoming character ATB was not cleared after immediate attack");
+
+    for(unsigned frame = 0; frame < 2000 && runtime.phase != tt::BattlePhase::Finished; ++frame)
+        battle.step(frame % 5 == 0 ? tt::InputAction::Confirm : tt::InputActions{});
+    check(runtime.phase == tt::BattlePhase::Finished && runtime.outcome == tt::BattlePhase::Victory,
+          "Switch test battle did not finish in victory");
+    const uint64_t expectedActiveXp = runtime.xpReward / 4;
+    const uint64_t expectedReserveXp = (runtime.xpReward / 4) * 80 / 100;
+    battle.settle(party);
+    check(party.snapshot().formation == initialFormation,
+          "Battle settlement must restore pre-battle party formation order");
+    check(party.character(5).xp == xpBefore5 + expectedActiveXp,
+          "Switched-in active character 5 did not receive 100% post-switch XP");
+    check(party.character(1).xp == xpBefore1 + expectedReserveXp,
+          "Switched-out reserve character 1 did not receive 80% post-switch XP");
+    check(party.character(6).xp == xpBefore6, "Dead reserve character 6 must not receive XP");
+}
 }
 int main(int argc, char** argv) {
     try {
@@ -1814,6 +1909,7 @@ int main(int argc, char** argv) {
         const auto screenshots = argc == 3 ? tt::fs::u8path(argv[2]) : tt::fs::path{};
         criticalAttackNotice(content, false, screenshots);
         criticalAttackNotice(content, true, screenshots);
+        midBattleSwitchFlowAndSettlement(content, rules);
         std::cout << "Battle domain checks passed; " << frames
                   << " constructed encounter frames, no natural-route claim\n";
         return 0;

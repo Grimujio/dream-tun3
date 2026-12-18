@@ -3,9 +3,9 @@
 
 namespace tt {
 enum class BattleMenuStage : unsigned {Ready,Command,List,Target};
-inline constexpr std::array<BattleCommandKind,6> battleCommandGrid{
-    BattleCommandKind::Attack,BattleCommandKind::Special,BattleCommandKind::Tactic,
-    BattleCommandKind::Item,BattleCommandKind::Guard,BattleCommandKind::Escape
+inline constexpr std::array<BattleCommandKind, 7> battleCommandGrid{
+    BattleCommandKind::Attack, BattleCommandKind::Special, BattleCommandKind::Tactic, BattleCommandKind::Item,
+    BattleCommandKind::Switch, BattleCommandKind::Escape,  BattleCommandKind::Guard
 };
 inline unsigned battleCommandGridIndex(BattleCommandKind kind){
     for(unsigned i=0;i<battleCommandGrid.size();++i)
@@ -14,7 +14,7 @@ inline unsigned battleCommandGridIndex(BattleCommandKind kind){
 }
 struct BattleMenuState {
     BattleMenuStage stage=BattleMenuStage::Ready;
-    unsigned actor=0,target=4,skillIndex=0,itemIndex=0;
+    unsigned actor = 0, target = 4, skillIndex = 0, itemIndex = 0, switchIndex = 0;
     BattleCommandKind command=BattleCommandKind::Attack;
     BattleList list;
     std::vector<unsigned> listIds,listValues;
