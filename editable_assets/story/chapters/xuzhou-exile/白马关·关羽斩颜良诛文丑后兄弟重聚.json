@@ -179,8 +179,8 @@
                   {
                     "actor": "同伴4",
                     "reference": {"character": "赵云"},
-                    "at": [160, 352],
-                    "facing": "north",
+                    "at": [-32, 192],
+                    "facing": "east",
                     "conversation": ""
                   }
                 ]
@@ -190,7 +190,7 @@
                 "space": "pixel",
                 "follow_formation": true,
                 "paths": [
-                  {"actor": "同伴4", "at": [160, 288], "facing": "north"}
+                  {"actor": "同伴4", "at": [128, 192], "facing": "south"}
                 ]
               },
               {
@@ -207,7 +207,14 @@
                 "space": "pixel",
                 "follow_formation": true,
                 "paths": [
-                  {"actor": "领队", "at": [160, 224], "facing": "north"},
+                  {"actor": "领队", "at": [160, 224], "facing": "north"}
+                ]
+              },
+              {
+                "op": "move",
+                "space": "pixel",
+                "follow_formation": true,
+                "paths": [
                   {"actor": "同伴2", "at": [160, 224], "facing": "north"},
                   {"actor": "同伴3", "at": [160, 224], "facing": "north"},
                   {"actor": "同伴4", "at": [160, 224], "facing": "north"}
