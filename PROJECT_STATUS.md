@@ -1,8 +1,9 @@
 # 当前状态
 
-- **状态**：`[DONE]` `AND-UPGRADE-02`：清理过时的「先卸载再安装」流程与候选包残留文件，候选包 `吞食天地3v1.6.0.apk` 已替换为重建后的修复版。
-- **安装工具**：`tools/android_install.py` 覆盖安装（`adb install -r`，保留存档），默认装候选包的 `吞食天地3v1.6.0.apk`；README 已同步。
-- **已删除**：候选包旧 APK `1.6需卸载原版不然会闪退.apk`（`build/tmp/android-balance-normal/previous-app-release.apk` 留有同哈希副本）；候选 content 里不在清单的 `report.json` 与 3 个 `.ttsc`。
-- **Android 验收**：MuMu（Android 15）上，旧包全新安装后用工具覆盖安装候选 APK 正常进入标题画面；设备不存在时工具报错退出。修复版 APK 内 1,456 份清单资源哈希与候选一致，无多余文件，stamp 等于 `content_id`。
-- **验收**：`check_format`、`check_md_remnants`、`check_rule_dependencies` 通过。
-- **遗留**：候选包 `1.6.0.zip` 是 12 月 17 日 21:05 的 Windows 包（不含 APK，exe 早于开屏提示），未改动。
+- **状态**：`[DONE]` `EQUIP-ROUTE-B-01`：装备强化已切换为纯倍率成长（100%→280%）、连续平滑解锁（`score>=85` 走 25/50/…/225，其余按 `score*100/85` 线性，`+1` 恒为 Lv.1）与纯实力估值定价（P_val × Ratio[t] / 100）。
+- **接口**：现有函数签名全部保留，`price` 形参不再参与计算；`referencePrice` 已删除，换成 `equipmentReferenceValue(slot, stats)`；副属性与智力仍按 M(t) 缩放；解锁仍按全队最高等级判定。
+- **验收**：全量 CTest 27/28，仅 `resource_tools` 因 2 个既有 Python 工具测试失败；`check_format`、`check_md_remnants`、`check_rule_dependencies` 通过；候选包 `tunshi_game.exe` 已替换为新构建，`tunshi_windows_checks.exe launch` 通过。
+- **遗留**：
+  - 终局档（`score>=85`）全等级无倒挂；档外仍有倒挂（最差 Lv.190 七星刀 +10 的 650 高于养由弓 +9 的 593），按拍板未处理。
+  - `win32_presentation_tests` 里强化预览的展示数字（350 / 2774 / 1941 / 833）是纯渲染夹具，仍是旧值，未改。
+  - 候选包目录是任务外的未提交改动，未随本任务提交。

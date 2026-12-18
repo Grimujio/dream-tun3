@@ -144,7 +144,7 @@ InventoryCatalog::InventoryCatalog(const Content& content):combat(content.combat
             derived.hitRate = gear.hitRate;
             derived.criticalRate = gear.criticalRate;
             derived.atbRatePercent = gear.atbRatePercent;
-            derived.price = referencePrice(slot, base.price, stats);
+            derived.price = equipmentReferenceValue(slot, stats);
             derived.sellPrice = upgradedSellPrice(base.sellPrice, slot, base.price, primaryStat(slot, stats), tier);
             if(!items.emplace(derived.id, std::move(derived)).second)
                 throw std::runtime_error("Duplicate equipment tier identity");

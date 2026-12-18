@@ -573,26 +573,26 @@ struct InventoryFixture {
             uint64_t gold = 100000;
             const auto firstResult = economy.upgradeEquipment(bagTarget(inventory.referenceAt(7)), inventory, gold);
             check(firstResult == R::Success && inventory.entryAt(7).item == 1050 &&
-                      inventory.entryAt(7).quantity == 1 && gold == 100000 - 350 && inventory.quantity(1) == 250 * 99,
+                      inventory.entryAt(7).quantity == 1 && gold == 100000 - 44 && inventory.quantity(1) == 250 * 99,
                   "A single-unit stack did not upgrade in place inside a full bag");
             const auto before = inventory.snapshot();
             check(economy.upgradeEquipment(stale, inventory, gold) == R::MissingItems &&
-                      inventory.snapshot() == before && gold == 100000 - 350,
+                      inventory.snapshot() == before && gold == 100000 - 44,
                   "A stale bag reference was still accepted");
             check(economy.upgradeEquipment(bagTarget(inventory.referenceAt(8)), inventory, gold) ==
                           R::InvalidQuantity &&
-                      inventory.snapshot() == before && gold == 100000 - 350,
+                      inventory.snapshot() == before && gold == 100000 - 44,
                   "A +10 item was upgraded past the cap");
             check(economy.upgradeEquipment(bagTarget(inventory.referenceAt(9)), inventory, gold) == R::InvalidItem &&
-                      inventory.snapshot() == before && gold == 100000 - 350,
+                      inventory.snapshot() == before && gold == 100000 - 44,
                   "An accessory was upgraded");
             check(economy.upgradeEquipment(bagTarget(inventory.referenceAt(10)), inventory, gold) == R::Full &&
-                      inventory.snapshot() == before && gold == 100000 - 350,
+                      inventory.snapshot() == before && gold == 100000 - 44,
                   "A multi-unit stack produced a new stack inside a full bag");
-            gold = 786;
+            gold = 87;
             check(economy.upgradeEquipment(bagTarget(inventory.referenceAt(7)), inventory, gold) ==
                           R::InsufficientGold &&
-                      inventory.snapshot() == before && gold == 786,
+                      inventory.snapshot() == before && gold == 87,
                   "An unaffordable step changed stock or cash");
             const auto reservation = inventory.reserve(7);
             check(bool(reservation), "Could not reserve the tiered stack");
@@ -603,7 +603,7 @@ struct InventoryFixture {
                   "A reserved stack was upgraded");
             inventory.release(*reservation);
             check(economy.upgradeEquipment(bagTarget(inventory.referenceAt(7)), inventory, gold) == R::Success &&
-                      inventory.entryAt(7).item == 2050 && gold == 100000 - 787,
+                      inventory.entryAt(7).item == 2050 && gold == 100000 - 88,
                   "A reserved release did not restore upgrading");
         }
         {
@@ -613,15 +613,15 @@ struct InventoryFixture {
             const auto target = bagTarget(inventory.referenceAt(0));
             const auto before = inventory.snapshot();
             uint64_t gold = 100000;
-            check(economy.quoteUpgrade(target, inventory, nullptr)->netGold == 350 &&
-                      economy.quoteUpgrade(target, inventory, nullptr, 0, 3)->netGold == 2774 &&
-                      economy.quoteUpgrade(target, inventory, nullptr, 3050, 3)->credit == 1941 &&
-                      economy.quoteUpgrade(target, inventory, nullptr, 3050, 3)->netGold == 833 &&
+            check(economy.quoteUpgrade(target, inventory, nullptr)->netGold == 44 &&
+                      economy.quoteUpgrade(target, inventory, nullptr, 0, 3)->netGold == 293 &&
+                      economy.quoteUpgrade(target, inventory, nullptr, 3050, 3)->credit == 205 &&
+                      economy.quoteUpgrade(target, inventory, nullptr, 3050, 3)->netGold == 88 &&
                       !economy.quoteUpgrade(target, inventory, nullptr, 3050, 4).has_value() &&
                       economy.coveredTier(target, inventory, nullptr, 3050) == 2 &&
                       economy.idleUpgrades(inventory, target) == std::vector<unsigned>{ 10137, 3050 },
                   "The upgrade quote, inheritance credit or idle ranking left its integer formula");
-            uint64_t shortGold = 832;
+            uint64_t shortGold = 87;
             check(economy.inheritUpgrade(target, 3050, 3, inventory, shortGold) == R::InsufficientGold &&
                       inventory.snapshot() == before && gold == 100000,
                   "An unaffordable inheritance changed state");
@@ -643,7 +643,7 @@ struct InventoryFixture {
                   "A destination tier above +10 was accepted");
             check(economy.inheritUpgrade(target, 3050, 3, inventory, gold) == R::Success &&
                       inventory.entryAt(0).item == 3050 && inventory.entryAt(0).quantity == 1 &&
-                      inventory.entryAt(1).empty() && inventory.entryAt(2).item == 178 && gold == 100000 - 833,
+                      inventory.entryAt(1).empty() && inventory.entryAt(2).item == 178 && gold == 100000 - 88,
                   "Inheritance did not consume the donor, retier the target in place and charge the net");
             // High-to-low iron rule: equal or lower-tier donors are rejected even with two copies.
             Inventory equalTier(content);

@@ -563,8 +563,8 @@ int main(int argc, char** argv) {
         const auto* bronzeSword = tierCatalog.itemDefinition(50);
         const auto* bronzeSwordOne = tierCatalog.itemDefinition(1050);
         const auto* bronzeSwordThree = tierCatalog.itemDefinition(3050);
-        require(bronzeSword && bronzeSwordOne && bronzeSwordThree && bronzeSwordOne->attack == 30 &&
-                    bronzeSwordThree->attack == 52,
+        require(bronzeSword && bronzeSwordOne && bronzeSwordThree && bronzeSwordOne->attack == 22 &&
+                    bronzeSwordThree->attack == 27,
                 "Tiered definitions were not derived for the presentation fixture");
         auto upgradeView = [&](tt::ShopStage stage) {
             tt::ShopPresentation shop;

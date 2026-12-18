@@ -18,6 +18,17 @@
 
 ## 当前待办
 
+### 批次：装备强化改版（纯倍率成长）
+
+- [x] **EQUIP-ROUTE-B-01**：装备强化切换为纯倍率成长、连续平滑解锁与纯实力估值定价。`[DONE]`
+  - **改动白名单**：`PROJECT_STATUS.md`、`TASKS.md`、`include/tt/inventory/equipment_upgrade.hpp`、`src/inventory/inventory.cpp`、`tests/{equipment_effect,economy_integration,inventory_transaction,party_roster,win32_presentation}_tests.cpp`、`build/release-check/candidate/tunshi_game.exe`。
+  - **核心内容**：
+    1. 倍率表改为 100% → 280%，删除固定底薪与固定底费；主属性 `max(base + t, base * M(t) / 100)`，副属性与智力沿用 M(t)。
+    2. 解锁等级：`score >= 85` 统一走 25/50/…/225，其余按 `score * 100 / 85` 线性缩放，`+1` 恒为 Lv.1，仍按全队最高等级判定。
+    3. 定价改为 P_val × Ratio[t] / 100，抛弃 `price`；现有函数签名不变。
+    4. 更新五份测试的断言值，新增终局档全等级无倒挂与同阶高白值 ≥ 低白值断言。
+  - **完成摘要**：倍率表改为 100%→280%，删除四张固定底薪表、`primaryFlat` 与 `kUpgradeBaseFee`；主属性 `max(base+t, base*M(t)/100)`，副属性与智力沿用 M(t)。解锁改为 `score>=85` 统一 25/50/…/225、其余按 `score*100/85` 线性、`+1` 恒为 Lv.1。定价改为 P_val × Ratio[t] / 100，`referencePrice` 删除并换成 `equipmentReferenceValue`，现有函数签名全部保留（`price` 形参不再参与计算）。7 组精确断言、终局档全等级无倒挂与同阶高白值 ≥ 低白值断言写入 `equipment_effect_tests`。全量 CTest 27/28：仅 `resource_tools` 因 2 个既有 Python 工具测试失败（`balance_csv` 往返字节不一致、`character_pipeline` 图标帧集合不符，与本任务无关）。`check_format`（7 个文件）、`check_md_remnants`、`check_rule_dependencies` 通过；候选包 `tunshi_game.exe` 已替换为新构建，`tunshi_windows_checks.exe launch` 通过。
+
 - [x] **AND-UPGRADE-02**：清理过时的「先卸载再安装」流程与候选包残留文件。`[DONE]`
   - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`tools/android_install.py`、`README.md`、`build/release-check/candidate/{吞食天地3v1.6.0.apk,1.6需卸载原版不然会闪退.apk,content/report.json,content/assets/scene_bodies/}`。
   - **完成摘要**：`android_install.py` 去掉卸载步骤、改用 `adb install -r`，默认 APK 改为 `吞食天地3v1.6.0.apk`，README 同步。删除候选包旧 APK `1.6需卸载原版不然会闪退.apk`（与 `build/tmp/android-balance-normal/previous-app-release.apk` 的 SHA-256 一致）；删除候选 content 里不在 `build-manifest.json` 的 `report.json`（测试报告）和 3 个 `.ttsc`（哈希在 content 中无任何引用）。重建并同步 APK：1,456 份资源哈希与候选一致，stamp 等于 `content_id`，无多余文件。MuMu 实测：旧包全新安装后用工具覆盖安装候选 APK 正常进入标题画面；设备不存在时工具报错退出。三项检查通过。

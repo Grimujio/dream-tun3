@@ -277,18 +277,17 @@ struct EconomyFixture {
         check(stage() == ShopStage::UpgradeDirect, "The silver option did not open its preview");
         {
             const auto direct = world.shopPresentation();
-            check(direct.upgradeQuote && direct.upgradeQuote->rawCost == 350 && direct.upgradeCurrent &&
+            check(direct.upgradeQuote && direct.upgradeQuote->rawCost == 44 && direct.upgradeCurrent &&
                       direct.upgradeCurrent->id == 50 && direct.upgradeNext && direct.upgradeNext->id == 1050 &&
-                      direct.upgradeNext->attack == 30,
+                      direct.upgradeNext->attack == 22,
                   "The direct preview does not show the next tier's stats and step cost");
         }
         shot("upgrade-direct.ppm");
         step(world, InputAction::Confirm);
-        check(stage() == ShopStage::UpgradeDirect && world.bagEntry(0).item == 1050 && gold(world) == 100000 - 350,
+        check(stage() == ShopStage::UpgradeDirect && world.bagEntry(0).item == 1050 && gold(world) == 100000 - 44,
               "A direct step did not settle or left the screen before the next confirmation");
         step(world, InputAction::Confirm);
-        check(stage() == ShopStage::UpgradeDirect && world.bagEntry(0).item == 2050 &&
-                  gold(world) == 100000 - 350 - 787,
+        check(stage() == ShopStage::UpgradeDirect && world.bagEntry(0).item == 2050 && gold(world) == 100000 - 44 - 88,
               "A repeated confirmation did not apply the following step");
         step(world, InputAction::Cancel);
         check(stage() == ShopStage::UpgradeMenu, "Cancelling the preview did not return to the payment menu");
@@ -300,22 +299,21 @@ struct EconomyFixture {
               "Inheritance did not preselect the best idle donor and the highest covered tier");
         {
             const auto inherit = world.shopPresentation();
-            check(inherit.donor == 4050 && inherit.inheritQuote && inherit.inheritQuote->rawCost == 1637 &&
-                      inherit.inheritQuote->credit == 4531 && inherit.inheritQuote->netGold == 0 &&
+            check(inherit.donor == 4050 && inherit.inheritQuote && inherit.inheritQuote->rawCost == 161 &&
+                      inherit.inheritQuote->credit == 379 && inherit.inheritQuote->netGold == 0 &&
                       inherit.upgradeDestination && inherit.upgradeDestination->id == 3050 &&
-                      inherit.upgradeDestination->attack == 52,
+                      inherit.upgradeDestination->attack == 27,
                   "The inheritance preview does not show donor, 70% credit, net gold and destination stats");
         }
         shot("upgrade-inherit.ppm");
         step(world, InputAction::North);
-        check(ui(world).shopState().upgradeTier == 4 && world.shopPresentation().inheritQuote->netGold == 806,
+        check(ui(world).shopState().upgradeTier == 4 && world.shopPresentation().inheritQuote->netGold == 31,
               "The destination tier could not be raised to donor tier");
         step(world, InputAction::North);
         check(ui(world).shopState().upgradeTier == 4, "Inheritance destination tier exceeded donor tier");
         step(world, InputAction::Confirm);
         check(stage() == ShopStage::UpgradeNotice && ui(world).shopState().notice == "success" &&
-                  world.bagEntry(0).item == 4050 && world.bagEntry(1).empty() &&
-                  gold(world) == 100000 - 350 - 787 - 806,
+                  world.bagEntry(0).item == 4050 && world.bagEntry(1).empty() && gold(world) == 100000 - 44 - 88 - 31,
               "Inheritance did not consume the donor, retier the target and charge the net");
         step(world, InputAction::Confirm);
         check(stage() == ShopStage::UpgradeList, "The receipt did not return to the candidate list");
@@ -387,13 +385,23 @@ struct EconomyFixture {
               "A tier-capped candidate opened a payment menu");
         step(*capped, InputAction::South);
         const auto endgame = capped->shopPresentation();
-        check(endgame.upgradeAccess && endgame.upgradeAccess->tierCap == 0 && endgame.upgradeAccess->nextTier == 1 &&
-                  endgame.upgradeAccess->nextRequiredLevel == 45 && !endgame.upgradeQuote,
-              "Selecting the endgame weapon did not show its own Lv.45 requirement");
+        check(endgame.upgradeAccess && endgame.upgradeAccess->tierCap == 1 && endgame.upgradeAccess->nextTier == 1 &&
+                  endgame.upgradeAccess->nextRequiredLevel == 1,
+              "The endgame weapon did not offer its +1 at Lv.1");
         step(*capped, InputAction::Confirm);
-        check(ui(*capped).shopState().stage == ShopStage::UpgradeList && capped->bagEntry(1).item == 137,
-              "A locked +0 endgame weapon opened a payment menu");
-        for(const unsigned level : { 27u, 28u }) {
+        check(ui(*capped).shopState().stage == ShopStage::UpgradeMenu,
+              "An unlocked +0 endgame weapon did not open its payment menu");
+        step(*capped, InputAction::Confirm);
+        check(ui(*capped).shopState().stage == ShopStage::UpgradeDirect,
+              "The endgame weapon did not reach its silver preview");
+        const auto endgameDirect = capped->shopPresentation();
+        check(endgameDirect.upgradeQuote && endgameDirect.upgradeQuote->rawCost == 4800 && endgameDirect.upgradeNext &&
+                  endgameDirect.upgradeNext->id == 1137 && endgameDirect.upgradeNext->attack == 347,
+              "The endgame weapon +1 did not use the pure power valuation");
+        step(*capped, InputAction::Confirm);
+        check(capped->bagEntry(1).item == 1137 && gold(*capped) == 100000 - 4800,
+              "The endgame weapon +1 did not settle at its valuation");
+        for(const unsigned level : { 19u, 20u }) {
             auto early = session(content, 100000, { { 0, 9050, 1 }, { 1, 52, 1 } });
             auto party = early->party();
             party.replaceRecord(1, party.characterAtLevel(1, level));
@@ -401,22 +409,22 @@ struct EconomyFixture {
             enter(*early);
             for(unsigned i = 0; i < 4; ++i) step(*early, InputAction::South);
             const auto bronze = early->shopPresentation();
-            check(bronze.upgradeAccess && bronze.upgradeAccess->nextRequiredLevel == 28 &&
-                      bronze.upgradeAccess->tierCap == (level == 28 ? 10 : 9) &&
-                      bronze.upgradeQuote.has_value() == (level == 28),
-                  "Bronze sword +10 did not unlock exactly at Lv.28");
+            check(bronze.upgradeAccess && bronze.upgradeAccess->nextRequiredLevel == 20 &&
+                      bronze.upgradeAccess->tierCap == (level == 20 ? 10 : 9) &&
+                      bronze.upgradeQuote.has_value() == (level == 20),
+                  "Bronze sword +10 did not unlock exactly at Lv.20");
             step(*early, InputAction::Confirm);
-            if(level == 28) {
+            if(level == 20) {
                 step(*early, InputAction::Confirm);
                 step(*early, InputAction::Confirm);
                 check(early->bagEntry(0).item == 10050 && gold(*early) < 100000,
-                      "The blacksmith could not complete bronze sword +10 at Lv.28");
+                      "The blacksmith could not complete bronze sword +10 at Lv.20");
             } else {
                 check(early->bagEntry(0).item == 9050 && ui(*early).shopState().stage == ShopStage::UpgradeList,
-                      "The blacksmith accepted a locked bronze sword upgrade at Lv.27");
+                      "The blacksmith accepted a locked bronze sword upgrade at Lv.19");
                 step(*early, InputAction::South);
                 const auto stronger = early->shopPresentation().upgradeAccess;
-                check(stronger && stronger->tierCap == 3, "A stronger sword used the starter upgrade curve");
+                check(stronger && stronger->tierCap == 5, "A stronger sword used the starter upgrade curve");
             }
         }
         // Shop comparison arrows for Helmet (magicDefense) and Armor (maxHp): Same / Increase / Decrease.
