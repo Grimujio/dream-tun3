@@ -173,17 +173,49 @@
                 ]
               },
               {
+                "op": "cast",
+                "lifetime": "scene",
+                "actors": [
+                  {
+                    "actor": "同伴4",
+                    "reference": {"character": "赵云"},
+                    "at": [160, 352],
+                    "facing": "north",
+                    "conversation": ""
+                  }
+                ]
+              },
+              {
+                "op": "move",
+                "space": "pixel",
+                "follow_formation": true,
+                "paths": [
+                  {"actor": "同伴4", "at": [160, 288], "facing": "north"}
+                ]
+              },
+              {
+                "op": "dialogue",
+                "dialogue": [
+                  {"speaker": "赵云", "text": "赵云：玄德公！总算是找到你了。"},
+                  {"speaker": "刘备", "text": "刘备：子龙！你不是随伯圭兄去了吗？"},
+                  {"speaker": "赵云", "text": "赵云：当日曾言有缘必再来相随。\n云已辞别公孙将军，愿从此追随玄德公！"},
+                  {"speaker": "刘备", "text": "刘备：好！我得子龙，如虎添翼。\n事不宜迟，速离此地！"}
+                ]
+              },
+              {
                 "op": "move",
                 "space": "pixel",
                 "follow_formation": true,
                 "paths": [
                   {"actor": "领队", "at": [160, 224], "facing": "north"},
                   {"actor": "同伴2", "at": [160, 224], "facing": "north"},
-                  {"actor": "同伴3", "at": [160, 224], "facing": "north"}
+                  {"actor": "同伴3", "at": [160, 224], "facing": "north"},
+                  {"actor": "同伴4", "at": [160, 224], "facing": "north"}
                 ]
               },
               {"op": "remove_actor", "actor": "同伴2"},
               {"op": "remove_actor", "actor": "同伴3"},
+              {"op": "remove_actor", "actor": "同伴4"},
               {
                 "op": "walk_leader",
                 "position": [5, 3],
@@ -193,9 +225,10 @@
               },
               {"op": "fade_out"},
               {"op": "restore_party"},
+              {"op": "recruit_character", "character": "赵云", "inherit_leader": false},
               {
                 "op": "assemble_formation",
-                "members": ["刘备", "关羽", "张飞", null, null, null, null, null],
+                "members": ["刘备", "关羽", "张飞", "赵云", null, null, null, null],
                 "retain": []
               },
               {"op": "prepare_scene", "map": "大地图/曹袁交界·三"},

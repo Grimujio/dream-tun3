@@ -573,7 +573,7 @@
         "y": 14,
         "trigger": {
           "on": "step",
-          "target": "主线/玄蛇洞·击退妖兽救赵云入队"
+          "target": "主线/玄蛇洞·击退妖兽"
         },
         "passage": "open"
       },
@@ -585,7 +585,7 @@
         "y": 14,
         "trigger": {
           "on": "step",
-          "target": "主线/玄蛇洞·击退妖兽救赵云入队"
+          "target": "主线/玄蛇洞·击退妖兽"
         },
         "passage": "open"
       }

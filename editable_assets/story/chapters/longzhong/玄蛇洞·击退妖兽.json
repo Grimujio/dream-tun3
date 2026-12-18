@@ -1,12 +1,11 @@
 {
   "events": {
-    "玄蛇洞·击退妖兽救赵云入队": {
+    "玄蛇洞·击退妖兽": {
       "steps": [
         {"op": "fade_out"},
         {"op": "prepare_scene", "map": "困龙谷/谷底/谷道四来路"},
         {"op": "commit_scene"},
         {"op": "remember_formation"},
-        {"op": "building_command", "part": "困龙谷谷底·玄蛇现身", "action": "toggle", "await": false},
         {
           "op": "cast",
           "lifetime": "scene",
@@ -35,8 +34,8 @@
             {
               "actor": "同伴4",
               "reference": {"character": "赵云"},
-              "at": [224, 256],
-              "facing": "north",
+              "at": [96, 64],
+              "facing": "east",
               "conversation": ""
             }
           ]
@@ -45,29 +44,24 @@
         {"op": "music", "track": "剧情会面"},
         {"op": "fade_in"},
         {
-          "op": "dialogue",
-          "dialogue": [
-            {"speaker": "玄蛇", "text": "玄蛇：区区凡人，\n竟敢与我缠斗两昼夜！"},
-            {"speaker": "赵云", "text": "赵云：可恶的妖兽，你还蛮顽强的嘛～\n大战了两昼夜，体力也近耗尽···"},
-            {"speaker": "玄蛇", "text": "玄蛇：你的力气快耗尽了吧？\n正好成为我的腹中餐！"}
-          ]
-        },
-        {
           "op": "move",
           "space": "grid",
           "follow_formation": true,
           "paths": [
             {"actor": "领队", "at": [2, 7], "facing": "east"},
             {"actor": "同伴2", "at": [3, 6], "facing": "east"},
-            {"actor": "同伴3", "at": [3, 5], "facing": "east"}
+            {"actor": "同伴3", "at": [3, 5], "facing": "east"},
+            {"actor": "同伴4", "at": [6, 7], "facing": "east"}
           ]
         },
+        {"op": "building_command", "part": "困龙谷谷底·玄蛇现身", "action": "toggle", "await": false},
+        {"op": "wait", "ticks": 32},
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "刘备", "text": "刘备：呀！！这便是妖兽吗？"},
-            {"speaker": "张飞", "text": "张飞：看到这么强的对手，全身的血液都因为兴奋而沸腾了起来。"},
-            {"speaker": "关羽", "text": "关羽：那人看来气力已将耗尽，必须赶往支援。"}
+            {"speaker": "玄蛇", "text": "玄蛇：区区凡人，\n竟敢闯入我的地盘！"},
+            {"speaker": "刘备", "text": "刘备：呀！！这便是伤害村民的妖兽吗？"},
+            {"speaker": "玄蛇", "text": "玄蛇：来得正好！\n正好成为我的腹中餐！"}
           ]
         },
         {
@@ -87,7 +81,15 @@
           "paths": [
             {"actor": "领队", "at": [6, 6], "facing": "north"},
             {"actor": "同伴2", "at": [8, 6], "facing": "north"},
-            {"actor": "同伴3", "at": [7, 6], "facing": "north"}
+            {"actor": "同伴3", "at": [7, 6], "facing": "north"},
+            {"actor": "同伴4", "at": [7, 7], "facing": "north"}
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "张飞", "text": "张飞：看到这么强的对手，全身的血液都因为兴奋而沸腾了起来。"},
+            {"speaker": "关羽", "text": "关羽：此兽凶悍，三弟切莫大意，并力战之！"}
           ]
         },
         {"op": "fade_out"},
@@ -99,43 +101,16 @@
         {"op": "set_pose", "actor": "领队", "facing": "north"},
         {"op": "set_pose", "actor": "同伴2", "facing": "north"},
         {"op": "set_pose", "actor": "同伴3", "facing": "north"},
+        {"op": "set_pose", "actor": "同伴4", "facing": "north"},
         {"op": "wait", "ticks": 32},
-        {"op": "set_walk_speed", "speed": 1},
-        {
-          "op": "move",
-          "space": "grid",
-          "follow_formation": true,
-          "paths": [
-            {"actor": "领队", "at": [6, 7], "facing": "east"},
-            {"actor": "同伴2", "at": [8, 6], "facing": "south"},
-            {"actor": "同伴3", "at": [7, 6], "facing": "south"},
-            {"actor": "同伴4", "at": [7, 7], "facing": "west"}
-          ]
-        },
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "赵云", "text": "赵云：感谢几位大哥相救，若无几位相助，想必现在仍陷苦战之中。"},
-            {"speaker": "刘备", "text": "刘备：我等乃刘备、关羽、张飞三兄弟，不知仁兄如何称呼？"},
-            {"speaker": "赵云", "text": "赵云：我乃赵云。\n你就是玄德公？久仰大名··\n今天我这条命为刘将军所救，今后愿追随将军，还报这救命之恩。"},
-            {"speaker": "刘备", "text": "刘备：收复天下，最需如你这般的人才。\n有了你的加入，我等势必如虎添翼！"},
-            {"speaker": "赵云", "text": "赵云：多谢刘将军！"}
-          ]
-        },
-        {"op": "set_walk_speed", "speed": 2},
-        {
-          "op": "move",
-          "space": "grid",
-          "follow_formation": true,
-          "paths": [
-            {"actor": "领队", "at": [7, 7], "facing": "south"},
-            {"actor": "同伴2", "at": [7, 7], "facing": "south"},
-            {"actor": "同伴3", "at": [7, 7], "facing": "south"},
-            {"actor": "同伴4", "at": [7, 7], "facing": "south"}
+            {"speaker": "刘备", "text": "刘备：妖兽已除，夷陵村的百姓再也不必担惊受怕了。"},
+            {"speaker": "关羽", "text": "关羽：此地不宜久留，我们继续赶路吧。"}
           ]
         },
         {"op": "restore_party"},
-        {"op": "recruit_character", "character": "赵云", "inherit_leader": false},
         {"op": "clear_progress", "flag": "村长委托后可进困龙谷玄蛇战"},
         {"op": "increment_conversation", "group": "交谈_往东走通过困龙谷_2c35d78031"},
         {"op": "increment_conversation", "group": "交谈_前几天也来了一个_54b5dafd91"},
