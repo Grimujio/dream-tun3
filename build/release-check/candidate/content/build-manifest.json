@@ -1,8 +1,8 @@
 {
   "schema": 3,
   "format": "tunshi-resource-pack",
-  "content_id": "a8f990343ba8ded40cd11df53db50597129b11651d2c2d6d9c38d21c60d99757",
-  "source_id": "df7b9093f0c0d5d1525fe40f70ad22b12999515f825d2c5d04a24fe2b29636e5",
+  "content_id": "a1f31c26aab59fc7d004d1ed1f332f9f12d6486c3062561ae317f822b3d87e3d",
+  "source_id": "cc27e80629f72c142a545a8a178d257915af7f697a41b6d36947e5feaf0f6ffe",
   "inputs": {
     "actors/01.png": "017b6408ca38cdee4154ef47e634c2928c8bf2f32bdc3b1ef09cf362a204ffc7",
     "actors/02.png": "92fd81ff6150ce14f7d8f4068f4a7b4c7c1ec0a1edbd69f1bc956add026d7c9a",
@@ -661,7 +661,7 @@
     "characters/liubei.json": "3ee10e7ab91d96e4570ff4f0d3978d5ae983b1add00a26117ecba691192934ca",
     "characters/machao.json": "b8de2128ff5520e9440f8b7198a527893013d102a888f4344fc7ebb9206f4dfe",
     "characters/packages.json": "0c3160b465524ae376fa7ea78035d2381845e7870fe7be82b9430df64cb08589",
-    "characters/weiyan.json": "5a08502ed5c4ad1c2eeb8d12706906ce12fd8a8bf6ae9bf0c8889073254e0ff8",
+    "characters/weiyan.json": "16e42fd7aeb2d7bbe01af941623fa3f1ccc1ab866e130ae594ea9fef5326aa68",
     "characters/zhangfei.json": "55079c7bb3fdd0e8bcc873a13ee0bfc982e7bf87dfd4d17cee9e483f38e54150",
     "characters/zhaoyun.json": "f238571d28257d331f1d95518c6d55f0f1a19c022184406e49163b5fb238dc20",
     "combat/rules.json": "2231f6dc75f9d7bda65d4c895611f4d22c55028f121b172fdba8ebce7a98f9b8",
@@ -7543,8 +7543,8 @@
       "bytes": 301405
     },
     "character_packages.json": {
-      "sha256": "731db2dc573804fdcd3717363a20518df51edabc9113796d1ad8eee15ee107e2",
-      "bytes": 35522
+      "sha256": "e99864a2ad3f128a7f5c595d7d70d0e202aebc9f7b1118421419d26c92ca0541",
+      "bytes": 35444
     },
     "characters/guanyu/battle.json": {
       "sha256": "293275200c0bafd39ef9b6fafdd35756c7e2908343762ccfacf97e39c471e576",
@@ -7723,8 +7723,8 @@
       "bytes": 11077
     },
     "characters/weiyan/definition.json": {
-      "sha256": "bef37d0c17a89bc99703321c0009f6c3ad3204108b209263b332ac89ec801338",
-      "bytes": 3813
+      "sha256": "cc7b100977e4c35acc0a1e56cce261bed79b5577f0115e5f1baab4923e8c197d",
+      "bytes": 3686
     },
     "characters/weiyan/ui.json": {
       "sha256": "5b084e0b8fa7c0d4285865978f7d9ea0be2e546e7d1807705255ed4081b356b4",

@@ -18,6 +18,13 @@
 
 ## 当前待办
 
+### 批次：魏延必杀（`CHAR-WEIYAN`）
+
+- [x] **CHAR-WEIYAN-01**：从魏延必杀列表移除 84 号「瞬杀」，修复施放时 `vector::_M_range_check` 崩溃。`[DONE]`
+  - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`editable_assets/characters/weiyan.json`、`build/windows-mingw/resources/`、`build/release-check/candidate/content/`。
+  - **核心内容**：84 号技能特效族为 `hero_dive`，播放时读取施法者立绘的 `effect_frames.dive`，而魏延战斗立绘只有 `inspection` 帧；删除 `special_progression` 中 `{level_upper_bound: 29, skill: 84}`，保留 79（≤15）与 83（≤99）。赵云、马超等其他角色不受影响。
+  - **完成摘要**：删除 `editable_assets/characters/weiyan.json` 中 84 号必杀档位，`resource_build.py validate` 与 `compile`（1211 项资源）通过；候选包 `content/character_packages.json`、`content/characters/weiyan/definition.json` 与 `content/build-manifest.json` 已同步，其余资源与编译产物逐项一致；用现有 `slot1.json` 复跑曹昂战 300 局（随机普攻/计策/必杀/换人/防御）无崩溃，改前第 9 局即崩；候选包 `tunshi_windows_checks.exe launch`、`check_md_remnants`、`check_rule_dependencies` 通过。
+
 ### 批次：战斗换人（`BATTLE-SWITCH`）
 
 - [x] **ART-GUANYU-02**：为关羽状态栏头像（`guanyu/ui/menu.png`）添加与张飞同款的瞳孔上方高光点并柔化眼白，消除空洞感。`[DONE]`

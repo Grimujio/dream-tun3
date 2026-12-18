@@ -146,20 +146,11 @@
       "skill": 79
     },
     {
-      "level_upper_bound": 29,
-      "skill": 84
-    },
-    {
       "level_upper_bound": 99,
       "skill": 83
     }
   ],
-  "special_notifications": [
-    {
-      "level": 30,
-      "special_name_index": 83
-    }
-  ],
+  "special_notifications": [],
   "excluded_skills": [],
   "traits": [
     {
