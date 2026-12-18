@@ -208,7 +208,7 @@ inline constexpr uint64_t rangeCost(UpgradeSlot slot, uint64_t price, const Equi
                                     unsigned fromTier, unsigned destTier) {
     return rangeCost(slot, price, primaryStat(slot, stats), fromTier, destTier);
 }
-// A tiered item returns its base sell price plus 35% of everything spent on it;
+// A tiered item returns its base sell price plus 20% of everything spent on it;
 // equipment that could not be sold before still cannot be sold.
 inline constexpr std::optional<uint64_t> upgradedSellPrice(std::optional<uint64_t> baseSellPrice, UpgradeSlot slot,
                                                            uint64_t, uint64_t primary, unsigned tier) {

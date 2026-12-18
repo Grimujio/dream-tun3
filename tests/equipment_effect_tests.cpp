@@ -742,6 +742,31 @@ void upgradeTierCatalog(const tt::Content& content, const tt::CombatRules& rules
                   "The 70% inheritance credit or its no-change rule left the integer formula");
         }
     }
+
+    // 5. 卖价只认原基础卖价：242 头巾 +1 的虚拟标价是 P_val 523，卖价仍是 75 + 20% × 78 = 90，
+    //    远低于 买 150 + 强化 78，不存在刷钱。
+    {
+        const auto* headband = stock.itemDefinition(242);
+        const auto* headbandOne = stock.itemDefinition(1242);
+        const auto stats = statsOf(242);
+        check(headband && headbandOne && headband->price == 150 && headband->sellPrice == 75 &&
+                  tt::cumulativeCost(headband->upgradeSlot(), headband->price, stats, 1) == 78 &&
+                  headbandOne->price == 523 && headbandOne->sellPrice == std::optional<tt::GoldBalance>(90) &&
+                  *headbandOne->sellPrice < headband->price + 78,
+              "242:头巾 +1 sell price stopped using the authored base sell price");
+    }
+
+    // 6. 高标价低白值装点 +1 后卖价不跌：215 镶钻护手 30000 → 30001，303 丝缎服 10000 → 10038。
+    {
+        const auto* gauntlet = stock.itemDefinition(215);
+        const auto* gauntletOne = stock.itemDefinition(1215);
+        const auto* silk = stock.itemDefinition(303);
+        const auto* silkOne = stock.itemDefinition(1303);
+        check(gauntlet && gauntletOne && silk && silkOne && gauntlet->sellPrice == 30000 &&
+                  gauntletOne->sellPrice == std::optional<tt::GoldBalance>(30001) && silk->sellPrice == 10000 &&
+                  silkOne->sellPrice == std::optional<tt::GoldBalance>(10038),
+              "A high-priced low-stat item's +1 sell price fell below its authored sell price");
+    }
 }
 }
 int main(int argc,char** argv){try{
