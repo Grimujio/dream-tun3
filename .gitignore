@@ -6,7 +6,6 @@
 *.bin
 # Local developer state
 /.codegraph/
-/.workbuddy/
 /.tools/
 **/__pycache__/
 *.pyc

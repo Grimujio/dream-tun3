@@ -19,4 +19,5 @@
 ## 验证与文档规则
 - C++ 使用 `clang-format 20`（`.clang-format`），提交前运行 `python tools/check_format.py --base HEAD`。
 - 流程与战斗测试通过正式领域接口、已校验 checkpoint 或 `BattlePrepared` 推进并只读观察状态；禁止写入型 `friend`、`const_cast` 或直接篡改内部状态。
-- `TASKS.md` 单条完成后标 `[DONE]` 并保留摘要，整批全部完成后再统一删除该批已完成条目；`PROJECT_STATUS.md` 仅保留最新现状，覆盖更新。
+- **文档只描述现状，历史交给 git**：所有 `.md` 文档一律就地改写或删除过时内容，禁止追加「完成摘要 / 历史流水 / 变更记录」段落；某段内容已失效就删，不要在后面补一段说明它失效了。需要回顾时用 `git log -p -- <文件>`。
+- `TASKS.md` 只列未完成任务：单条完成并验收后，在同一提交内直接删除该条目（不标 `[DONE]`、不留摘要）；`PROJECT_STATUS.md` 仅保留最新一次验收现状，整文件覆盖更新。
