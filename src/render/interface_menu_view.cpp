@@ -639,13 +639,16 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
                      false);
     }
     if(menu.page == MenuPage::Reserve || menu.page == MenuPage::Barracks) {
-        constexpr uint32_t popupBg = 0x00003800u;
-        if(menu.stage == MenuStage::Confirm) {
-            for(unsigned y = 80; y < 128; ++y)
-                for(unsigned x = 80; x < 184; ++x) {
-                    const unsigned px = v.pixel(v.front[(y / 8) * 32 + x / 8], x & 7, y & 7);
-                    out[size_t(y) * Viewport::width + Viewport::left + x] = px ? v.palette[px] : popupBg;
+        auto paintPopupBackdrop = [&](unsigned left, unsigned top, unsigned right, unsigned bottom) {
+            for(unsigned y = top; y < bottom; ++y)
+                for(unsigned x = left; x < right; ++x) {
+                    unsigned px = v.pixel(v.front[(y / 8) * 32 + x / 8], x & 7, y & 7);
+                    if(!px) px = v.pixel(s.backMap[(y / 8) * 32 + x / 8], x & 7, y & 7);
+                    out[size_t(y) * Viewport::width + Viewport::left + x] = v.palette[px];
                 }
+        };
+        if(menu.stage == MenuStage::Confirm) {
+            paintPopupBackdrop(80, 80, 184, 128);
             const char* firstOption = menu.page == MenuPage::Barracks ? "进入队伍" : "换位";
             const char* secondOption = menu.page == MenuPage::Barracks ? "换位" : "移入军营";
             panelUtf8Line(content, out, firstOption, int(Viewport::left) + 102, 88, int(Viewport::left) + 174,
@@ -654,11 +657,7 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
                           v.palette[2]);
         }
         if(!menu.notice.empty()) {
-            for(unsigned y = 176; y < 208; ++y)
-                for(unsigned x = 48; x < 208; ++x) {
-                    const unsigned px = v.pixel(v.front[(y / 8) * 32 + x / 8], x & 7, y & 7);
-                    out[size_t(y) * Viewport::width + Viewport::left + x] = px ? v.palette[px] : popupBg;
-                }
+            paintPopupBackdrop(48, 176, 208, 208);
             panelUtf8Line(content, out, menu.notice, int(Viewport::left) + 56, 184, int(Viewport::left) + 200,
                           v.palette[2]);
         }
