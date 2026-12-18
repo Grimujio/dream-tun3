@@ -12,16 +12,20 @@ std::vector<EquipmentUpgradeTarget> FieldInteraction::upgradeTargets() const {
     std::vector<EquipmentUpgradeTarget> result;
     // Worn equipment first, in formation order, then the bag in slot order.
     const auto& party = menuWorld.party();
-    for(const auto id : party.snapshot().formation) {
-        if(!id) continue;
-        const auto& character = party.character(id);
-        for(const auto slot :
-            { EquipmentSlot::Weapon, EquipmentSlot::Shield, EquipmentSlot::Helmet, EquipmentSlot::Armor }) {
-            if(character.equipment[equipmentSlotIndex(slot)] &&
-               shopWorld.upgradeable(character.equipment[equipmentSlotIndex(slot)]))
-                result.push_back({ std::nullopt, id, slot });
+    auto appendWearers = [&](const PartyFormation& list) {
+        for(const auto id : list) {
+            if(!id) continue;
+            const auto& character = party.character(id);
+            for(const auto slot :
+                { EquipmentSlot::Weapon, EquipmentSlot::Shield, EquipmentSlot::Helmet, EquipmentSlot::Armor }) {
+                if(character.equipment[equipmentSlotIndex(slot)] &&
+                   shopWorld.upgradeable(character.equipment[equipmentSlotIndex(slot)]))
+                    result.push_back({ std::nullopt, id, slot });
+            }
         }
-    }
+    };
+    appendWearers(party.snapshot().formation);
+    appendWearers(party.snapshot().barracks);
     for(const auto& entry : menuWorld.bagEntries())
         if(!entry.empty() && shopWorld.upgradeable(entry.item))
             result.push_back({ shopWorld.merchantSaleEntry(entry.slot), 0, EquipmentSlot::Weapon });

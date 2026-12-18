@@ -32,6 +32,7 @@ struct MenuPresentation {
     GoldBalance gold = 0;
     uint32_t frame = 0;
     std::vector<MenuActor> actors;
+    std::vector<MenuActor> barracksActors;
     std::vector<InventoryEntryView> bagEntries;
     InventoryEntryView selectedEntry;
     bool selectedItemGroup=false,selectedTacticGroup=false;

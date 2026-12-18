@@ -285,22 +285,24 @@ int main(int argc,char** argv){
         check(barracksRoster.activeMembers().size() == 4 && barracksRoster.reserveMembers().size() == 4 &&
                   barracksRoster.barracksMembers().size() == 1 && barracksRoster.barracksMembers().front() == 9,
               "9th general must land in barracks while reserves hold slots 4..7");
-        check(!barracksRoster.moveFromBarracks(8), "Barracks transfer must fail when party has all 8 slots full");
+        check(!barracksRoster.moveFromBarracks(0), "Barracks transfer must fail when party has all 8 slots full");
         check(barracksRoster.moveToBarracks(4), "Moving reserve slot to barracks must succeed");
+        check(barracksRoster.moveToBarracks(5), "Moving second reserve slot to barracks must succeed");
+        check(barracksRoster.reserveMembers().size() == 2 && barracksRoster.barracksMembers().size() == 3,
+              "Reserve count and barracks count did not update after multiple moveToBarracks");
+        check(barracksRoster.moveFromBarracks(0), "Moving barracks member into empty party slot must succeed");
         check(barracksRoster.reserveMembers().size() == 3 && barracksRoster.barracksMembers().size() == 2,
-              "Reserve count and barracks count did not update after moveToBarracks");
-        check(barracksRoster.moveFromBarracks(8), "Moving barracks member into empty party slot must succeed");
-        check(barracksRoster.reserveMembers().size() == 4 && barracksRoster.barracksMembers().size() == 1,
               "Party did not receive moved barracks member");
         // Active party must keep at least 1 general when moving to barracks.
         tt::PartyRoster singleActive(rules);
         singleActive.recruit(1);
         check(!singleActive.moveToBarracks(0), "Last active member must not move to barracks");
-        // Moving slot 0 (leader) to barracks with another active member promotes the next active member to slot 0.
+        // Moving 2 of 3 active members into barracks must succeed and keep slot 0 occupied.
         singleActive.recruit(2);
-        check(singleActive.moveToBarracks(0) && singleActive.snapshot().formation[0] == 2 &&
-                  singleActive.barracksMembers().size() == 1 && singleActive.barracksMembers().front() == 1,
-              "Moving leader to barracks must promote another active member to slot 0");
+        singleActive.recruit(3);
+        check(singleActive.moveToBarracks(0) && singleActive.moveToBarracks(0) &&
+                  singleActive.snapshot().formation[0] == 3 && singleActive.barracksMembers().size() == 2,
+              "Moving two of three active members to barracks must succeed and keep slot 0 occupied");
         std::cout<<"Party records, ordered membership, eight/four slots, persistent records, rank and atomic restore passed\n";
         return 0;
     }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}

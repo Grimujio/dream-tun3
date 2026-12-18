@@ -7,9 +7,11 @@
 namespace tt {
 PartyRoster::PartyRoster(const CombatRules& source, size_t formationCapacity)
     : rules(std::make_shared<const CombatRules>(source)),
-      capacity(formationCapacity ? formationCapacity : source.characterCatalog().entries().size()) {
+      capacity(formationCapacity ? formationCapacity : source.characterCatalog().entries().size()),
+      barracksSlots(std::max(partyCapacity, capacity)) {
     if(!capacity || capacity > 255) throw std::runtime_error("Invalid party formation capacity");
     state.formation.assign(capacity, 0);
+    state.barracks.assign(barracksSlots, 0);
 }
 
 const Character& PartyRoster::character(CharacterId id) const {
@@ -26,7 +28,8 @@ bool PartyRoster::isRear(CharacterId id) const {
     return state.rear.count(id)!=0;
 }
 bool PartyRoster::inParty(CharacterId id) const {
-    return std::find(state.formation.begin(),state.formation.end(),id)!=state.formation.end();
+    return std::find(state.formation.begin(), state.formation.end(), id) != state.formation.end() ||
+           std::find(state.barracks.begin(), state.barracks.end(), id) != state.barracks.end();
 }
 std::vector<CharacterId> PartyRoster::activeMembers() const {
     std::vector<CharacterId> result;
@@ -43,23 +46,48 @@ std::vector<CharacterId> PartyRoster::reserveMembers() const {
 }
 std::vector<CharacterId> PartyRoster::barracksMembers() const {
     std::vector<CharacterId> result;
-    for(size_t slot = partyCapacity; slot < capacity; ++slot)
-        if(state.formation[slot]) result.push_back(state.formation[slot]);
+    for(const auto id : state.barracks)
+        if(id) result.push_back(id);
     return result;
 }
 
 RecruitmentResult PartyRoster::recruit(CharacterId id){
     rules->characterCatalog().at(id);
     if(inParty(id))return RecruitmentResult::AlreadyInParty;
-    const auto empty=std::find(state.formation.begin(),state.formation.end(),0);
-    if(empty==state.formation.end())return RecruitmentResult::PartyFull;
-    auto candidate=state;
+    size_t totalMembers = 0;
+    for(const auto member : state.formation)
+        if(member) ++totalMembers;
+    for(const auto member : state.barracks)
+        if(member) ++totalMembers;
+    if(totalMembers >= capacity) return RecruitmentResult::PartyFull;
+    auto candidate = state;
+    const size_t partyLimit = partySlotCapacity();
+    size_t partySlot = partyLimit;
+    for(size_t slot = 0; slot < partyLimit; ++slot) {
+        if(!candidate.formation[slot]) {
+            partySlot = slot;
+            break;
+        }
+    }
+    size_t barracksSlot = barracksSlots;
+    if(partySlot == partyLimit) {
+        for(size_t slot = 0; slot < barracksSlots; ++slot) {
+            if(!candidate.barracks[slot]) {
+                barracksSlot = slot;
+                break;
+            }
+        }
+        if(barracksSlot == barracksSlots) return RecruitmentResult::PartyFull;
+    }
     // Returning characters keep their permanent records; only a new extension
     // character receives an initial record.
     if(!candidate.records.count(id))
         candidate.records[id]=rules->createCharacter(id);
     candidate.rear.erase(id);
-    candidate.formation[size_t(empty-state.formation.begin())]=id;
+    if(partySlot < partyLimit)
+        candidate.formation[partySlot] = id;
+    else
+        candidate.barracks[barracksSlot] = id;
     restore(std::move(candidate));
     return RecruitmentResult::Joined;
 }
@@ -124,6 +152,8 @@ void PartyRoster::setFormation(PartyFormation formation) {
     candidate.formation=formation;
     std::set<CharacterId> members;
     for(auto id:formation)if(id)members.insert(id);
+    for(auto& id : candidate.barracks)
+        if(members.count(id)) id = 0;
     std::set<CharacterId> retainedRanks;
     for(auto id:candidate.rear)if(members.count(id))retainedRanks.insert(id);
     candidate.rear=std::move(retainedRanks);
@@ -135,22 +165,28 @@ void PartyRoster::exchange(size_t first,size_t second){
     std::swap(candidate.formation[first],candidate.formation[second]);
     restore(std::move(candidate));
 }
+void PartyRoster::exchangeBarracks(size_t first, size_t second) {
+    if(first >= barracksSlots || second >= barracksSlots) throw std::runtime_error("Barracks slot outside capacity");
+    auto candidate = state;
+    std::swap(candidate.barracks[first], candidate.barracks[second]);
+    restore(std::move(candidate));
+}
 bool PartyRoster::moveToBarracks(size_t partySeat) {
     const size_t partyLimit = partySlotCapacity();
     if(partySeat >= partyLimit || !state.formation[partySeat]) return false;
     if(partySeat < activeCapacity && activeMembers().size() <= 1) return false;
-    size_t target = capacity;
-    for(size_t slot = partyCapacity; slot < capacity; ++slot) {
-        if(!state.formation[slot]) {
+    size_t target = barracksSlots;
+    for(size_t slot = 0; slot < barracksSlots; ++slot) {
+        if(!state.barracks[slot]) {
             target = slot;
             break;
         }
     }
-    if(target == capacity) return false;
+    if(target == barracksSlots) return false;
     auto candidate = state;
     const CharacterId id = candidate.formation[partySeat];
     candidate.formation[partySeat] = 0;
-    candidate.formation[target] = id;
+    candidate.barracks[target] = id;
     candidate.rear.erase(id);
     // Keep slot 0 (field leader) occupied so scene control and saving remain valid.
     if(!candidate.formation[0]) {
@@ -166,7 +202,7 @@ bool PartyRoster::moveToBarracks(size_t partySeat) {
     return true;
 }
 bool PartyRoster::moveFromBarracks(size_t barracksSeat) {
-    if(barracksSeat < partyCapacity || barracksSeat >= capacity || !state.formation[barracksSeat]) return false;
+    if(barracksSeat >= barracksSlots || !state.barracks[barracksSeat]) return false;
     const size_t partyLimit = partySlotCapacity();
     size_t target = partyLimit;
     for(size_t slot = 0; slot < partyLimit; ++slot) {
@@ -177,8 +213,8 @@ bool PartyRoster::moveFromBarracks(size_t barracksSeat) {
     }
     if(target == partyLimit) return false;
     auto candidate = state;
-    const CharacterId id = candidate.formation[barracksSeat];
-    candidate.formation[barracksSeat] = 0;
+    const CharacterId id = candidate.barracks[barracksSeat];
+    candidate.barracks[barracksSeat] = 0;
     candidate.formation[target] = id;
     restore(std::move(candidate));
     return true;
@@ -210,6 +246,8 @@ void PartyRoster::assemble(PartyFormation members, const std::vector<CharacterId
     }
     std::set<CharacterId> partyMembers;
     for(auto id:candidate.formation)if(id)partyMembers.insert(id);
+    for(auto& id : candidate.barracks)
+        if(partyMembers.count(id)) id = 0;
     std::set<CharacterId> retainedRanks;
     for(auto id:candidate.rear)if(partyMembers.count(id))retainedRanks.insert(id);
     candidate.rear=std::move(retainedRanks);
@@ -230,6 +268,7 @@ void PartyRoster::validateRecord(CharacterId id,const Character& record) const {
 }
 void PartyRoster::validate(const PartySnapshot& candidate) const {
     if(candidate.formation.size() != capacity) throw std::runtime_error("Party formation capacity mismatch");
+    if(candidate.barracks.size() != barracksSlots) throw std::runtime_error("Party barracks capacity mismatch");
     for(const auto& entry:candidate.records)validateRecord(entry.first,entry.second);
     for(CharacterId id:candidate.rear)
         if(!candidate.records.count(id) || std::find(candidate.formation.begin(),candidate.formation.end(),id)==candidate.formation.end())
@@ -240,8 +279,14 @@ void PartyRoster::validate(const PartySnapshot& candidate) const {
         if(!candidate.records.count(id) || !used.insert(id).second)
             throw std::runtime_error("Formation references an unknown or duplicate character");
     }
+    for(CharacterId id : candidate.barracks) {
+        if(!id) continue;
+        if(!candidate.records.count(id) || !used.insert(id).second)
+            throw std::runtime_error("Barracks references an unknown or duplicate character");
+    }
 }
 void PartyRoster::restore(PartySnapshot candidate){
+    if(candidate.barracks.empty()) candidate.barracks.assign(barracksSlots, 0);
     validate(candidate);
     using std::swap;
     swap(state,candidate);
@@ -259,25 +304,42 @@ void PartyRoster::startNextCycle(const PartyRoster& carried) {
         record.recoveryQueue = record.recoveryCarry = record.recoveryMeter = 0;
     }
     PartyFormation formation(capacity, 0);
+    PartyFormation barracks(barracksSlots, 0);
     std::set<CharacterId> assigned;
+    const size_t partyLimit = partySlotCapacity();
     const auto& carriedFormation = carried.snapshot().formation;
-    for(size_t seat = 0; seat < formation.size() && seat < carriedFormation.size(); ++seat) {
+    for(size_t seat = 0; seat < partyLimit && seat < carriedFormation.size(); ++seat) {
         const auto id = carriedFormation[seat];
         if(!id) continue;
         formation[seat] = id;
         assigned.insert(id);
     }
+    for(const auto id : carried.snapshot().barracks) {
+        if(!id || assigned.count(id)) continue;
+        const auto empty = std::find(barracks.begin(), barracks.end(), CharacterId(0));
+        if(empty == barracks.end()) break;
+        *empty = id;
+        assigned.insert(id);
+    }
     for(const auto& entry : rules->characterCatalog().entries()) {
         if(assigned.count(entry.first)) continue;
-        const auto empty = std::find(formation.begin(), formation.end(), CharacterId(0));
-        if(empty == formation.end()) break;
-        *empty = entry.first;
+        auto empty = std::find(formation.begin(), formation.begin() + partyLimit, CharacterId(0));
+        if(empty != formation.begin() + partyLimit) {
+            *empty = entry.first;
+            assigned.insert(entry.first);
+            continue;
+        }
+        auto barracksEmpty = std::find(barracks.begin(), barracks.end(), CharacterId(0));
+        if(barracksEmpty == barracks.end()) break;
+        *barracksEmpty = entry.first;
         assigned.insert(entry.first);
     }
     candidate.formation = std::move(formation);
+    candidate.barracks = std::move(barracks);
     std::set<CharacterId> rear;
     for(const auto id : carried.snapshot().rear)
-        if(assigned.count(id)) rear.insert(id);
+        if(std::find(candidate.formation.begin(), candidate.formation.end(), id) != candidate.formation.end())
+            rear.insert(id);
     candidate.rear = std::move(rear);
     restore(std::move(candidate));
 }
@@ -286,6 +348,10 @@ unsigned PartyRoster::equippedMountCount(unsigned item) const {
     unsigned count=0;
     for(auto id:state.formation)if(id)
         for(unsigned slot:{4u,5u})if(state.records.at(id).equipment[slot]==item)++count;
+    for(auto id : state.barracks)
+        if(id)
+            for(unsigned slot : { 4u, 5u })
+                if(state.records.at(id).equipment[slot] == item) ++count;
     return count;
 }
 bool PartyRoster::consumeEquippedMounts(const std::vector<ItemAmount>& mounts){
@@ -297,12 +363,18 @@ bool PartyRoster::consumeEquippedMounts(const std::vector<ItemAmount>& mounts){
     }
     if(requested.empty())return true;
     auto candidate=state;
-    for(auto& [item,remaining]:requested)
-        for(auto id:candidate.formation)if(id&&remaining)
-            for(unsigned slot:{4u,5u})
-                if(candidate.records.at(id).equipment[slot]==item){
-                    candidate.records.at(id).equipment[slot]=0;--remaining;
-                }
+    auto consumeFrom = [&](const PartyFormation& list) {
+        for(auto& [item, remaining] : requested)
+            for(auto id : list)
+                if(id && remaining)
+                    for(unsigned slot : { 4u, 5u })
+                        if(candidate.records.at(id).equipment[slot] == item) {
+                            candidate.records.at(id).equipment[slot] = 0;
+                            --remaining;
+                        }
+    };
+    consumeFrom(candidate.formation);
+    consumeFrom(candidate.barracks);
     for(const auto& [item,remaining]:requested)if(remaining)return false;
     restore(std::move(candidate));
     return true;

@@ -24,9 +24,13 @@ std::set<CharacterId> identities(const Json& array, size_t capacity) {
 Json PartyRoster::encode() const {
     Json records=Json::array();
     for(const auto& entry:state.records)records.push_back(entry.second);
-    return {{"format","tunshi.party"},{"version",4},
-        {"content",{{"bundle",rules->bundleIdentity()}}},
-        {"records",records},{"formation",state.formation},{"rear",state.rear}};
+    return { { "format", "tunshi.party" },
+             { "version", 4 },
+             { "content", { { "bundle", rules->bundleIdentity() } } },
+             { "records", records },
+             { "formation", state.formation },
+             { "barracks", state.barracks },
+             { "rear", state.rear } };
 }
 void PartyRoster::decode(const Json& document){
     requiredFields(document, { "format", "version", "records", "formation", "rear" });
@@ -62,6 +66,24 @@ void PartyRoster::decode(const Json& document){
     candidate.formation.assign(capacity, 0);
     for(size_t slot = 0; slot < formation.size(); ++slot)
         candidate.formation[slot] = unsigned(bounded(formation[slot], UINT32_MAX));
+    candidate.barracks.assign(barracksSlots, 0);
+    if(document.contains("barracks")) {
+        const auto& barracks = document.at("barracks");
+        if(!barracks.is_array() || barracks.size() > barracksSlots)
+            throw std::runtime_error("Party save barracks capacity mismatch");
+        for(size_t slot = 0; slot < barracks.size(); ++slot)
+            candidate.barracks[slot] = unsigned(bounded(barracks[slot], UINT32_MAX));
+    } else {
+        // Tolerant decode for older saves: move any overflow formation seats (>= partyCapacity) into barracks.
+        for(size_t slot = partyCapacity; slot < candidate.formation.size(); ++slot) {
+            const auto id = candidate.formation[slot];
+            if(!id) continue;
+            candidate.formation[slot] = 0;
+            candidate.rear.erase(id);
+            const auto empty = std::find(candidate.barracks.begin(), candidate.barracks.end(), CharacterId(0));
+            if(empty != candidate.barracks.end()) *empty = id;
+        }
+    }
     restore(std::move(candidate));
 }
 void PartyRoster::saveFile(const fs::path& file) const {

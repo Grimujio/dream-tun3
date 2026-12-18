@@ -116,6 +116,7 @@ public:
     // over to it.
     void beginPreparedBattle(const BattlePrepared& prepared);
     const Character* formalCharacter(size_t seat) const;
+    const Character* formalBarracksCharacter(size_t slot) const;
     unsigned characterSprite(CharacterId id) const;
     CharacterId rewardRecipient(size_t seat, bool fromBackup) const;
     std::vector<InventoryEntryView> bagEntries() const { return inventory.entries(); }
@@ -141,6 +142,7 @@ public:
     ShopPresentation shopPresentation() const;
     TreasurePresentation treasurePresentation() const;
     void exchangePartySlots(size_t first, size_t second);
+    void exchangeBarracksSlots(size_t first, size_t second);
     bool movePartyToBarracks(size_t partySeat);
     bool moveBarracksToParty(size_t barracksSeat);
     void togglePartyRank(size_t seat);

@@ -451,16 +451,13 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
             v.frame(6, 22, 19, 3);
         }
     } else if(menu.page == MenuPage::Barracks) {
-        const size_t totalActors = presentation.actors.size();
-        const size_t offset = std::min<size_t>(totalActors, PartyRoster::partyCapacity);
-        const unsigned slotCount =
-            unsigned(totalActors > PartyRoster::partyCapacity ? totalActors - PartyRoster::partyCapacity : 0);
+        const unsigned slotCount = unsigned(presentation.barracksActors.size());
         const unsigned page = menu.row / unsigned(PartyRoster::partyCapacity);
         const unsigned pageStart = page * unsigned(PartyRoster::partyCapacity);
         v.frame(0, 1, 15, 24);
         v.frame(16, 1, 15, 24);
         for(unsigned local = 0; local < PartyRoster::partyCapacity && pageStart + local < slotCount; ++local) {
-            const auto& member = presentation.actors[offset + pageStart + local];
+            const auto& member = presentation.barracksActors[pageStart + local];
             if(!member.present) continue;
             const bool rightCol = local >= PartyRoster::activeCapacity;
             const unsigned row = local % PartyRoster::activeCapacity;

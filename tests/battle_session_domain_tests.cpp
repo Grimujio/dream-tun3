@@ -1396,7 +1396,7 @@ void playthroughRewards(const tt::Content& content) {
             party.replaceRecord(id, hero);
             if(id <= 4) participants.push_back({ hero, id - 1, false });
         }
-        party.setFormation({ 1, 2, 3, 4, 5, 6, 7, 8, 9 });
+        // recruit(1..9) puts 1..8 into formation[0..7] and 9 into barracks.
         const auto before = party.snapshot();
         tt::BattlePrepared prepared;
         prepared.playthrough = cycle;
@@ -1453,7 +1453,7 @@ void playthroughRewards(const tt::Content& content) {
             party.recruit(id);
             party.replaceRecord(id, storyRules.createCharacter(id, 5000));
         }
-        party.setFormation({ 1, 2, 3, 4, 5, 6, 7, 8, 9 });
+        // recruit(1..9) puts 1..8 into formation[0..7] and 9 into barracks.
         const auto before = party.snapshot();
         tt::BattleRequest request{ 0, tt::FormationBattle{ 0 }, std::array<tt::CharacterId, 4>{ 5, 6, 0, 0 } };
         tt::BattleSession battle(content);

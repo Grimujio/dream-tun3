@@ -130,6 +130,11 @@ void WorldSession::exchangePartySlots(size_t first,size_t second){
     auto candidate=roster;candidate.exchange(first,second);
     publishPartyRoster(std::move(candidate));
 }
+void WorldSession::exchangeBarracksSlots(size_t first, size_t second) {
+    auto candidate = roster;
+    candidate.exchangeBarracks(first, second);
+    publishPartyRoster(std::move(candidate));
+}
 bool WorldSession::movePartyToBarracks(size_t partySeat) {
     auto candidate = roster;
     if(!candidate.moveToBarracks(partySeat)) return false;

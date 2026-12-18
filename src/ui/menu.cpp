@@ -276,7 +276,7 @@ void FieldInteraction::menuStep(InputActions pressed){
                 }
                 if(pressed.has(InputAction::Confirm)) {
                     if(menu.action == 0) {
-                        const bool moved = menuWorld.moveBarracksToParty(PartyRoster::partyCapacity + menu.row);
+                        const bool moved = menuWorld.moveBarracksToParty(menu.row);
                         menu.stage = MenuStage::Overview;
                         if(moved) {
                             menu.notice.clear();
@@ -312,9 +312,8 @@ void FieldInteraction::menuStep(InputActions pressed){
                     sound(SoundSignal::Rejected);
                     return;
                 }
-                const size_t absoluteSlot = PartyRoster::partyCapacity + menu.row;
                 if(!menu.partyFrom) {
-                    if(!menuWorld.formalCharacter(absoluteSlot)) {
+                    if(!menuWorld.formalBarracksCharacter(menu.row)) {
                         sound(SoundSignal::Rejected);
                         return;
                     }
@@ -323,8 +322,7 @@ void FieldInteraction::menuStep(InputActions pressed){
                     menu.notice.clear();
                     sound();
                 } else {
-                    const size_t fromSlot = PartyRoster::partyCapacity + *menu.partyFrom;
-                    if(fromSlot != absoluteSlot) menuWorld.exchangePartySlots(fromSlot, absoluteSlot);
+                    if(*menu.partyFrom != menu.row) menuWorld.exchangeBarracksSlots(*menu.partyFrom, menu.row);
                     menu.row = *menu.partyFrom;
                     menu.partyFrom.reset();
                     menu.notice.clear();

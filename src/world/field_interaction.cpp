@@ -227,6 +227,12 @@ const Character* WorldSession::formalCharacter(size_t seat) const {
     const auto found=roster.snapshot().records.find(id);
     return found==roster.snapshot().records.end()?nullptr:&found->second;
 }
+const Character* WorldSession::formalBarracksCharacter(size_t slot) const {
+    const auto id = roster.snapshot().barracks.at(slot);
+    if(!id) return nullptr;
+    const auto found = roster.snapshot().records.find(id);
+    return found == roster.snapshot().records.end() ? nullptr : &found->second;
+}
 bool WorldSession::formalRear(size_t seat) const {
     const auto id=roster.snapshot().formation.at(seat);
     return id&&roster.isRear(id);

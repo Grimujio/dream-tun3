@@ -17,42 +17,49 @@ MenuPresentation WorldSession::menuPresentation() const {
         result.state.page == MenuPage::Items ? filteredBagEntries(result.state.itemFilter) : bagEntries();
     result.keyItems=inventory.keyItems();
     result.actors.resize(roster.formationCapacity());
+    result.barracksActors.resize(roster.barracksCapacity());
 
-    for(size_t seat=0;seat<result.actors.size();++seat){
-        auto& actor=result.actors[seat];
-        const auto* character=formalCharacter(seat);
-        actor.present=character!=nullptr;
-        actor.sprite=formalSprite(seat);
-        actor.rear=formalRear(seat);
-        if(!character)continue;
-        actor.level=character->level;
-        actor.hp=character->hp;
-        actor.maxHp=character->maxHp;
-        actor.mp=character->mp;
-        actor.maxMp=character->maxMp;
+    auto fillActor = [&](MenuActor& actor, const Character* character, unsigned sprite, bool rear) {
+        actor.present = character != nullptr;
+        actor.sprite = sprite;
+        actor.rear = rear;
+        if(!character) return;
+        actor.level = character->level;
+        actor.hp = character->hp;
+        actor.maxHp = character->maxHp;
+        actor.mp = character->mp;
+        actor.maxMp = character->maxMp;
         actor.strength = character->strength;
         actor.defense = character->defense;
         actor.magicDefense = character->magicDefense;
         actor.intelligence = character->intelligence;
-        actor.speed=character->speed;
-        actor.xp=character->xp;
-        actor.remainingXp=character->remainingXp;
-        actor.tactics.assign(character->tactics.begin(),character->tactics.end());
+        actor.speed = character->speed;
+        actor.xp = character->xp;
+        actor.remainingXp = character->remainingXp;
+        actor.tactics.assign(character->tactics.begin(), character->tactics.end());
         for(size_t field = 0; field < actor.equipmentItems.size(); ++field) {
-            actor.equipmentItems[field]=character->equipment[field];
+            actor.equipmentItems[field] = character->equipment[field];
             if(character->equipment[field])
                 actor.equipmentMaxHp[field] = rules.equipment(character->equipment[field]).maxHp;
         }
-        actor.equipmentStats=rules.equipmentStats(*character);
-        actor.specialSkills=rules.specialSkills(*character);
-        const auto& traitBindings=rules.definitions().characterTraits;
-        if(const auto found=traitBindings.find(character->id);found!=traitBindings.end()){
-            for(const auto& binding:found->second){
-                if(const auto* def=rules.definitions().trait(binding.id)){
-                    actor.traits.push_back({binding.id,binding.minLevel,character->level>=binding.minLevel,def->name,def->description});
+        actor.equipmentStats = rules.equipmentStats(*character);
+        actor.specialSkills = rules.specialSkills(*character);
+        const auto& traitBindings = rules.definitions().characterTraits;
+        if(const auto found = traitBindings.find(character->id); found != traitBindings.end()) {
+            for(const auto& binding : found->second) {
+                if(const auto* def = rules.definitions().trait(binding.id)) {
+                    actor.traits.push_back({ binding.id, binding.minLevel, character->level >= binding.minLevel,
+                                             def->name, def->description });
                 }
             }
         }
+    };
+
+    for(size_t seat = 0; seat < result.actors.size(); ++seat)
+        fillActor(result.actors[seat], formalCharacter(seat), formalSprite(seat), formalRear(seat));
+    for(size_t slot = 0; slot < result.barracksActors.size(); ++slot) {
+        const auto* character = formalBarracksCharacter(slot);
+        fillActor(result.barracksActors[slot], character, character ? characterSprite(character->id) : 0, false);
     }
 
     const auto menuActor=std::min<size_t>(result.state.actor,result.actors.size()-1);

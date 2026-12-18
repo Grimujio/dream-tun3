@@ -93,6 +93,8 @@ uint64_t highestPartyLevel(const PartyRoster* party) {
     uint64_t highest = 0;
     for(const auto id : party->snapshot().formation)
         if(id) highest = std::max<uint64_t>(highest, party->character(id).level);
+    for(const auto id : party->snapshot().barracks)
+        if(id) highest = std::max<uint64_t>(highest, party->character(id).level);
     return highest;
 }
 unsigned unlockedUpgradeTier(const UpgradePlan& plan, const PartyRoster* party) {

@@ -12,6 +12,7 @@ using PartyFormation = std::vector<CharacterId>;
 struct PartySnapshot {
     std::map<CharacterId,Character> records;
     PartyFormation formation;
+    PartyFormation barracks;
     std::set<CharacterId> rear;
 };
 
@@ -30,7 +31,7 @@ public:
     explicit PartyRoster(const CombatRules& rules, size_t formationCapacity = 0);
     size_t formationCapacity() const { return capacity; }
     size_t partySlotCapacity() const { return capacity < partyCapacity ? capacity : partyCapacity; }
-    size_t barracksCapacity() const { return capacity > partyCapacity ? capacity - partyCapacity : 0; }
+    size_t barracksCapacity() const { return barracksSlots; }
     const PartySnapshot& snapshot() const {return state;}
     bool inParty(CharacterId id) const;
     const Character& character(CharacterId id) const;
@@ -52,6 +53,7 @@ public:
     void setRear(CharacterId id,bool rear);
     void setFormation(PartyFormation formation);
     void exchange(size_t first,size_t second);
+    void exchangeBarracks(size_t first, size_t second);
     bool moveToBarracks(size_t partySeat);
     bool moveFromBarracks(size_t barracksSeat);
     void assemble(PartyFormation members, const std::vector<CharacterId>& retained);
@@ -70,6 +72,7 @@ public:
 private:
     std::shared_ptr<const CombatRules> rules;
     size_t capacity = 0;
+    size_t barracksSlots = 0;
     PartySnapshot state;
     void validateRecord(CharacterId id,const Character& record) const;
     void validate(const PartySnapshot& candidate) const;
