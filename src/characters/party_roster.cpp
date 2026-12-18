@@ -37,6 +37,11 @@ std::vector<CharacterId> PartyRoster::activeMembers() const {
         if(state.formation[slot])result.push_back(state.formation[slot]);
     return result;
 }
+CharacterId PartyRoster::leaderId() const {
+    for(size_t slot = 0; slot < activeCapacity; ++slot)
+        if(state.formation[slot]) return state.formation[slot];
+    return 0;
+}
 std::vector<CharacterId> PartyRoster::reserveMembers() const {
     std::vector<CharacterId> result;
     const size_t limit = partySlotCapacity();
@@ -188,18 +193,6 @@ bool PartyRoster::moveToBarracks(size_t partySeat) {
     candidate.formation[partySeat] = 0;
     candidate.barracks[target] = id;
     candidate.rear.erase(id);
-    // Compact active seats 0..3 when an active member moves to barracks so slot 0
-    // stays occupied and root menu / field followers have no leading gaps.
-    if(partySeat < activeCapacity) {
-        size_t write = 0;
-        for(size_t slot = 0; slot < activeCapacity; ++slot) {
-            if(candidate.formation[slot]) {
-                const CharacterId activeId = candidate.formation[slot];
-                candidate.formation[slot] = 0;
-                candidate.formation[write++] = activeId;
-            }
-        }
-    }
     restore(std::move(candidate));
     return true;
 }

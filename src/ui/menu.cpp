@@ -88,6 +88,11 @@ void FieldInteraction::menuStep(InputActions pressed){
                 sound(SoundSignal::Cursor);
             }
         };
+        auto firstActiveSeat = [&]() -> unsigned {
+            for(unsigned seat = 0; seat < PartyRoster::activeCapacity; ++seat)
+                if(menuWorld.formalCharacter(seat)) return seat;
+            return 0;
+        };
         if(menu.choosingActor) {
             move(menu.actor, 4);
             if(pressed.has(InputAction::Cancel)) {
@@ -136,11 +141,13 @@ void FieldInteraction::menuStep(InputActions pressed){
                 menu.partyFrom.reset();
                 if(menu.row >= 1 && menu.row <= 3) {
                     menu.choosingActor = true;
-                    menu.actor = 0;
+                    menu.actor = firstActiveSeat();
                 } else {
                     menu.page = menu.nextPage;
-                    menu.actor = 0;
-                    menu.row = menu.page == MenuPage::Display ? menuWorld.battleDisplayMode() : 0;
+                    menu.actor = firstActiveSeat();
+                    menu.row = menu.page == MenuPage::Display
+                                   ? menuWorld.battleDisplayMode()
+                                   : (menu.page == MenuPage::Formation ? firstActiveSeat() : 0);
                     if(menu.page == MenuPage::Records) menu.recordPreviewsLoaded = false;
                 }
                 sound();
@@ -243,12 +250,6 @@ void FieldInteraction::menuStep(InputActions pressed){
                     sound();
                 } else {
                     const unsigned from = *menu.partyFrom;
-                    if(from != slot && ((from == 0 && !menuWorld.formalCharacter(slot)) ||
-                                        (slot == 0 && !menuWorld.formalCharacter(from)))) {
-                        menu.notice = "队长位置不能为空";
-                        sound(SoundSignal::Rejected);
-                        return;
-                    }
                     if(from != slot && from < PartyRoster::activeCapacity && slot >= PartyRoster::activeCapacity &&
                        !menuWorld.formalCharacter(slot) && menuWorld.party().activeMembers().size() <= 1) {
                         menu.notice = "至少保留一人出战";
@@ -367,63 +368,6 @@ void FieldInteraction::menuStep(InputActions pressed){
                     menu.recordRequest =
                         RecordRequest{ loadOnly || menu.action ? RecordAction::Load : RecordAction::Save, menu.row };
                     if(!loadOnly) menu.stage = MenuStage::Overview;
-                    sound();
-                }
-            }
-            return;
-        }
-        const auto* selectedCharacter = menuWorld.formalCharacter(menu.actor);
-        if(!selectedCharacter) {
-            root();
-            return;
-        }
-        const auto& character = *selectedCharacter;
-        const auto actor = character.id;
-        auto backActor = [&] {
-            menu.page = MenuPage::Root;
-            menu.choosingActor = true;
-            menu.row = menu.rootRow;
-            menu.stage = MenuStage::Overview;
-            menu.first = 0;
-            menu.armed.reset();
-        };
-        if(menu.page == MenuPage::Status) {
-            const unsigned traitCount = unsigned(menuWorld.characterTraitCount(actor));
-            if(traitCount)
-                menu.row %= traitCount;
-            else
-                menu.row = 0;
-            if(menu.stage == MenuStage::Overview) {
-                if(pressed.has(InputAction::Cancel)) {
-                    backActor();
-                    sound();
-                    return;
-                }
-                if(traitCount > 1) {
-                    if(pressed.any(InputAction::West | InputAction::North)) {
-                        menu.row = (menu.row + traitCount - 1) % traitCount;
-                        sound(SoundSignal::Cursor);
-                    } else if(pressed.any(InputAction::East | InputAction::South)) {
-                        menu.row = (menu.row + 1) % traitCount;
-                        sound(SoundSignal::Cursor);
-                    }
-                }
-                if(pressed.has(InputAction::Confirm) && traitCount) {
-                    menu.stage = MenuStage::List;
-                    sound();
-                }
-            } else {
-                if(traitCount > 1) {
-                    if(pressed.any(InputAction::West | InputAction::North)) {
-                        menu.row = (menu.row + traitCount - 1) % traitCount;
-                        sound(SoundSignal::Cursor);
-                    } else if(pressed.any(InputAction::East | InputAction::South)) {
-                        menu.row = (menu.row + 1) % traitCount;
-                        sound(SoundSignal::Cursor);
-                    }
-                }
-                if(pressed.any(confirmCancelActions)) {
-                    menu.stage = MenuStage::Overview;
                     sound();
                 }
             }
@@ -571,7 +515,7 @@ void FieldInteraction::menuStep(InputActions pressed){
                             menu.armed.reset();
                             if(menuWorld.canUseBagItem(entry.slot)) {
                                 menu.stage = MenuStage::Recipient;
-                                menu.recipient = 0;
+                                menu.recipient = firstActiveSeat();
                                 sound();
                             } else
                                 sound(SoundSignal::Rejected);
@@ -579,7 +523,7 @@ void FieldInteraction::menuStep(InputActions pressed){
                     } else {
                         if(menuWorld.canUseBagItem(entry.slot)) {
                             menu.stage = MenuStage::Recipient;
-                            menu.recipient = 0;
+                            menu.recipient = firstActiveSeat();
                             sound();
                         } else
                             sound(SoundSignal::Rejected);
@@ -616,6 +560,63 @@ void FieldInteraction::menuStep(InputActions pressed){
                         menu.stage = MenuStage::List;
                         clampListRow(unsigned(updated.size()));
                     }
+                }
+            }
+            return;
+        }
+        const auto* selectedCharacter = menuWorld.formalCharacter(menu.actor);
+        if(!selectedCharacter) {
+            root();
+            return;
+        }
+        const auto& character = *selectedCharacter;
+        const auto actor = character.id;
+        auto backActor = [&] {
+            menu.page = MenuPage::Root;
+            menu.choosingActor = true;
+            menu.row = menu.rootRow;
+            menu.stage = MenuStage::Overview;
+            menu.first = 0;
+            menu.armed.reset();
+        };
+        if(menu.page == MenuPage::Status) {
+            const unsigned traitCount = unsigned(menuWorld.characterTraitCount(actor));
+            if(traitCount)
+                menu.row %= traitCount;
+            else
+                menu.row = 0;
+            if(menu.stage == MenuStage::Overview) {
+                if(pressed.has(InputAction::Cancel)) {
+                    backActor();
+                    sound();
+                    return;
+                }
+                if(traitCount > 1) {
+                    if(pressed.any(InputAction::West | InputAction::North)) {
+                        menu.row = (menu.row + traitCount - 1) % traitCount;
+                        sound(SoundSignal::Cursor);
+                    } else if(pressed.any(InputAction::East | InputAction::South)) {
+                        menu.row = (menu.row + 1) % traitCount;
+                        sound(SoundSignal::Cursor);
+                    }
+                }
+                if(pressed.has(InputAction::Confirm) && traitCount) {
+                    menu.stage = MenuStage::List;
+                    sound();
+                }
+            } else {
+                if(traitCount > 1) {
+                    if(pressed.any(InputAction::West | InputAction::North)) {
+                        menu.row = (menu.row + traitCount - 1) % traitCount;
+                        sound(SoundSignal::Cursor);
+                    } else if(pressed.any(InputAction::East | InputAction::South)) {
+                        menu.row = (menu.row + 1) % traitCount;
+                        sound(SoundSignal::Cursor);
+                    }
+                }
+                if(pressed.any(confirmCancelActions)) {
+                    menu.stage = MenuStage::Overview;
+                    sound();
                 }
             }
             return;

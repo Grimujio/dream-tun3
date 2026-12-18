@@ -40,6 +40,7 @@ public:
     Character characterAtLevel(CharacterId id,uint64_t level) const;
     bool isRear(CharacterId id) const;
     std::vector<CharacterId> activeMembers() const;
+    CharacterId leaderId() const;
     std::vector<CharacterId> reserveMembers() const;
     std::vector<CharacterId> barracksMembers() const;
 

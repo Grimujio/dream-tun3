@@ -105,14 +105,21 @@ std::vector<std::string> WorldSession::partyInstances() const {
     return result;
 }
 void WorldSession::synchronizeFormation(const PartySnapshot& party,SceneActors& scene,ScenePosition insertedOrigin,bool useInsertedOrigin) const {
+    // Map occupied formation slots densely onto scene party roles so an empty
+    // slot 0 naturally promotes the first non-empty active member to leader.
+    PartyFormation dense(party.formation.size(), 0);
+    size_t write = 0;
+    for(size_t seat = 0; seat < party.formation.size(); ++seat)
+        if(party.formation[seat]) dense[write++] = party.formation[seat];
     std::map<std::string,size_t> seats;
-    for(size_t seat=0;seat<party.formation.size();++seat)seats.emplace(formationRole(seat),seat);
+    for(size_t seat = 0; seat < dense.size(); ++seat) seats.emplace(formationRole(seat), seat);
     ScenePosition origin;
     if(useInsertedOrigin)origin=insertedOrigin;
     else if(const auto name=scene.forRole(SceneActorSource::Party,formationRole(0)))origin=scene.actor(*name).position;
     const auto& following = story.followingRoles();
-    const auto make=[&](size_t seat,ScenePosition position){
-        const auto id=party.formation[seat];const auto role=formationRole(seat);
+    const auto make = [&](size_t seat, ScenePosition position) {
+        const auto id = dense[seat];
+        const auto role = formationRole(seat);
         SceneActor actor{"party/"+std::to_string(id),SceneActorReference::character(id),std::move(position),SceneActorLifetime::Layout,SceneActorSource::Party};
         actor.role = role;
         actor.followsParty = std::find(following.begin(), following.end(), role) != following.end();
@@ -123,10 +130,11 @@ void WorldSession::synchronizeFormation(const PartySnapshot& party,SceneActors& 
     for(const auto& actor:scene.snapshot().actors){
         if(actor.source!=SceneActorSource::Party){candidate.actors.push_back(actor);continue;}
         const auto found=seats.find(actor.role);
-        if(found!=seats.end()&&party.formation[found->second])candidate.actors.push_back(make(found->second,actor.position));
+        if(found != seats.end() && dense[found->second])
+            candidate.actors.push_back(make(found->second, actor.position));
     }
-    for(size_t seat=0;seat<party.formation.size();++seat)
-        if(party.formation[seat]&&!scene.forRole(SceneActorSource::Party,formationRole(seat)))
+    for(size_t seat = 0; seat < dense.size(); ++seat)
+        if(dense[seat] && !scene.forRole(SceneActorSource::Party, formationRole(seat)))
             candidate.actors.push_back(make(seat,origin));
     scene.restore(std::move(candidate));
 }

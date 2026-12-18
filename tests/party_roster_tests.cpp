@@ -297,15 +297,16 @@ int main(int argc,char** argv){
         tt::PartyRoster singleActive(rules);
         singleActive.recruit(1);
         check(!singleActive.moveToBarracks(0), "Last active member must not move to barracks");
-        // Moving active members into barracks compacts slots 0..3 with no gaps.
+        // Moving active members into barracks keeps original slots (slot 0 may be empty) and falls back leaderId().
         singleActive.recruit(2);
         singleActive.recruit(3);
-        check(singleActive.moveToBarracks(0) && singleActive.snapshot().formation[0] == 2 &&
-                  singleActive.snapshot().formation[1] == 3 && singleActive.snapshot().formation[2] == 0,
-              "Moving leader to barracks must compact active slots 0..3");
-        check(singleActive.moveToBarracks(0) && singleActive.snapshot().formation[0] == 3 &&
-                  singleActive.barracksMembers().size() == 2,
-              "Moving second active member to barracks must succeed and keep slot 0 occupied");
+        check(singleActive.moveToBarracks(0) && singleActive.snapshot().formation[0] == 0 &&
+                  singleActive.snapshot().formation[1] == 2 && singleActive.snapshot().formation[2] == 3 &&
+                  singleActive.leaderId() == 2,
+              "Moving slot 0 to barracks must leave slot 0 empty and promote slot 1 as leaderId()");
+        check(singleActive.moveToBarracks(1) && singleActive.snapshot().formation[2] == 3 &&
+                  singleActive.leaderId() == 3 && singleActive.barracksMembers().size() == 2,
+              "Moving second active member to barracks must succeed and fall back leaderId() to slot 2");
         std::cout<<"Party records, ordered membership, eight/four slots, persistent records, rank and atomic restore passed\n";
         return 0;
     }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}

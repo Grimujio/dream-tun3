@@ -49,7 +49,7 @@ InventoryResult WorldSession::sellToMerchant(InventoryEntryReference reference, 
 bool WorldSession::restorePartyHealth(unsigned fee) {
     if(fee > gold) return false;
     auto candidate = roster.snapshot();
-    if(!candidate.formation[0]) return false;
+    if(!roster.leaderId()) return false;
     for(auto& entry : candidate.records) {
         auto& member = entry.second;
         member.hp = member.maxHp;

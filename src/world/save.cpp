@@ -76,12 +76,13 @@ bool WorldSession::canSave() const {
     });
     const bool menu = flow == Flow::Interaction && kind == WorldInteractionKind::Menu;
     if((flow != Flow::Field && !menu) || !sceneIsStable() || storyStage.nativeCastBase || temporary) return false;
+    const auto leader = roster.leaderId();
+    if(!leader) return false;
     const auto name = instances.forRole(SceneActorSource::Party, formationRole(0));
     if(!name) return false;
     const auto& actor = instances.actor(*name);
-    return actor.reference.kind == SceneActorKind::Character && actor.reference.id == roster.snapshot().formation[0] &&
-           actor.position.x >= 0 && actor.position.y >= 0 && actor.position.x < scene.width * 32 &&
-           actor.position.y < scene.height * 32;
+    return actor.reference.kind == SceneActorKind::Character && actor.reference.id == leader && actor.position.x >= 0 &&
+           actor.position.y >= 0 && actor.position.x < scene.width * 32 && actor.position.y < scene.height * 32;
 }
 
 Json WorldSession::saveContentIdentity() const { return { { "bundle", resources.identity() } }; }
@@ -276,7 +277,8 @@ void WorldSession::restoreField(const Json& value) {
     reaction = SceneReaction{};
     interactionCell = 0;
     const auto& player = leader();
-    if(player.reference.kind != SceneActorKind::Character || player.reference.id != roster.snapshot().formation[0] ||
+    const auto leaderChar = roster.leaderId();
+    if(!leaderChar || player.reference.kind != SceneActorKind::Character || player.reference.id != leaderChar ||
        player.position.x < 0 || player.position.y < 0 || player.position.x >= scene.width * 32 ||
        player.position.y >= scene.height * 32)
         throw std::runtime_error("Checkpoint leader outside map");
