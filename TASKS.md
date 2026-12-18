@@ -20,6 +20,11 @@
 
 ### 批次：军营拆分、替补经验与物品筛选（`MENU-BARRACKS` / `ITEM-FILTER`）
 
+- [x] **MENU-BARRACKS-APK**：同步包含军营拆分、替补经验、物品筛选格及头像精修的候选包与 Android 安装包。`[DONE]`
+  - **改动白名单**：`TASKS.md`、`PROJECT_STATUS.md`、`build/release-check/candidate/吞食天地3v1.6.0.apk`。
+  - **核心内容**：使用 `D:/tools/android` 下的 Gradle/JDK/SDK 重建 release APK（含最新 C++ 代码与 `build/release-check/candidate/content/`），校验内置资源与双 ABI 后替换候选包 `吞食天地3v1.6.0.apk`。
+  - **完成摘要**：`assembleRelease` 通过（2 分 39 秒）。新 APK 含 `arm64-v8a` 与 `armeabi-v7a` 双 ABI；内置 `assets/content/` 共 1,457 份文件与候选包 `content/` 逐文件 SHA-256 完全一致，`content_manifest.txt` stamp（`fe72bf8de97e...`）等于 `build-manifest.json` 的 `content_id`。已替换候选包 `吞食天地3v1.6.0.apk`（173,671,557 字节）。未连接设备，未验证真机安装与启动。
+
 - [x] **ART-GUANYU-01**：将关羽状态栏头像（`menu.png`）蓝色系头巾/肩甲改为高区分度翡翠绿配色。`[DONE]`
   - **改动白名单**：`PROJECT_STATUS.md`、`TASKS.md`、`editable_assets/characters/art/guanyu/ui/menu.png`、`build/release-check/candidate/content/`。
   - **核心内容**：将关羽 `menu.png` 中的 4 个蓝紫阶像素替换为 3-bit 翡翠绿阶（深墨青影 `(0,36,36)`、明翠主体 `(36,219,109)`、玉白绿高光 `(182,255,182)`、淡玉领边 `(109,182,146)`），保持 16 色 4bpp 规范并与菜单暗草绿背景清晰区分；重编并同步候选包资源。
