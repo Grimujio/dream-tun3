@@ -254,26 +254,57 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
         v.frame(1, 9, 29, 17);
         v.map(a.rootMap, 4, 2, 2, 2);
         v.map(a.actions, 18, 2, 10, 2);
-        v.map(a.description, 28, 2, 2, 6);
         v.map(a.bagMap, 22, 16, 5, 10);
-        const auto& entries = presentation.bagEntries;
+        const bool showFilterBar = menu.stage == MenuStage::Overview || menu.stage == MenuStage::Filter;
+        if(!showFilterBar && menu.itemFilter != ItemFilter::Key) v.map(a.description, 28, 2, 2, 6);
         unsigned first = menu.first;
-        for(unsigned i = 0; i < 16 && first + i < entries.size(); ++i) {
-            const auto& entry = entries[first + i];
-            v.item(entry.item, entry.quantity, a.textTileBase + i * 16, 3 + (i & 1) * 14, 10 + (i / 2) * 2, true);
-        }
-        if(menu.stage == MenuStage::Overview) {
-            arrowX = 64 + int(menu.action) * 56;
-            arrowY = 16;
+        if(menu.itemFilter == ItemFilter::Key) {
+            std::vector<KeyItemView> visibleKeys;
+            for(const auto& item : presentation.keyItems)
+                if(!item.empty() && item.id < 10) visibleKeys.push_back(item);
+            for(unsigned i = 0; i < 16 && first + i < visibleKeys.size(); ++i) {
+                const auto& item = visibleKeys[first + i];
+                v.text(assets->keyNameGlyphs.at(item.id), a.textTileBase + i * 16);
+                v.map(s.icons, 2, 2, 3 + (i & 1) * 14, 10 + (i / 2) * 2, 11 * 4);
+            }
+            if(menu.stage == MenuStage::Overview) {
+                arrowX = 64 + int(menu.action) * 56;
+                arrowY = 16;
+            } else if(menu.stage == MenuStage::Filter) {
+                arrowX = 8 + int(menu.itemFilter) * 44;
+                arrowY = 48;
+            } else if(!visibleKeys.empty()) {
+                const unsigned index = std::min(menu.row, unsigned(visibleKeys.size() - 1));
+                arrowX = 8 + int(index & 1) * 112;
+                arrowY = 80 + int((index - first) / 2) * 16;
+            } else {
+                showArrow = false;
+            }
         } else {
-            unsigned index = menu.row;
-            arrowX = 8 + int(index & 1) * 112;
-            arrowY = 80 + int((index - first) / 2) * 16;
-            unsigned id = entries.at(index).item;
-            if(menu.stage == MenuStage::Confirm)
-                v.text(assets->prompts.at(0), 0x320, 14);
-            else if(const auto it = this->assets->itemDescriptions.find(id); it != this->assets->itemDescriptions.end())
-                v.text(it->second, 0x320, 14);
+            const auto& entries = presentation.bagEntries;
+            for(unsigned i = 0; i < 16 && first + i < entries.size(); ++i) {
+                const auto& entry = entries[first + i];
+                v.item(entry.item, entry.quantity, a.textTileBase + i * 16, 3 + (i & 1) * 14, 10 + (i / 2) * 2, true);
+            }
+            if(menu.stage == MenuStage::Overview) {
+                arrowX = 64 + int(menu.action) * 56;
+                arrowY = 16;
+            } else if(menu.stage == MenuStage::Filter) {
+                arrowX = 8 + int(menu.itemFilter) * 44;
+                arrowY = 48;
+            } else if(!entries.empty()) {
+                const unsigned index = std::min(menu.row, unsigned(entries.size() - 1));
+                arrowX = 8 + int(index & 1) * 112;
+                arrowY = 80 + int((index - first) / 2) * 16;
+                const unsigned id = entries.at(index).item;
+                if(menu.stage == MenuStage::Confirm)
+                    v.text(assets->prompts.at(0), 0x320, 14);
+                else if(const auto it = this->assets->itemDescriptions.find(id);
+                        it != this->assets->itemDescriptions.end())
+                    v.text(it->second, 0x320, 14);
+            } else {
+                showArrow = false;
+            }
         }
     } else if(menu.page == MenuPage::Equipment && c) {
         v.frame(1, 1, 29, 7);
@@ -491,6 +522,18 @@ std::vector<uint32_t> InterfaceView::menu(const MenuPresentation& presentation) 
         std::vector<uint32_t> glyphs;
         for(const unsigned char character : equipmentHpLabel) glyphs.push_back(character);
         panelText(content, out, GlyphListView(glyphs), 48, 80, v.palette[2]);
+    }
+    if(menu.page == MenuPage::Items) {
+        if(menu.stage == MenuStage::Overview || menu.stage == MenuStage::Filter) {
+            static constexpr const char* filterLabels[5] = { "全部", "消耗", "武器", "防具", "道具" };
+            for(unsigned i = 0; i < 5; ++i) {
+                const bool active = unsigned(menu.itemFilter) == i;
+                const int x = 22 + int(i) * 44;
+                panelUtf8Line(content, out, filterLabels[i], x, 48, x + 36, active ? v.palette[2] : v.palette[3]);
+            }
+        } else if(menu.stage == MenuStage::List && menu.itemFilter == ItemFilter::Key) {
+            panelUtf8Line(content, out, "剧情关键道具", 24, 48, 224, v.palette[2]);
+        }
     }
     if(menu.page == MenuPage::Equipment && c) {
         static constexpr const char* equipLabels[8] = {

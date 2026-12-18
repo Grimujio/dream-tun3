@@ -119,6 +119,8 @@ public:
     unsigned characterSprite(CharacterId id) const;
     CharacterId rewardRecipient(size_t seat, bool fromBackup) const;
     std::vector<InventoryEntryView> bagEntries() const { return inventory.entries(); }
+    std::vector<InventoryEntryView> filteredBagEntries(ItemFilter filter) const;
+    std::vector<KeyItemView> keyItems() const { return inventory.keyItems(); }
     InventoryEntryView bagEntry(unsigned slot) const { return inventory.entryAt(slot); }
     bool canUseBagItem(unsigned slot) const;
     bool sortBag() { return inventory.sort(); }

@@ -745,7 +745,11 @@ struct InventoryFixture {
         world.commitParty(party.snapshot());
         tap(world,InputAction::Menu);
         const auto press=[&](InputAction button){tap(world,button);};
-        press(tt::InputAction::Confirm);press(tt::InputAction::Confirm);press(tt::InputAction::Confirm);press(tt::InputAction::Confirm);
+        press(tt::InputAction::Confirm);
+        press(tt::InputAction::Confirm);
+        press(tt::InputAction::Confirm);
+        press(tt::InputAction::Confirm);
+        press(tt::InputAction::Confirm);
         check(world.fieldInteraction().menuState().page==MenuPage::Items&&world.fieldInteraction().menuState().stage==MenuStage::Recipient,
               "Defined group item did not open recipient mode");
         press(tt::InputAction::Cancel);
@@ -762,7 +766,56 @@ struct InventoryFixture {
                 +" first="+std::to_string(first.hp)+"/"+std::to_string(first.maxHp)+","+std::to_string(first.mp)+"/"+std::to_string(first.maxMp)
                 +" second="+std::to_string(second.hp)+"/"+std::to_string(second.maxHp)+","+std::to_string(second.mp)+"/"+std::to_string(second.maxMp));
         }
-        press(tt::InputAction::Cancel);press(tt::InputAction::Cancel);
+        press(tt::InputAction::Cancel);
+        press(tt::InputAction::Cancel);
+        press(tt::InputAction::Cancel);
+    }
+    static void menuItemFilters(const Content& content) {
+        auto fixture = session(content, { { 0, 1, 2 }, { 1, 49, 1 }, { 2, 351, 1 } });
+        auto& world = *fixture;
+        check(world.claimReward({ RewardKind::Key, 1, 1 }, 0, false) == RewardClaimResult::Granted,
+              "Key item reward could not be added for filter test");
+        check(world.filteredBagEntries(ItemFilter::All).size() == 254, "All filter must expose full 254 bag slots");
+        check(world.filteredBagEntries(ItemFilter::Consumable).size() == 1 &&
+                  world.filteredBagEntries(ItemFilter::Consumable).front().item == 1,
+              "Consumable filter did not match only consumables");
+        check(world.filteredBagEntries(ItemFilter::Weapon).size() == 1 &&
+                  world.filteredBagEntries(ItemFilter::Weapon).front().item == 49,
+              "Weapon filter did not match only weapons");
+        check(world.filteredBagEntries(ItemFilter::Armor).size() == 1 &&
+                  world.filteredBagEntries(ItemFilter::Armor).front().item == 351,
+              "Armor filter did not match only armor/accessories");
+        check(world.filteredBagEntries(ItemFilter::Key).empty(), "Key filter must not list normal bag items");
+
+        tap(world, InputAction::Menu);
+        tap(world, InputAction::Confirm); // Enter Items (Overview)
+        tap(world, InputAction::Confirm); // Enter Filter bar
+        check(world.fieldInteraction().menuState().stage == MenuStage::Filter &&
+                  world.fieldInteraction().menuState().itemFilter == ItemFilter::All,
+              "Items action did not enter Filter stage at All");
+        tap(world, InputAction::East); // Consumable
+        check(world.fieldInteraction().menuState().itemFilter == ItemFilter::Consumable,
+              "East did not advance filter to Consumable");
+        tap(world, InputAction::Confirm); // Enter List (compact)
+        check(world.fieldInteraction().menuState().stage == MenuStage::List,
+              "Confirm on non-empty Consumable filter did not enter List");
+        tap(world, InputAction::Confirm); // Direct use (no swap in filtered view)
+        check(world.fieldInteraction().menuState().stage == MenuStage::Recipient,
+              "Confirm on Consumable entry did not directly open Recipient stage");
+        tap(world, InputAction::Cancel); // Back to List
+        tap(world, InputAction::Cancel); // Back to Filter
+        check(world.fieldInteraction().menuState().stage == MenuStage::Filter,
+              "Cancel from List did not return to Filter stage");
+        tap(world, InputAction::East); // Weapon
+        tap(world, InputAction::East); // Armor
+        tap(world, InputAction::East); // Key
+        check(world.fieldInteraction().menuState().itemFilter == ItemFilter::Key, "Filter did not reach Key category");
+        tap(world, InputAction::Confirm); // Enter Key list
+        check(world.fieldInteraction().menuState().stage == MenuStage::List,
+              "Key filter with key item did not open read-only List");
+        tap(world, InputAction::Confirm); // Read-only reject
+        check(world.fieldInteraction().menuState().stage == MenuStage::List,
+              "Confirm on key item must stay in read-only List");
     }
 };
 }
@@ -928,6 +981,7 @@ int main(int argc,char** argv){try{
     InventoryFixture::equipmentSlotCapacity(content);
     tt::Content groupContent(InventoryFixture::groupBundle(source,output/"group-content"));
     InventoryFixture::menuFieldUse(groupContent);InventoryFixture::menuFieldTactic(content);
+    InventoryFixture::menuItemFilters(content);
     InventoryFixture::forgeMaterialCounts(groupContent);
     InventoryFixture::equipmentTiers(content);
     const tt::Content tacticContent(InventoryFixture::fieldTacticBundle(source, output / "field-tactic-content"));

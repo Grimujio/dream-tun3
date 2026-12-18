@@ -68,6 +68,30 @@ bool WorldSession::canUseBagItem(unsigned slot) const {
     return inventory.useEffect(inventory.entryAt(slot).item)!=nullptr;
 }
 
+std::vector<InventoryEntryView> WorldSession::filteredBagEntries(ItemFilter filter) const {
+    auto entries = inventory.entries();
+    if(filter == ItemFilter::All) return entries;
+    if(filter == ItemFilter::Key) return {};
+    std::vector<InventoryEntryView> filtered;
+    for(const auto& entry : entries) {
+        if(entry.empty()) continue;
+        const auto* def = inventory.itemDefinition(entry.item);
+        if(!def) continue;
+        bool match = false;
+        switch(filter) {
+        case ItemFilter::Consumable: match = def->type == ItemType::Medicine || def->type == ItemType::Tool; break;
+        case ItemFilter::Weapon: match = def->isWeapon(); break;
+        case ItemFilter::Armor:
+            match = def->type == ItemType::Shield || def->type == ItemType::Helmet || def->type == ItemType::Armor ||
+                    def->type == ItemType::Accessory;
+            break;
+        default: break;
+        }
+        if(match) filtered.push_back(entry);
+    }
+    return filtered;
+}
+
 bool WorldSession::exchangeBagEntries(unsigned first,unsigned second){
     return inventory.exchange(inventory.referenceAt(first),inventory.referenceAt(second));
 }

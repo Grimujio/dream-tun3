@@ -19,6 +19,8 @@ public:
     virtual const Character* formalCharacter(size_t seat) const = 0;
     virtual const PartyRoster& party() const = 0;
     virtual std::vector<InventoryEntryView> bagEntries() const = 0;
+    virtual std::vector<InventoryEntryView> filteredBagEntries(ItemFilter filter) const = 0;
+    virtual std::vector<KeyItemView> keyItems() const = 0;
     virtual InventoryEntryView bagEntry(unsigned slot) const = 0;
     virtual bool canUseBagItem(unsigned slot) const = 0;
     virtual bool sortBag() = 0;

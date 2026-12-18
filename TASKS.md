@@ -28,11 +28,12 @@
     3. 根菜单第 5 项「道具」改为「军营」（`MenuPage::Barracks`）；「队伍」恢复 4 人两列（8 席），确认弹出「换位 / 移入军营」（前 4 席仅剩 1 人时禁止移入）；「军营」采用同款多列网格，确认弹出「进入队伍 / 换位」（现队伍满 8 人时提示已满）。
   - **完成摘要**：完成 `PartyRoster` 8 席队伍与军营划分、`BattleSession`/`BattleRuntime` 替补 80% 经验与单次连升合并提示（原版 `rewardDigits` 渲染 `+N`）、根菜单「军营」字样与队伍/军营双页面交互。`party_roster`、`battle_session_domain`、`win32_presentation`、`economy_integration`、`inventory_transaction` 与 `check_format` 全部通过。
 
-- [ ] **ITEM-FILTER-01**：物品栏中间格改为筛选格（5 分类含道具），进下方列表后展示物品属性。
-  - **改动白名单**：`PROJECT_STATUS.md`、`TASKS.md`、`include/tt/ui/{field_state,field_interaction,menu_model}.hpp`、`include/tt/world/session.hpp`、`src/ui/{menu,menu_model}.cpp`、`src/world/field_interaction.cpp`、`src/render/interface_menu_view.cpp`、`tests/{win32_presentation,inventory_transaction}_tests.cpp`、`build/release-check/candidate/tunshi_game.exe`。
+- [x] **ITEM-FILTER-01**：物品栏中间格改为筛选格（5 分类含道具），进下方列表后展示物品属性。`[DONE]`
+  - **改动白名单**：`PROJECT_STATUS.md`、`TASKS.md`、`include/tt/ui/{field_state,field_interaction}.hpp`、`include/tt/world/session.hpp`、`src/ui/{menu,menu_model}.cpp`、`src/world/field_interaction.cpp`、`src/render/interface_menu_view.cpp`、`tests/inventory_transaction_tests.cpp`、`build/release-check/candidate/tunshi_game.exe`。
   - **核心内容**：
     1. 物品栏流程改为：顶部动作栏（使用/整理/丢弃）→ 中间筛选格（`全部 / 消耗 / 武器 / 防具 / 道具`，左右切换实时预览）→ 下方物品列表（中间格切换为展示选中物品属性/描述；丢弃确认显示提示）；按取消逐级退回。
     2. 「全部」显示完整 254 格普通背包（保留两两换位与二次确认）；「消耗 / 武器 / 防具」紧凑显示匹配非空物品，确认直接触发使用/丢弃；「道具」只读展示 `Inventory::keys` 剧情关键道具，不可使用/丢弃/出售。
+  - **完成摘要**：新增 `MenuStage::Filter` 与 5 类 `ItemFilter`（`All / Consumable / Weapon / Armor / Key`）；中间横框筛选前绘制 5 分类筛选栏，进入下方列表后切回展示物品属性/描述或丢弃提示，道具分类只读展示 `Inventory::keys` 且零存档改动。新增 `menuItemFilters` 测试用例覆盖 5 分类筛选与只读道具行为。全量 CTest 27/28（仅既有 2 个 Python `resource_tools` 测试失败），`check_format`、`check_md_remnants`、`check_rule_dependencies` 通过；候选包 `tunshi_game.exe` 已同步，`tunshi_windows_checks.exe launch` 通过。
 
 ### 批次：装备强化改版（纯倍率成长）
 

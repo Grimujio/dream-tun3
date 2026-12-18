@@ -13,7 +13,8 @@ MenuPresentation WorldSession::menuPresentation() const {
     result.state=interactions.menuState();
     result.gold=gold;
     result.frame=frame;
-    result.bagEntries=bagEntries();
+    result.bagEntries =
+        result.state.page == MenuPage::Items ? filteredBagEntries(result.state.itemFilter) : bagEntries();
     result.keyItems=inventory.keyItems();
     result.actors.resize(roster.formationCapacity());
 
@@ -67,7 +68,8 @@ MenuPresentation WorldSession::menuPresentation() const {
         }
     }
 
-    if(result.state.page==MenuPage::Items&&result.state.row<result.bagEntries.size()){
+    if(result.state.page == MenuPage::Items && result.state.itemFilter != ItemFilter::Key &&
+       result.state.row < result.bagEntries.size()) {
         result.selectedEntry=result.bagEntries[result.state.row];
         if(const auto* effect=inventory.useEffect(result.selectedEntry.item))
             result.selectedItemGroup=effect->allTargets;

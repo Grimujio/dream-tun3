@@ -21,7 +21,8 @@ enum class MenuPage : unsigned {
     LoadRecords
 };
 inline bool isRecordPage(MenuPage page){return page==MenuPage::Records||page==MenuPage::LoadRecords;}
-enum class MenuStage : unsigned {Overview,List,Recipient,Confirm,Transfer};
+enum class MenuStage : unsigned { Overview, Filter, List, Recipient, Confirm, Transfer };
+enum class ItemFilter : unsigned { All, Consumable, Weapon, Armor, Key, Count };
 enum class ShopStage : unsigned {
     Action,
     ForgeChoice,
@@ -60,6 +61,7 @@ inline RecordPreview recordPreview(uint32_t frames, unsigned playthrough, const 
 struct MenuState {
     MenuPage page=MenuPage::Root,nextPage=MenuPage::Root;
     MenuStage stage=MenuStage::Overview;
+    ItemFilter itemFilter = ItemFilter::All;
     unsigned row=0,actor=0,field=0,recipient=0,action=0,first=0,rootRow=0,prompt=0;
     std::optional<unsigned> armed, partyFrom;
     bool choosingActor=false,recordPreviewsLoaded=false;

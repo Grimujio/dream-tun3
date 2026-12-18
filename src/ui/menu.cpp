@@ -16,6 +16,7 @@ void FieldInteraction::menuStep(InputActions pressed){
             menu.prompt = 0;
             menu.armed.reset();
             menu.partyFrom.reset();
+            menu.itemFilter = ItemFilter::All;
             menu.choosingActor = false;
             menu.notice.clear();
         };
@@ -107,6 +108,7 @@ void FieldInteraction::menuStep(InputActions pressed){
                 menu.first = 0;
                 menu.field = 0;
                 menu.action = 0;
+                menu.itemFilter = ItemFilter::All;
                 menu.armed.reset();
                 sound();
             }
@@ -129,6 +131,7 @@ void FieldInteraction::menuStep(InputActions pressed){
                 menu.first = 0;
                 menu.field = 0;
                 menu.action = 0;
+                menu.itemFilter = ItemFilter::All;
                 menu.armed.reset();
                 menu.partyFrom.reset();
                 if(menu.row >= 1 && menu.row <= 3) {
@@ -423,7 +426,27 @@ void FieldInteraction::menuStep(InputActions pressed){
             return;
         }
         if(menu.page == MenuPage::Items) {
-            const auto entries = menuWorld.bagEntries();
+            auto clampListRow = [&](unsigned count) {
+                if(!count) {
+                    menu.row = 0;
+                    menu.first = 0;
+                    menu.armed.reset();
+                    menu.stage = MenuStage::Filter;
+                    return false;
+                }
+                if(menu.row >= count) menu.row = count - 1;
+                if(menu.row < menu.first)
+                    menu.first = menu.row & ~1u;
+                else if(menu.row >= menu.first + 16)
+                    menu.first = (menu.row - 16 + 2) & ~1u;
+                return true;
+            };
+            auto activeKeyCount = [&] {
+                unsigned count = 0;
+                for(const auto& item : menuWorld.keyItems())
+                    if(!item.empty() && item.id < 10) ++count;
+                return count;
+            };
             if(menu.stage == MenuStage::Overview) {
                 if(pressed.has(InputAction::Cancel)) {
                     root();
@@ -443,40 +466,114 @@ void FieldInteraction::menuStep(InputActions pressed){
                         menu.row = 0;
                         menu.first = 0;
                     } else {
-                        menu.stage = MenuStage::List;
+                        menu.stage = MenuStage::Filter;
                         menu.row = 0;
                         menu.first = 0;
+                        menu.armed.reset();
                     }
                     sound();
                 }
                 return;
             }
+            if(menu.stage == MenuStage::Filter) {
+                if(pressed.has(InputAction::Cancel)) {
+                    menu.stage = MenuStage::Overview;
+                    menu.row = 0;
+                    menu.first = 0;
+                    sound();
+                    return;
+                }
+                if(pressed.any(horizontalActions)) {
+                    constexpr unsigned filterCount = unsigned(ItemFilter::Count);
+                    const unsigned current = unsigned(menu.itemFilter);
+                    menu.itemFilter =
+                        ItemFilter((current + (pressed.has(InputAction::West) ? filterCount - 1 : 1)) % filterCount);
+                    menu.row = 0;
+                    menu.first = 0;
+                    sound(SoundSignal::Cursor);
+                }
+                if(pressed.has(InputAction::Confirm)) {
+                    if(menu.itemFilter == ItemFilter::Key) {
+                        if(menu.action == 2 || !activeKeyCount()) {
+                            sound(SoundSignal::Rejected);
+                            return;
+                        }
+                        menu.stage = MenuStage::List;
+                        menu.row = 0;
+                        menu.first = 0;
+                        menu.armed.reset();
+                        sound();
+                        return;
+                    }
+                    const auto entries = menuWorld.filteredBagEntries(menu.itemFilter);
+                    if(entries.empty()) {
+                        sound(SoundSignal::Rejected);
+                        return;
+                    }
+                    menu.stage = MenuStage::List;
+                    menu.row = 0;
+                    menu.first = 0;
+                    menu.armed.reset();
+                    sound();
+                }
+                return;
+            }
+            if(menu.itemFilter == ItemFilter::Key) {
+                const unsigned keyCount = activeKeyCount();
+                if(pressed.has(InputAction::Cancel)) {
+                    menu.stage = MenuStage::Filter;
+                    menu.row = 0;
+                    menu.first = 0;
+                    sound();
+                    return;
+                }
+                if(!clampListRow(keyCount)) return;
+                grid(menu.row, keyCount, 16);
+                if(pressed.has(InputAction::Confirm)) sound(SoundSignal::Rejected);
+                return;
+            }
+            const auto entries = menuWorld.filteredBagEntries(menu.itemFilter);
             if(menu.stage == MenuStage::List) {
                 if(pressed.has(InputAction::Cancel)) {
                     if(menu.armed)
                         menu.armed.reset();
-                    else
-                        menu.stage = MenuStage::Overview;
+                    else {
+                        menu.stage = MenuStage::Filter;
+                        menu.row = 0;
+                        menu.first = 0;
+                    }
                     sound();
                     return;
                 }
+                if(!clampListRow(unsigned(entries.size()))) return;
                 grid(menu.row, unsigned(entries.size()), 16);
                 if(pressed.has(InputAction::Confirm)) {
-                    const auto entry = menuWorld.bagEntry(menu.row);
+                    const auto entry = entries.at(menu.row);
                     if(menu.action == 2) {
-                        if(entry.item)
+                        if(entry.item) {
                             menu.stage = MenuStage::Confirm;
-                        else
+                            sound();
+                        } else
                             sound(SoundSignal::Rejected);
-                    } else if(!menu.armed)
-                        menu.armed = menu.row;
-                    else if(*menu.armed != menu.row) {
-                        const bool changed = menuWorld.exchangeBagEntries(*menu.armed, menu.row);
-                        menu.armed.reset();
-                        sound(changed ? SoundSignal::Confirm : SoundSignal::Rejected);
+                    } else if(menu.itemFilter == ItemFilter::All) {
+                        if(!menu.armed) {
+                            menu.armed = menu.row;
+                            sound();
+                        } else if(*menu.armed != menu.row) {
+                            const bool changed = menuWorld.exchangeBagEntries(entries.at(*menu.armed).slot, entry.slot);
+                            menu.armed.reset();
+                            sound(changed ? SoundSignal::Confirm : SoundSignal::Rejected);
+                        } else {
+                            menu.armed.reset();
+                            if(menuWorld.canUseBagItem(entry.slot)) {
+                                menu.stage = MenuStage::Recipient;
+                                menu.recipient = 0;
+                                sound();
+                            } else
+                                sound(SoundSignal::Rejected);
+                        }
                     } else {
-                        menu.armed.reset();
-                        if(menuWorld.canUseBagItem(menu.row)) {
+                        if(menuWorld.canUseBagItem(entry.slot)) {
                             menu.stage = MenuStage::Recipient;
                             menu.recipient = 0;
                             sound();
@@ -491,21 +588,32 @@ void FieldInteraction::menuStep(InputActions pressed){
                     menu.stage = MenuStage::List;
                     sound();
                 } else if(pressed.has(InputAction::Confirm)) {
-                    menuWorld.discardBagEntry(menu.row);
+                    if(menu.row < entries.size()) menuWorld.discardBagEntry(entries.at(menu.row).slot);
                     menu.stage = MenuStage::List;
+                    clampListRow(unsigned(menuWorld.filteredBagEntries(menu.itemFilter).size()));
                     sound();
                 }
                 return;
             }
             if(pressed.has(InputAction::Cancel)) {
                 menu.stage = MenuStage::List;
+                clampListRow(unsigned(entries.size()));
                 sound();
                 return;
             }
             move(menu.recipient, 4);
-            if(pressed.has(InputAction::Confirm))
-                sound(menuWorld.useBagItem(menu.row, menu.recipient) ? SoundSignal::FieldRecovery
-                                                                     : SoundSignal::Rejected);
+            if(pressed.has(InputAction::Confirm)) {
+                const bool used =
+                    menu.row < entries.size() && menuWorld.useBagItem(entries.at(menu.row).slot, menu.recipient);
+                sound(used ? SoundSignal::FieldRecovery : SoundSignal::Rejected);
+                if(used) {
+                    const auto updated = menuWorld.filteredBagEntries(menu.itemFilter);
+                    if(updated.empty() || (menu.itemFilter != ItemFilter::All && menu.row >= updated.size())) {
+                        menu.stage = MenuStage::List;
+                        clampListRow(unsigned(updated.size()));
+                    }
+                }
+            }
             return;
         }
         if(menu.page == MenuPage::Equipment) {
