@@ -296,6 +296,11 @@ int main(int argc,char** argv){
         tt::PartyRoster singleActive(rules);
         singleActive.recruit(1);
         check(!singleActive.moveToBarracks(0), "Last active member must not move to barracks");
+        // Moving slot 0 (leader) to barracks with another active member promotes the next active member to slot 0.
+        singleActive.recruit(2);
+        check(singleActive.moveToBarracks(0) && singleActive.snapshot().formation[0] == 2 &&
+                  singleActive.barracksMembers().size() == 1 && singleActive.barracksMembers().front() == 1,
+              "Moving leader to barracks must promote another active member to slot 0");
         std::cout<<"Party records, ordered membership, eight/four slots, persistent records, rank and atomic restore passed\n";
         return 0;
     }catch(const std::exception& error){std::cerr<<error.what()<<'\n';return 1;}

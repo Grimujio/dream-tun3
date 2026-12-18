@@ -243,6 +243,12 @@ void FieldInteraction::menuStep(InputActions pressed){
                     sound();
                 } else {
                     const unsigned from = *menu.partyFrom;
+                    if(from != slot && ((from == 0 && !menuWorld.formalCharacter(slot)) ||
+                                        (slot == 0 && !menuWorld.formalCharacter(from)))) {
+                        menu.notice = "队长位置不能为空";
+                        sound(SoundSignal::Rejected);
+                        return;
+                    }
                     if(from != slot && from < PartyRoster::activeCapacity && slot >= PartyRoster::activeCapacity &&
                        !menuWorld.formalCharacter(slot) && menuWorld.party().activeMembers().size() <= 1) {
                         menu.notice = "至少保留一人出战";

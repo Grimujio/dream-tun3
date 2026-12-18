@@ -152,6 +152,16 @@ bool PartyRoster::moveToBarracks(size_t partySeat) {
     candidate.formation[partySeat] = 0;
     candidate.formation[target] = id;
     candidate.rear.erase(id);
+    // Keep slot 0 (field leader) occupied so scene control and saving remain valid.
+    if(!candidate.formation[0]) {
+        for(size_t slot = 1; slot < activeCapacity; ++slot) {
+            if(candidate.formation[slot]) {
+                candidate.formation[0] = candidate.formation[slot];
+                candidate.formation[slot] = 0;
+                break;
+            }
+        }
+    }
     restore(std::move(candidate));
     return true;
 }
