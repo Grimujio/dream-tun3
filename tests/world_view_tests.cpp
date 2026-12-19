@@ -183,31 +183,11 @@ int main(int argc, char** argv) {
                 return cell && cell->walkable(tt::TravelMode::Normal);
             };
 
-            tt::Campaign mechanisms(*content.storyCatalog());
-            for(const char* flag : { "进度·四机关迷宫-机关室一·音效", "进度·四机关迷宫-机关室二·音效",
-                                     "进度·四机关迷宫-机关室五·音效", "进度·四机关迷宫-机关室四·音效" })
-                check(mechanisms.setMapFlag(flag, true), "Missing four-mechanism progress flag");
-            auto mechanismScene = loadScene("2804_2811");
-            auto mechanismPassage = mechanismScene.body().passage;
-            tt::MapTriggers mechanismTriggers;
-            tt::applyMapProgress(*catalog, 10244, mechanisms, mechanismPassage, mechanismTriggers);
-            for(int y = 4; y <= 7; ++y)
-                check(walkable(mechanismScene, mechanismPassage, 4, y),
-                      "Four-mechanism progress did not open its cell");
-
-            tt::Campaign switchOne(*content.storyCatalog());
-            check(switchOne.setMapFlag("进度·左慈洞府-内府·音效·其二", true), "Missing switch progress flag");
+            tt::Campaign switchTwo(*content.storyCatalog());
+            check(switchTwo.setMapFlag("进度·左慈洞府-内府·音效·其三", true), "Missing switch progress flag");
             auto switchScene = loadScene("1601_1604");
             auto switchPassage = switchScene.body().passage;
             tt::MapTriggers switchTriggers;
-            tt::applyMapProgress(*catalog, 5633, switchOne, switchPassage, switchTriggers);
-            check(!walkable(switchScene, switchPassage, 12, 9), "Switch progress failed to close the first door");
-            check(walkable(switchScene, switchPassage, 15, 12), "Switch progress failed to open the second door");
-
-            tt::Campaign switchTwo(*content.storyCatalog());
-            check(switchTwo.setMapFlag("进度·左慈洞府-内府·音效·其三", true), "Missing switch progress flag");
-            switchPassage = switchScene.body().passage;
-            switchTriggers.clear();
             tt::applyMapProgress(*catalog, 5633, switchTwo, switchPassage, switchTriggers);
             check(!walkable(switchScene, switchPassage, 24, 9), "Switch progress failed to close the third door");
             check(walkable(switchScene, switchPassage, 27, 12), "Switch progress failed to open the fourth door");

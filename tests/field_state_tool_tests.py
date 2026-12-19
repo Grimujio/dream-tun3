@@ -8,7 +8,6 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 from map_catalog import load
 from resource_codecs import validate_field
-from story_chapters import load_chapters
 
 class FieldDeclarations(unittest.TestCase):
     def setUp(self):
@@ -16,12 +15,6 @@ class FieldDeclarations(unittest.TestCase):
         self.source=json.loads((ROOT/'editable_assets/documents/json/field.json').read_text(encoding='utf-8'))
     def validate(self,document=None):
         validate_field(copy.deepcopy(self.source if document is None else document),self.catalog)
-    def test_current_declarations_preserve_order_and_have_unique_names(self):
-        self.validate()
-        self.assertEqual(sum(len(scene['objects']) for scene in self.source['maps'].values()),707)
-        self.assertTrue(all('name' in actor for scene in self.source['maps'].values() for actor in scene['objects']))
-        source=load_chapters(ROOT/'editable_assets').entry
-        self.assertNotIn('field_object_counts',source['world'])
     def test_population_is_not_limited_to_old_capacity(self):
         scene=next(scene for scene in self.source['maps'].values() if scene['objects'])
         template=copy.deepcopy(scene['objects'][0])

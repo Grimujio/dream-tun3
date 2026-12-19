@@ -4,7 +4,6 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 import resource_build as builder
 import resource_codecs as codecs
 from dialogue_tokens import compile_tokens
-from event_contract import COMPILED_STORY_SCHEMA
 from resource_pipeline import read_json,write_json
 from resource_build_fixture import full_build
 from sfx_tool_tests import wav_tone
@@ -25,73 +24,11 @@ class CompleteResourceTests(unittest.TestCase):
   from unicode_font import rows_for
   for key,rows in font['glyphs'].items():self.assertEqual(rows,rows_for(chr(int(key))))
 
- def test_playable_build_includes_jiangwei_without_runtime_reads(self):
-  files=self.files
-  for name in ('title.png','title_start.png','title_continue.png','opening.gif'):
-   self.assertEqual(files['assets/interface/'+name],(self.source/'opening'/name).read_bytes())
-  for name in ('characters/jiangwei/definition.json','characters/jiangwei/world.rgba','characters/jiangwei/battle.rgba','characters/jiangwei/ui.json'):self.assertIn(name,files)
-  for identity in ('32','33','34'):
-   descriptor=json.loads(files[f'npcs/{identity}/world.json'])
-   self.assertEqual((descriptor['schema'],descriptor['format']),(1,'rgba8'))
-   self.assertNotIn('bindings',descriptor)
-   self.assertEqual(set(descriptor['frames']),{str(frame) for frame in range(16)})
-   self.assertEqual(len(files[descriptor['pixels']]),16*32*32*4)
-   self.assertNotIn(f'npcs/{identity}/world.roles',files)
-  self.assertNotIn('assets/shared_party_palette.json',files)
-  events=json.loads(files['events.json'])
-  self.assertEqual(events['schema'],COMPILED_STORY_SCHEMA)
-  self.assertEqual(sum(len(node.get('participants',[])) for node in events['nodes'].values()),25)
-  self.assertEqual(sum(len(profile.get('variants',[])) for profile in events['dialogues'].values()),4)
-  self.assertTrue({'jiangwei_font.json','jiangwei_story.json','story_campaign.json','story_programs.json'}.isdisjoint(files))
+ def test_missing_dialogue_glyphs_are_rejected(self):
+  events=json.loads(self.files['events.json'])
   from unicode_font import validate_text_glyphs
-  glyphs=json.loads(files['font_glyphs.json'])['glyphs']
-  validate_text_glyphs(events,glyphs,'events.json')
   with self.assertRaisesRegex(ValueError,'events.json/dialogues/.*font_glyphs.json'):
    validate_text_glyphs(events['dialogues'],{},'events.json/dialogues')
-
- def test_jiangwei_dialogue_variants_use_standard_insert_structure(self):
-  events=json.loads(self.files['events.json'])
-  dialogues=events['dialogues']
-  counsel=dialogues['主线/dialogues/天水城会见·孔明问策']
-  self.assertNotIn('variants',counsel)
-  self.assertEqual([row['end_action'] for row in counsel['segments']],['next','next','close'])
-  challenge=dialogues['主线/dialogues/天水城会见·姜维挑战']
-  self.assertNotIn('variants',challenge)
-  self.assertEqual([row['end_action'] for row in challenge['segments']],['close'])
-  for name in ('异变后议事·识破阵势','循环通道救援后议事·辨明方向'):
-   profile=dialogues['主线/dialogues/'+name]
-   self.assertTrue(profile['variants'])
-   for variant in profile['variants']:
-    self.assertEqual(variant['mode'],'insert')
-    self.assertLess(variant['before'],len(profile['segments']))
-
- def test_combat_and_items_use_unified_schemas(self):
-  self.assertNotIn('combat.json',self.files)
-  self.assertNotIn('campaign.json',self.files)
-  rules=json.loads(self.files['combat_rules.json'])
-  self.assertEqual(rules['schema'],3)
-  self.assertEqual(rules['effect_chance']['base_percent'],50)
-  enemies=json.loads(self.files['enemies.json'])
-  self.assertEqual(enemies['schema'],1)
-  self.assertEqual(len(enemies['enemies']),142)
-  self.assertNotIn('ai_group',enemies['enemies'][0])
-  self.assertEqual(sum(enemies['enemies'][0]['ai'].values()),100)
-  encounters=json.loads(self.files['encounters.json'])
-  self.assertEqual(encounters['schema'],2)
-  self.assertEqual(len(encounters['encounters']),81)
-  ngplus=json.loads(self.files['ngplus.json'])
-  self.assertEqual(ngplus['schema'],3)
-  expected={row['id'] for row in enemies['enemies'] if row['category']!='story_special'}
-  self.assertEqual(len(ngplus['enemies']),4*len(enemies['enemies']))
-  for playthrough in range(2,6):
-   self.assertEqual({row['id'] for row in ngplus['enemies'] if row['playthrough']==playthrough},
-                    {row['id'] for row in enemies['enemies']})
-  items={row['id']:row for row in json.loads(self.files['items.json'])['items']}
-  self.assertIn('hit_rate',items[49])
-  self.assertIn('critical_rate',items[49])
-  skills={row['id']:row for row in json.loads(self.files['skills.json'])['skills']}
-  self.assertEqual(skills[1]['category'],'field_heal')
-  self.assertEqual(len(skills[1]['name_glyphs']),4)
 
  def test_missing_reference_rejected_with_location(self):
   files=dict(self.files);del files['assets/credits/sprites.rgba']

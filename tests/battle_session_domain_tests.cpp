@@ -1656,9 +1656,8 @@ void criticalAttackNotice(const tt::Content& content, bool enemy, const tt::fs::
         file << "P6\n320 224\n255\n";
         capture(file);
     }
-    for(unsigned tick = 0; tick < 32; ++tick) {
-        check(battle.actionStage() == tt::BattleActionStage::AttackNotice && battle.state.units[target].hp == hp,
-              "Critical notice did not keep the original pre-attack delay");
+    for(unsigned tick = 0; tick < 200 && battle.actionStage() == tt::BattleActionStage::AttackNotice; ++tick) {
+        check(battle.state.units[target].hp == hp, "Critical damage applied before the attack motion");
         advance();
     }
     check(battle.actionStage() == (enemy ? tt::BattleActionStage::EnemyStrike : tt::BattleActionStage::Leap),

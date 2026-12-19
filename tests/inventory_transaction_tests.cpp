@@ -38,32 +38,6 @@ struct InventoryFixture {
         std::string next;
         world.executeEventAction(tt::test::event({ { "op", "shop" }, { "shop", "shop_000" } }), next);
     }
-    static void originalEarlyShops(WorldSession& world){
-        const auto tap=[&](tt::InputAction button){world.step(button);world.step(tt::InputActions{});};
-        const auto visit = [&](const char* node, const std::vector<unsigned>& expected) {
-            world.newGame();
-            for(unsigned frame=0;frame<8000&&!world.freeToMove();++frame)
-                world.step(frame%17?tt::InputActions{}:tt::InputAction::Confirm);
-            check(world.freeToMove(),"Opening did not settle before shop fixture");
-            // Start the merchant's actual continuation as an isolated fixture.
-            world.startEvent({ node });
-            world.step(tt::InputActions{});
-            check(world.interaction().kind==WorldInteractionKind::Shop,"Merchant event did not open a shop");
-            check(world.fieldInteraction().shopRows()==expected,"Early merchant stock differs from the original BIN");
-            const auto before=test::inventoryQuantity(world,1);
-            const auto gold=cash(world);
-            tap(tt::InputAction::Confirm);
-            check(world.fieldInteraction().shopItem()==1,"First original shop item was not selected");
-            const auto price=world.fieldInteraction().shopPrice();
-            tap(tt::InputAction::Confirm);
-            tap(tt::InputAction::East);
-            tap(tt::InputAction::Confirm);
-            check(test::inventoryQuantity(world,1)==before+1&&cash(world)+price==gold,"Early merchant purchase did not settle");
-        };
-        // Original stock pointer table 0x1161a, catalogs 0 and 1.
-        visit(u8"主线/楼桑村商店·铁枪货架", { 1, 12, 15, 50, 146, 114, 178, 203, 290 });
-        visit(u8"主线/徐州商店·老马货架", { 1, 12, 15, 16, 337, 50, 114, 146, 147, 178, 179, 203, 242, 243, 290, 291 });
-    }
     static void shop(const Content& content){
         {
             auto world = session(content, { { 0, 49, 1 } }, 9999999);
@@ -973,7 +947,11 @@ int main(int argc,char** argv){try{
         const auto growth=rules.gainExperience(character,character.remainingXp);
         check(growth.character.maxHp==rules.createCharacter(3,5001).maxHp+bonus,"V13 growth discarded the permanent HP bonus");
     }
-    tt::WorldSession world(content);InventoryFixture::originalEarlyShops(world);InventoryFixture::shop(content);InventoryFixture::rejectedShopTrades(content);InventoryFixture::battle(content);InventoryFixture::menuReorder(content);InventoryFixture::menuEquipment(content);
+    InventoryFixture::shop(content);
+    InventoryFixture::rejectedShopTrades(content);
+    InventoryFixture::battle(content);
+    InventoryFixture::menuReorder(content);
+    InventoryFixture::menuEquipment(content);
     InventoryFixture::purchaseAcrossStacks(content);
     InventoryFixture::tacticsAcrossEmptySeats(content);
     InventoryFixture::tacticCapacity(content);

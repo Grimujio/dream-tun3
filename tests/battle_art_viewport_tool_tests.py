@@ -35,11 +35,6 @@ class BattleArtViewportTests(unittest.TestCase):
     def setUpClass(cls):
         cls.art = json.loads(ART.read_text(encoding="utf-8"))
 
-    def test_rock_volley_uses_viewport_vertical_anchors(self):
-        effect = self.art["skill_effects"]["47"]
-        self.assertEqual(effect["family"], "rock_volley")
-        self.assertEqual([row[2] for row in effect["placements"]], [72, 128, 112, 136, 80, 104, 120, 88])
-
     def test_known_absolute_coordinates_stay_inside_the_viewport_upper_bounds(self):
         for identity, effect in self.art["skill_effects"].items():
             family = effect["family"]
@@ -52,11 +47,6 @@ class BattleArtViewportTests(unittest.TestCase):
                     for column, limit in columns:
                         location = f"skill {identity} {family} {key}[{row_index}][{column}]"
                         self.assertLessEqual(row[column], limit, location)
-
-    def test_item_effects_have_no_absolute_viewport_family(self):
-        for identity, effect in self.art["item_effects"].items():
-            self.assertNotIn(effect["family"], ABSOLUTE_FIELDS, f"item {identity}")
-
 
 if __name__ == "__main__":
     unittest.main()

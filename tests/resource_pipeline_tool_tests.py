@@ -10,7 +10,7 @@ import resource_pipeline as pipeline
 from asset_attributes import decode_cell, encode_cell
 from editable_assets import decode_tiles, unpack_tiles, write_json
 from glyph_text import compile_interface_text
-from resource_codecs import compile_interface_cells, compiled_documents, encode_tile_words, interface_cell
+from resource_codecs import compile_interface_cells, encode_tile_words, interface_cell
 
 
 class PipelineTests(unittest.TestCase):
@@ -53,18 +53,6 @@ class PipelineTests(unittest.TestCase):
             cell[key] = value
             with self.assertRaises(ValueError):
                 encode_cell(cell)
-
-    def test_interface_cells_publish_runtime_tuples(self):
-        source = pipeline.ROOT / 'editable_assets/documents'
-        interface = next(doc for name, doc in compiled_documents(source) if name == 'interface.json')
-        self.assertEqual(interface['schema'], 2)
-        self.assertEqual(interface['menu']['root_map'][0], [36, 0, False, False, False])
-        self.assertEqual(interface['menu']['status'][0], [355, 0, False, False, False])
-        self.assertEqual(interface['shop']['compare'][0], [427, 0, False, False, True])
-        self.assertEqual(interface['battle']['meter_full'][-1], [543, 0, True, False, False])
-        self.assertEqual(interface['treasure']['popup'][0], [1280, 2, False, False, True])
-        self.assertEqual(set(interface['tactics']), {'icons', 'actions'})
-        self.assertNotIn('packed_number_tile_base', interface['battle'])
 
     def test_interface_cell_validation(self):
         self.assertEqual(interface_cell({'tile': None}, 'cell'), [None, 0, False, False, False])

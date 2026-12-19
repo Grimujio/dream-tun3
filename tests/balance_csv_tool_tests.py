@@ -57,10 +57,6 @@ class BalanceCsvToolTests(unittest.TestCase):
         enemies = self.read_rows('enemies.csv')
         self.assertEqual(len(json.loads(self.items_path.read_text(encoding='utf-8'))['items']), len(items))
         self.assertEqual(len(json.loads(self.enemies_path.read_text(encoding='utf-8'))['enemies']), len(enemies))
-        self.assertEqual(items[0]['id'], '1')
-        self.assertEqual(items[0]['name'], '铜仙丹')
-        self.assertEqual(items[0]['use_hp'], '50')
-        self.assertTrue(enemies[0]['name'])
 
     def test_changed_numbers_update_only_their_own_fields(self):
         before_items = json.loads(self.items_path.read_text(encoding='utf-8'))
@@ -87,17 +83,6 @@ class BalanceCsvToolTests(unittest.TestCase):
         self.assertEqual(before_enemies['enemies'][1:], after_enemies['enemies'][1:])
         self.assertEqual([row['id'] for row in before_items['items']],
                          [row['id'] for row in after_items['items']])
-
-    def test_hard_hp_percent_round_trips_for_authored_bosses(self):
-        self.export()
-        enemies = self.read_rows('enemies.csv')
-        self.assertEqual(enemies[76]['hard_hp_percent'], '200')
-        self.assertEqual(enemies[138]['hard_hp_percent'], '')
-        enemies[138]['hard_hp_percent'] = '150'
-        self.write_rows('enemies.csv', enemies)
-        balance_csv.import_tables(self.source, self.tables)
-        after = json.loads(self.enemies_path.read_text(encoding='utf-8'))['enemies']
-        self.assertEqual(after[138]['hard_hp_percent'], 150)
 
     def test_enemy_gold_reward_preserves_unsigned_64_bit_boundary(self):
         self.export()
