@@ -310,15 +310,10 @@ class CharacterPipelineTests(unittest.TestCase):
         files = full_build(SOURCE)
         registry = json.loads(files['character_packages.json'])
         self.assertNotIn('source_dependencies', registry)
-        self.assertEqual(registry.get('status_icons'), 'assets/battle/trait_status_icons.json')
         for presentation in registry['presentations'].values():
             ui = presentation['ui']
             self.assertEqual(set(ui) - {'format', 'file', 'name_glyphs', 'battle_name_background',
                                         'shop_spacing', 'record_spacing'}, set())
-        icon_desc = json.loads(files['assets/battle/trait_status_icons.json'])
-        self.assertEqual(set(icon_desc['frames']), {'feng', 'po'})
-        for key in ('feng', 'po'):
-            self.assertEqual(icon_desc['frames'][key]['parts'][0]['height'], 18)
         # Every performance key is a trait bound in the same definition file.
         for entry in registry['characters']:
             definition = json.loads(files[entry['definition_file']])

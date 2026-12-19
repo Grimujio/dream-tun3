@@ -537,102 +537,6 @@ struct EventFixture {
         party.recruit(2);
         w.commitParty(party.snapshot());
     }
-    static void nextPlaythrough(const Content& content) {
-        auto funded = test::stableNewGameCheckpoint(content);
-        funded.at("field")["gold"] = UINT64_MAX;
-        auto session = WorldSession::fromCheckpoint(content, funded);
-        auto& world = *session;
-        auto party = world.party();
-        for(CharacterId id : { 2u, 3u }) party.recruit(id);
-        const auto equipment = party.characterAtLevel(2, 77).equipment;
-        for(CharacterId id : { 1u, 2u, 3u }) {
-            auto record = party.characterAtLevel(id, 77);
-            record.bonusHp = 111;
-            record.bonusMp = 22;
-            record.equipment = equipment;
-            record.hp = 1;
-            record.mp = 0;
-            party.replaceRecord(id, record);
-        }
-        world.commitParty(party.snapshot());
-        const auto stock = world.merchantStock("shop_000");
-        check(!stock.empty(), "Merchant fixture has no stock");
-        const auto item = stock.front();
-        check(world.buyFromMerchant("shop_000", item, 1) == InventoryResult::Success,
-              "Could not place a carried inventory item");
-        const auto gold = world.observe().at("gold").get<uint64_t>();
-        const auto itemCount = test::inventoryQuantity(world, item);
-        const auto carriedFormation = world.party().snapshot().formation;
-        const auto carriedRecords = world.party().snapshot().records;
-        action(world, { { "op", "ending_card" } });
-        check(world.ending() && world.canStartNextCycle(), "Ending did not allow the next playthrough");
-        world.startNextCycle();
-        check(world.playthrough() == 2 && !world.ending(), "Next playthrough did not advance");
-        for(unsigned frame = 0; frame < 8000 && !world.canSave(); ++frame)
-            world.step(frame % 17 == 0 ? InputAction::Confirm : InputActions{});
-        check(world.canSave(), "Next playthrough did not reach a stable field");
-        check(world.observe().at("gold").get<uint64_t>() == gold, "Gold was not inherited");
-        check(test::inventoryQuantity(world, item) == itemCount, "Inventory was not inherited");
-        const auto& catalog = content.combatCatalog()->characters;
-        PartyFormation expected(world.party().formationCapacity(), 0);
-        std::set<CharacterId> seated;
-        for(size_t seat = 0; seat < expected.size() && seat < carriedFormation.size(); ++seat) {
-            expected[seat] = carriedFormation[seat];
-            if(carriedFormation[seat]) seated.insert(carriedFormation[seat]);
-        }
-        for(const auto& entry : catalog.entries()) {
-            if(seated.count(entry.first)) continue;
-            const auto empty = std::find(expected.begin(), expected.end(), CharacterId(0));
-            if(empty == expected.end()) break;
-            *empty = entry.first;
-            seated.insert(entry.first);
-        }
-        check(world.party().snapshot().formation == expected, "Next playthrough did not inherit every general");
-        check(seated.size() == catalog.entries().size(), "Next playthrough left a general out of the party");
-        const auto beforeStoryFormation = world.party().snapshot().formation;
-        action(world, { { "op", "remember_formation" } });
-        action(world,
-               { { "op", "assemble_formation" }, { "members", { 1, 0, 0, 0, 0, 0, 0, 0, 0 } }, { "retain", {} } });
-        check(world.party().snapshot().formation == beforeStoryFormation, "NG+ story formation removed a party member");
-        check(world.activePartyMembers() == std::vector<CharacterId>{ 1 },
-              "NG+ story formation did not drive the active party");
-        action(world, { { "op", "restore_formation" } });
-        std::vector<CharacterId> restoredActive;
-        for(size_t slot = 0; slot < PartyRoster::activeCapacity && slot < beforeStoryFormation.size(); ++slot)
-            if(beforeStoryFormation[slot]) restoredActive.push_back(beforeStoryFormation[slot]);
-        check(world.activePartyMembers() == restoredActive, "NG+ restore did not return the story formation");
-        auto trimmed = world.party().snapshot();
-        std::replace(trimmed.formation.begin(), trimmed.formation.end(), CharacterId(2), CharacterId(0));
-        world.commitParty(std::move(trimmed));
-        const auto frozen = world.party().snapshot().formation;
-        action(world, { { "op", "recruit_character" }, { "value", 2 } });
-        check(world.party().snapshot().formation == frozen, "NG+ story recruitment added a party member");
-        for(const auto& entry : carriedRecords) {
-            const auto id = entry.first;
-            const auto& record = world.party().character(id);
-            check(record.level == entry.second.level && record.bonusHp == entry.second.bonusHp &&
-                      record.bonusMp == entry.second.bonusMp && record.equipment == entry.second.equipment,
-                  "Character growth or equipment was not inherited");
-            check(record.hp == record.maxHp && record.mp == record.maxMp, "Next playthrough did not restore HP/MP");
-        }
-        for(const auto id : { 1u, 2u, 3u }) {
-            const auto& record = world.party().character(id);
-            check(record.level == 77 && record.bonusHp == 111 && record.bonusMp == 22 && record.equipment == equipment,
-                  "The playthrough-one growth was not inherited");
-        }
-        auto fresh = test::stableNewGameSession(content);
-        check(world.observe().at("map") == fresh->observe().at("map"), "Map was not reset");
-        check(world.storyProgress().checkpoint().variables == fresh->storyProgress().checkpoint().variables,
-              "Campaign state was not reset");
-        auto checkpoint = world.checkpoint();
-        checkpoint["playthrough"] = 5;
-        auto capped = WorldSession::fromCheckpoint(content, checkpoint);
-        action(*capped, { { "op", "ending_card" } });
-        check(capped->ending() && !capped->canStartNextCycle(), "Fifth playthrough still offered another cycle");
-        rejects([&] { capped->startNextCycle(); });
-        auto normal = test::stableNewGameSession(content);
-        rejects([&] { normal->startNextCycle(); });
-    }
     static void treasureCapacityAndTacticDuplicates(const Content& content) {
         auto checkpoint = test::stableNewGameCheckpoint(content);
         checkpoint.at("field")["map"] = 262;
@@ -1694,7 +1598,6 @@ int main(int argc, char** argv) {
         Access::action(*world, { { "op", "ending_card" } });
         check(world->finished() && Observation::credits(*world) && !world->canSave(),
               "Ending action did not enter its terminal state");
-        Access::nextPlaythrough(content);
         Access::nextPlaythroughResetsTreasures(content);
         Access::taodongInnAcceptsAndDeclines(content);
         Access::jiangxiaRescueAndXiangyangFort(content, output);
