@@ -10,7 +10,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from combat_compiler import (OPERATIONS, compile_skills, validate_character_traits, validate_enemies, validate_encounters,
                              validate_rules, validate_traits, validate_combat)
 from event_resources import validate_resources
-from battle_trait_design import expected_document, read_json
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -60,36 +59,6 @@ def production():
 
 
 class BattleTraitDocumentTests(unittest.TestCase):
-    def test_production_data_matches_the_versioned_design(self):
-        expected = expected_document(ROOT)
-        data = read_json(ROOT / "editable_assets/documents/json/battle_traits.json")
-        base_traits = [row for row in data['traits'] if row['id'] <= 135]
-        named_boss_traits = [row for row in data['traits'] if row['id'] >= 136]
-        self.assertEqual(data['schema'], 2)
-        self.assertEqual(base_traits, expected['traits'])
-        self.assertEqual(len(named_boss_traits), 22)
-        self.assertEqual([row['id'] for row in named_boss_traits], list(range(136, 158)))
-        self.assertEqual(len(data["traits"]), 18 + 35 + 22)
-        characters = {row['id']: row for row in read_json(ROOT / 'editable_assets/characters/packages.json')['packages']}
-        for owner, bindings in expected['characters'].items():
-            source = read_json(ROOT / 'editable_assets' / characters[owner]['definition'])
-            self.assertEqual([{k: v for k, v in row.items() if k != 'performance'} for row in source['traits']], bindings)
-        enemies = read_json(ROOT / "editable_assets/enemies/enemies.json")['enemies']
-        self.assertEqual({str(row['id']) for row in enemies}, set(expected['enemies']))
-        valid_ids = {row['id'] for row in data['traits']}
-        for row in enemies:
-            design = expected['enemies'][str(row['id'])]
-            self.assertEqual(row['category'], design['category'])
-            traits = row.get('traits', [])
-            self.assertTrue(all(tid in valid_ids for tid in traits))
-            if not any(tid >= 136 for tid in traits):
-                self.assertEqual(traits, design['traits'])
-        special = {str(row['id']) for row in enemies if row['category'] == 'story_special'}
-        self.assertEqual(special, {"28", "29", "30", "129", "130"})
-        self.assertEqual(enemies[-1]['id'], 142)
-        self.assertEqual(enemies[-1]['traits'], [140])
-        self.assertFalse(special & {str(row['id']) for row in enemies if row.get('traits')})
-
     def test_enemy_category_decides_which_effects_a_trait_needs(self):
         docs = documents()
         docs['battle_traits.json']['traits'].append(

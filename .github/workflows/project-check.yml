@@ -49,9 +49,9 @@ jobs:
           path: |
             build/project-check/*.log
             build/project-check/report.json
-            build/project-check/ctest.xml
             build/project-check/launch/report.json
             build/project-check/test-output/routes/*/report.json
+            build/project-check/test-output/routes/*/continue/report.json
       - name: Collect accepted candidate
         if: success()
         uses: actions/upload-artifact@v4

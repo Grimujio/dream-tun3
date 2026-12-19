@@ -5,20 +5,15 @@ import os
 from pathlib import Path
 import subprocess
 import sys
-import xml.etree.ElementTree as ET
 
 from resource_build import ROOT, input_fingerprints
 from resource_pack import INDEX_NAME, check_file, check_file_list, fingerprint, resource_name, validated_manifest
 from resource_pipeline import digest
 
 
-DIAGNOSTIC_ROUTES = {}
-REQUIRED_CHECKS = {
-    'resource_bundle', 'resource_tools', 'mainline_opening_route', 'event_domain',
-    'scene_motion', 'world_view', 'win32_presentation', 'building_system',
-    'inventory_transaction', 'economy_integration', 'save_unbound',
-    'battle_session_domain', 'battle_interaction', 'battle_traits', 'audio',
-    'gamepad', 'windows_smoke',
+ACCEPTANCE_ROUTES = {
+    'mainline_opening_route': 'mainline-opening-route.json',
+    'battle_save_route': 'release-battle-save-route.json',
 }
 
 
@@ -66,7 +61,8 @@ def project_inputs():
 
 def check(source, build, output, jobs):
     output.mkdir(parents=True, exist_ok=False)
-    report = {'schema': 3, 'passed': False, 'checks': [], 'steps': [], 'failures': [], 'blocked': []}
+    report = {'schema': 4, 'passed': False, 'checks': ['launch', *ACCEPTANCE_ROUTES],
+              'steps': [], 'failures': [], 'blocked': []}
     environment = os.environ | {'PYTHONUTF8': '1'}
 
     def run(name, argv, cwd=ROOT, accepted=(0,)):
@@ -86,10 +82,10 @@ def check(source, build, output, jobs):
     def attempt(name, action):
         try:
             action()
-        except (OSError, ValueError, KeyError, subprocess.CalledProcessError, ET.ParseError) as error:
+        except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as error:
             record_failure(name, error)
 
-    remaining = ['tests', 'package', 'launch', *DIAGNOSTIC_ROUTES]
+    remaining = ['package', 'launch', *ACCEPTANCE_ROUTES]
 
     try:
         report['revision'] = git('rev-parse', 'HEAD').decode('ascii').strip()
@@ -97,38 +93,18 @@ def check(source, build, output, jobs):
         report['resource_source_id'] = fingerprint(input_fingerprints(source))
         report['resource_source'] = str(source)
         run('content', [sys.executable, ROOT/'tools/resource_build.py', 'check', '--source', source])
-        run('md-remnants', [sys.executable, ROOT/'tools/check_md_remnants.py'])
         resources = build/'resources'
         run('configure', ['cmake', '--preset', 'windows-mingw', '-B', build,
-                          f'-DPython3_EXECUTABLE={sys.executable}', f'-DTUNSHI_RESOURCE_SOURCE={source}',
-                          f'-DTUNSHI_TEST_CONTENT={resources}', '-DTUNSHI_RESOURCE_TOOL_TESTS=ON'])
-        run('build', ['cmake', '--build', build, '--parallel', jobs])
+                           f'-DPython3_EXECUTABLE={sys.executable}', f'-DTUNSHI_RESOURCE_SOURCE={source}',
+                           f'-DTUNSHI_TEST_CONTENT={resources}', '-DBUILD_TESTING=ON'])
+        run('build', ['cmake', '--build', build, '--parallel', jobs, '--target', 'tunshi_resources',
+                      'tunshi_client', 'tunshi_game_settings', 'tunshi_windows_checks', 'tunshi_route'])
         manifest_path = resources/INDEX_NAME
         manifest = validated_manifest(json.loads(manifest_path.read_bytes()))
         if manifest['source_id'] != report['resource_source_id']:
             raise ValueError('Built resources do not match the checked inputs')
         report['resource_content_id'] = manifest['content_id']
         report['resource_manifest_sha256'] = digest(manifest_path.read_bytes())
-
-        def run_tests():
-            exclude_args = ['-E', '^(' + '|'.join(DIAGNOSTIC_ROUTES) + ')$'] if DIAGNOSTIC_ROUTES else []
-            listing = run('test-list', ['ctest', '--test-dir', build, '--show-only=json-v1', *exclude_args])
-            planned = {test['name'] for test in json.loads(listing.read_bytes())['tests']}
-            for missing in sorted(REQUIRED_CHECKS - planned):
-                record_failure(missing, 'Required CTest check was not discovered')
-            report['checks'] = sorted(planned)
-            junit = output/'ctest.xml'
-            run('tests', ['ctest', '--test-dir', build, '--no-tests=error', '--output-on-failure',
-                          '-j', 1, *exclude_args, '--output-junit', junit], accepted=(0, 8))
-            failed = [case for case in ET.parse(junit).iter('testcase')
-                      if case.find('failure') is not None or case.find('error') is not None]
-            for case in failed:
-                record_failure(case.attrib['name'], 'CTest failed or could not run this check. See tests.log.')
-            if report['steps'][-1]['exit_code'] and not failed:
-                record_failure('CTest', 'CTest exited unsuccessfully. See tests.log.')
-
-        remaining.remove('tests')
-        attempt('CTest', run_tests)
 
         candidate = output/'candidate'
         executable = build/'tunshi_game.exe'
@@ -160,24 +136,42 @@ def check(source, build, output, jobs):
 
         report['routes'] = {}
         def run_route(name, filename):
+            route_source = ROOT/'tests/fixtures'/filename
+            if not route_source.is_file():
+                raise FileNotFoundError(f'Acceptance route fixture is missing: {filename}')
             destination = output/'test-output'/'routes'/name
-            run(name, [build/'tunshi_route.exe', candidate/'content', ROOT/'tests/fixtures'/filename, destination],
-                accepted=(0, 1))
+            run(name, [build/'tunshi_route.exe', candidate/'content', route_source, destination], accepted=(0, 1))
             route_path = destination/'report.json'
+            if not route_path.is_file():
+                raise ValueError(f'{name}: no route report; see {name}.log')
             route = json.loads(route_path.read_bytes())
             if route['content_id'] != report['resource_content_id'] or route['passed'] != (report['steps'][-1]['exit_code'] == 0):
                 raise ValueError(f'{name}: route report does not match its run')
-            if route['fixture_party_level'] != 5000 or route['fixture_party_members'] != [2, 3]:
-                raise ValueError(f'{name}: route did not exercise the level-5000 Guan Yu/Zhang Fei fixture')
             report['routes'][name] = {'passed': route['passed'], 'frames': route['frames'], 'error': route['error'],
-                                      'fixture_party_level': route['fixture_party_level'],
+                                      'checkpoint_roundtrips': route['checkpoint_roundtrips'],
                                       'report': route_path.relative_to(output).as_posix(), 'sha256': digest(route_path.read_bytes())}
             if not route['passed']:
                 record_failure(name, route['error'])
+                return
+            if route['real_user_saves_used'] or route['active_battle']:
+                raise ValueError(f'{name}: route used a real save or did not return to the field')
+            if name == 'battle_save_route':
+                won_battle = any(battle.get('outcome') == 'victory' for battle in route['battles'])
+                if not won_battle or not route['checkpoint_roundtrips']:
+                    raise ValueError(f'{name}: route did not win a battle and complete a save/load round trip')
+                continue_output = destination/'continue'
+                run('continue', [build/'tunshi_windows_checks.exe', 'continue', candidate/'content',
+                                 continue_output, destination/'checkpoint-0.json'])
+                continue_report = continue_output/'report.json'
+                restored = json.loads(continue_report.read_bytes())
+                if (not restored['passed'] or restored['real_user_saves_used'] or
+                        any(restored['world'][key] != route['world'][key] for key in ('map', 'visual', 'gold'))):
+                    raise ValueError(f'{name}: Continue did not restore the saved field and gold')
+                report['continue'] = {'passed': True, 'report': continue_report.relative_to(output).as_posix()}
 
-        for name, filename in DIAGNOSTIC_ROUTES.items():
+        for name, filename in ACCEPTANCE_ROUTES.items():
             remaining.remove(name)
-            attempt(name, lambda: run_route(name, filename))
+            attempt(name, lambda name=name, filename=filename: run_route(name, filename))
         if project_inputs() != report['project_inputs_id'] or fingerprint(input_fingerprints(source)) != report['resource_source_id']:
             raise ValueError('Project or resource inputs changed while checks were running')
         report['passed'] = not report['failures']

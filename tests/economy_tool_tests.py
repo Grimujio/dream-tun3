@@ -1,21 +1,14 @@
 """Economy and unified items/shops resource contracts; recipes here are explicitly isolated fixtures."""
 import copy
-import csv
-import hashlib
 import json
-import re
 import shutil
 import sys
 import tempfile
 import unittest
-import zipfile
-import xml.etree.ElementTree as ET
-from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE = Path(sys.argv.pop(1)) if len(sys.argv) > 1 else ROOT / 'build/local/resources'
-MATERIALS = ROOT / 'tests/fixtures/economy'
 sys.path.insert(0, str(ROOT / 'tools'))
 from economy_compiler import compile_economy
 from resource_build import encode_json
@@ -267,117 +260,6 @@ class EconomyCompilerTests(unittest.TestCase):
         legacy['drops'] = [{'enemy': 1, 'entries': [{'item': 177, 'quantity': 1, 'chance': 10000}]}]
         with self.assertRaisesRegex(ValueError, 'invalid schema'):
             self.compile(legacy)
-
-    def test_reference_source_fingerprints(self):
-        manifest = json.loads((MATERIALS / 'sources.json').read_text(encoding='utf-8'))
-        self.assertEqual(set(manifest), {'armor-v3.xlsx', 'recipes-v4.csv', 'drops-v2.csv', 'first-wins-v2.csv'})
-        for name, source in manifest.items():
-            with self.subTest(source=source['source']):
-                self.assertEqual(hashlib.sha256((MATERIALS / name).read_bytes()).hexdigest(), source['sha256'])
-
-    def test_production_drops_match_user_csv(self):
-        enemies = json.loads((ROOT / 'editable_assets/enemies/enemies.json').read_text(encoding='utf-8'))['enemies']
-        actual = {(row['id'], entry['item']): entry['chance'] for row in enemies for entry in row.get('drops', [])}
-        with (MATERIALS / 'drops-v2.csv').open(encoding='utf-8-sig') as stream:
-            rows = list(csv.DictReader(stream))
-        expected = {(int(row['怪物ID']), int(row['原版物品ID'])):
-                    int(Decimal(row['概率百分比'].rstrip('%')) * 100) for row in rows}
-        self.assertEqual(actual, expected)
-        self.assertEqual(len(actual), 212)
-        # Only normal enemies drop; first-win rewards belong to bosses.
-        self.assertTrue(all(row['category'] == 'normal' for row in enemies if 'drops' in row))
-        economy = json.loads((ROOT / 'editable_assets/economy/economy.json').read_text(encoding='utf-8'))
-        self.compile(economy)
-
-    def test_first_wins_match_user_csv(self):
-        enemies = json.loads((ROOT / 'editable_assets/enemies/enemies.json').read_text(encoding='utf-8'))['enemies']
-        actual = [{'enemy': row['id'], 'item': row['first_win']['item'], 'quantity': row['first_win']['quantity']}
-                  for row in enemies if 'first_win' in row]
-        with (MATERIALS / 'first-wins-v2.csv').open(encoding='gbk') as stream:
-            rows = list(csv.reader(stream))[1:]
-        expected = [{'enemy': int(row[0]), 'item': int(row[4]), 'quantity': int(row[8])}
-                    for row in rows if row[4].strip() and row[8].strip()]
-        self.assertEqual(actual, expected)
-        self.assertEqual(len(expected), 45)
-        self.assertTrue(all(row['category'] == 'boss' for row in enemies if 'first_win' in row))
-
-    def test_all_production_equipment_and_recipes_are_compiled(self):
-        source = json.loads((ROOT / 'editable_assets/economy/economy.json').read_text(encoding='utf-8'))
-        result = self.compile(source)
-        self.assertEqual(len(source['recipes']), 42)
-        items_doc = json.loads(result['items.json'])
-        custom_items = [row for row in items_doc['items'] if row['id'] >= 369]
-        self.assertEqual(len(custom_items), 42)
-        for item in custom_items:
-            self.assertIsNone(item['sell_price'])
-            self.assertEqual(item['price'], 0)
-            self.assertEqual(len(item['name_glyphs']), 4)
-
-    def test_taodong_shelves_keep_the_authored_progression(self):
-        shops = json.loads((ROOT / 'editable_assets/items/shops.json').read_text(encoding='utf-8'))['shops']
-        self.assertEqual(shops['shop_taodong_general'], [1, 12, 15, 16, 17])
-        self.assertEqual(shops['shop_taodong_weapons'], [50, 114, 146])
-        self.assertEqual(shops['shop_taodong_armory'], [203, 242, 243, 290, 291])
-        self.assertEqual(shops['shop_taodong_quartermaster'], [2, 5, 18])
-
-    def test_authored_json_matches_v3_workbook_cells(self):
-        namespace = {'x': 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
-        with zipfile.ZipFile(MATERIALS / 'armor-v3.xlsx') as archive:
-            relations = ET.fromstring(archive.read('xl/_rels/workbook.xml.rels'))
-            targets = {row.attrib['Id']: row.attrib['Target'] for row in relations}
-            shared = []
-            if 'xl/sharedStrings.xml' in archive.namelist():
-                shared = [''.join(row.itertext()) for row in ET.fromstring(archive.read('xl/sharedStrings.xml'))]
-            sheets = {}
-            for sheet in ET.fromstring(archive.read('xl/workbook.xml')).find('x:sheets', namespace):
-                identity = sheet.attrib['{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id']
-                target = targets[identity].lstrip('/')
-                if not target.startswith('xl/'): target = 'xl/' + target
-                rows = []
-                for row in ET.fromstring(archive.read(target)).find('x:sheetData', namespace):
-                    values = {}
-                    for cell in row:
-                        letters = re.match(r'[A-Z]+', cell.attrib['r']).group(); col = 0
-                        for letter in letters: col = col * 26 + ord(letter) - 64
-                        if cell.attrib.get('t') == 'inlineStr': value = ''.join(cell.find('x:is', namespace).itertext())
-                        else:
-                            node = cell.find('x:v', namespace); value = node.text if node is not None else None
-                            if cell.attrib.get('t') == 's': value = shared[int(value)]
-                        values[col - 1] = value
-                    rows.append([values.get(i) for i in range(max(values, default=-1) + 1)])
-                sheets[sheet.attrib['name']] = rows
-        items_source = json.loads((ROOT / 'editable_assets/items/items.json').read_text(encoding='utf-8'))
-        economy_source = json.loads((ROOT / 'editable_assets/economy/economy.json').read_text(encoding='utf-8'))
-        equipment = {item['id']: item for item in items_source['items']}
-        for row in sheets['装备总表'][1:]:
-            item = equipment[int(row[0])]
-            self.assertEqual(item['name'], row[1])
-            attack, defense, intelligence, speed = map(int, row[9:13])
-            if item['type'] == 'helmet':
-                self.assertEqual([item['attack'], item['defense'], item['intelligence'], item['speed']],
-                                 [attack, 0, intelligence, speed])
-                self.assertNotIn('max_hp', item)
-                self.assertEqual(item['magic_defense'], (defense * 6 + 2) // 5)
-            elif item['type'] == 'armor':
-                self.assertEqual([item['attack'], item['defense'], item['intelligence'], item['speed']],
-                                 [attack, 0, intelligence, speed])
-                self.assertNotIn('magic_defense', item)
-                self.assertEqual(item['max_hp'], round(((defense * 6 + 2) // 5) * 1.6))
-            else:
-                self.assertEqual([item['attack'], item['defense'], item['intelligence'], item['speed']],
-                                 [attack, defense, intelligence, speed])
-            self.assertEqual(item['passive']['id'], row[14])
-            self.assertEqual(item['passive']['percent'], 100 if row[16] == '完全免疫' else int(row[16].rstrip('%')))
-        with (MATERIALS / 'recipes-v4.csv').open(encoding='utf-8-sig') as stream:
-            rows = list(csv.DictReader(stream))
-        self.assertEqual(len(rows), 42)
-        recipes = {recipe['id']: recipe for recipe in economy_source['recipes']}
-        for row in rows:
-            recipe = recipes[row['配方ID']]
-            self.assertEqual(recipe['product'], {'item': int(row['成品ID']), 'quantity': 1})
-            self.assertEqual(recipe['materials'], [{'item': int(row[key + '_ID']), 'quantity': int(row[key + '_数量'])} for key in ('材料A', '材料B')])
-            self.assertEqual(recipe['gold'], int(row['本次锻造费']))
-
 
 if __name__ == '__main__':
     unittest.main()

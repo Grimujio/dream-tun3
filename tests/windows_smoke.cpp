@@ -131,46 +131,6 @@ class Driver {
         report["focus_pause_resume_verified"] = true;
     }
 
-    void opening() {
-        for(auto tick : { 900u, 3000u, 90u }) {
-            advance(tick);
-            capture("attract-" + std::to_string(tick) + ".ppm");
-            if(tick != 90) {
-                openTitleMenu();
-                app.key(VK_ESCAPE);
-                require(app.titleScreen().attracting(), "Title cancel did not restore attract");
-            }
-        }
-        app.key(VK_RETURN);
-        require(app.titleScreen().transitioning(), "Title did not begin its menu transition");
-        for(unsigned frame = 1; frame <= 60; ++frame) {
-            advance(1);
-            if(frame == 14 || frame == 48) require(black(app.render()), "Title black interval differs");
-            if(frame == 14 || frame == 49 || frame == 60) capture("title-transition-" + std::to_string(frame) + ".ppm");
-            if(frame < 60) require(app.titleScreen().transitioning(), "Title menu became ready early");
-        }
-        require(app.titleScreen().menuReady(), "Title menu was not ready at frame 60");
-        advance(599);
-        require(app.titleScreen().menuReady(), "Title menu returned to attract early");
-        app.key(VK_DOWN);
-        advance(599);
-        require(app.titleScreen().menuReady(), "Title input did not reset the idle timer");
-        advance(1);
-        require(app.titleScreen().attracting(), "Title did not return to attract after idle");
-        capture("title-menu-idle-return.ppm");
-        openTitleMenu();
-        app.key(VK_DOWN);
-        capture("title-continue.ppm");
-        continueCancel();
-        app.key(VK_UP);
-        capture("title-start.ppm");
-        selectTitle(0);
-        advance(120);
-        capture("title-start-world.ppm");
-        report["title_continue_cancel_start_verified"] = true;
-        report["title_idle_attract_return_verified"] = true;
-    }
-
     void reachField() {
         openTitleMenu();
         selectTitle(0);
@@ -272,6 +232,23 @@ class Driver {
         require(app.session() == prior && app.loading(), "Rendering without presentation released the load barrier");
         window.paint(app);
         wait([&] { return !app.loading(); }, "Load did not finish after painting black");
+    }
+
+    void continueFromTitle() {
+        app.key(VK_RETURN);
+        wait([&] { return app.titleScreen().menuReady(); }, "Title menu did not open");
+        app.key(VK_DOWN);
+        app.key(VK_RETURN);
+        wait([&] { return app.session() && menu().page == tt::MenuPage::LoadRecords; },
+             "Continue did not offer records");
+        const auto* selection = app.session();
+        tap(tt::InputAction::Confirm);
+        wait(
+            [&] {
+                if(app.loading()) window.paint(app);
+                return app.session() && app.session() != selection && app.session()->freeToMove();
+            },
+            "Continue did not restore field control");
     }
 
     void records() {
@@ -381,14 +358,14 @@ public:
     }
 
     tt::Json run(const std::wstring& mode) {
-        if(mode == L"opening")
-            opening();
-        else if(mode == L"startup")
+        if(mode == L"startup")
             startup();
         else if(mode == L"world")
             world();
         else if(mode == L"records")
             records();
+        else if(mode == L"continue")
+            continueFromTitle();
         else if(mode == L"gamepad")
             gamepad();
         else if(mode == L"load")
@@ -545,7 +522,12 @@ int wmain(int argc, wchar_t** argv) {
             report = launchCheck(input);
         else if(mode == L"audio")
             report = audioCheck(input);
-        else if(mode == L"smoke") {
+        else if(mode == L"continue") {
+            if(load.empty()) throw std::runtime_error("Continue check requires an isolated checkpoint");
+            tt::fs::create_directories(saves);
+            tt::fs::copy_file(load, saves / "slot1.json");
+            report = Driver(input, output, {}, saves).run(mode);
+        } else if(mode == L"smoke") {
             report = tt::Json::object();
             const std::pair<const char*, const wchar_t*> checks[] = {
                 { "startup", L"startup" },

@@ -1,0 +1,9 @@
+{
+  "max_frames": 10000,
+  "steps": [
+    {"op": "settle"},
+    {"op": "prepare_vanguard_party", "members": [1, 2, 3]},
+    {"op": "prepared_battle", "map": 256, "kind": 0},
+    {"op": "checkpoint_roundtrip"}
+  ]
+}
