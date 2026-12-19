@@ -2712,6 +2712,86 @@ void weiYanKuangguAndQimou(const tt::Content& content){
     }
 }
 
+void qimouPlaybackStaysInPlace(const tt::Content& content) {
+    using Stage = tt::BattleActionStage;
+    using Skill = tt::BattleSkill;
+    for(const bool cast : { false, true }) {
+        Harness fixture(content, false);
+        fixture.singleFormation();
+        fixture.makeDeterministic(50000);
+        fixture.catalog->traits.push_back(*content.combatCatalog()->trait(18));
+        fixture.catalog->traits.back().effects.front().probability = 100;
+        fixture.bind(9, { 18 });
+        constexpr unsigned counterTrait = 9601;
+        fixture.catalog->traits.push_back(trait(counterTrait, Event::DirectDamageReceived, Effect::CounterStrike, 60));
+        for(const auto& enemy : fixture.catalog->enemies) fixture.catalog->enemyTraits[enemy.id] = { { counterTrait } };
+
+        auto hero = fixture.character(9);
+        auto random = tt::CombatRandom(0x5eed);
+        auto prepared = fixture.rules.prepareBattle(512, tt::FormationBattle{ 0 }, { { hero, 0, false } }, random);
+        for(unsigned slot = 1; slot < prepared.units.size(); ++slot) prepared.clock.pause(slot);
+        prepared.clock.markReady(0);
+        auto& battle = fixture.battle;
+        battle.beginPrepared(std::move(prepared), random);
+        fixture.runOpening();
+        const tt::BattleAction action = cast ? tt::BattleAction{ Skill{ tt::BattleSkillKind::Tactic, 30, 4 } }
+                                             : tt::BattleAction{ tt::BattleAttack{ 4 } };
+        check(battle.command({ 0, action }), "Could not queue the Qimou playback fixture");
+
+        const auto* art = content.battleArtCatalog()->party(9);
+        const auto& normalFrames = art->clips.at("attack").frames;
+        const auto& comboFrames = art->clips.at("combo").frames;
+        size_t strikes = 0;
+        size_t observedEvents = 0;
+        int actionX = 0;
+        bool sawCost = false, sawComboFrame = false, sawRetreat = false;
+        fixture.run(
+            [&] {
+                const int x = battle.view.actorOffsetX()[0];
+                const auto& events = battle.settlementEvents();
+                for(; observedEvents < events.size(); ++observedEvents) {
+                    const auto* attack = std::get_if<tt::AttackSettlementEvent>(&events[observedEvents]);
+                    const auto* skill = std::get_if<tt::SkillSettlementEvent>(&events[observedEvents]);
+                    if(!(cast ? (skill && skill->actor == 0) : (attack && attack->actor == 0))) continue;
+                    if(++strikes == 1)
+                        actionX = x;
+                    else
+                        check(sawCost, "Qimou started before the red HP cost was displayed");
+                }
+                for(const auto& popup : battle.view.activePopups(0)) {
+                    if(sawCost || !popup.color) continue;
+                    check(popup.amount == hero.hp - battle.state.units[0].hp && popup.amount > 0,
+                          "Qimou did not show the paid HP cost");
+                    const auto ink = *popup.color;
+                    check((ink >> 16) > 180 && ((ink >> 8) & 255) < 80 && (ink & 255) < 80,
+                          "Qimou HP cost did not use red ink");
+                    const auto pixels = battle.render();
+                    check(std::find(pixels.begin(), pixels.end(), ink) != pixels.end(),
+                          "Qimou HP cost was not drawn in red");
+                    sawCost = true;
+                }
+                if(strikes && !sawRetreat) {
+                    check(x == actionX && actionX < 0, "Qimou moved away before the follow-up finished");
+                    const auto frame = battle.view.actorFrames()[0];
+                    const auto usesFrame = [frame](const auto& entry) { return entry.frame == frame; };
+                    sawComboFrame =
+                        sawComboFrame || (std::any_of(comboFrames.begin(), comboFrames.end(), usesFrame) &&
+                                          std::none_of(normalFrames.begin(), normalFrames.end(), usesFrame));
+                    if(battle.actionStage() == Stage::Retreat) {
+                        check(strikes == 2, "Retreat started before Qimou's second strike");
+                        sawRetreat = true;
+                    }
+                }
+                return sawRetreat && x == 0 && battle.actionStage() == Stage::Idle;
+            },
+            2000, "Qimou playback did not return after the follow-up");
+        check(cast || sawComboFrame, "Qimou's follow-up used the normal blade frames");
+        check(battle.state.traitsFor(4).activations(counterTrait, Event::DirectDamageReceived, Effect::CounterStrike) >
+                  0,
+              "The playback fixture did not queue the competing counterattack");
+    }
+}
+
 void worldFrameSeedsPreserveHighBits() {
     const auto trace = [](uint32_t frame) {
         auto random = tt::CombatRandom::fromWorldFrame(frame);
@@ -2895,6 +2975,7 @@ int main(int argc,char** argv){try{
         zhangFeiIntimidateAndWanRenDi(content);
         huangZhongSharpArrowAndDingJun(content);
         weiYanKuangguAndQimou(content);
+        qimouPlaybackStaysInPlace(content);
         lockstepWithoutTraits(content, 99);
         lockstepWithoutTraits(content, 5000);
         structuredSettlementEvents(content);

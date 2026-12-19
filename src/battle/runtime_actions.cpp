@@ -238,12 +238,21 @@ void BattleRuntime::resolvePendingSkill() {
         const bool hasEligible = policy.shape == TargetShape::Single
                                      ? selectTarget(pending.actor, policy, singleTarget).has_value()
                                      : !policy.candidates(state, pending.actor).empty();
-        combat_traits::qimouFollowUp(state, rules.definitions(), random, pending.actor, pending.skill,
-                                     origin == DamageOrigin::Special, singleTarget, hasEligible, elapsed, actingSerial,
-                                     derivedActions);
+        queueQimouFollowUp(pending.actor, pending.skill, origin == DamageOrigin::Special, singleTarget, hasEligible);
     }
     for(auto target : result.misses) view.popup(state, target, 0, 5);
     if(result.escaped) beginOutcome(BattlePhase::Escaped);
+}
+void BattleRuntime::queueQimouFollowUp(unsigned actor, std::optional<unsigned> skill, bool isSpecial,
+                                       std::optional<unsigned> target, bool hasEligibleTarget) {
+    const auto alreadyQueued = derivedActions.size();
+    const auto cost = combat_traits::qimouFollowUp(state, rules.definitions(), random, actor, skill, isSpecial, target,
+                                                   hasEligibleTarget, elapsed, actingSerial, derivedActions);
+    if(derivedActions.size() != alreadyQueued) {
+        // Continue the current action before playing queued reactions.
+        std::rotate(derivedActions.begin(), derivedActions.begin() + alreadyQueued, derivedActions.end());
+    }
+    if(cost) view.hpCostPopup(state, actor, cost);
 }
 void BattleRuntime::change(const SpellEvent& event, RecoverySource source, unsigned sourceUnit, bool showPopup) {
     SpellEvent applied = event;

@@ -212,10 +212,14 @@ unsigned BattleView::activeSkillEffect() const { return skillPlayback ? skillPla
 unsigned BattleView::activeItemEffect() const { return skillPlayback ? skillPlayback->skillId(true) : 0; }
 unsigned BattleView::windowPosition() const { return skillPlayback ? skillPlayback->windowFlash.position() : 144; }
 
-void BattleView::popup(const CombatSetup& setup, unsigned slot, uint64_t amount, unsigned kind) {
+void BattleView::popup(const CombatSetup& setup, unsigned slot, uint64_t amount, unsigned kind,
+                       std::optional<uint32_t> color) {
     auto box = bounds(setup, slot);
     box[1] += offsetY.at(slot);
-    overlays.showPopup(slot, amount, kind, effects.at(slot).active, box, palette);
+    overlays.showPopup(slot, amount, kind, effects.at(slot).active, box, palette, color);
+}
+void BattleView::hpCostPopup(const CombatSetup& setup, unsigned slot, uint64_t amount) {
+    popup(setup, slot, amount, 1, 0xff2424);
 }
 void BattleView::staggeredPopup(const CombatSetup& setup, unsigned slot, uint64_t amount, unsigned kind,
                                 unsigned delayFrames, int offsetX, int offsetY) {
@@ -404,7 +408,7 @@ BattleFeedback BattleView::feedback(BattleCue cue, const CombatSetup& setup, uns
         break;
     case BattleCue::AttackClipComplete:
         // A hit reaction can replace the attack pose before its last frame.
-        if(modes.at(actor) != "attack") return BattleFeedback::Interrupted;
+        if(modes.at(actor) != "attack" && modes.at(actor) != "combo") return BattleFeedback::Interrupted;
         reached = stopped.at(actor);
         break;
     case BattleCue::RecoilComplete: reached = !hurtPending.at(actor) && !hurtTicks.at(actor); break;

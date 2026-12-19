@@ -48,17 +48,18 @@ bool BattleOverlays::FloatingNumber::advance(const std::vector<int>& path){
 
 void BattleOverlays::reveal(FloatingNumber& number, const std::array<int, 4>& bounds, Palette& palette) const {
     number.reveal(bounds);
-    if(number.sprite.kind<5){
+    if(number.sprite.kind < 5 && !number.sprite.color) {
         palette[49]=0;
         palette[50]=colors.at(number.sprite.kind);
     }
 }
 
 void BattleOverlays::showPopup(unsigned slot, uint64_t amount, unsigned kind, bool waitingForImpact,
-                               const std::array<int, 4>& bounds, Palette& palette) {
+                               const std::array<int, 4>& bounds, Palette& palette, std::optional<uint32_t> color) {
     if(kind<1||kind>5||!active)throw std::runtime_error("Invalid battle popup");
     auto& track=popups.at(slot);
-    FloatingNumber number{{kind,amount}};
+    FloatingNumber number{ { kind, amount } };
+    number.sprite.color = color;
     if(track.current||!track.waiting.empty()){
         track.waiting.push_back(number);
         return;

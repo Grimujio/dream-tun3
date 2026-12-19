@@ -10,7 +10,8 @@ namespace tt {
 struct BattlePopup {
     unsigned kind=0;
     uint64_t amount=0;
-    int xOffset=0,y=0,depth=0;
+    int xOffset = 0, y = 0, depth = 0;
+    std::optional<uint32_t> color{};
 };
 
 class BattleOverlays {
@@ -19,7 +20,7 @@ public:
     void begin();
     void end() noexcept;
     void showPopup(unsigned slot, uint64_t amount, unsigned kind, bool waitingForImpact,
-                   const std::array<int, 4>& bounds, Palette& palette);
+                   const std::array<int, 4>& bounds, Palette& palette, std::optional<uint32_t> color = {});
     void showStaggeredPopup(unsigned slot, uint64_t amount, unsigned kind, unsigned delayAfterPrimary, int offsetX,
                             int offsetY, const std::array<int, 4>& bounds, Palette& palette, bool nonBlocking = true);
     void stepPopup(unsigned slot, bool impactActive, const std::array<int, 4>& bounds, Palette& palette);

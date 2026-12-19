@@ -188,7 +188,6 @@ private:
     // completed, so the regular completion cannot overwrite them.
     std::array<unsigned, 8> pendingAtbRewards{};
     bool attackGuarded = false, attackRetriedAfterMiss = false, playingRetryArrow = false;
-    bool castFollowUpInPlace = false;
     bool attackWillDetonate = false;
     std::array<bool, 4> switchedInDirectAttack{};
     bool isReserveClaimed(unsigned characterId, unsigned ignoreActor = 8) const;
@@ -203,8 +202,10 @@ private:
     bool hasPendingItemReservation(unsigned actor) const;
     void executeItem(unsigned actor, BattleItem& action);
     void settleActionChainRecovery(unsigned actor);
-    bool hasQueuedFollowUp(unsigned actor) const;
-    bool hasQueuedFollowUpCast(unsigned actor) const;
+    bool hasQueuedFollowUp(unsigned actor, bool cast) const;
+    void continueFollowUpInPlace(unsigned actor);
+    void queueQimouFollowUp(unsigned actor, std::optional<unsigned> skill, bool isSpecial,
+                            std::optional<unsigned> target, bool hasEligibleTarget);
     void recordSettlementEvent(BattleSettlementEvent event);
     void beginOutcome(BattlePhase result);
     void enterResultStage(ResultStage stage,unsigned delay);
@@ -241,6 +242,6 @@ private:
     void finishAction(unsigned actor);
     void checkOutcome();
     std::vector<unsigned> living(bool allies) const;
-    bool startDerivedAction();
+    bool startDerivedAction(bool inPlace = false);
 };
 }

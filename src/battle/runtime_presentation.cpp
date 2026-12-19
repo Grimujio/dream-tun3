@@ -293,12 +293,12 @@ void BattleRuntime::stepAttack(unsigned actor) {
                 enterActionStage(BattleActionStage::SwingSound);
                 return;
             }
-            const bool finishClip = contact == BattleFeedback::FollowThrough;
+            const bool finishClip =
+                contact == BattleFeedback::FollowThrough || (performing && performing->isQimouFollowUp);
             applyAttackImpact(actor);
-            if(!finishClip && !performing && !state.units[actor].outOfFight() && view.hasComboClip(state, actor) &&
-               hasQueuedFollowUp(actor)) {
-                completePresentation(actor);
-                if(phase == BattlePhase::Running && startDerivedAction()) return;
+            if(!finishClip && hasQueuedFollowUp(actor, false) && !derivedActions.front().isQimouFollowUp) {
+                continueFollowUpInPlace(actor);
+                return;
             }
             if(!finishClip && !state.units[actor].outOfFight()) view.pose(state, actor, "idle");
             enterActionStage(finishClip ? BattleActionStage::SwingEnd : BattleActionStage::Recoil);
@@ -308,10 +308,10 @@ void BattleRuntime::stepAttack(unsigned actor) {
     case BattleActionStage::SwingEnd: {
         const auto clip = playback().feedback(BattleCue::AttackClipComplete, state, actor);
         if(clip == BattleFeedback::Pending) return;
-        if(clip != BattleFeedback::Interrupted && !performing && !state.units[actor].outOfFight() &&
-           view.hasComboClip(state, actor) && hasQueuedFollowUp(actor)) {
-            completePresentation(actor);
-            if(phase == BattlePhase::Running && startDerivedAction()) return;
+        if(clip != BattleFeedback::Interrupted && hasQueuedFollowUp(actor, false) &&
+           !derivedActions.front().isQimouFollowUp) {
+            continueFollowUpInPlace(actor);
+            return;
         }
         if(clip != BattleFeedback::Interrupted) view.pose(state, actor, "idle");
         enterActionStage(BattleActionStage::Recoil);
@@ -380,6 +380,10 @@ void BattleRuntime::stepCast(unsigned actor) {
 void BattleRuntime::stepActionRecovery(unsigned actor) {
     if(currentActionStage == BattleActionStage::Recoil) {
         if(lastAttackTarget < 8 && !reached(BattleCue::RecoilComplete, lastAttackTarget)) return;
+        if(hasQueuedFollowUp(actor, false) && derivedActions.front().isQimouFollowUp) {
+            if(reached(BattleCue::EffectsComplete)) continueFollowUpInPlace(actor);
+            return;
+        }
         if(state.units[actor].outOfFight() || !view.isAtAttackPosition(actor)) {
             view.cancelMotion(actor, true);
             enterActionStage(BattleActionStage::Effects);
@@ -404,48 +408,52 @@ void BattleRuntime::stepActionRecovery(unsigned actor) {
         completePresentation(actor);
         return;
     }
-    view.pose(state, actor, "idle");
     if(phase != BattlePhase::Running) {
+        view.pose(state, actor, "idle");
         view.cancelMotion(actor, true);
         completePresentation(actor);
         return;
     }
-    if(!performing && !state.units[actor].outOfFight() && hasQueuedFollowUpCast(actor)) {
-        castFollowUpInPlace = true;
-        completePresentation(actor);
-        if(phase == BattlePhase::Running && startDerivedAction()) return;
-        castFollowUpInPlace = false;
+    if(hasQueuedFollowUp(actor, true)) {
+        continueFollowUpInPlace(actor);
+        return;
     }
     view.pose(state, actor, "retreat");
     enterActionStage(BattleActionStage::Retreat);
 }
-bool BattleRuntime::hasQueuedFollowUp(unsigned actor) const {
-    if(derivedActions.empty()) return false;
+bool BattleRuntime::hasQueuedFollowUp(unsigned actor, bool cast) const {
+    const auto& unit = state.units[actor];
+    if(performing || derivedActions.empty() || !unit.ally || unit.actionInterrupted()) return false;
     const auto& strike = derivedActions.front();
-    if(strike.actor != actor || strike.tactic || strike.origin != StrikeOrigin::FollowUp) return false;
-    TargetPolicy policy;
-    if(state.units[actor].ailment.has(CombatStatus::Confusion)) policy.side = TargetSide::Ally;
-    if(strike.targetPolicy == StrikeTargetPolicy::RequireOriginal)
-        return strike.target && policy.accepts(state, actor, *strike.target);
-    return selectTarget(actor, policy, strike.target).has_value();
-}
-bool BattleRuntime::hasQueuedFollowUpCast(unsigned actor) const {
-    if(derivedActions.empty()) return false;
-    const auto& strike = derivedActions.front();
-    if(strike.actor != actor || !strike.tactic || strike.origin != StrikeOrigin::FollowUp) return false;
-    const TargetPolicy policy = rules.skillTargetPolicy(*strike.tactic);
+    if(strike.actor != actor || strike.sourceSerial != actingSerial || strike.tactic.has_value() != cast ||
+       strike.origin != StrikeOrigin::FollowUp)
+        return false;
+    if(!cast && !strike.isQimouFollowUp && (!view.hasComboClip(state, actor) || !view.isAtAttackPosition(actor)))
+        return false;
+    auto policy = cast ? rules.skillTargetPolicy(*strike.tactic) : TargetPolicy{};
+    if(!cast && unit.ailment.has(CombatStatus::Confusion)) policy.side = TargetSide::Ally;
     if(strike.targetPolicy == StrikeTargetPolicy::RequireOriginal)
         return strike.target && policy.accepts(state, actor, *strike.target);
     if(strike.targetPolicy == StrikeTargetPolicy::ReplaceOriginal)
         return selectTarget(actor, policy, strike.target).has_value();
     return !policy.candidates(state, actor).empty();
 }
-bool BattleRuntime::startDerivedAction() {
-    while(!derivedActions.empty()) {
+void BattleRuntime::continueFollowUpInPlace(unsigned actor) {
+    completePresentation(actor);
+    if(phase == BattlePhase::Running && startDerivedAction(true)) return;
+    view.cancelMotion(actor, true);
+    if(phase == BattlePhase::Running) {
+        if(!state.units[actor].outOfFight()) view.pose(state, actor, "idle");
+        settleActionChainRecovery(actor);
+    }
+}
+bool BattleRuntime::startDerivedAction(bool inPlace) {
+    do {
+        if(derivedActions.empty()) return false;
         const DerivedAction strike = derivedActions.front();
         derivedActions.erase(derivedActions.begin());
         auto& actorUnit = state.units[strike.actor];
-        if(actorUnit.unavailable()) continue; // the striker fell or left before acting
+        if(actorUnit.unavailable() || (inPlace && actorUnit.actionInterrupted())) continue;
         TargetPolicy policy = strike.tactic ? rules.skillTargetPolicy(*strike.tactic) : TargetPolicy{};
         if(!strike.tactic && actorUnit.ailment.has(CombatStatus::Confusion)) policy.side = TargetSide::Ally;
         auto target = strike.target;
@@ -461,25 +469,22 @@ bool BattleRuntime::startDerivedAction() {
             active->action = BattleSkill{ strike.isSpecial ? BattleSkillKind::Special : BattleSkillKind::Tactic,
                                           *strike.tactic, target };
         performing = strike;
-        if(!strike.tactic && strike.origin == StrikeOrigin::FollowUp && view.isAtAttackPosition(strike.actor) &&
-           view.hasComboClip(state, strike.actor)) {
+        if(inPlace && !strike.tactic) {
             lastAttackTarget = 8;
             actingSerial = strike.sourceSerial ? strike.sourceSerial : ++actionSerial;
             actionModifiers = {};
             prepareAttack(strike.actor);
             enterActionStage(BattleActionStage::StartSwing);
-        } else if(strike.tactic && strike.origin == StrikeOrigin::FollowUp && castFollowUpInPlace && actorUnit.ally) {
-            castFollowUpInPlace = false;
+        } else if(inPlace) {
             actingSerial = strike.sourceSerial ? strike.sourceSerial : ++actionSerial;
             actionModifiers = {};
             view.pose(state, strike.actor, "cast");
             enterActionStage(BattleActionStage::CastImpact);
         } else {
-            castFollowUpInPlace = false;
             startPresentation(strike.actor);
         }
         return true;
-    }
+    } while(!inPlace);
     return false;
 }
 } // namespace tt

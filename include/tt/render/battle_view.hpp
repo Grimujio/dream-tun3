@@ -88,7 +88,9 @@ public:
     void skillTraitAftermath(const CombatSetup& setup, unsigned actor, bool fromItem, unsigned element,
                              std::optional<unsigned> markedTarget, unsigned target, uint64_t traitBonusDamage,
                              bool weaknessHit);
-    void popup(const CombatSetup& setup, unsigned slot, uint64_t amount, unsigned kind);
+    void popup(const CombatSetup& setup, unsigned slot, uint64_t amount, unsigned kind,
+               std::optional<uint32_t> color = {});
+    void hpCostPopup(const CombatSetup& setup, unsigned slot, uint64_t amount);
     void staggeredPopup(const CombatSetup& setup, unsigned slot, uint64_t amount, unsigned kind, unsigned delayFrames,
                         int offsetX = 6, int offsetY = 0);
     std::vector<BattlePopup> activePopups(unsigned slot) const { return overlays.slotPopups(slot); }

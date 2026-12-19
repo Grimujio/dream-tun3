@@ -310,10 +310,16 @@ std::vector<uint32_t> BattleView::render(const CombatSetup& setup, bool windowDe
             for(unsigned x = 0; x < 256; ++x) paintCell(expanded, scale, x, y, pixels[y * 320 + x + 32]);
         pixels.swap(expanded);
     }
-    for(const auto& sprite:sprites){
+    auto popupPalette = palette;
+    for(const auto& sprite : sprites) {
         const auto& images=(sprite.library=="__trait_status_icons__"&&traitStatusBank)?*traitStatusBank:characterBanks.at(sprite.library);
             const std::string fkey=sprite.frameKey.empty()?std::to_string(sprite.frame):sprite.frameKey;
-            const auto& colors=dynamicColors;
+            auto colors = dynamicColors;
+            if(sprite.popup && sprite.popup->color) {
+                popupPalette[49] = 0;
+                popupPalette[50] = *sprite.popup->color;
+                colors = SpriteColors::sheet(popupPalette, 16);
+            }
             const std::vector<uint32_t>* weaponPalette = nullptr;
             const std::array<int, 4>* weaponRect = nullptr;
             if(!sprite.isAfterimage && sprite.slotIndex >= 0 && sprite.slotIndex < 8 &&

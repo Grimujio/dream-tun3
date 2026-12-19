@@ -277,8 +277,7 @@ void BattleRuntime::applyAttackImpact(unsigned actor) {
         TargetPolicy policy{};
         if(unit.ailment.has(CombatStatus::Confusion)) policy.side = TargetSide::Ally;
         const bool hasEligible = selectTarget(actor, policy, target).has_value();
-        combat_traits::qimouFollowUp(state, rules.definitions(), random, actor, std::nullopt, false, target,
-                                     hasEligible, elapsed, actingSerial, derivedActions);
+        queueQimouFollowUp(actor, std::nullopt, false, target, hasEligible);
     }
 }
 void BattleRuntime::resolveGuardCounterStrike(unsigned guardSlot, unsigned targetSlot, const DerivedAction& strike,
