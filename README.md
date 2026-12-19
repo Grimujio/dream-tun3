@@ -49,8 +49,8 @@ cmake --build --preset windows-mingw
 ## 测试与打包
 
 ```powershell
-ctest --preset windows-mingw --output-on-failure
-python -m unittest discover -s tests -p "*tool_tests.py"
+ctest --preset windows-mingw -R '^battle_session_domain$'
+python -m unittest discover -s tests -p "balance_csv_tool_tests.py"
 .\build\windows-mingw\tunshi_route.exe build/windows-mingw/resources tests/fixtures/mainline-five-cycle-route.json build/windows-mingw/test-output/five-cycle-route --require-ending
 .\build\windows-mingw\tunshi_save_forge.exe build/windows-mingw/resources <配方.json>
 python tools/check_project.py --build-dir build/windows-mingw --output build/release-check

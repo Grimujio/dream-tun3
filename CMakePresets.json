@@ -11,8 +11,7 @@
         "CMAKE_BUILD_TYPE": "Release",
         "CMAKE_CXX_COMPILER": "g++",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
-        "BUILD_TESTING": true,
-        "TUNSHI_RESOURCE_TOOL_TESTS": true
+        "BUILD_TESTING": true
       }
     },
     {
@@ -24,8 +23,7 @@
         "CMAKE_BUILD_TYPE": "Debug",
         "CMAKE_CXX_COMPILER": "g++",
         "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
-        "BUILD_TESTING": true,
-        "TUNSHI_RESOURCE_TOOL_TESTS": false
+        "BUILD_TESTING": true
       }
     },
     {

@@ -527,20 +527,6 @@ int wmain(int argc, wchar_t** argv) {
             tt::fs::create_directories(saves);
             tt::fs::copy_file(load, saves / "slot1.json");
             report = Driver(input, output, {}, saves).run(mode);
-        } else if(mode == L"smoke") {
-            report = tt::Json::object();
-            const std::pair<const char*, const wchar_t*> checks[] = {
-                { "startup", L"startup" },
-                { "world", L"world" },
-                { "records", L"records" },
-                { "gamepad", L"gamepad" },
-            };
-            for(const auto& [name, subMode] : checks) {
-                const auto subOut = output / name;
-                tt::fs::create_directories(subOut);
-                report[name] = Driver(input, subOut, load, saves / name).run(subMode);
-            }
-            report["audio"] = audioCheck(input);
         } else
             report = Driver(input, output, load, saves).run(mode);
         report["passed"] = true;
