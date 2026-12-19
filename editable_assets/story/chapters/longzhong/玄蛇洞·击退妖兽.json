@@ -99,6 +99,20 @@
             {"speaker": "关羽", "text": "关羽：此地不宜久留，我们继续赶路吧。"}
           ]
         },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {"actor": "领队", "at": [6, 6], "facing": "north"},
+            {"actor": "同伴2", "at": [6, 6], "facing": "north"},
+            {"actor": "同伴3", "at": [6, 6], "facing": "north"},
+            {"actor": "同伴4", "at": [6, 6], "facing": "north"}
+          ]
+        },
+        {"op": "remove_actor", "actor": "同伴2"},
+        {"op": "remove_actor", "actor": "同伴3"},
+        {"op": "remove_actor", "actor": "同伴4"},
         {"op": "restore_party"},
         {"op": "clear_progress", "flag": "村长委托后可进困龙谷玄蛇战"},
         {"op": "increment_conversation", "group": "交谈_往东走通过困龙谷_2c35d78031"},
