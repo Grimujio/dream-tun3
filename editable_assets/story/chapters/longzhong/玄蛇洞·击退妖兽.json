@@ -49,28 +49,10 @@
           "space": "grid",
           "follow_formation": true,
           "paths": [
-            {"actor": "领队", "at": [2, 7], "facing": "south"},
+            {"actor": "领队", "at": [2, 6], "facing": "south"},
             {"actor": "同伴2", "at": [3, 6], "facing": "south"},
             {"actor": "同伴3", "at": [3, 5], "facing": "south"},
             {"actor": "同伴4", "at": [2, 5], "facing": "south"}
-          ]
-        },
-        {
-          "op": "dialogue",
-          "dialogue": [
-            {"speaker": "玄蛇", "text": "玄蛇：区区凡人，\n竟敢闯入我的地盘！"},
-            {"speaker": "刘备", "text": "刘备：呀！！这便是伤害村民的妖兽吗？"},
-            {"speaker": "玄蛇", "text": "玄蛇：来得正好！\n正好成为我的腹中餐！"}
-          ]
-        },
-        {
-          "op": "move",
-          "space": "grid",
-          "follow_formation": true,
-          "paths": [
-            {"actor": "领队", "at": [2, 6], "facing": "east"},
-            {"actor": "同伴2", "at": [4, 6], "facing": "east"},
-            {"actor": "同伴3", "at": [3, 6], "facing": "east"}
           ]
         },
         {
@@ -82,6 +64,14 @@
             {"actor": "同伴2", "at": [8, 6], "facing": "north"},
             {"actor": "同伴3", "at": [7, 6], "facing": "north"},
             {"actor": "同伴4", "at": [5, 6], "facing": "north"}
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {"speaker": "玄蛇", "text": "玄蛇：区区凡人，\n竟敢闯入我的地盘！"},
+            {"speaker": "刘备", "text": "刘备：呀！！这便是伤害村民的妖兽吗？"},
+            {"speaker": "玄蛇", "text": "玄蛇：来得正好！\n正好成为我的腹中餐！"}
           ]
         },
         {

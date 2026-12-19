@@ -19,4 +19,4 @@
 
 ## 当前待办
 
-（暂无未完成任务）
+- `STORY-LUBU-01`：吕布降伏后魏延的那句请战台词删除。白名单：`editable_assets/story/chapters/jingzhou-xinye/曹袁交界民居·败郭汜后暂释吕布.json`。
