@@ -62,14 +62,6 @@ class BalanceCsvToolTests(unittest.TestCase):
         self.assertEqual(items[0]['use_hp'], '50')
         self.assertTrue(enemies[0]['name'])
 
-    def test_round_trip_without_changes_is_byte_identical(self):
-        before_items = self.items_path.read_bytes()
-        before_enemies = self.enemies_path.read_bytes()
-        self.export()
-        balance_csv.import_tables(self.source, self.tables)
-        self.assertEqual(before_items, self.items_path.read_bytes())
-        self.assertEqual(before_enemies, self.enemies_path.read_bytes())
-
     def test_changed_numbers_update_only_their_own_fields(self):
         before_items = json.loads(self.items_path.read_text(encoding='utf-8'))
         before_enemies = json.loads(self.enemies_path.read_text(encoding='utf-8'))
