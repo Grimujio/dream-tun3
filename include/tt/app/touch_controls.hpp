@@ -8,9 +8,7 @@
 #include <cstdint>
 #include <vector>
 
-// Honour-of-Kings style virtual controls: adaptive layout, per-finger state
-// machine and press animation. No SDL type appears here, so the behaviour is
-// unit-tested without a window and src/app/touch_ui.hpp only binds it to SDL3.
+// Virtual buttons and a fixed direction pad, independent of SDL.
 namespace tt {
 
 struct TouchPoint {
@@ -19,6 +17,7 @@ struct TouchPoint {
 
 struct TouchRect {
     float x = 0.0f, y = 0.0f, w = 0.0f, h = 0.0f;
+    bool contains(TouchPoint point) const { return point.x >= x && point.y >= y && point.x < x + w && point.y < y + h; }
 };
 
 enum class TouchButton : uint8_t { A, B, C, N };
@@ -27,8 +26,7 @@ inline constexpr unsigned touchMainButtonCount = 3;
 inline constexpr int touchNoButton = -1;
 inline constexpr int64_t touchNoFinger = -1;
 
-// The four keys drive the existing confirm/cancel/menu/map actions; the stick
-// drives the four directions.
+// The four action buttons retain the existing confirm/cancel/menu/map bindings.
 inline constexpr std::array<KeyAction, touchButtonCount> touchButtonKeys{ KeyAction::Confirm, KeyAction::Cancel,
                                                                           KeyAction::Menu, KeyAction::WorldMap };
 inline constexpr std::array<InputAction, touchButtonCount> touchButtonActions{ InputAction::Confirm,
@@ -36,28 +34,30 @@ inline constexpr std::array<InputAction, touchButtonCount> touchButtonActions{ I
                                                                                InputAction::WorldMap };
 
 enum class TouchDirection : uint8_t { None, North, South, West, East };
+inline constexpr float touchPadThird = 1.0f / 3.0f;
+// Normalized source rectangles on the cross. The first is the neutral center.
+inline constexpr std::array<TouchRect, 5> touchPadRegions{
+    TouchRect{ touchPadThird, touchPadThird, touchPadThird, touchPadThird },
+    TouchRect{ touchPadThird, 0.0f, touchPadThird, touchPadThird },
+    TouchRect{ touchPadThird, 2.0f * touchPadThird, touchPadThird, touchPadThird },
+    TouchRect{ 0.0f, touchPadThird, touchPadThird, touchPadThird },
+    TouchRect{ 2.0f * touchPadThird, touchPadThird, touchPadThird, touchPadThird },
+};
 
-// Layout rules, all relative to H = layout_rect.h or to D = 0.145 * H.
-inline constexpr float touchSafeInset = 0.04f;      // extra margin around the safe area
-inline constexpr float touchButtonScale = 0.145f;   // A/B/C visual diameter
-inline constexpr float touchAuxScale = 0.68f;       // N visual diameter
-inline constexpr float touchStickBaseScale = 2.10f; // stick base visual diameter
-inline constexpr float touchStickKnobScale = 0.82f; // stick knob visual diameter
-inline constexpr float touchArcChord = 1.32f;       // centre distance of neighbouring keys
-inline constexpr float touchMainHitScale = 1.15f;   // A/B/C hot zone
-inline constexpr float touchAuxHitScale = 1.25f;    // N hot zone
-inline constexpr float touchSlideOutScale = 1.5f;   // drag-out release
-inline constexpr float touchStickZone = 0.45f;      // window share that owns the stick
-inline constexpr float touchStickReach = 0.78f;     // knob travel, in base radii
-inline constexpr float touchStickDeadzone = 0.18f;  // no direction below this, in base radii
-inline constexpr float touchStickHysteresis = 5.0f; // degrees kept around every 45 degree boundary
+// Layout sizes are relative to the safe area or to the main button diameter.
+inline constexpr float touchSafeInset = 0.04f;    // extra margin around the safe area
+inline constexpr float touchButtonScale = 0.145f; // A/B/C visual diameter
+inline constexpr float touchAuxScale = 0.68f;     // N visual diameter
+inline constexpr float touchPadScale = 2.4f;
+inline constexpr float touchArcChord = 1.32f;     // centre distance of neighbouring keys
+inline constexpr float touchMainHitScale = 1.15f; // A/B/C hot zone
+inline constexpr float touchAuxHitScale = 1.25f;  // N hot zone
+inline constexpr float touchSlideOutScale = 1.5f; // drag-out release
 inline constexpr float touchIdleAlpha = 0.42f;
 inline constexpr float touchAuxIdleAlpha = 0.32f;
-inline constexpr float touchStickIdleAlpha = 0.30f;
-inline constexpr float touchPressedAlpha = 0.92f;
-inline constexpr float touchStickActiveAlpha = 0.85f;
+inline constexpr float touchPadIdleAlpha = 0.58f;
+inline constexpr float touchPressedAlpha = 1.0f;
 inline constexpr float touchPressedScale = 0.90f;
-inline constexpr float touchPressMilliseconds = 50.0f;
 inline constexpr float touchReleaseScaleMilliseconds = 80.0f;
 inline constexpr float touchReleaseAlphaMilliseconds = 150.0f;
 
@@ -72,12 +72,9 @@ inline float touchIdleAlphaFor(unsigned index) {
 struct TouchLayout {
     TouchRect layout{}; // the safe area shrunk by touchSafeInset * safe height
     float windowWidth = 0.0f, windowHeight = 0.0f;
-    float diameter = 0.0f; // D
     std::array<TouchPoint, touchButtonCount> buttonCenter{};
     std::array<float, touchButtonCount> buttonRadius{};
-    TouchPoint stickDock{};
-    float stickBaseRadius = 0.0f;
-    float stickKnobRadius = 0.0f;
+    TouchRect directionPad{};
 
     static TouchLayout compute(float windowWidth, float windowHeight, TouchRect safeArea) {
         TouchLayout result;
@@ -86,12 +83,9 @@ struct TouchLayout {
         const float inset = touchSafeInset * safeArea.h;
         result.layout = { safeArea.x + inset, safeArea.y + inset, std::max(0.0f, safeArea.w - 2.0f * inset),
                           std::max(0.0f, safeArea.h - 2.0f * inset) };
-        const float diameter = touchButtonScale * result.layout.h;
-        result.diameter = diameter;
+        const float diameter = std::min(touchButtonScale * result.layout.h, result.layout.w / 7.0f);
         const float mainRadius = 0.5f * diameter;
         result.buttonRadius = { mainRadius, mainRadius, mainRadius, 0.5f * touchAuxScale * diameter };
-        result.stickBaseRadius = 0.5f * touchStickBaseScale * diameter;
-        result.stickKnobRadius = 0.5f * touchStickKnobScale * diameter;
         // A/B/C sit on a quarter circle around the bottom right corner at 180,
         // 135 and 90 degrees with 1.32 D between neighbours. The arc centre sits
         // one key radius inside the corner so the outer edges of A and C touch
@@ -107,13 +101,26 @@ struct TouchLayout {
         result.buttonCenter[unsigned(TouchButton::N)] = {
             result.buttonCenter[unsigned(TouchButton::A)].x - touchArcChord * diameter, cornerY
         };
-        result.stickDock = { result.layout.x + result.stickBaseRadius,
-                             result.layout.y + result.layout.h - result.stickBaseRadius };
+        const float padSide = touchPadScale * diameter;
+        result.directionPad = { result.layout.x, result.layout.y + result.layout.h - padSide, padSide, padSide };
         return result;
+    }
+
+    TouchRect directionRegion(TouchDirection direction) const {
+        const auto& region = touchPadRegions[unsigned(direction)];
+        return { directionPad.x + region.x * directionPad.w, directionPad.y + region.y * directionPad.h,
+                 region.w * directionPad.w, region.h * directionPad.h };
+    }
+
+    TouchDirection directionAt(TouchPoint point) const {
+        for(unsigned index = 1; index < touchPadRegions.size(); ++index)
+            if(directionRegion(TouchDirection(index)).contains(point)) return TouchDirection(index);
+        return TouchDirection::None;
     }
 
     // A/B/C win by the nearest centre; N only answers when no main key is hit.
     int hitTest(TouchPoint point) const {
+        if(buttonRadius[0] <= 0.0f) return touchNoButton;
         int best = touchNoButton;
         float bestDistance = 0.0f;
         for(unsigned index = 0; index < touchMainButtonCount; ++index) {
@@ -142,31 +149,13 @@ class TouchControls {
 
     TouchLayout layout_ = TouchLayout::compute(0.0f, 0.0f, {});
     std::array<Button, touchButtonCount> buttons_{};
-    int64_t stickFinger_ = touchNoFinger;
-    TouchPoint stickBase_{}, stickFingerPosition_{}, stickOffset_{};
+    int64_t padFinger_ = touchNoFinger;
+    TouchPoint padFingerPosition_{};
     TouchDirection direction_ = TouchDirection::None;
+    TouchDirection highlightedDirection_ = TouchDirection::None;
+    float directionHighlight_ = 0.0f;
     InputActions held_{};
     std::vector<KeyAction> pressed_;
-    float opacityScale_ = 1.0f;
-
-    static bool keepsDirection(TouchDirection direction, float dx, float dy) {
-        // tan(45 degrees + hysteresis): the quadrant of the held direction,
-        // widened by the hysteresis band.
-        const float limit = std::tan(0.78539816339744830962f + touchStickHysteresis * 0.017453292519943295f);
-        const float ax = std::fabs(dx), ay = std::fabs(dy);
-        switch(direction) {
-        case TouchDirection::East: return dx > 0.0f && ay <= ax * limit;
-        case TouchDirection::West: return dx < 0.0f && ay <= ax * limit;
-        case TouchDirection::South: return dy > 0.0f && ax <= ay * limit;
-        case TouchDirection::North: return dy < 0.0f && ax <= ay * limit;
-        default: return false;
-        }
-    }
-
-    static TouchDirection quadrantDirection(float dx, float dy) {
-        if(std::fabs(dx) >= std::fabs(dy)) return dx >= 0.0f ? TouchDirection::East : TouchDirection::West;
-        return dy >= 0.0f ? TouchDirection::South : TouchDirection::North;
-    }
 
     static KeyAction directionKey(TouchDirection direction) {
         switch(direction) {
@@ -188,24 +177,12 @@ class TouchControls {
         }
     }
 
-    static float clampUnit(float value) { return std::clamp(value, 0.0f, 1.0f); }
-
-    static float clampAxis(float value, float low, float high) {
-        return low > high ? 0.5f * (low + high) : std::clamp(value, low, high);
-    }
-
-    TouchPoint clampBase(TouchPoint point) const {
-        const float radius = layout_.stickBaseRadius;
-        return { clampAxis(point.x, layout_.layout.x + radius, layout_.layout.x + layout_.layout.w - radius),
-                 clampAxis(point.y, layout_.layout.y + radius, layout_.layout.y + layout_.layout.h - radius) };
-    }
-
     bool outsideSlideOut(unsigned index, TouchPoint point) const {
         return touchDistance(point, layout_.buttonCenter[index]) > touchSlideOutScale * layout_.buttonRadius[index];
     }
 
     bool isBound(int64_t fingerId) const {
-        if(stickFinger_ == fingerId) return true;
+        if(padFinger_ == fingerId) return true;
         for(const auto& button : buttons_)
             if(button.finger == fingerId) return true;
         return false;
@@ -223,6 +200,7 @@ class TouchControls {
         if(button.down) return;
         button.down = true;
         button.alpha = touchPressedAlpha;
+        button.scale = touchPressedScale;
         pressed_.push_back(touchButtonKeys[index]);
         refreshHeld();
     }
@@ -238,28 +216,12 @@ class TouchControls {
     void setDirection(TouchDirection direction) {
         if(direction == direction_) return;
         direction_ = direction;
-        if(direction != TouchDirection::None) pressed_.push_back(directionKey(direction));
+        if(direction != TouchDirection::None) {
+            highlightedDirection_ = direction;
+            directionHighlight_ = 1.0f;
+            pressed_.push_back(directionKey(direction));
+        }
         refreshHeld();
-    }
-
-    void updateStick() {
-        float dx = stickFingerPosition_.x - stickBase_.x;
-        float dy = stickFingerPosition_.y - stickBase_.y;
-        const float reach = touchStickReach * layout_.stickBaseRadius;
-        float length = std::sqrt(dx * dx + dy * dy);
-        if(length > reach) {
-            dx *= reach / length;
-            dy *= reach / length;
-            length = reach;
-        }
-        stickOffset_ = { dx, dy };
-        if(length < touchStickDeadzone * layout_.stickBaseRadius) {
-            setDirection(TouchDirection::None);
-            return;
-        }
-        setDirection(direction_ != TouchDirection::None && keepsDirection(direction_, dx, dy)
-                         ? direction_
-                         : quadrantDirection(dx, dy));
     }
 
 public:
@@ -273,14 +235,7 @@ public:
             if(buttons_[index].finger != touchNoFinger &&
                outsideSlideOut(index, { buttons_[index].x, buttons_[index].y }))
                 releaseButton(index);
-        if(stickFinger_ == touchNoFinger) {
-            stickBase_ = layout_.stickDock;
-            stickFingerPosition_ = stickBase_;
-        } else {
-            stickBase_ = clampBase(stickBase_);
-            updateStick();
-        }
-        refreshHeld();
+        if(padFinger_ != touchNoFinger && layout_.directionAt(padFingerPosition_) != direction_) fingerUp(padFinger_);
     }
 
     const TouchLayout& layout() const { return layout_; }
@@ -297,11 +252,13 @@ public:
             pressButton(size_t(hit));
             return;
         }
-        if(stickFinger_ != touchNoFinger || x >= layout_.windowWidth * touchStickZone) return;
-        stickFinger_ = fingerId;
-        stickBase_ = clampBase({ x, y });
-        stickFingerPosition_ = { x, y };
-        updateStick();
+        if(padFinger_ != touchNoFinger) return;
+        const auto direction = layout_.directionAt({ x, y });
+        if(direction == TouchDirection::None && !layout_.directionRegion(TouchDirection::None).contains({ x, y }))
+            return;
+        padFinger_ = fingerId;
+        padFingerPosition_ = { x, y };
+        setDirection(direction);
     }
 
     void fingerMove(int64_t fingerId, float x, float y) {
@@ -313,9 +270,9 @@ public:
             if(outsideSlideOut(index, { x, y })) releaseButton(index);
             return;
         }
-        if(stickFinger_ != fingerId) return;
-        stickFingerPosition_ = { x, y };
-        updateStick();
+        if(padFinger_ != fingerId) return;
+        padFingerPosition_ = { x, y };
+        setDirection(layout_.directionAt(padFingerPosition_));
     }
 
     void fingerUp(int64_t fingerId) {
@@ -324,11 +281,8 @@ public:
                 releaseButton(index);
                 return;
             }
-        if(stickFinger_ != fingerId) return;
-        stickFinger_ = touchNoFinger;
-        stickBase_ = layout_.stickDock;
-        stickFingerPosition_ = stickBase_;
-        stickOffset_ = {};
+        if(padFinger_ != fingerId) return;
+        padFinger_ = touchNoFinger;
         setDirection(TouchDirection::None);
     }
 
@@ -340,17 +294,15 @@ public:
             buttons_[index].scale = 1.0f;
             buttons_[index].alpha = touchIdleAlphaFor(index);
         }
-        stickFinger_ = touchNoFinger;
-        stickBase_ = layout_.stickDock;
-        stickFingerPosition_ = stickBase_;
-        stickOffset_ = {};
+        padFinger_ = touchNoFinger;
         direction_ = TouchDirection::None;
+        highlightedDirection_ = TouchDirection::None;
+        directionHighlight_ = 0.0f;
         pressed_.clear();
         refreshHeld();
     }
 
     InputActions held() const { return held_; }
-    TouchDirection direction() const { return direction_; }
 
     // Discrete edges since the previous drain, for the title menu and hotkeys.
     std::vector<KeyAction> drainPressed() {
@@ -361,36 +313,24 @@ public:
 
     void advance(double milliseconds) {
         if(milliseconds <= 0.0) return;
+        const float elapsed = float(milliseconds);
+        if(direction_ == TouchDirection::None)
+            directionHighlight_ = std::max(0.0f, directionHighlight_ - elapsed / touchReleaseAlphaMilliseconds);
         for(unsigned index = 0; index < touchButtonCount; ++index) {
             auto& button = buttons_[index];
+            if(button.down) continue;
             const float idle = touchIdleAlphaFor(index);
-            if(button.down) {
-                button.alpha = touchPressedAlpha;
-                button.scale =
-                    std::max(touchPressedScale,
-                             button.scale - (1.0f - touchPressedScale) * float(milliseconds) / touchPressMilliseconds);
-                continue;
-            }
-            button.scale = std::min(1.0f, button.scale + (1.0f - touchPressedScale) * float(milliseconds) /
-                                                             touchReleaseScaleMilliseconds);
-            button.alpha = std::max(idle, button.alpha - (touchPressedAlpha - idle) * float(milliseconds) /
-                                                             touchReleaseAlphaMilliseconds);
+            button.scale =
+                std::min(1.0f, button.scale + (1.0f - touchPressedScale) * elapsed / touchReleaseScaleMilliseconds);
+            button.alpha =
+                std::max(idle, button.alpha - (touchPressedAlpha - idle) * elapsed / touchReleaseAlphaMilliseconds);
         }
     }
 
-    bool buttonDown(TouchButton button) const { return buttons_[unsigned(button)].down; }
-    int64_t buttonFinger(TouchButton button) const { return buttons_[unsigned(button)].finger; }
     float buttonScale(TouchButton button) const { return buttons_[unsigned(button)].scale; }
-    float buttonAlpha(TouchButton button) const { return clampUnit(buttons_[unsigned(button)].alpha * opacityScale_); }
-    bool stickActive() const { return stickFinger_ != touchNoFinger; }
-    int64_t stickFinger() const { return stickFinger_; }
-    TouchPoint stickBase() const { return stickBase_; }
-    TouchPoint stickKnob() const { return { stickBase_.x + stickOffset_.x, stickBase_.y + stickOffset_.y }; }
-    float stickAlpha() const {
-        return clampUnit((stickActive() ? touchStickActiveAlpha : touchStickIdleAlpha) * opacityScale_);
-    }
-    float opacityScale() const { return opacityScale_; }
-    void setOpacityScale(float scale) { opacityScale_ = std::max(0.0f, scale); }
+    float buttonAlpha(TouchButton button) const { return buttons_[unsigned(button)].alpha; }
+    TouchDirection highlightedDirection() const { return highlightedDirection_; }
+    float directionHighlight() const { return directionHighlight_; }
 };
 
 } // namespace tt

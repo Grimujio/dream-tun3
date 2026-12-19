@@ -12,14 +12,13 @@
 #include <string>
 #include <vector>
 
-// Loads the six touch textures and draws them on the final window stage. The
+// Loads the touch textures and draws them on the final window stage. The
 // overlay callback of SdlClientSurface runs after the low resolution frame is
 // on screen, so the controls stay sharp at the native resolution.
 class TouchUi {
 public:
-    enum class Image : uint8_t { ButtonA, ButtonB, ButtonC, ButtonN, StickBase, StickKnob };
-    static constexpr std::array<const char*, 6> fileNames{ "a.png", "b.png",          "c.png",
-                                                           "n.png", "stick_base.png", "stick_knob.png" };
+    enum class Image : uint8_t { ButtonA, ButtonB, ButtonC, ButtonN, DirectionPad };
+    static constexpr std::array<const char*, 5> fileNames{ "a.png", "b.png", "c.png", "n.png", "dpad.png" };
     static constexpr int maxSide = 1024;
     static constexpr int alphaFloor = 16;
 
@@ -68,23 +67,33 @@ public:
         const auto& layout = controls.layout();
         const float scaleX = layout.windowWidth > 0.0f ? float(outputWidth) / layout.windowWidth : 1.0f;
         const float scaleY = layout.windowHeight > 0.0f ? float(outputHeight) / layout.windowHeight : 1.0f;
-        const auto draw = [&](Image image, tt::TouchPoint center, float diameter, float alpha) {
-            if(alpha <= 0.0f || diameter <= 0.0f) return;
+        const auto draw = [&](Image image, tt::TouchRect bounds, float alpha, const SDL_FRect* source = nullptr) {
+            if(alpha <= 0.0f || bounds.w <= 0.0f || bounds.h <= 0.0f) return;
             SDL_Texture* texture = textures_[size_t(image)];
-            if(!texture) return;
             SDL_SetTextureAlphaModFloat(texture, alpha);
-            const SDL_FRect destination{ (center.x - 0.5f * diameter) * scaleX, (center.y - 0.5f * diameter) * scaleY,
-                                         diameter * scaleX, diameter * scaleY };
-            SDL_RenderTexture(renderer, texture, nullptr, &destination);
+            const SDL_FRect destination{ bounds.x * scaleX, bounds.y * scaleY, bounds.w * scaleX, bounds.h * scaleY };
+            SDL_RenderTexture(renderer, texture, source, &destination);
         };
-        draw(Image::StickBase, controls.stickBase(), 2.0f * layout.stickBaseRadius, controls.stickAlpha());
-        draw(Image::StickKnob, controls.stickKnob(), 2.0f * layout.stickKnobRadius, controls.stickAlpha());
+        draw(Image::DirectionPad, layout.directionPad, tt::touchPadIdleAlpha);
+        if(controls.directionHighlight() > 0.0f) {
+            SDL_Texture* pad = textures_[size_t(Image::DirectionPad)];
+            float width = 0.0f, height = 0.0f;
+            SDL_GetTextureSize(pad, &width, &height);
+            const auto direction = controls.highlightedDirection();
+            const auto& arm = tt::touchPadRegions[unsigned(direction)];
+            const SDL_FRect source{ arm.x * width, arm.y * height, arm.w * width, arm.h * height };
+            SDL_SetTextureColorModFloat(pad, 1.0f, 0.85f, 0.48f);
+            draw(Image::DirectionPad, layout.directionRegion(direction), controls.directionHighlight(), &source);
+            SDL_SetTextureColorModFloat(pad, 1.0f, 1.0f, 1.0f);
+        }
         static constexpr std::array<Image, tt::touchButtonCount> buttons{ Image::ButtonA, Image::ButtonB,
                                                                           Image::ButtonC, Image::ButtonN };
         for(unsigned index = 0; index < tt::touchButtonCount; ++index) {
             const auto button = tt::TouchButton(index);
-            draw(buttons[index], layout.buttonCenter[index],
-                 2.0f * layout.buttonRadius[index] * controls.buttonScale(button), controls.buttonAlpha(button));
+            const auto center = layout.buttonCenter[index];
+            const float radius = layout.buttonRadius[index] * controls.buttonScale(button);
+            draw(buttons[index], { center.x - radius, center.y - radius, 2.0f * radius, 2.0f * radius },
+                 controls.buttonAlpha(button));
         }
     }
 
@@ -99,7 +108,7 @@ private:
         std::vector<unsigned char> rgba;
     };
 
-    std::array<SDL_Texture*, 6> textures_{};
+    std::array<SDL_Texture*, fileNames.size()> textures_{};
 
     // Crops the visible disc, lifts a partly transparent disc to full opacity
     // and limits the side, so any transparent PNG the player drops in works.
@@ -184,7 +193,7 @@ private:
 
     static SDL_Texture* create(SDL_Renderer* renderer, const std::string& path, const std::string& bytes) {
         const Pixels pixels = prepare(path, bytes);
-        SDL_Surface* surface = SDL_CreateSurface(pixels.width, pixels.height, SDL_PIXELFORMAT_RGBA8888);
+        SDL_Surface* surface = SDL_CreateSurface(pixels.width, pixels.height, SDL_PIXELFORMAT_RGBA32);
         if(!surface) throw std::runtime_error(std::string("Touch texture surface failed: ") + SDL_GetError());
         for(int y = 0; y < pixels.height; ++y)
             std::memcpy(static_cast<unsigned char*>(surface->pixels) + size_t(y) * size_t(surface->pitch),

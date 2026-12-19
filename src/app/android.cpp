@@ -104,6 +104,24 @@ unsigned keyActionToVk(tt::KeyAction action, const tt::KeyboardBindings& binding
     const auto& row = entries[size_t(action)];
     return row[0];
 }
+
+void playTouchFeedback() {
+    auto* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+    if(!env) return;
+    const auto activity = static_cast<jobject>(SDL_GetAndroidActivity());
+    if(!activity) return;
+    const jclass activityClass = env->GetObjectClass(activity);
+    if(activityClass) {
+        const jmethodID play = env->GetMethodID(activityClass, "playTouchFeedback", "()V");
+        if(play) env->CallVoidMethod(activity, play);
+        env->DeleteLocalRef(activityClass);
+    }
+    if(env->ExceptionCheck()) {
+        env->ExceptionClear();
+        SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Android touch feedback unavailable");
+    }
+    env->DeleteLocalRef(activity);
+}
 } // namespace
 
 int SDL_main(int, char**) {
@@ -122,11 +140,11 @@ int SDL_main(int, char**) {
         WindowsApplication app(contentDir, saveDir);
         app.setStretchFullscreen(false);
         tt::TouchControls touch;
+        SdlClientSurface surface;
         TouchUi touchUi;
         DisplayModeButton displayButton;
         bool stretchFullscreen = false;
         int64_t displayButtonFinger = tt::touchNoFinger;
-        SdlClientSurface surface;
         surface.createWindow(u8"吞食天地 III", 1280, 720, 320, 224, false);
         touchUi.load(surface.sdlRenderer(), "touch_ui");
         surface.setOverlayCallback([&](SDL_Renderer* renderer, int outW, int outH) {
@@ -180,6 +198,7 @@ int SDL_main(int, char**) {
                 case SDL_EVENT_FINGER_MOTION:
                 case SDL_EVENT_FINGER_UP:
                 case SDL_EVENT_FINGER_CANCELED: {
+                    if(!active) break;
                     int windowWidth = 0, windowHeight = 0;
                     SDL_GetWindowSize(surface.sdlWindow(), &windowWidth, &windowHeight);
                     const float x = event.tfinger.x * float(windowWidth);
@@ -228,6 +247,7 @@ int SDL_main(int, char**) {
                 continue;
             }
             for(const auto action : touch.drainPressed()) {
+                playTouchFeedback();
                 if(const unsigned vk = keyActionToVk(action, app.bindings())) app.key(vk);
             }
             app.tick(surface.sdlWindow(), frame, true, touch.held());

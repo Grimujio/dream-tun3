@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check the Android touch UI art and cut the APK icon out of its opaque source.
 
-The six button textures and the icon source live in editable_assets/android.
+The button textures, direction pad and icon source live in editable_assets/android.
 The buttons are authored art and are never rewritten here: the loader crops
 them to the visible disc, lifts a partly transparent disc to full opacity and
 limits the texture side, and the Android packaging stages a downscaled copy.
@@ -21,7 +21,7 @@ RES = ROOT / 'android' / 'app' / 'src' / 'main' / 'res'
 
 # The runtime reads exactly these names, on Android from the APK assets and on
 # the desktop debug switch from the source directory.
-BUTTONS = ('a.png', 'b.png', 'c.png', 'n.png', 'stick_base.png', 'stick_knob.png')
+BUTTONS = ('a.png', 'b.png', 'c.png', 'n.png', 'dpad.png')
 ICON_SOURCE = 'icon.jpeg'
 ICON_OUTPUT = 'icon.png'
 # Anything below this alpha is background noise, not visible art.
@@ -104,7 +104,7 @@ def check(source: Path) -> list[str]:
         if box is None:
             raise ValueError(f'{path}: the texture has no visible pixel')
         if box[2] - box[0] < image.width * 0.5 or box[3] - box[1] < image.height * 0.5:
-            raise ValueError(f'{path}: the visible disc is unexpectedly small')
+            raise ValueError(f'{path}: the visible control is unexpectedly small')
         report.append(f'{name}: {image.size} ok')
     icon_path = source / ICON_OUTPUT
     icon = Image.open(icon_path)

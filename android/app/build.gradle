@@ -11,7 +11,7 @@ def repoRoot = rootProject.projectDir.parentFile
 def localSdl3 = new File(repoRoot, 'build/windows-mingw/_deps/sdl3-src')
 def contentSource = new File(repoRoot, 'build/release-check/candidate/content')
 def touchUiSource = new File(repoRoot, 'editable_assets/android')
-def touchUiFiles = ['a.png', 'b.png', 'c.png', 'n.png', 'stick_base.png', 'stick_knob.png']
+def touchUiFiles = ['a.png', 'b.png', 'c.png', 'n.png', 'dpad.png']
 def touchUiMaxSide = 1024
 def generatedAssetsDir = layout.buildDirectory.dir('generated/tunshiAssets').get().asFile
 
