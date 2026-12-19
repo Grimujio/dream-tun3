@@ -91,8 +91,8 @@ void BattleRuntime::resolvePendingSkill() {
         }
         return;
     }
-    const auto power = performing ? performing->action.powerPercent : 100;
-    const uint64_t flatBonus = performing ? performing->action.flatPowerBonus : 0;
+    const auto power = performing ? performing->powerPercent : 100;
+    const uint64_t flatBonus = performing ? performing->flatPowerBonus : 0;
     const auto& skill = rules.skill(pending.skill);
     const auto& caster = state.units[pending.actor];
     std::optional<unsigned> tacticGuardian;
@@ -124,7 +124,7 @@ void BattleRuntime::resolvePendingSkill() {
     for(auto target : deadTargets)
         if(!state.units[target].outOfFight()) view.pose(state, target, "standing");
     const bool heal = skill.operation == SkillOperation::Heal;
-    const auto* cast = std::get_if<BattleSkill>(&actions[pending.actor]);
+    const auto* cast = std::get_if<BattleSkill>(&active->action);
     const auto origin = pending.fromItem                                 ? DamageOrigin::Item
                         : cast && cast->kind == BattleSkillKind::Special ? DamageOrigin::Special
                                                                          : DamageOrigin::Tactic;
@@ -316,7 +316,7 @@ void BattleRuntime::change(const SpellEvent& event, RecoverySource source, unsig
 }
 void BattleRuntime::execute(unsigned actor) {
     auto& unit = state.units[actor];
-    auto& action = actions[actor];
+    auto& action = active->action;
     if(unit.unavailable()) return;
     if(auto* item = std::get_if<BattleItem>(&action)) {
         executeItem(actor, *item);

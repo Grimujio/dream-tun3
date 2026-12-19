@@ -6,7 +6,7 @@
 namespace tt {
 void BattleRuntime::prepareAttack(unsigned actor) {
     auto& unit = state.units[actor];
-    const auto& attack = std::get<BattleAttack>(actions[actor]);
+    const auto& attack = std::get<BattleAttack>(active->action);
     scratch = {};
     auto samples = random.attack();
     bool confused = unit.ailment.has(CombatStatus::Confusion);
@@ -53,8 +53,8 @@ void BattleRuntime::prepareAttack(unsigned actor) {
         }
         if(scratch.hit) {
             if(resolved.flatAttackBonus) scratch.power = checkedAdd(scratch.power, resolved.flatAttackBonus);
-            if(performing && performing->action.flatPowerBonus)
-                scratch.power = checkedAdd(scratch.power, performing->action.flatPowerBonus);
+            if(performing && performing->flatPowerBonus)
+                scratch.power = checkedAdd(scratch.power, performing->flatPowerBonus);
         }
     };
     checkAttack(samples);
@@ -76,7 +76,7 @@ void BattleRuntime::applyAttackImpact(unsigned actor) {
     TargetPolicy policy;
     const bool confused = unit.ailment.has(CombatStatus::Confusion);
     if(confused) policy.side = TargetSide::Ally;
-    if(performing && performing->action.targetPolicy == StrikeTargetPolicy::RequireOriginal &&
+    if(performing && performing->targetPolicy == StrikeTargetPolicy::RequireOriginal &&
        !policy.accepts(state, actor, lastAttackTarget))
         return;
     const auto selected = selectTarget(actor, policy, lastAttackTarget);
@@ -135,10 +135,10 @@ void BattleRuntime::applyAttackImpact(unsigned actor) {
         };
         DamageSettlementDetail primaryDetail{};
         resolvePhysicalDamage(hit, scratch, &primaryDetail);
-        if(performing && performing->action.powerPercent != 100)
+        if(performing && performing->powerPercent != 100)
             scratch.damage =
                 scratch.damage
-                    ? std::max<uint64_t>(1, combat_arithmetic::percent(scratch.damage, performing->action.powerPercent))
+                    ? std::max<uint64_t>(1, combat_arithmetic::percent(scratch.damage, performing->powerPercent))
                     : 0;
         for(const auto tid : primaryDetail.triggeredEnemyTraits)
             recordSettlementEvent(EnemyTraitTriggerEvent{ target, tid });
@@ -201,7 +201,7 @@ void BattleRuntime::applyAttackImpact(unsigned actor) {
         // on the attacker, counters and trait reflection on the defender.
         uint64_t traitReflected = 0;
         NormalAttackEffects effects;
-        const auto origin = performing ? performing->action.origin : StrikeOrigin::ActiveAttack;
+        const auto origin = performing ? performing->origin : StrikeOrigin::ActiveAttack;
         if(!unit.outOfFight()) {
             effects =
                 combat_traits::attackLanded(state, rules.definitions(), random, actor, target, lost, origin, elapsed,

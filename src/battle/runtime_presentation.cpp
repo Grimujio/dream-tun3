@@ -7,26 +7,8 @@ namespace tt {
 void BattleRuntime::finishAction(unsigned actor) {
     auto& unit = state.units[actor];
     if(performing) {
-        if(std::holds_alternative<BattleSwitch>(actions[actor])) {
-            state.clock.complete(actor);
-            actions[actor] = BattleWait{};
-            if(phase == BattlePhase::Running && actor < 4 && !state.units[actor].outOfFight()) {
-                state.clock.meters[actor] = CombatClock::fullMeter;
-                state.clock.fractions[actor] = 0;
-                state.clock.markReady(actor);
-                switchedInDirectAttack[actor] = true;
-            }
-            ++actionsCompleted;
-            active.reset();
-            pendingSkill.reset();
-            pendingItem.reset();
-            return;
-        }
         settleActionChainRecovery(actor);
-        // A derived action does not consume ATB: the clock, the poison tick
-        // and the enemy gauge reset keep their pre-action semantics, and a
-        // queued command stashed for the strike is restored untouched.
-        actions[actor] = performing->stashed ? *performing->stashed : BattleAction{ BattleWait{} };
+        // A derived action leaves the actor's ATB and queued command intact.
         performing.reset();
         pendingSkill.reset();
         pendingItem.reset();
@@ -34,9 +16,8 @@ void BattleRuntime::finishAction(unsigned actor) {
         applyAtbRewards();
         return;
     }
-    if(std::holds_alternative<BattleSwitch>(actions[actor])) {
+    if(std::holds_alternative<BattleSwitch>(active->action)) {
         state.clock.complete(actor);
-        actions[actor] = BattleWait{};
         ++actionsCompleted;
         active.reset();
         pendingSkill.reset();
@@ -44,7 +25,7 @@ void BattleRuntime::finishAction(unsigned actor) {
         return;
     }
     settleActionChainRecovery(actor);
-    if(std::holds_alternative<BattleSkill>(actions[actor])) combat_traits::expireTacticMarks(state, actor);
+    if(std::holds_alternative<BattleSkill>(active->action)) combat_traits::expireTacticMarks(state, actor);
     std::vector<uint16_t> endTraits;
     const auto restored = combat_traits::actionEnd(state, rules.definitions(), random, actor, elapsed, actingSerial,
                                                    derivedActions, &endTraits);
@@ -58,7 +39,6 @@ void BattleRuntime::finishAction(unsigned actor) {
         change({ actor, poisonLoss, CombatChange::DamageHp });
     }
     state.clock.complete(actor);
-    actions[actor] = BattleWait{};
     if(!unit.ally && unit.active) {
         const auto& definition = rules.enemy(unit.enemyId);
         const unsigned level = definition.actionResetLevel();
@@ -100,10 +80,10 @@ void BattleRuntime::enterActionStage(BattleActionStage stage) {
 }
 void BattleRuntime::startPresentation(unsigned actor) {
     lastAttackTarget = 8;
-    actingSerial = performing && performing->action.sourceSerial ? performing->action.sourceSerial : ++actionSerial;
+    actingSerial = performing && performing->sourceSerial ? performing->sourceSerial : ++actionSerial;
     if(!performing) actionChain = { true, actor, actingSerial, 0 };
     actionModifiers = {};
-    const auto& action = actions[actor];
+    const auto& action = active->action;
     if(actor < 4 && !std::holds_alternative<BattleAttack>(action)) switchedInDirectAttack[actor] = false;
     if(std::holds_alternative<BattleAttack>(action))
         enterActionStage(BattleActionStage::AttackWindup);
@@ -131,7 +111,7 @@ void BattleRuntime::stepPresentation(unsigned actor) {
             std::remove_if(derivedActions.begin(), derivedActions.end(),
                            [&](const DerivedAction& strike) { return strike.sourceSerial == actingSerial; }),
             derivedActions.end());
-        refundItem(actor);
+        releaseItem(active->action);
         view.cancelMotion(actor, unit.ally);
         view.clearNotice();
         if(!reached(BattleCue::EffectsComplete)) return;
@@ -210,7 +190,7 @@ bool BattleRuntime::performSwitch(unsigned actor, unsigned incomingId) {
 void BattleRuntime::stepSwitch(unsigned actor) {
     if(currentActionStage == BattleActionStage::SwitchOut) {
         if(playback().advanceMotion(BattleMotion::SwitchOut, state, actor) != BattleMotionProgress::Complete) return;
-        const auto incoming = std::get<BattleSwitch>(actions[actor]).incoming;
+        const auto incoming = std::get<BattleSwitch>(active->action).incoming;
         if(performSwitch(actor, incoming)) {
             enterActionStage(BattleActionStage::SwitchIn);
         } else {
@@ -221,8 +201,8 @@ void BattleRuntime::stepSwitch(unsigned actor) {
     }
     if(currentActionStage == BattleActionStage::SwitchIn) {
         if(playback().advanceMotion(BattleMotion::SwitchIn, state, actor) != BattleMotionProgress::Complete) return;
-        const auto sw = std::get<BattleSwitch>(actions[actor]);
-        actions[actor] = BattleAttack{ sw.target };
+        const auto sw = std::get<BattleSwitch>(active->action);
+        active->action = BattleAttack{ sw.target };
         prepareAttack(actor);
         if(lastAttackTarget >= state.units.size()) {
             completePresentation(actor);
@@ -246,7 +226,7 @@ void BattleRuntime::startAttackMotion(unsigned actor) {
             enterActionStage(BattleActionStage::StartSwing);
             return;
         }
-        const bool isOpening = performing && performing->action.origin == StrikeOrigin::Opening;
+        const bool isOpening = performing && performing->origin == StrikeOrigin::Opening;
         const unsigned weaponTier = actionModifiers.chargedSniperShot ? CombatantTraits::maxSharpArrowStacks
                                                                       : unsigned(state.traitsFor(actor).sharpArrows());
         view.beginAttackLeap(state, actor, isOpening, lastAttackTarget, weaponTier);
@@ -289,7 +269,7 @@ void BattleRuntime::stepAttack(unsigned actor) {
     case BattleActionStage::EnemyStrike: stepAttackMotion(actor); return;
     case BattleActionStage::StartSwing: {
         const bool combo =
-            performing && performing->action.origin == StrikeOrigin::FollowUp && view.hasComboClip(state, actor);
+            performing && performing->origin == StrikeOrigin::FollowUp && view.hasComboClip(state, actor);
         view.pose(state, actor, combo ? "combo" : "attack");
         if(!performing && attackWillDetonate) view.beginTraitAttack(state, actor, true);
         enterActionStage(BattleActionStage::SwingSound);
@@ -345,7 +325,7 @@ void BattleRuntime::stepCast(unsigned actor) {
     switch(currentActionStage) {
     case BattleActionStage::CastWindup:
         if(++actionFrames == 10) {
-            const auto& action = actions[actor];
+            const auto& action = active->action;
             if(const auto* item = std::get_if<BattleItem>(&action))
                 view.castNotice(item->reservation.item, true, false);
             else
@@ -370,7 +350,7 @@ void BattleRuntime::stepCast(unsigned actor) {
             return;
         }
         if(playback().advanceMotion(BattleMotion::CastApproach, state, actor) == BattleMotionProgress::Complete) {
-            if(!std::holds_alternative<BattleItem>(actions[actor]) || !view.beginItemCast(state, actor))
+            if(!std::holds_alternative<BattleItem>(active->action) || !view.beginItemCast(state, actor))
                 view.pose(state, actor, "cast");
             enterActionStage(BattleActionStage::CastImpact);
         }
@@ -476,25 +456,21 @@ bool BattleRuntime::startDerivedAction() {
             if(!target) continue;
         } else if(policy.candidates(state, strike.actor).empty())
             continue;
-        PendingDerived pending{ strike, {} };
-        active = strike.actor;
-        if(!std::holds_alternative<BattleWait>(actions[strike.actor])) pending.stashed = actions[strike.actor];
+        active = BattleCommand{ strike.actor, BattleAttack{ target } };
         if(strike.tactic)
-            actions[strike.actor] = BattleSkill{ strike.isSpecial ? BattleSkillKind::Special : BattleSkillKind::Tactic,
-                                                 *strike.tactic, target };
-        else
-            actions[strike.actor] = BattleAttack{ target };
-        performing = std::move(pending);
+            active->action = BattleSkill{ strike.isSpecial ? BattleSkillKind::Special : BattleSkillKind::Tactic,
+                                          *strike.tactic, target };
+        performing = strike;
         if(!strike.tactic && strike.origin == StrikeOrigin::FollowUp && view.isAtAttackPosition(strike.actor) &&
            view.hasComboClip(state, strike.actor)) {
             lastAttackTarget = 8;
-            actingSerial = performing->action.sourceSerial ? performing->action.sourceSerial : ++actionSerial;
+            actingSerial = strike.sourceSerial ? strike.sourceSerial : ++actionSerial;
             actionModifiers = {};
             prepareAttack(strike.actor);
             enterActionStage(BattleActionStage::StartSwing);
         } else if(strike.tactic && strike.origin == StrikeOrigin::FollowUp && castFollowUpInPlace && actorUnit.ally) {
             castFollowUpInPlace = false;
-            actingSerial = performing->action.sourceSerial ? performing->action.sourceSerial : ++actionSerial;
+            actingSerial = strike.sourceSerial ? strike.sourceSerial : ++actionSerial;
             actionModifiers = {};
             view.pose(state, strike.actor, "cast");
             enterActionStage(BattleActionStage::CastImpact);

@@ -145,7 +145,8 @@ private:
     bool queueAlly(const BattleCommand& command);
     std::optional<unsigned> selectTarget(unsigned actor,const TargetPolicy& policy,std::optional<unsigned> remembered) const;
     std::vector<unsigned> resolveTargets(unsigned actor, const TargetPolicy& policy, std::optional<unsigned> selected);
-    BattleActions actions{};
+    // The clock writes queued commands; presentation owns only the active command.
+    BattleActions queuedActions{};
     std::optional<BattleCommand> menuCommand;
     AttackScratch scratch;
     Inventory* inventory=nullptr;
@@ -168,13 +169,9 @@ private:
     std::vector<BattleSettlementEvent> settlementEventLog;
     uint64_t resultShare = 0;
     std::optional<CharacterGrowth> resultGrowth;
-    struct PendingDerived {
-        DerivedAction action;
-        std::optional<BattleAction> stashed;
-    };
     std::vector<DerivedAction> derivedActions;
-    std::optional<PendingDerived> performing;
-    std::optional<unsigned> active;
+    std::optional<DerivedAction> performing;
+    std::optional<BattleCommand> active;
     BattleActionStage currentActionStage = BattleActionStage::Idle;
     unsigned actionFrames = 0, lastAttackTarget = 8;
     unsigned attackOriginalTarget = 8;
@@ -203,7 +200,7 @@ private:
     void resolvePendingSkill();
     void refundItem(unsigned actor);
     void releaseItem(BattleAction& action);
-    bool hasReservedItem(unsigned actor) const;
+    bool hasPendingItemReservation(unsigned actor) const;
     void executeItem(unsigned actor, BattleItem& action);
     void settleActionChainRecovery(unsigned actor);
     bool hasQueuedFollowUp(unsigned actor) const;

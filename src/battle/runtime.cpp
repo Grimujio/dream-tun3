@@ -2,6 +2,7 @@
 #include "tt/rules/checked_unsigned.hpp"
 #include <algorithm>
 #include <stdexcept>
+#include <utility>
 
 namespace tt {
 BattleRuntime::BattleRuntime(const Content& c, BattlePresentationDriver* driver)
@@ -13,7 +14,7 @@ void BattleRuntime::beginPrepared(CombatSetup candidate, CombatRandom clock) {
     view.beginOpening();
     state = std::move(candidate);
     random = clock;
-    actions = {};
+    queuedActions = {};
     active.reset();
     pendingSkill.reset();
     pendingItem.reset();
@@ -136,7 +137,7 @@ std::optional<unsigned> BattleRuntime::skillCost(unsigned actor, BattleSkillKind
     return cost;
 }
 std::optional<BattleItemChoice> BattleRuntime::itemChoice(unsigned actor, InventoryEntryReference entry) const {
-    if(!canChooseCommand(actor) || !inventory || hasReservedItem(actor)) return std::nullopt;
+    if(!canChooseCommand(actor) || !inventory || hasPendingItemReservation(actor)) return std::nullopt;
     const auto selected = inventory->entry(entry);
     if(!selected || selected->empty() || !selected->quantity) return std::nullopt;
     const auto* definition = rules.battleItem(selected->item);
@@ -146,14 +147,15 @@ std::optional<BattleItemChoice> BattleRuntime::itemChoice(unsigned actor, Invent
     return BattleItemChoice{ entry, selected->item, selected->quantity, policy };
 }
 bool BattleRuntime::isReserveClaimed(unsigned characterId, unsigned ignoreActor) const {
-    if(menuCommand && menuCommand->actor != ignoreActor) {
-        if(const auto* sw = std::get_if<BattleSwitch>(&menuCommand->action); sw && sw->incoming == characterId)
-            return true;
-    }
+    const auto claims = [characterId](const BattleAction& action) {
+        const auto* sw = std::get_if<BattleSwitch>(&action);
+        return sw && sw->incoming == characterId;
+    };
+    if((menuCommand && menuCommand->actor != ignoreActor && claims(menuCommand->action)) ||
+       (active && active->actor != ignoreActor && claims(active->action)))
+        return true;
     for(unsigned slot = 0; slot < state.clock.allyCount; ++slot) {
-        if(slot == ignoreActor) continue;
-        if(!state.clock.queued(slot) && (!active || *active != slot)) continue;
-        if(const auto* sw = std::get_if<BattleSwitch>(&actions[slot]); sw && sw->incoming == characterId) return true;
+        if(slot != ignoreActor && state.clock.queued(slot) && claims(queuedActions[slot])) return true;
     }
     return false;
 }
@@ -215,7 +217,7 @@ bool BattleRuntime::command(const BattleCommand& cmd, bool deferUntilMenuCloses)
     return queueAlly(cmd);
 }
 bool BattleRuntime::queueAlly(const BattleCommand& cmd) {
-    if(!state.clock.queueAlly(cmd.actor, cmd.action, actions)) return false;
+    if(!state.clock.queueAlly(cmd.actor, cmd.action, queuedActions)) return false;
     if(!std::holds_alternative<BattleGuard>(cmd.action)) state.units[cmd.actor].guarding = false;
     return true;
 }
@@ -243,8 +245,8 @@ void BattleRuntime::finishMenuCommand() {
     if(!canChooseCommand(cmd.actor) || (skill && !skillCost(cmd.actor, skill->kind, skill->id)) || !queueAlly(cmd))
         releaseItem(cmd.action);
 }
-bool BattleRuntime::hasReservedItem(unsigned actor) const {
-    const auto* queued = std::get_if<BattleItem>(&actions.at(actor));
+bool BattleRuntime::hasPendingItemReservation(unsigned actor) const {
+    const auto* queued = std::get_if<BattleItem>(&queuedActions.at(actor));
     if(queued && queued->reservation.token) return true;
     const auto* closing =
         menuCommand && menuCommand->actor == actor ? std::get_if<BattleItem>(&menuCommand->action) : nullptr;
@@ -258,7 +260,8 @@ void BattleRuntime::releaseItem(BattleAction& action) {
     item->reservation = {};
 }
 void BattleRuntime::refundItem(unsigned actor) {
-    releaseItem(actions.at(actor));
+    releaseItem(queuedActions.at(actor));
+    if(active && active->actor == actor) releaseItem(active->action);
     if(menuCommand && menuCommand->actor == actor) releaseItem(menuCommand->action);
 }
 void BattleRuntime::refundItems() {
@@ -315,7 +318,7 @@ void BattleRuntime::step(InputActions pressed) {
             return;
         }
         for(unsigned i = 0; i < state.clock.allyCount; ++i)
-            if(hasReservedItem(i)) {
+            if(hasPendingItemReservation(i)) {
                 const bool closingMenu = menuCommand && menuCommand->actor == i;
                 if(!state.units[i].unavailable() && (state.clock.queued(i) || closingMenu)) continue;
                 refundItem(i);
@@ -325,7 +328,7 @@ void BattleRuntime::step(InputActions pressed) {
                     state.clock.interrupt(i);
                 if(closingMenu) menuCommand.reset();
             }
-        state.clock.step(state.units, actions);
+        state.clock.step(state.units, queuedActions);
         for(unsigned i = 0; i < state.clock.allyCount; ++i) {
             auto& c = state.party[i];
             if(c.recoveryMeter < 33 && c.recoveryQueue) {
@@ -333,23 +336,23 @@ void BattleRuntime::step(InputActions pressed) {
                 ++c.recoveryMeter;
             }
         }
-        rules.chooseEnemyAction(state, actions, random,
-                                performing ? std::optional<unsigned>(performing->action.actor) : std::nullopt);
+        rules.chooseEnemyAction(state, queuedActions, random,
+                                performing ? std::optional<unsigned>(performing->actor) : std::nullopt);
         if(!active) {
             bool guardLeapActive = pendingGuardCounter.has_value();
             for(unsigned i = 0; i < state.clock.allyCount && !guardLeapActive; ++i)
                 if(view.hasActiveGuardLeap(i)) guardLeapActive = true;
             if(!guardLeapActive && reached(BattleCue::EffectsComplete)) {
                 checkOutcome();
-                if(phase == BattlePhase::Running) {
-                    if(!startDerivedAction()) {
-                        active = state.clock.acquire();
-                        if(active) startPresentation(*active);
+                if(phase == BattlePhase::Running && !startDerivedAction()) {
+                    if(const auto actor = state.clock.acquire()) {
+                        active = BattleCommand{ *actor, std::exchange(queuedActions[*actor], BattleWait{}) };
+                        startPresentation(*actor);
                     }
                 }
             }
         } else
-            stepPresentation(*active);
+            stepPresentation(active->actor);
     } catch(const std::exception& e) {
         view.end();
         throw std::runtime_error("Battle step, formation " + std::to_string(state.kind) + ", frame " +

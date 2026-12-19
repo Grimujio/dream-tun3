@@ -1668,6 +1668,61 @@ void criticalAttackNotice(const tt::Content& content, bool enemy, const tt::fs::
     if(view)
         for(unsigned tick = 0; tick < 45; ++tick) advance();
 }
+void guardQueuedDuringCounterattack(const tt::Content& content, const tt::CombatRules& rules) {
+    tt::PartyRoster party(rules);
+    party.recruit(5); // Zhao Yun counterattacks direct damage with Dragon Courage.
+    party.replaceRecord(5, rules.createCharacter(5, 65));
+    party.setFormation({ 5, 0, 0, 0, 0, 0, 0, 0 });
+    tt::BattleSession battle(content);
+    battle.begin({ 1792, tt::FormationBattle{ 36 }, {} }, party, {});
+    tt::BattleInteraction ui(battle);
+    tt::InputTracker input;
+    const auto& runtime = battle.runtime();
+    const auto& clock = runtime.state.clock;
+    const auto counterattacks = [&] {
+        return std::count_if(runtime.settlementEvents().begin(), runtime.settlementEvents().end(),
+                             [](const auto& event) {
+                                 const auto* attack = std::get_if<tt::AttackSettlementEvent>(&event);
+                                 return attack && attack->actor == 0;
+                             });
+    };
+    bool submitted = false;
+    bool counterResolvedWhileGuardQueued = false;
+    for(unsigned frame = 0; frame < 700; ++frame) {
+        tt::InputActions held;
+        const auto& menu = ui.state();
+        if(!submitted && clock.ready(0) && !clock.queued(0) && !runtime.menuPresentation.busy()) {
+            if(menu.stage == tt::BattleMenuStage::Ready)
+                held = tt::InputAction::Confirm;
+            else if(menu.stage == tt::BattleMenuStage::Command && menu.command != tt::BattleCommandKind::Guard)
+                held = tt::InputAction::West;
+            else if(menu.stage == tt::BattleMenuStage::Command) {
+                const auto enemyActing = [&](unsigned slot) {
+                    return clock.queued(slot) && clock.queueRanks[slot] == 0;
+                };
+                if(runtime.actionStage() == tt::BattleActionStage::AttackWindup && runtime.actionStageFrames() < 9 &&
+                   !enemyActing(4) && !enemyActing(5)) {
+                    check(counterattacks() == 0, "Counterattack landed before the regression input");
+                    held = tt::InputAction::Confirm;
+                    submitted = true;
+                }
+            }
+        }
+        ui.step(input.sample(held), false);
+        if(submitted && held.has(tt::InputAction::Confirm)) {
+            check(clock.queueRanks[0] > 0, "Guard was not queued during the counterattack");
+            check(runtime.actionStage() == tt::BattleActionStage::AttackWindup,
+                  "Queuing Guard changed the counterattack stage");
+        }
+        if(submitted && clock.queueRanks[0] > 0 && counterattacks() > 0) counterResolvedWhileGuardQueued = true;
+        if(submitted && runtime.state.units[0].guarding) {
+            check(counterResolvedWhileGuardQueued, "Guard executed before the counterattack resolved");
+            if(!clock.queued(0)) return;
+        }
+    }
+    throw std::runtime_error("Guard did not complete after the counterattack");
+}
+
 void midBattleSwitchFlowAndSettlement(const tt::Content& content, const tt::CombatRules& rules) {
     tt::PartyRoster party(rules);
     for(const unsigned id : { 1u, 2u, 3u, 4u, 5u, 6u }) party.recruit(id);
@@ -1909,6 +1964,7 @@ int main(int argc, char** argv) {
         const auto screenshots = argc == 3 ? tt::fs::u8path(argv[2]) : tt::fs::path{};
         criticalAttackNotice(content, false, screenshots);
         criticalAttackNotice(content, true, screenshots);
+        guardQueuedDuringCounterattack(content, rules);
         midBattleSwitchFlowAndSettlement(content, rules);
         std::cout << "Battle domain checks passed; " << frames
                   << " constructed encounter frames, no natural-route claim\n";
