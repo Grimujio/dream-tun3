@@ -53,14 +53,13 @@ ctest --preset windows-mingw -R '^battle_session_domain$'
 python -m unittest discover -s tests -p "balance_csv_tool_tests.py"
 .\build\windows-mingw\tunshi_route.exe build/windows-mingw/resources tests/fixtures/mainline-five-cycle-route.json build/windows-mingw/test-output/five-cycle-route --require-ending
 .\build\windows-mingw\tunshi_save_forge.exe build/windows-mingw/resources <配方.json>
-python tools/check_project.py --build-dir build/windows-mingw --output build/release-check
 ```
 
 - 制作存档：`tunshi_save_forge` 按配方从现有存档（`base`）或新游戏出发，改队伍与后队与军营（`formation`、`rear`、`barracks`）、等级（`level`）、计策（`tactics`，`"all"` 装满能学的计策）、进度标记与站位（`flags`、`map`、`visual`、`cell`、`facing`），写出带校验的存档到 `output` 并回读核对，不符即报错。配方键见 `src/app/save_forge.cpp` 文件头。加 `play` 可在读档后朝指定方向走进下一段剧情并打到结束，只报告结果不存档：退出码 2 表示没触发剧情，3 表示战败。
 
 - 静态门禁：`python tools/check_format.py --base HEAD`、`python tools/check_md_remnants.py`、`python tools/check_rule_dependencies.py`。
-- Windows 交付验收：`tools/check_project.py` 构建并校验候选包，验证启动、开场、战斗胜利后返回地图，以及存档后从标题继续。战斗使用测试队伍，存档写入隔离目录。功能单测按改动范围用 `ctest -R` 单独运行。
-- 整包：`python tools/package_game.py --executable <exe> --game-settings <exe> --content <目录> --output <目录>`；验收用产物同步到 `build/release-check/candidate/`（不随任务提交），并跑其中的 `tunshi_windows_checks.exe launch`。
+- Windows 本地发行：`build/release-check/candidate/` 是发行目录。按改动范围运行相关测试，再同步受影响的客户端或资源产物，保留目录内已有附加文件。功能单测用 `ctest -R` 单独运行；本地发行不追加 CI 的验收流程。
+- 独立整包：需要产出新目录时使用 `python tools/package_game.py --executable <exe> --game-settings <exe> --content <目录> --output <目录>`。CI 通过 `tools/check_project.py` 构建和检查自己的 Windows 包。
 - 安卓 APK 装到已连接设备：`python tools/android_install.py`。它会覆盖安装并保留设备上的存档与设置；adb 不在 PATH 时加 `--adb <adb 路径>`。
 
 开发规范见 [AGENTS.md](AGENTS.md)，任务队列与最新现状见 [TASKS.md](TASKS.md) 与 [PROJECT_STATUS.md](PROJECT_STATUS.md)。
