@@ -1,0 +1,11 @@
+{
+  "output": "test-output/save-forge/forged.json",
+  "flags": ["进度·夷陵村-村长家·进度标记"],
+  "cell": [19, 15],
+  "facing": "south",
+  "level": 20,
+  "formation": [8, 5, 9, 4, 1, 2, 3, 7],
+  "rear": [1, 2, 3, 7],
+  "barracks": [6],
+  "tactics": {"4": [1, 2, 3], "8": "all"}
+}
