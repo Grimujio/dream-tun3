@@ -28,7 +28,9 @@ def resource_argument(source,table,alias):
 
 
 def validate_scene_objects(definitions, catalog=None):
-    fields(definitions,('schema','objects','screen_commands','banks','effect_frames'))
+    fields(definitions,('schema','objects','screen_commands','banks','effect_frames',
+                        'palette_cycles') if 'palette_cycles' in definitions else
+          ('schema','objects','screen_commands','banks','effect_frames'))
     if type(definitions['schema']) is not int or definitions['schema']!=4:raise ValueError('Unsupported scene object schema')
     effects=definitions['effect_frames']
     if not isinstance(effects,dict) or set(effects)!={'screen_overlay','scene_sequence','falling'}:
@@ -62,6 +64,21 @@ def validate_scene_objects(definitions, catalog=None):
                 maps.add(map_id)
                 resolved.append(map_id)
             bank['maps']=resolved
+    if 'palette_cycles' in definitions:
+        # Colours that rotate in turn while a map is shown. Index 0 stays transparent.
+        table=definitions['palette_cycles']
+        if not isinstance(table,dict):raise ValueError('Scenery palette cycles are keyed by map')
+        compiled={}
+        for map_name,cycle in table.items():
+            if catalog is None:raise ValueError('A map catalog is required for scenery palette cycles')
+            map_id=catalog.map_id(map_name)
+            fields(cycle,('bank','slots','interval'))
+            number(cycle['bank'],255);number(cycle['interval'],255,1)
+            slots=cycle['slots']
+            if not isinstance(slots,list) or not 2<=len(slots)<=15 or any(type(slot) is not int or not 1<=slot<=15 for slot in slots) \
+                    or len(set(slots))!=len(slots):raise ValueError('Scenery palette cycle slots are distinct colours 1..15: '+map_name)
+            compiled[str(map_id)]=cycle
+        definitions['palette_cycles']=compiled
     map_regions = catalog.map_regions() if catalog is not None else {}
     def holds(map_id,frame):
         for bank in banks:

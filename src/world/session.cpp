@@ -134,6 +134,7 @@ void WorldSession::newGame() {
     targetPalette = WorldView::palette(scene);
     livePalette = Palette(targetPalette.size());
     livePalette.fill(0);
+    paletteCycleClock = {};
     requestAudio(MusicId(uint16_t(story.mapMusic(mapId))));
     startEvent({ start.node });
     storyRuntime.ready = false;
@@ -251,6 +252,7 @@ void WorldSession::battleStep(const InputFrame& input) {
     targetPalette = palette;
     livePalette = Palette(targetPalette.size());
     livePalette.fill(0);
+    paletteCycleClock = {};
     overlay.reset();
     camera.resetVerticalOrigin();
     flow = Flow::Field;
@@ -308,6 +310,7 @@ void WorldSession::stepScene(const InputFrame& input) {
     updateCamera();
     updateEffects();
     effects.stepPalette(frame, targetPalette, livePalette);
+    decorations.stepPaletteCycle(mapId, frame, livePalette, paletteCycleClock);
     if(talking()) dialogueStep(pressed);
     if(storyRuntime.pendingEvent && !storyRuntime.running) startEvent(*storyRuntime.pendingEvent);
     pollEvent();

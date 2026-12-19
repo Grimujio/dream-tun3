@@ -137,6 +137,32 @@ Decorations::Decorations(const Content& content) : content(content) {
         }
         banks.push_back(std::move(bank));
     }
+    if(const auto table = definitions.find("palette_cycles"); table != definitions.end()) {
+        if(!table->is_object()) throw std::runtime_error("Invalid scenery palette cycle table");
+        for(const auto& row : table->items()) {
+            size_t consumed = 0;
+            const auto map = std::stoul(row.key(), &consumed);
+            const auto& value = row.value();
+            if(consumed != row.key().size() || map > 65535)
+                throw std::runtime_error("Invalid scenery palette cycle map");
+            json_checks::fields(value, { "bank", "slots", "interval" });
+            PaletteCycle cycle;
+            cycle.bank = unsigned(json_checks::bounded(value.at("bank"), 255));
+            cycle.interval = unsigned(json_checks::positive(value.at("interval"), 255));
+            const auto& slots = value.at("slots");
+            if(!slots.is_array() || slots.size() < 2 || slots.size() > cycle.slots.size())
+                throw std::runtime_error("Invalid scenery palette cycle slots");
+            std::set<unsigned> seen;
+            for(const auto& slot : slots) {
+                const auto index = unsigned(json_checks::bounded(slot, 15));
+                if(!index || !seen.insert(index).second)
+                    throw std::runtime_error("Scenery palette cycle slots are distinct colours");
+                cycle.slots[cycle.count++] = uint8_t(index);
+            }
+            if(!cycles.emplace(unsigned(map), cycle).second)
+                throw std::runtime_error("Duplicate scenery palette cycle map");
+        }
+    }
     const auto& objects = definitions.at("objects");
     if(!objects.is_array()) throw std::runtime_error("Invalid scene objects");
     for(const auto& row : objects) {
@@ -160,7 +186,7 @@ Decorations::Decorations(const Content& content) : content(content) {
     }
 }
 std::vector<std::array<int, 3>> Decorations::commands(unsigned map, uint16_t cameraX, uint16_t cameraY,
-                                                              const std::set<std::string>& visible) const {
+                                                      const std::set<std::string>& visible) const {
     std::vector<std::array<int, 3>> result;
     for(const auto& row : objects) {
         if(!visible.count(row.name) || row.map != map) continue;
@@ -191,6 +217,28 @@ const std::vector<SpritePart>& Decorations::parts(unsigned map, unsigned frame) 
         throw std::runtime_error("Scenery sprite image is absent from its map bank");
     return sprites->frame(bank.name + "/" + std::to_string(frame)).parts;
     throw std::runtime_error("Scenery sprite has no image on this map");
+}
+void Decorations::stepPaletteCycle(unsigned map, uint32_t frame, Palette& live, PaletteCycleClock& clock) const {
+    const auto found = cycles.find(map);
+    if(found == cycles.end()) {
+        clock = {};
+        return;
+    }
+    const auto& cycle = found->second;
+    if(clock.map != map) clock = { map, 0 };
+    const size_t base = size_t(cycle.bank) * Palette::rowSize;
+    for(unsigned index = 0; index < cycle.count; ++index)
+        if(base + cycle.slots[index] >= live.size())
+            throw std::runtime_error("Scenery palette cycle lies outside the scene palette");
+    const unsigned period = cycle.count;
+    const unsigned phase = unsigned(frame / cycle.interval) % period;
+    for(unsigned steps = (phase + period - clock.phase % period) % period; steps; --steps) {
+        const auto first = live[base + cycle.slots[0]];
+        for(unsigned index = 0; index + 1 < cycle.count; ++index)
+            live[base + cycle.slots[index]] = live[base + cycle.slots[index + 1]];
+        live[base + cycle.slots[cycle.count - 1]] = first;
+    }
+    clock.phase = phase;
 }
 std::vector<std::array<int, 3>> Decorations::screenCommands(uint16_t frame, bool enabled) const {
     std::vector<std::array<int, 3>> result;

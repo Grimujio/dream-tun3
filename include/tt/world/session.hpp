@@ -217,6 +217,7 @@ private:
     std::optional<PreparedScene> preparedScene;
     MapTerrain terrain;
     Palette targetPalette{}, livePalette{};
+    Decorations::PaletteCycleClock paletteCycleClock;
     WorldDialogue dialogue;
     unsigned battleDisplay = 0;
     uint16_t mapId = 0, visualId = 0, interactionCell = 0;

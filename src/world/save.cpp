@@ -270,6 +270,7 @@ void WorldSession::restoreField(const Json& value) {
     battleDisplay = 0;
     targetPalette = WorldView::palette(scene);
     livePalette = targetPalette;
+    paletteCycleClock = {};
     screenOverlay = false;
     overlay.reset();
     field.reset();

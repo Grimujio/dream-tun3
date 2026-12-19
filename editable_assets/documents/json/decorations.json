@@ -96,6 +96,13 @@
       "count": 5
     }
   },
+  "palette_cycles": {
+    "困龙谷/谷道一": {"bank": 1, "slots": [1, 2, 3], "interval": 2},
+    "困龙谷/谷道二": {"bank": 1, "slots": [1, 2, 3], "interval": 2},
+    "困龙谷/谷道三": {"bank": 1, "slots": [1, 2, 3], "interval": 2},
+    "困龙谷/谷道四": {"bank": 1, "slots": [1, 2, 3], "interval": 2},
+    "洛阳/决战": {"bank": 1, "slots": [1, 2, 3], "interval": 2}
+  },
   "objects": [
     {
       "name": "map-2308-object-224-136-frame-57",
