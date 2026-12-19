@@ -14,7 +14,7 @@ struct GamePreferences {
     tt::GamepadBindings gamepad;
     tt::BattleDifficulty difficulty = tt::BattleDifficulty::Easy;
     unsigned volume = defaultAudioVolume;
-    bool logging = false;
+    bool logging = true;
 };
 
 inline unsigned clampAudioVolume(unsigned volume) { return std::min(volume, 100u); }

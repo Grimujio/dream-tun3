@@ -250,8 +250,8 @@ struct Editor {
             editor.gamepad = {};
             editor.difficulty = tt::BattleDifficulty::Easy;
             editor.volume = defaultAudioVolume;
-            editor.logging = false;
-            CheckDlgButton(dialog, IDC_LOGGING, BST_UNCHECKED);
+            editor.logging = true;
+            CheckDlgButton(dialog, IDC_LOGGING, BST_CHECKED);
             editor.refresh(dialog, selected);
             CheckRadioButton(dialog, IDC_MODE_EASY, IDC_MODE_HARD, IDC_MODE_EASY);
             SendDlgItemMessageW(dialog, IDC_VOLUME_SLIDER, TBM_SETPOS, TRUE, LPARAM(editor.volume));

@@ -52,8 +52,9 @@ private:
         if(end >= 0) written = uintmax_t(end);
     }
     void write(const std::string& line) {
-        if(!stream) open();
-        if(!stream) return;
+        // A stream that was never opened is still "good"; only opening it makes it usable.
+        if(!stream.is_open()) open();
+        if(!stream.is_open()) return;
         if(written > rollBytes) roll();
         stream << line << '\n';
         stream.flush();
