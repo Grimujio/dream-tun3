@@ -19,4 +19,4 @@
 
 ## 当前待办
 
-（暂无未完成任务）
+- `STORY-XUANSHE-01`：玄蛇洞开场玄蛇即在场，赵云随刘备队伍一同入场，不再从墙里走出。白名单：`editable_assets/story/chapters/longzhong/玄蛇洞·击退妖兽.json`。
