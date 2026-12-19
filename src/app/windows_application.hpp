@@ -11,11 +11,13 @@
 #include "../platform/sdl_gamepad.hpp"
 #include "../render/interface_ending_overlay.hpp"
 #include "title_screen.hpp"
+#include "world_trace.hpp"
 #include <chrono>
 #include <functional>
 #include <future>
 
 class WindowsApplication {
+    tt::fs::path saveDirectory;
     tt::Content content;
     tt::WorldSaveSlots slots;
     TitleScreen title;
@@ -46,6 +48,8 @@ class WindowsApplication {
     bool haveRecordPreviews = false;
     std::optional<bool> requestedStart;
     tt::WorldLayeredFrame layeredFrame;
+    tt::WorldTrace trace{ saveDirectory / "game.log" };
+    uint32_t traceTicks = 0;
     // One dispatch path for both devices: the keyboard resolves a key code and
     // the gamepad resolves a control, then both publish the same key actions.
     void pressKeyAction(tt::KeyAction action) {
@@ -276,8 +280,8 @@ class WindowsApplication {
 public:
     WindowsApplication(const tt::fs::path& contentRoot, const tt::fs::path& saveDirectory,
                        const tt::fs::path& checkpoint = {})
-        : content(contentRoot), slots(content, saveDirectory), title(tt::ResourceBundle(content)),
-          audio(tt::ResourceBundle(content)) {
+        : saveDirectory(saveDirectory), content(contentRoot), slots(content, saveDirectory),
+          title(tt::ResourceBundle(content)), audio(tt::ResourceBundle(content)) {
         prepareRecordPreviews();
         if(checkpoint.empty())
             prepareStart();
@@ -289,6 +293,8 @@ public:
     }
     const TitleScreen& titleScreen() const { return title; }
     const tt::WorldSession* session() const { return world.get(); }
+    // The diagnostic trail is switched once at startup from the saved game settings.
+    void setLogging(bool on) { trace.setEnabled(on); }
     const SdlAudioDevice& audioDevice() const { return audio; }
     bool loading() const { return pendingLoad.valid(); }
     bool stretchFullscreen() const { return stretchFullscreenMode; }
@@ -382,6 +388,7 @@ public:
                 else
                     title.advance();
             }
+            trace.step(world.get(), ++traceTicks);
             if(loading()) {
                 audio.pump(pending, false, muted, false);
                 return i + 1;

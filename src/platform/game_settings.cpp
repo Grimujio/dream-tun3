@@ -50,6 +50,7 @@ struct Editor {
     tt::GamepadBindings gamepad;
     tt::BattleDifficulty difficulty = tt::BattleDifficulty::Easy;
     unsigned volume = defaultAudioVolume;
+    bool logging = false;
     WNDPROC changeButtonProc = nullptr;
     bool capturing = false;
     unsigned captured = 0;
@@ -164,6 +165,7 @@ struct Editor {
             SendMessageW(slider, TBM_SETPAGESIZE, 0, 10);
             SendMessageW(slider, TBM_SETPOS, TRUE, LPARAM(clampAudioVolume(editor.volume)));
             editor.refreshVolume(dialog);
+            CheckDlgButton(dialog, IDC_LOGGING, editor.logging ? BST_CHECKED : BST_UNCHECKED);
             return TRUE;
         }
         if(msg == WM_CLOSE) {
@@ -237,12 +239,19 @@ struct Editor {
             editor.difficulty = tt::BattleDifficulty::Hard;
             SetDlgItemTextW(dialog, IDC_KEY_STATUS, L"已选择困难模式（荆州后BOSS血量×2），点击保存生效。");
             return TRUE;
+        case IDC_LOGGING:
+            editor.logging = IsDlgButtonChecked(dialog, IDC_LOGGING) == BST_CHECKED;
+            SetDlgItemTextW(dialog, IDC_KEY_STATUS,
+                            editor.logging ? L"已开启运行日志，点击保存生效。" : L"已关闭运行日志，点击保存生效。");
+            return TRUE;
         case IDC_RESET_KEYS:
             editor.stopCapture(dialog);
             editor.candidate = {};
             editor.gamepad = {};
             editor.difficulty = tt::BattleDifficulty::Easy;
             editor.volume = defaultAudioVolume;
+            editor.logging = false;
+            CheckDlgButton(dialog, IDC_LOGGING, BST_UNCHECKED);
             editor.refresh(dialog, selected);
             CheckRadioButton(dialog, IDC_MODE_EASY, IDC_MODE_HARD, IDC_MODE_EASY);
             SendDlgItemMessageW(dialog, IDC_VOLUME_SLIDER, TBM_SETPOS, TRUE, LPARAM(editor.volume));
@@ -252,8 +261,8 @@ struct Editor {
         case IDOK:
             editor.stopCapture(dialog);
             try {
-                saveGamePreferences(editor.path,
-                                    { editor.candidate, editor.gamepad, editor.difficulty, editor.volume });
+                saveGamePreferences(editor.path, { editor.candidate, editor.gamepad, editor.difficulty, editor.volume,
+                                                   editor.logging });
                 EndDialog(dialog, IDOK);
             } catch(const std::exception&) {
                 SetDlgItemTextW(dialog, IDC_KEY_STATUS, L"保存失败，请检查游戏目录是否可写。");
@@ -276,7 +285,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
         InitCommonControlsEx(&controls);
         const auto file = windowsExecutableDirectory() / gameSettingsFilename;
         const auto prefs = loadGamePreferences(file);
-        Editor editor{ file, prefs.bindings, prefs.gamepad, prefs.difficulty, prefs.volume };
+        Editor editor{ file, prefs.bindings, prefs.gamepad, prefs.difficulty, prefs.volume, prefs.logging };
         if(DialogBoxParamW(instance, MAKEINTRESOURCEW(IDD_GAME_SETTINGS), nullptr, Editor::dialogProc,
                            reinterpret_cast<LPARAM>(&editor)) == -1)
             throw std::runtime_error("Cannot open game settings");

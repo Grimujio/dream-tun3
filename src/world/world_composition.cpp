@@ -95,7 +95,8 @@ bool WorldSession::buildLayeredFrame(WorldLayeredFrame& out, double renderAlpha)
     out.cameraY = exactCamY;
     if(effects.wave().active()) {
         const auto waveLines = effects.wave().displacements(field.waveQuarter());
-        out.waveRows.assign(waveLines.begin(), waveLines.end());
+        // The layered presenter shifts exactly one screen row per entry.
+        out.waveRows.assign(waveLines.begin(), waveLines.begin() + gameFrame.height);
     }
     out.renderMapLayers = [this](std::vector<uint32_t>& bg, std::vector<uint32_t>& fg) {
         scene.renderLayers(bg, fg, &livePalette);

@@ -222,6 +222,7 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int show) {
         app.setGamepadBindings(prefs.gamepad);
         app.setDifficulty(prefs.difficulty);
         app.setVolume(prefs.volume);
+        app.setLogging(prefs.logging);
         constexpr int gameScale = 4;
         SdlClientSurface surface;
         surface.createWindow(u8"吞食天地 III", tt::gameFrame.width * gameScale, tt::gameFrame.height * gameScale,

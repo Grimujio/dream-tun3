@@ -14,11 +14,10 @@ struct GamePreferences {
     tt::GamepadBindings gamepad;
     tt::BattleDifficulty difficulty = tt::BattleDifficulty::Easy;
     unsigned volume = defaultAudioVolume;
+    bool logging = false;
 };
 
-inline unsigned clampAudioVolume(unsigned volume) {
-    return std::min(volume, 100u);
-}
+inline unsigned clampAudioVolume(unsigned volume) { return std::min(volume, 100u); }
 
 std::filesystem::path windowsExecutableDirectory();
 GamePreferences loadGamePreferences(const std::filesystem::path& file);
