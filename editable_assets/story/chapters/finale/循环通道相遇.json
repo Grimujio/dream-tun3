@@ -7,7 +7,12 @@
         {"map": "洛阳/城门外", "on": "step", "at": [9, 6]}
       ],
       "steps": [
+        {"op": "field_wave", "mode": "grow"},
+        {"op": "wait", "ticks": 32},
         {"use": "切换场景", "with": {"入口": "洛阳/城门外/大地图来路、本图折返"}},
+        {"op": "field_wave", "mode": "shrink"},
+        {"op": "wait", "ticks": 32},
+        {"op": "field_wave", "mode": "off"},
         {"op": "increment_variable", "state": "循环通道相遇次数", "value": 1},
         {
           "op": "condition",
