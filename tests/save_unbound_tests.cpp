@@ -166,15 +166,20 @@ int main(int argc, char** argv) {
         auto expected = checkpoint;
         expected["field"]["frame"] = 0;
         expected["field"]["gold"] = 0;
-        expected["field"]["role_visibility"] = tt::Json::object();
         expected["field"]["visible_scene_objects"] = tt::Json::array();
         expected["field"]["remembered_formation"] = tt::Json::array({ 0, 0, 0, 0, 0, 0, 0, 0, 0 });
         auto minimal = expected;
-        for(const auto* key : { "frame", "gold", "role_visibility", "visible_scene_objects", "remembered_formation",
-                                "presented_party_roles" })
+        for(const auto* key : { "frame", "gold", "visible_scene_objects", "remembered_formation" })
             minimal["field"].erase(key);
         check(tt::WorldSession::fromCheckpoint(content, minimal)->checkpoint() == expected,
               "Missing optional progress did not use defaults");
+
+        // Old saves carrying legacy role_visibility / presented_party_roles decode cleanly and drop them on re-save.
+        auto legacyPresentation = checkpoint;
+        legacyPresentation["field"]["role_visibility"] = tt::Json::object({ { u8"领队", "visible" } });
+        legacyPresentation["field"]["presented_party_roles"] = tt::Json::array({ u8"领队" });
+        check(tt::WorldSession::fromCheckpoint(content, legacyPresentation)->checkpoint() == checkpoint,
+              "Legacy presentation save fields did not decode cleanly");
 
         for(const auto* key : { "party", "scene", "inventory", "field", "campaign", "loot" }) {
             auto broken = checkpoint;

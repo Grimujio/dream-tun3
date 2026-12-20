@@ -117,32 +117,19 @@ struct MotionFixture {
         formal.setPose(4);
         actors.place({ "formal", SceneActorReference::character(1), std::move(formal) });
         actors.place(actor("after",64,64));
-        SceneCastBackup backup;
-        for(const auto& instance : actors.snapshot().actors) backup.drawOrder.push_back(instance.name);
-        backup.actors.push_back(actors.actor("formal"));
-        actors.erase("formal");
-        ScenePosition hero;
-        hero.x = 96;
-        hero.y = 96;
-        hero.setPose(8);
-        actors.place({ "cast.hero", SceneActorReference::character(1), std::move(hero) });
-        auto before=actors.actor("before").position;before.x=7;actors.setPosition("before",before);
-        actors.place(actor("new.bystander",128,128));
-        const auto staged=actors.encode();const auto generation=actors.generation();auto invalid=backup;
-        invalid.drawOrder.push_back("before");
-        rejects([&]{restoreSceneCast(actors,invalid,{"cast.hero"});});
-        check(actors.encode()==staged&&actors.generation()==generation,"Failed cast restoration changed live actors");
-        restoreSceneCast(actors,backup,{"cast.hero"});
-        std::vector<std::string> order;for(const auto& instance:actors.snapshot().actors)order.push_back(instance.name);
-        check(order==std::vector<std::string>{"before","formal","after","new.bystander"},"Cast restoration changed drawing precedence");
-        check(actors.actor("before").position.x==7&&actors.actor("formal").position.x==32,"Cast restoration rolled back a bystander or lost displaced geometry");
+        std::vector<std::string> order;
+        for(const auto& instance : actors.snapshot().actors) order.push_back(instance.name);
+        check(order == std::vector<std::string>{ "before", "formal", "after" },
+              "Scene actors did not preserve declaration drawing order");
     }
     static void move(WorldSession& world,const std::string& space,const std::string& role,int x,int y,uint8_t pose){
         action(world,{{"op","move_roles"},{"space",space},{"follow_formation",true},
                       {"paths",Json::array({{{"actor",role},{"position",{x,y,pose}}}})}});
     }
     static void tick(WorldSession& world){world.step();}
-    static const ScenePosition& position(const WorldSession& world,const std::string& name){return world.sceneActors().actor("role/"+name).position;}
+    static const ScenePosition& position(const WorldSession& world, const std::string& name) {
+        return world.sceneActors().actor(name).position;
+    }
     static auto disabled(const WorldSession& world){return world.observe().at("animation").at("disabled");}
     static bool frozen(const WorldSession& world){return world.observe().at("animation").at("frozen").get<bool>();}
     static void finish(WorldSession& world){
@@ -355,7 +342,7 @@ int main(int argc,char** argv){try{
     using Access=MotionFixture;
     Access::stage(world,"hero",32,32);
     Access::stage(world,"guide",32,64);
-    check(world.sceneActors().forRole(tt::SceneActorSource::Story,"hero")==std::optional<std::string>("role/hero"),
+    check(world.sceneActors().forRole(tt::SceneActorSource::Story, "hero") == std::optional<std::string>("hero"),
           "Story motion fixture did not own its named actor");
     Access::action(world,{{"op","grid_walk_animation"},{"frozen",true}});
     Access::move(world,"grid","hero",2,1,12);Access::tick(world);
@@ -366,7 +353,7 @@ int main(int argc,char** argv){try{
     check(!Access::frozen(world),"Rejected freeze policy mutated state");
     Access::action(world,{{"op","pixel_walk_animation"},{"disabled_roles",{"hero","later"}}});
     const auto policy=Access::disabled(world);
-    for(const auto& roles:{tt::Json::array({"hero","hero"}),tt::Json::array({"missing"}),tt::Json(1)}){
+    for(const auto& roles : { tt::Json::array({ "hero", "hero" }), tt::Json::array({ "" }), tt::Json(1) }) {
         rejects([&]{Access::action(world,{{"op","pixel_walk_animation"},{"disabled_roles",roles}});});
         check(Access::disabled(world)==policy,"Rejected pixel policy mutated state");
     }

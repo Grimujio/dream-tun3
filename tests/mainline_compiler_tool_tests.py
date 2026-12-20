@@ -222,10 +222,14 @@ class MainlineCompilerTests(unittest.TestCase):
             self.assertIs(type(node['frozen']),bool)
             self.assertEqual(node['frozen'],row['frozen'])
             self.assertNotIn('value',node)
+        cast_by_event={}
+        for ev,cast_row in self.rows('cast'):
+            if cast_row.get('lifetime')=='scene':
+                cast_by_event.setdefault(ev,set()).update(a['actor'] for a in cast_row.get('actors',[]))
         for event,row in self.rows('pixel_walk_animation'):
             node=self.baseline['nodes'][self.key(event,row)]
             self.assertEqual(node['disabled_roles'],row['disabled_roles'])
-            self.assertTrue(set(node['disabled_roles'])<=set(self.source['actors']))
+            self.assertTrue(set(node['disabled_roles'])<=set(self.source['actors'])|cast_by_event.get(event,set()))
             self.assertNotIn('value',node)
         self.assertNotIn('symbols',self.source)
         self.assertNotIn('actor_masks',self.source)

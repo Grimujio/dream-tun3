@@ -23,6 +23,7 @@ struct EventSpec {
     bool hasExplicitMap = false;
     std::set<unsigned> recruitedCharacters;
     bool hasJiangWeiCondition = false;
+    bool hasStageOrFormationOrBattle = false;
     bool isEnding = false;
     bool isSystemBattle = false;
 };
@@ -156,6 +157,9 @@ std::vector<EventSpec> discoverEvents(const Content& content) {
         const std::string op = node.value("op", std::string{});
         if(op == "recruit_character" && node.contains("value"))
             spec.recruitedCharacters.insert(node.at("value").get<unsigned>());
+        if(op == "stage_roles" || op == "end_stage" || op == "assemble_formation" || op == "set_formation" ||
+           op == "restore_formation" || op == "recruit_character" || op == "battle")
+            spec.hasStageOrFormationOrBattle = true;
         if(op == "ending_card" || op == "credits") spec.isEnding = true;
         if(nodeKey == systemBattle) spec.isSystemBattle = true;
         if(node.contains("participants") && !node.at("participants").empty()) spec.hasJiangWeiCondition = true;
@@ -469,7 +473,61 @@ int main(int argc, char** argv) try {
     }
 
     const std::vector<CharacterId> defaultP1 = { 1u, 2u, 3u, 4u };
+    const std::vector<CharacterId> permutedP1 = { 9u, 3u, 2u, 5u, 6u, 7u };
+    const std::vector<CharacterId> ngPlusFull = { 8u, 1u, 2u, 3u, 4u, 5u, 6u, 7u, 9u };
     unsigned passed = 0, failed = 0, skipped = 0;
+
+    auto verifyRun = [&](const EventSpec& spec, const std::vector<CharacterId>& members, unsigned playthrough,
+                         const char* label) -> bool {
+        auto world = makeReplaySession(content, baseCheckpoint, spec, members, playthrough);
+        auto res = runEventReplay(*world, spec, true);
+        if(!res.error.empty()) {
+            std::cerr << "[FAIL][" << label << "] " << res.error << "\n";
+            return false;
+        }
+        const auto& actors = world->sceneActors().snapshot().actors;
+        for(const auto& a : actors) {
+            if(a.source == SceneActorSource::Story) {
+                std::cerr << "[FAIL][" << label << "] Leaked Story actor after " << spec.eventKey << ": " << a.name
+                          << "\n";
+                return false;
+            }
+        }
+        if(!res.hitEnding && !world->finished()) {
+            if(!world->canSave()) {
+                std::cerr << "[FAIL][" << label << "] Cannot save after " << spec.eventKey << "\n";
+                return false;
+            }
+            const auto cp = world->checkpoint();
+            auto restored = WorldSession::fromCheckpoint(content, cp);
+            if(!restored->canSave()) {
+                std::cerr << "[FAIL][" << label << "] Restored checkpoint not saveable after " << spec.eventKey << "\n";
+                return false;
+            }
+        }
+        return true;
+    };
+
+    if(mode == "check") {
+        // Default ctest mode: verify every staged/formation/battle/recruitment event under
+        // Playthrough 1 (default + Wei Yan leader permuted) and Playthrough 2 (NG+ nobody leaves).
+        for(const auto& spec : events) {
+            if(spec.isSystemBattle || !spec.hasStageOrFormationOrBattle ||
+               (!filterEvent.empty() && spec.eventKey != filterEvent)) {
+                ++skipped;
+                continue;
+            }
+            if(!verifyRun(spec, defaultP1, 1, "P1-default") || !verifyRun(spec, permutedP1, 1, "P1-permuted") ||
+               !verifyRun(spec, ngPlusFull, 2, "NG+-frozen")) {
+                ++failed;
+                continue;
+            }
+            ++passed;
+        }
+        std::cout << "Summary (check P1-default + P1-permuted + NG+): passed=" << passed << ", failed=" << failed
+                  << ", skipped=" << skipped << "\n";
+        return failed == 0 ? 0 : 1;
+    }
 
     for(const auto& spec : events) {
         if(spec.isSystemBattle || (!filterEvent.empty() && spec.eventKey != filterEvent)) {

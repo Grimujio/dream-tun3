@@ -315,24 +315,25 @@ struct EventFixture {
         auto party = w.party();
         for(CharacterId id : { 2u, 3u }) party.recruit(id);
         w.commitParty(party.snapshot());
-        const auto role = content.storyCatalog()->partyRoles().at(0);
+        const auto leaderRole = content.storyCatalog()->partyRoles().at(0);
+        const std::string stagedName = u8"演出·刘备";
         const auto before = leader(w).position;
         action(w, { { "op", "stage_roles" },
-                    { "actors", Json::array({ { { "actor", role },
+                    { "hide_party", true },
+                    { "actors", Json::array({ { { "actor", stagedName },
                                                 { "reference", { { "kind", "character" }, { "id", 1 } } },
                                                 { "position", { before.x, before.y, 0 } },
                                                 { "facing", 0 },
                                                 { "conversation", "" } } }) } });
-        action(w, { { "op", "position_actor" }, { "actor", role }, { "x", before.x + 32 }, { "y", before.y } });
-        action(w, { { "op", "set_pose" }, { "actor", role }, { "pose", 4 } });
-        action(w, { { "op", "restore_party" } });
-        if(w.sceneActors().forRole(SceneActorSource::Story, role))
-            throw std::runtime_error("Party regroup kept the staged leader active");
+        action(w, { { "op", "position_actor" }, { "actor", stagedName }, { "x", before.x + 32 }, { "y", before.y } });
+        action(w, { { "op", "set_pose" }, { "actor", stagedName }, { "pose", 4 } });
+        action(w, { { "op", "end_stage" }, { "anchor_actor", stagedName } });
+        if(w.sceneActors().contains(stagedName)) throw std::runtime_error("End stage kept the staged leader active");
         for(const auto& actor : w.sceneActors().snapshot().actors) {
-            if(actor.source != SceneActorSource::Party || (!actor.followsParty && actor.role != role)) continue;
+            if(actor.source != SceneActorSource::Party || (!actor.followsParty && actor.role != leaderRole)) continue;
             const auto& at = actor.position;
             if(at.x != before.x + 32 || at.y != before.y || at.pose() != 4 || at.heading.has_value())
-                throw std::runtime_error("Party regroup lost the staged leader endpoint or facing");
+                throw std::runtime_error("End stage lost the staged leader endpoint or facing");
         }
     }
     static void zhangLiaoEntrance(const Content& content) {
@@ -364,7 +365,7 @@ struct EventFixture {
                     return std::optional<std::string>{};
                 };
                 const auto guardName = visibleRole(u8"场景人物1");
-                const auto generalName = visibleRole(u8"同伴5");
+                const auto generalName = visibleRole(u8"演出·敌军主将");
                 if(!guardName || !generalName) throw std::runtime_error("Zhang Liao scene cast is missing");
                 const auto& guard = scene.actor(*guardName);
                 const auto& general = scene.actor(*generalName);
@@ -384,14 +385,12 @@ struct EventFixture {
             }
             if(first && second && w.freeToMove()) break;
         }
-        const auto roles = Json(content.storyCatalog()->partyRoles().at(0));
-        if(!first || !second || !w.canSave() ||
-           w.checkpoint().at("field").at("presented_party_roles") != Json::array({ roles }))
+        if(!first || !second || !w.canSave())
             throw std::runtime_error("Zhang Liao scene failed to restore field presentation");
     }
     // Lingyun Pass (大地图·士兵剧情): after the soldier lets the party through, the
-    // staged companion leaves and the staged leader walks on. The original script
-    // has no restore_party before that walk.
+    // staged companion leaves, end_stage returns the real party at Liu Bei's spot,
+    // and walk_leader walks the real party north.
     static void stagedLeaderWalksOn(const Content& content) {
         auto session = test::stableNewGameSession(content);
         auto party = session->party();
@@ -401,36 +400,33 @@ struct EventFixture {
         auto world = WorldSession::fromCheckpoint(content, test::faceLeader(session->checkpoint(), origin.x, origin.y));
         auto& w = *world;
         w.startEvent({ u8"主线/关隘一·守关士兵验袁绍书信" });
-        const auto leaderRole = content.storyCatalog()->partyRoles().at(0);
         int northernmost = 224;
+        bool sawStaged = false;
         unsigned departures = 0;
         for(unsigned frame = 0; frame < 16000 && !w.freeToMove(); ++frame) {
             w.step(frame % 17 ? InputActions{} : InputAction::Confirm);
             const auto scene = presentedActors(w);
-            const auto staged = scene.forRole(SceneActorSource::Story, leaderRole);
-            if(!staged) continue;
-            const auto& actor = scene.actor(*staged);
-            if(actor.reference.kind != SceneActorKind::Character || actor.reference.id != 1)
-                throw std::runtime_error("Lingyun Pass staged leader is not Liu Bei");
-            for(const auto& other : scene.snapshot().actors) {
-                if(other.source == SceneActorSource::Party)
-                    throw std::runtime_error("Field party instance shows through the Lingyun Pass cast");
-                if(other.reference.kind == SceneActorKind::Character && other.reference.id == 3 &&
-                   scene.forRole(SceneActorSource::Story, u8"同伴2") != other.name)
-                    throw std::runtime_error("Zhang Fei stayed on screen after the staged companion left");
+            if(scene.contains(u8"演出·刘备")) {
+                sawStaged = true;
+                for(const auto& other : scene.snapshot().actors) {
+                    if(other.source == SceneActorSource::Party)
+                        throw std::runtime_error("Field party instance shows through the Lingyun Pass cast");
+                }
+                continue;
             }
-            if(scene.forRole(SceneActorSource::Story, u8"同伴2")) continue;
-            ++departures;
-            northernmost = std::min(northernmost, actor.position.y);
+            if(sawStaged && w.observe().at("map") == 1792u) {
+                const auto partyLeader = scene.forRole(SceneActorSource::Party, u8"领队");
+                if(partyLeader) {
+                    ++departures;
+                    northernmost = std::min(northernmost, scene.actor(*partyLeader).position.y);
+                }
+            }
         }
-        const auto roles = Json(content.storyCatalog()->partyRoles().at(0));
-        if(!departures || northernmost >= 224 || !w.freeToMove() || !w.canSave() ||
-           w.checkpoint().at("field").at("presented_party_roles") != Json::array({ roles }))
+        if(!sawStaged || !departures || northernmost >= 224 || !w.freeToMove() || !w.canSave())
             throw std::runtime_error("Lingyun Pass leader did not walk on after its companion left");
     }
-    // While a cast stands for the party the party instances are off stage, and a
-    // party role names a staged actor only. That holds until restore_party, even
-    // after the staged leader itself has left.
+    // Story actors use independent names and never occupy party slots; hide_party
+    // keeps the formal party off stage until end_stage.
     static void castStandsForTheParty(const Content& content) {
         auto session = test::stableNewGameSession(content);
         auto& w = *session;
@@ -439,62 +435,65 @@ struct EventFixture {
         party.recruit(3);
         w.commitParty(party.snapshot());
         const auto& roles = content.storyCatalog()->partyRoles();
-        const auto leaderRole = roles.at(0), companion = roles.at(1), absent = roles.at(2);
-        const auto unstagedMember = w.sceneActors().actor("party/3").position;
+        const auto leaderRole = roles.at(0), absent = roles.at(2);
+        const std::string stagedLeader = u8"演出·刘备", stagedCompanion = u8"演出·关羽";
         const auto offStage = [&] {
             unsigned staged = 0;
             const auto presented = presentedActors(w);
             for(const auto& actor : presented.snapshot().actors) {
                 if(actor.source == SceneActorSource::Party)
-                    throw std::runtime_error("Party instance stayed on stage under a cast");
+                    throw std::runtime_error("Party instance stayed on stage under hide_party");
                 if(actor.source == SceneActorSource::Story) ++staged;
             }
             return staged;
         };
-        const auto memberUntouched = [&] {
-            const auto& actor = w.sceneActors().actor("party/3");
-            return actor.position.x == unstagedMember.x && actor.position.y == unstagedMember.y;
-        };
+        rejects([&] {
+            action(w, { { "op", "stage_roles" },
+                        { "actors", Json::array({ { { "actor", leaderRole },
+                                                    { "reference", { { "kind", "character" }, { "id", 1 } } },
+                                                    { "position", { 160, 224, 0 } },
+                                                    { "facing", 0 },
+                                                    { "conversation", "" } } }) } });
+        });
         action(w, { { "op", "stage_roles" },
-                    { "actors", Json::array({ { { "actor", leaderRole },
+                    { "hide_party", true },
+                    { "actors", Json::array({ { { "actor", stagedLeader },
                                                 { "reference", { { "kind", "character" }, { "id", 1 } } },
                                                 { "position", { 160, 224, 0 } },
                                                 { "facing", 0 },
                                                 { "conversation", "" } },
-                                              { { "actor", companion },
+                                              { { "actor", stagedCompanion },
                                                 { "reference", { { "kind", "character" }, { "id", 2 } } },
                                                 { "position", { 192, 224, 0 } },
                                                 { "facing", 0 },
                                                 { "conversation", "" } } }) } });
-        if(offStage() != 2) throw std::runtime_error("Cast did not replace the party on stage");
-        action(w, { { "op", "position_actor" }, { "actor", absent }, { "x", 96 }, { "y", 96 } });
-        action(w, { { "op", "remove_actor" }, { "actor", absent } });
-        if(!memberUntouched() || !w.sceneActors().contains("party/3"))
-            throw std::runtime_error("A party role without a staged actor reached the party instance");
-        action(w, { { "op", "remove_actor" }, { "actor", leaderRole } });
+        if(offStage() != 2) throw std::runtime_error("Cast did not hide the party on stage");
+        rejects([&] { action(w, { { "op", "remove_actor" }, { "actor", absent } }); });
+        action(w, { { "op", "remove_actor" }, { "actor", stagedLeader } });
         if(offStage() != 1) throw std::runtime_error("Party returned to the stage while its cast was still playing");
-        action(w, { { "op", "remove_actor" }, { "actor", companion } });
-        if(offStage() != 0) throw std::runtime_error("Party returned to the stage before restore_party");
-        action(w, { { "op", "restore_party" } });
+        action(w, { { "op", "remove_actor" }, { "actor", stagedCompanion } });
+        if(offStage() != 0) throw std::runtime_error("Party returned to the stage before end_stage");
+        action(w, { { "op", "end_stage" } });
         bool leaderBack = false;
         const auto presented = presentedActors(w);
         for(const auto& actor : presented.snapshot().actors)
             if(actor.source == SceneActorSource::Party && actor.reference.id == 1) leaderBack = true;
-        if(!leaderBack || !w.canSave()) throw std::runtime_error("Party did not return to the stage at restore_party");
+        if(!leaderBack || !w.canSave()) throw std::runtime_error("Party did not return to the stage at end_stage");
     }
-    // A staged follower without a staged leader stays at its authored position;
+    // A staged story actor without hide_party stays at its authored position;
     // walking the real party must not mix it in or duplicate the leader target.
     static void stagedFollowerDoesNotJoinPartyWalk(const Content& content) {
         auto session = test::stableNewGameSession(content);
         auto& w = *session;
         const auto origin = leader(w).position;
+        const std::string stagedName = u8"演出·关羽";
         action(w, { { "op", "stage_roles" },
-                    { "actors", Json::array({ { { "actor", "同伴2" },
+                    { "actors", Json::array({ { { "actor", stagedName },
                                                 { "reference", { { "kind", "character" }, { "id", 2 } } },
                                                 { "position", { origin.x + 32, origin.y, 0 } },
                                                 { "facing", 0 },
                                                 { "conversation", "" } } }) } });
-        const auto stagedStart = w.sceneActors().actor("role/同伴2").position;
+        const auto stagedStart = w.sceneActors().actor(stagedName).position;
         const int destinationX = origin.x / 32 + 1, destinationY = origin.y / 32;
         action(w, { { "op", "walk_leader" },
                     { "x", destinationX },
@@ -504,11 +503,11 @@ struct EventFixture {
                     { "followers", { { "kind", "party" } } } });
         for(unsigned i = 0; i < 200 && !w.freeToMove(); ++i) w.step(InputActions{});
         const auto& walked = w.sceneActors().actor("party/1").position;
-        const auto& follower = w.sceneActors().actor("role/同伴2").position;
+        const auto& follower = w.sceneActors().actor(stagedName).position;
         if(!w.freeToMove() || walked.x != destinationX * 32 || walked.y != destinationY * 32)
-            throw std::runtime_error("Staged follower blocked the real party leader walk");
+            throw std::runtime_error("Staged actor blocked the real party leader walk");
         if(follower.x != stagedStart.x || follower.y != stagedStart.y)
-            throw std::runtime_error("Staged follower moved with the real party walk");
+            throw std::runtime_error("Staged actor moved with the real party walk");
     }
     static bool overlay(const WorldSession& w) { return w.observe().at("screen_overlay").get<bool>(); }
     static bool ready(const WorldSession& w) { return w.observe().at("event").at(1).get<bool>(); }
@@ -1356,24 +1355,19 @@ int main(int argc, char** argv) {
               "Pixel animation did not use named roles");
         Access::action(*world, { { "op", "grid_walk_animation" }, { "frozen", false } });
         Access::action(*world, { { "op", "pixel_walk_animation" }, { "disabled_roles", tt::Json::array() } });
-        for(const auto& invalid :
-            tt::Json::array({ { { "op", "stage_roles" },
-                                { "actors", tt::Json::array({ { { "actor", roles.at(0) },
-                                                                { "reference", { { "kind", "unknown" }, { "id", 1 } } },
-                                                                { "position", { 0, 0, 0 } },
-                                                                { "facing", 0 },
-                                                                { "conversation", "" } } }) } },
-                              { { "op", "pixel_walk_animation" }, { "disabled_roles", { "undeclared" } } },
-                              { { "op", "set_hidden_party" }, { "hidden_roles", { "undeclared" } } },
-                              { { "op", "set_progress" }, { "flag", "undeclared" } } })) {
+        for(const auto& invalid : tt::Json::array(
+                { { { "op", "stage_roles" },
+                    { "actors", tt::Json::array({ { { "actor", roles.at(0) },
+                                                    { "reference", { { "kind", "character" }, { "id", 1 } } },
+                                                    { "position", { 0, 0, 0 } },
+                                                    { "facing", 0 },
+                                                    { "conversation", "" } } }) } },
+                  { { "op", "pixel_walk_animation" }, { "disabled_roles", { "" } } },
+                  { { "op", "set_progress" }, { "flag", "undeclared" } } })) {
             before = world->observe();
             rejects([&] { Access::action(*world, invalid); });
             check(world->observe() == before, "Rejected named-domain declaration changed world state");
         }
-        Access::action(*world, { { "op", "set_hidden_party" }, { "hidden_roles", { roles.at(0) } } });
-        check(Access::leader(*world).visibility == tt::SceneActorVisibility::Hidden,
-              "Hidden-role policy did not apply to the active named actor");
-        Access::action(*world, { { "op", "set_hidden_party" }, { "hidden_roles", tt::Json::array() } });
         world = tt::test::stableNewGameSession(content);
         const auto counter = Access::variables(*world).begin().key();
         tt::WorldSession independentSession(content);
