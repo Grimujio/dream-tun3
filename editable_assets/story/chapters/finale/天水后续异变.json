@@ -136,17 +136,18 @@
               ],
               "facing": "south",
               "conversation": ""
-            }
-          ],
-          "participants": [
+            },
             {
-              "actor": "姜维",
+              "actor": "演出·姜维",
+              "reference": {
+                "character": "姜维"
+              },
               "at": [
-                256,
+                64,
                 384
               ],
-              "when": "姜维已入队",
-              "facing": "north"
+              "facing": "north",
+              "conversation": ""
             }
           ],
           "hide_party": true
@@ -177,7 +178,7 @@
                 6,
                 8
               ],
-              "facing": "east"
+              "facing": "north"
             },
             {
               "actor": "演出·关羽",
@@ -226,16 +227,13 @@
                 9
               ],
               "facing": "north"
-            }
-          ],
-          "participants": [
+            },
             {
-              "actor": "姜维",
+              "actor": "演出·姜维",
               "at": [
-                8,
+                2,
                 9
               ],
-              "when": "姜维已入队",
               "facing": "north"
             }
           ]
@@ -355,16 +353,13 @@
                 10
               ],
               "facing": "north"
-            }
-          ],
-          "participants": [
+            },
             {
-              "actor": "姜维",
+              "actor": "演出·姜维",
               "at": [
-                8,
+                2,
                 10
               ],
-              "when": "姜维已入队",
               "facing": "north"
             }
           ]
@@ -486,16 +481,13 @@
                 12
               ],
               "facing": "north"
-            }
-          ],
-          "participants": [
+            },
             {
-              "actor": "姜维",
+              "actor": "演出·姜维",
               "at": [
-                8,
+                2,
                 12
               ],
-              "when": "姜维已入队",
               "facing": "north"
             }
           ]
@@ -635,17 +627,18 @@
               ],
               "facing": "north",
               "conversation": ""
-            }
-          ],
-          "participants": [
+            },
             {
-              "actor": "姜维",
+              "actor": "演出·姜维",
+              "reference": {
+                "character": "姜维"
+              },
               "at": [
                 224,
                 192
               ],
-              "when": "姜维已入队",
-              "facing": "north"
+              "facing": "north",
+              "conversation": ""
             }
           ],
           "hide_party": true
@@ -809,16 +802,13 @@
                 5
               ],
               "facing": "south"
-            }
-          ],
-          "participants": [
+            },
             {
-              "actor": "姜维",
+              "actor": "演出·姜维",
               "at": [
                 7,
                 5
               ],
-              "when": "姜维已入队",
               "facing": "south"
             }
           ]

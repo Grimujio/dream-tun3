@@ -1,8 +1,8 @@
 {
   "schema": 3,
   "format": "tunshi-resource-pack",
-  "content_id": "45b5b6dcbfccc6e83fa99c9c1a71b6a2f9b22cfcfd03bd38c9d2b0e0bb7d6c99",
-  "source_id": "fec45357dc1bb93ccf8c219be0dfb753ddd77a489ed00d96847cddd8285cb1ea",
+  "content_id": "41f8055f7b1e1c26372a7669ffce675c8994bd16e2c5bd920c658721cbf95dca",
+  "source_id": "0811bc4c698c2dd99bc0b0ca298df8af322ba57bc2f96ebd237ba6cce2ddfc6e",
   "inputs": {
     "actors/01.png": "017b6408ca38cdee4154ef47e634c2928c8bf2f32bdc3b1ef09cf362a204ffc7",
     "actors/02.png": "92fd81ff6150ce14f7d8f4068f4a7b4c7c1ec0a1edbd69f1bc956add026d7c9a",
@@ -2541,13 +2541,13 @@
     "story/chapters/bowang-chaishang/柴桑码头·孙权部署赤壁火攻.json": "2b095a3260a2bcdf7bad593661e115c2498c0ebfeac574c91b1ff64782d8e14d",
     "story/chapters/bowang-chaishang/柴桑议事厅·周瑜与孔明商议向左慈借东风.json": "00d4d6caed10d89b2920fa0d459e0f0fc40e2139bf09a93adc51d035c7ea2f0c",
     "story/chapters/bowang-chaishang.json": "7317a4bc97f2fb2cb997f2f244d6c05547cf03532895cb5ec2a157cc5f1c3553",
-    "story/chapters/finale/天水后续异变.json": "f6a16a0fe1398e337784b0f47f4e9554318b66e8acaebf5497c2ae080ff59004",
-    "story/chapters/finale/天水城会见.json": "25dc271d0f95e01b42eec06bdaa267b80a38a822094b00ac8bb290e140cc467f",
-    "story/chapters/finale/循环通道相遇.json": "31e324432dff72e3ae5f791f0840bb289fd161bd5b7e4a6bfa659e2619e24944",
-    "story/chapters/finale/最终战前集结.json": "54283aa2b4bc05c596c3a8a4945749dd114fa322e80de54e1bb7f4de0e759b97",
-    "story/chapters/finale/结晶洞窟·击退炎神取得磁石.json": "913502e44059bcac72257ec8b4ba8ab9ff993053aea368fc9d2bf10e5340daa6",
+    "story/chapters/finale/天水后续异变.json": "4a2c6ee13b9673e8b1bdd2fd1c5bfacd60d6630cae986fb2fc4d7f8c2df2c582",
+    "story/chapters/finale/天水城会见.json": "3f67ae55017e192b1002c5dc333400f89a5933a716cb52097b49a50c823100b5",
+    "story/chapters/finale/循环通道相遇.json": "45c4a45a6f45b7c34deda98eb4dd4308825ecbfcd6224c8cf47e45ae88910445",
+    "story/chapters/finale/最终战前集结.json": "08ee7b444d6adbed56e472d0bab0e7a3247611cd2c8480c1ac953f1482eb43b3",
+    "story/chapters/finale/结晶洞窟·击退炎神取得磁石.json": "264816d40effb5bfedb72199b2d6f3e0d1bf732648534520ae612857aa410cfa",
     "story/chapters/finale/野战遭遇后淡入返回.json": "9358fd9937dfee6ded76d2db00b804b02f79c9563ea349c325995e62339f9fb2",
-    "story/chapters/finale/铁门峡会见.json": "228f3dc78e823a90580ba1645e2979f27781295fb0a61b3a2257d7ac33dd88a0",
+    "story/chapters/finale/铁门峡会见.json": "66088b946f9f77e01756b7b170004a970407e0622fd80b5c6f0a38fb03472161",
     "story/chapters/finale.json": "92e43b402de0d0512866926a11133d087a2738481b9b71bff50ec8ee281f2584",
     "story/chapters/hanzhong-caocao/壶芦谷战场·刘备与曹操决战.json": "c62777330245d0e890c061dba6948c6e885a792c904265fd0fb6847dd5b238c5",
     "story/chapters/hanzhong-caocao/大地图·刘备阻止进入曹军领地.json": "ce47fea6c44635038fbf01760d26563e6836d8359daa6694bfd9e3bc67fa9748",
@@ -7824,8 +7824,8 @@
       "bytes": 121683
     },
     "events.json": {
-      "sha256": "0d8b3a1ec2126de11c98f31dbe15dfb839956de3b7e5f76d1d0076517c2ec6b0",
-      "bytes": 4613340
+      "sha256": "b090322c8d7d376abda7599dc0a55a6f786bbfc0b58188b306407d2c7411f3b8",
+      "bytes": 4609150
     },
     "field.json": {
       "sha256": "fe3bbe40e5918842fd6d25976f2d62381f3c512c6bd054ee7ff6b64e19ad271f",

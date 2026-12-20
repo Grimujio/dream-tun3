@@ -14046,22 +14046,14 @@
             10,
             0
           ]
-        }
-      ],
-      "participants": [
+        },
         {
-          "when": {
-            "in_party": 8
-          },
-          "operation": {
-            "op": "move_actor",
-            "actor": "story.character.8",
-            "position": [
-              8,
-              10,
-              0
-            ]
-          }
+          "actor": "演出·姜维",
+          "position": [
+            2,
+            10,
+            0
+          ]
         }
       ],
       "next": "主线/天水后续异变/@13"
@@ -14180,22 +14172,14 @@
             12,
             0
           ]
-        }
-      ],
-      "participants": [
+        },
         {
-          "when": {
-            "in_party": 8
-          },
-          "operation": {
-            "op": "move_actor",
-            "actor": "story.character.8",
-            "position": [
-              8,
-              12,
-              0
-            ]
-          }
+          "actor": "演出·姜维",
+          "position": [
+            2,
+            12,
+            0
+          ]
         }
       ],
       "next": "主线/天水后续异变/@22"
@@ -14344,29 +14328,22 @@
             0
           ],
           "conversation": ""
+        },
+        {
+          "actor": "演出·姜维",
+          "reference": {
+            "kind": "character",
+            "id": 8
+          },
+          "position": [
+            224,
+            192,
+            0
+          ],
+          "conversation": ""
         }
       ],
       "hide_party": true,
-      "participants": [
-        {
-          "when": {
-            "in_party": 8
-          },
-          "operation": {
-            "op": "place_actor",
-            "actor": "story.character.8",
-            "reference": {
-              "kind": "character",
-              "id": 8
-            },
-            "position": [
-              224,
-              192,
-              0
-            ]
-          }
-        }
-      ],
       "next": "主线/天水后续异变/@28"
     },
     "主线/天水后续异变/@28": {
@@ -14590,29 +14567,22 @@
             4
           ],
           "conversation": ""
+        },
+        {
+          "actor": "演出·姜维",
+          "reference": {
+            "kind": "character",
+            "id": 8
+          },
+          "position": [
+            64,
+            384,
+            0
+          ],
+          "conversation": ""
         }
       ],
       "hide_party": true,
-      "participants": [
-        {
-          "when": {
-            "in_party": 8
-          },
-          "operation": {
-            "op": "place_actor",
-            "actor": "story.character.8",
-            "reference": {
-              "kind": "character",
-              "id": 8
-            },
-            "position": [
-              256,
-              384,
-              0
-            ]
-          }
-        }
-      ],
       "next": "主线/天水后续异变/@5"
     },
     "主线/天水后续异变/@40": {
@@ -14683,22 +14653,14 @@
             5,
             4
           ]
-        }
-      ],
-      "participants": [
+        },
         {
-          "when": {
-            "in_party": 8
-          },
-          "operation": {
-            "op": "move_actor",
-            "actor": "story.character.8",
-            "position": [
-              7,
-              5,
-              4
-            ]
-          }
+          "actor": "演出·姜维",
+          "position": [
+            7,
+            5,
+            4
+          ]
         }
       ],
       "next": "主线/天水后续异变/@41"
@@ -14754,7 +14716,7 @@
           "position": [
             6,
             8,
-            12
+            0
           ]
         },
         {
@@ -14804,22 +14766,14 @@
             9,
             0
           ]
-        }
-      ],
-      "participants": [
+        },
         {
-          "when": {
-            "in_party": 8
-          },
-          "operation": {
-            "op": "move_actor",
-            "actor": "story.character.8",
-            "position": [
-              8,
-              9,
-              0
-            ]
-          }
+          "actor": "演出·姜维",
+          "position": [
+            2,
+            9,
+            0
+          ]
         }
       ],
       "next": "主线/天水后续异变/@8"
@@ -14892,22 +14846,14 @@
             8,
             12
           ]
-        }
-      ],
-      "participants": [
+        },
         {
-          "when": {
-            "in_party": 8
-          },
-          "operation": {
-            "op": "move_actor",
-            "actor": "story.character.8",
-            "position": [
-              7,
-              8,
-              8
-            ]
-          }
+          "actor": "演出·姜维",
+          "position": [
+            7,
+            8,
+            8
+          ]
         }
       ],
       "next": "主线/天水城会见/@12"
@@ -14929,22 +14875,14 @@
             8,
             0
           ]
-        }
-      ],
-      "participants": [
+        },
         {
-          "when": {
-            "in_party": 8
-          },
-          "operation": {
-            "op": "move_actor",
-            "actor": "story.character.8",
-            "position": [
-              7,
-              7,
-              0
-            ]
-          }
+          "actor": "演出·姜维",
+          "position": [
+            7,
+            7,
+            0
+          ]
         }
       ],
       "next": "主线/天水城会见/@14"
@@ -15142,22 +15080,14 @@
             8,
             0
           ]
-        }
-      ],
-      "participants": [
+        },
         {
-          "when": {
-            "in_party": 8
-          },
-          "operation": {
-            "op": "move_actor",
-            "actor": "story.character.8",
-            "position": [
-              5,
-              8,
-              0
-            ]
-          }
+          "actor": "演出·姜维",
+          "position": [
+            5,
+            8,
+            0
+          ]
         }
       ],
       "next": "主线/天水城会见/@31"
@@ -15326,29 +15256,22 @@
             4
           ],
           "conversation": ""
+        },
+        {
+          "actor": "演出·姜维",
+          "reference": {
+            "kind": "character",
+            "id": 8
+          },
+          "position": [
+            224,
+            352,
+            0
+          ],
+          "conversation": ""
         }
       ],
       "hide_party": true,
-      "participants": [
-        {
-          "when": {
-            "in_party": 8
-          },
-          "operation": {
-            "op": "place_actor",
-            "actor": "story.character.8",
-            "reference": {
-              "kind": "character",
-              "id": 8
-            },
-            "position": [
-              224,
-              352,
-              0
-            ]
-          }
-        }
-      ],
       "next": "主线/天水城会见/@5"
     },
     "主线/天水城会见/@5": {
@@ -15428,22 +15351,14 @@
             9,
             0
           ]
-        }
-      ],
-      "participants": [
+        },
         {
-          "when": {
-            "in_party": 8
-          },
-          "operation": {
-            "op": "move_actor",
-            "actor": "story.character.8",
-            "position": [
-              7,
-              8,
-              0
-            ]
-          }
+          "actor": "演出·姜维",
+          "position": [
+            7,
+            8,
+            0
+          ]
         }
       ],
       "next": "主线/天水城会见/@8"
@@ -20106,22 +20021,14 @@
             6,
             8
           ]
-        }
-      ],
-      "participants": [
+        },
         {
-          "when": {
-            "in_party": 8
-          },
-          "operation": {
-            "op": "move_actor",
-            "actor": "story.character.8",
-            "position": [
-              4,
-              5,
-              0
-            ]
-          }
+          "actor": "演出·姜维",
+          "position": [
+            4,
+            5,
+            0
+          ]
         }
       ],
       "next": "主线/循环通道相遇/@11"
@@ -20307,29 +20214,22 @@
             12
           ],
           "conversation": ""
+        },
+        {
+          "actor": "演出·姜维",
+          "reference": {
+            "kind": "character",
+            "id": 8
+          },
+          "position": [
+            128,
+            256,
+            12
+          ],
+          "conversation": ""
         }
       ],
       "hide_party": true,
-      "participants": [
-        {
-          "when": {
-            "in_party": 8
-          },
-          "operation": {
-            "op": "place_actor",
-            "actor": "story.character.8",
-            "reference": {
-              "kind": "character",
-              "id": 8
-            },
-            "position": [
-              128,
-              256,
-              12
-            ]
-          }
-        }
-      ],
       "next": "主线/循环通道相遇/@22"
     },
     "主线/循环通道相遇/@22": {
@@ -20418,22 +20318,14 @@
             7,
             4
           ]
-        }
-      ],
-      "participants": [
+        },
         {
-          "when": {
-            "in_party": 8
-          },
-          "operation": {
-            "op": "move_actor",
-            "actor": "story.character.8",
-            "position": [
-              4,
-              7,
-              4
-            ]
-          }
+          "actor": "演出·姜维",
+          "position": [
+            4,
+            7,
+            4
+          ]
         }
       ],
       "next": "主线/循环通道相遇/@27"
@@ -20625,29 +20517,22 @@
             12
           ],
           "conversation": ""
+        },
+        {
+          "actor": "演出·姜维",
+          "reference": {
+            "kind": "character",
+            "id": 8
+          },
+          "position": [
+            160,
+            128,
+            12
+          ],
+          "conversation": ""
         }
       ],
       "hide_party": true,
-      "participants": [
-        {
-          "when": {
-            "in_party": 8
-          },
-          "operation": {
-            "op": "place_actor",
-            "actor": "story.character.8",
-            "reference": {
-              "kind": "character",
-              "id": 8
-            },
-            "position": [
-              160,
-              128,
-              12
-            ]
-          }
-        }
-      ],
       "next": "主线/循环通道相遇/@10"
     },
     "主线/意识世界-境界1·从（3,8）前往意识世界-境界4": {
@@ -23291,29 +23176,22 @@
             4
           ],
           "conversation": ""
+        },
+        {
+          "actor": "演出·姜维",
+          "reference": {
+            "kind": "character",
+            "id": 8
+          },
+          "position": [
+            64,
+            384,
+            0
+          ],
+          "conversation": ""
         }
       ],
       "hide_party": true,
-      "participants": [
-        {
-          "when": {
-            "in_party": 8
-          },
-          "operation": {
-            "op": "place_actor",
-            "actor": "story.character.8",
-            "reference": {
-              "kind": "character",
-              "id": 8
-            },
-            "position": [
-              256,
-              384,
-              0
-            ]
-          }
-        }
-      ],
       "next": "主线/最终战前集结/@5"
     },
     "主线/最终战前集结/@40": {
@@ -23466,29 +23344,22 @@
             0
           ],
           "conversation": ""
+        },
+        {
+          "actor": "演出·姜维",
+          "reference": {
+            "kind": "character",
+            "id": 8
+          },
+          "position": [
+            160,
+            160,
+            12
+          ],
+          "conversation": ""
         }
       ],
       "hide_party": true,
-      "participants": [
-        {
-          "when": {
-            "in_party": 8
-          },
-          "operation": {
-            "op": "place_actor",
-            "actor": "story.character.8",
-            "reference": {
-              "kind": "character",
-              "id": 8
-            },
-            "position": [
-              160,
-              160,
-              12
-            ]
-          }
-        }
-      ],
       "next": "主线/最终战前集结/@50"
     },
     "主线/最终战前集结/@5": {
@@ -23707,22 +23578,14 @@
             9,
             0
           ]
-        }
-      ],
-      "participants": [
+        },
         {
-          "when": {
-            "in_party": 8
-          },
-          "operation": {
-            "op": "move_actor",
-            "actor": "story.character.8",
-            "position": [
-              8,
-              9,
-              0
-            ]
-          }
+          "actor": "演出·姜维",
+          "position": [
+            2,
+            9,
+            0
+          ]
         }
       ],
       "next": "主线/最终战前集结/@8"
@@ -37331,22 +37194,14 @@
             6,
             0
           ]
-        }
-      ],
-      "participants": [
+        },
         {
-          "when": {
-            "in_party": 8
-          },
-          "operation": {
-            "op": "move_actor",
-            "actor": "story.character.8",
-            "position": [
-              7,
-              6,
-              0
-            ]
-          }
+          "actor": "演出·姜维",
+          "position": [
+            1,
+            6,
+            0
+          ]
         }
       ],
       "next": "主线/结晶洞窟·击退炎神取得磁石/@20"
@@ -37444,22 +37299,14 @@
             5,
             4
           ]
-        }
-      ],
-      "participants": [
+        },
         {
-          "when": {
-            "in_party": 8
-          },
-          "operation": {
-            "op": "move_actor",
-            "actor": "story.character.8",
-            "position": [
-              4,
-              5,
-              4
-            ]
-          }
+          "actor": "演出·姜维",
+          "position": [
+            4,
+            5,
+            4
+          ]
         }
       ],
       "next": "主线/结晶洞窟·击退炎神取得磁石/@24"
@@ -37619,29 +37466,22 @@
             0
           ],
           "conversation": ""
+        },
+        {
+          "actor": "演出·姜维",
+          "reference": {
+            "kind": "character",
+            "id": 8
+          },
+          "position": [
+            128,
+            224,
+            0
+          ],
+          "conversation": ""
         }
       ],
       "hide_party": true,
-      "participants": [
-        {
-          "when": {
-            "in_party": 8
-          },
-          "operation": {
-            "op": "place_actor",
-            "actor": "story.character.8",
-            "reference": {
-              "kind": "character",
-              "id": 8
-            },
-            "position": [
-              128,
-              224,
-              0
-            ]
-          }
-        }
-      ],
       "next": "主线/结晶洞窟·击退炎神取得磁石/@9"
     },
     "主线/结晶洞窟·击退炎神取得磁石/@9": {
@@ -37712,22 +37552,14 @@
             7,
             0
           ]
-        }
-      ],
-      "participants": [
+        },
         {
-          "when": {
-            "in_party": 8
-          },
-          "operation": {
-            "op": "move_actor",
-            "actor": "story.character.8",
-            "position": [
-              7,
-              7,
-              0
-            ]
-          }
+          "actor": "演出·姜维",
+          "position": [
+            1,
+            7,
+            0
+          ]
         }
       ],
       "next": "主线/结晶洞窟·击退炎神取得磁石/@10"
@@ -52292,22 +52124,14 @@
             8,
             0
           ]
-        }
-      ],
-      "participants": [
+        },
         {
-          "when": {
-            "in_party": 8
-          },
-          "operation": {
-            "op": "move_actor",
-            "actor": "story.character.8",
-            "position": [
-              5,
-              8,
-              0
-            ]
-          }
+          "actor": "演出·姜维",
+          "position": [
+            5,
+            8,
+            0
+          ]
         }
       ],
       "next": "主线/铁门峡会见/@20"
@@ -52484,29 +52308,22 @@
             4
           ],
           "conversation": ""
+        },
+        {
+          "actor": "演出·姜维",
+          "reference": {
+            "kind": "character",
+            "id": 8
+          },
+          "position": [
+            64,
+            384,
+            0
+          ],
+          "conversation": ""
         }
       ],
       "hide_party": true,
-      "participants": [
-        {
-          "when": {
-            "in_party": 8
-          },
-          "operation": {
-            "op": "place_actor",
-            "actor": "story.character.8",
-            "reference": {
-              "kind": "character",
-              "id": 8
-            },
-            "position": [
-              256,
-              384,
-              0
-            ]
-          }
-        }
-      ],
       "next": "主线/铁门峡会见/@5"
     },
     "主线/铁门峡会见/@5": {
@@ -52591,22 +52408,14 @@
             9,
             0
           ]
-        }
-      ],
-      "participants": [
+        },
         {
-          "when": {
-            "in_party": 8
-          },
-          "operation": {
-            "op": "move_actor",
-            "actor": "story.character.8",
-            "position": [
-              8,
-              9,
-              0
-            ]
-          }
+          "actor": "演出·姜维",
+          "position": [
+            2,
+            9,
+            0
+          ]
         }
       ],
       "next": "主线/铁门峡会见/@9"

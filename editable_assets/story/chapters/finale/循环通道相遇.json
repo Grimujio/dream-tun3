@@ -178,17 +178,18 @@
               ],
               "facing": "east",
               "conversation": ""
-            }
-          ],
-          "participants": [
+            },
             {
-              "actor": "姜维",
+              "actor": "演出·姜维",
+              "reference": {
+                "character": "姜维"
+              },
               "at": [
                 160,
                 128
               ],
-              "when": "姜维已入队",
-              "facing": "east"
+              "facing": "east",
+              "conversation": ""
             }
           ],
           "hide_party": true
@@ -261,16 +262,13 @@
                 6
               ],
               "facing": "west"
-            }
-          ],
-          "participants": [
+            },
             {
-              "actor": "姜维",
+              "actor": "演出·姜维",
               "at": [
                 4,
                 5
               ],
-              "when": "姜维已入队",
               "facing": "north"
             }
           ]
@@ -456,17 +454,18 @@
               ],
               "facing": "east",
               "conversation": ""
-            }
-          ],
-          "participants": [
+            },
             {
-              "actor": "姜维",
+              "actor": "演出·姜维",
+              "reference": {
+                "character": "姜维"
+              },
               "at": [
                 128,
                 256
               ],
-              "when": "姜维已入队",
-              "facing": "east"
+              "facing": "east",
+              "conversation": ""
             }
           ],
           "hide_party": true
@@ -553,16 +552,13 @@
                 7
               ],
               "facing": "south"
-            }
-          ],
-          "participants": [
+            },
             {
-              "actor": "姜维",
+              "actor": "演出·姜维",
               "at": [
                 4,
                 7
               ],
-              "when": "姜维已入队",
               "facing": "south"
             }
           ]
