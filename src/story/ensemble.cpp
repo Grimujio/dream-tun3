@@ -35,57 +35,6 @@ ScenePosition actorPosition(const StoryActorTarget& target, ScenePosition curren
     return current;
 }
 
-SceneCastBackup placeTypedCast(SceneActors& actors, const std::vector<StoryPlacement>& operations) {
-    if(operations.empty()) throw std::runtime_error("Invalid scene placement batch");
-    auto candidate = actors;
-    SceneCastBackup displaced;
-    for(const auto& actor : actors.snapshot().actors) displaced.drawOrder.push_back(actor.name);
-    std::set<std::string> names;
-    std::set<unsigned> characters;
-    for(const auto& action : operations) {
-        if(!names.insert(action.actor).second || candidate.contains(action.actor))
-            throw std::runtime_error("Invalid or duplicate scene placement: " + action.actor);
-        const auto reference = actorReference(action.reference);
-        std::string inheritedRole;
-        if(action.reference.kind == StoryActorReference::Kind::Character) {
-            if(!characters.insert(action.reference.id).second)
-                throw std::runtime_error("Duplicate character in scene placement batch");
-            auto snapshot = candidate.snapshot();
-            for(const auto& actor : snapshot.actors)
-                if(actor.source == SceneActorSource::Story && actor.reference.kind == SceneActorKind::Character &&
-                   actor.reference.id == action.reference.id) {
-                    displaced.actors.push_back(actor);
-                    if(!actor.role.empty()) {
-                        if(!inheritedRole.empty())
-                            throw std::runtime_error("Character occupies multiple scene roles: " + action.actor);
-                        inheritedRole = actor.role;
-                    }
-                }
-            snapshot.actors.erase(std::remove_if(snapshot.actors.begin(), snapshot.actors.end(),
-                                                 [&](const auto& actor) {
-                                                     return actor.source == SceneActorSource::Story &&
-                                                            actor.reference.kind == SceneActorKind::Character &&
-                                                            actor.reference.id == action.reference.id;
-                                                 }),
-                                  snapshot.actors.end());
-            candidate.restore(std::move(snapshot));
-        }
-        ScenePosition position;
-        position.x = action.x;
-        position.y = action.y;
-        position.setPose(action.pose);
-        position.heading.reset();
-        SceneActor instance{ action.actor, reference, std::move(position), SceneActorLifetime::Transient,
-                             SceneActorSource::Story };
-        instance.role = action.role.empty() ? inheritedRole : action.role;
-        instance.layout = action.layout;
-        instance.followsParty = action.followsParty;
-        candidate.place(std::move(instance));
-    }
-    actors.restore(candidate.snapshot());
-    return displaced;
-}
-
 ReactionKind reactionKindOf(const std::string& value) {
     if(value == "pulse") return ReactionKind::Pulse;
     if(value == "cycle") return ReactionKind::Cycle;
@@ -97,29 +46,28 @@ ReactionKind reactionKindOf(const std::string& value) {
 void WorldSession::stageNativeCast(const std::vector<StoryPlacement>& operations) {
     if(motion.busy() || storyStage.pendingMotion || storyStage.scriptedWalk)
         throw std::runtime_error("Cannot replace a cast during movement");
+    if(operations.empty()) throw std::runtime_error("Invalid scene placement batch");
     auto candidate = instances;
-    if(storyStage.nativeCastBase) restoreSceneCast(candidate, *storyStage.nativeCastBase, storyStage.nativeCastNames);
-    auto owned = storyStage.storyActorNames;
-    for(const auto& name : storyStage.nativeCastNames) owned.erase(name);
-    auto displaced = placeTypedCast(candidate, operations);
     std::set<std::string> names;
-    for(const auto& operation : operations) names.insert(operation.actor);
-    owned.insert(names.begin(), names.end());
+    for(const auto& action : operations) {
+        if(story.isPartyRole(action.actor))
+            throw std::runtime_error("Story actor cannot occupy party slot: " + action.actor);
+        if(!names.insert(action.actor).second) throw std::runtime_error("Duplicate scene placement: " + action.actor);
+        if(candidate.contains(action.actor)) candidate.remove(SceneActorSource::Story, action.actor);
+        ScenePosition position;
+        position.x = action.x;
+        position.y = action.y;
+        position.setPose(action.pose);
+        position.heading.reset();
+        SceneActor instance{ action.actor, actorReference(action.reference), std::move(position),
+                             SceneActorLifetime::Transient, SceneActorSource::Story };
+        instance.role = action.role;
+        instance.layout = action.layout;
+        instance.followsParty = false;
+        candidate.place(std::move(instance));
+    }
     instances = std::move(candidate);
-    storyStage.nativeCastBase = std::move(displaced);
-    storyStage.nativeCastNames = std::move(names);
-    storyStage.storyActorNames = std::move(owned);
-}
-
-void WorldSession::restoreNativeCast() {
-    if(!storyStage.nativeCastBase) return;
-    if(motion.busy() || storyStage.pendingMotion) throw std::runtime_error("Cannot restore a cast during movement");
-    auto candidate = instances;
-    restoreSceneCast(candidate, *storyStage.nativeCastBase, storyStage.nativeCastNames);
-    instances = std::move(candidate);
-    storyStage.nativeCastBase.reset();
-    for(const auto& name : storyStage.nativeCastNames) storyStage.storyActorNames.erase(name);
-    storyStage.nativeCastNames.clear();
+    storyStage.storyActorNames.insert(names.begin(), names.end());
 }
 
 void WorldSession::beginReaction(ReactionKind kind, const std::vector<std::array<int, 2>>& positions) {
@@ -136,7 +84,7 @@ void WorldSession::releaseNamedActors(const StoryOperation& instruction) {
     auto owned = storyStage.storyActorNames;
     for(const auto& target : instruction.actorTargets) {
         const auto& actor = namedActor(candidate, target);
-        if(actor.lifetime != SceneActorLifetime::Transient || !storyStage.nativeCastNames.count(actor.name))
+        if(actor.lifetime != SceneActorLifetime::Transient)
             throw std::runtime_error("Actor does not belong to the current cast");
         const std::string actorName = actor.name;
         candidate.remove(SceneActorSource::Story, actorName);

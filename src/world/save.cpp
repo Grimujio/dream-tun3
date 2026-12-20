@@ -70,12 +70,10 @@ Campaign::WorldProgress worldProgressValue(const Json& value) {
 
 bool WorldSession::canSave() const {
     const auto kind = interaction().kind;
-    const auto& sceneActors = instances.snapshot().actors;
-    const bool temporary = std::any_of(sceneActors.begin(), sceneActors.end(), [](const SceneActor& actor) {
-        return actor.lifetime == SceneActorLifetime::Transient;
-    });
     const bool menu = flow == Flow::Interaction && kind == WorldInteractionKind::Menu;
-    if((flow != Flow::Field && !menu) || !sceneIsStable() || storyStage.nativeCastBase || temporary) return false;
+    if((flow != Flow::Field && !menu) || !sceneIsStable() || storyStage.partyHidden ||
+       !storyStage.storyActorNames.empty())
+        return false;
     const auto leader = roster.leaderId();
     if(!leader) return false;
     const auto name = instances.forRole(SceneActorSource::Party, formationRole(0));
@@ -88,19 +86,12 @@ bool WorldSession::canSave() const {
 Json WorldSession::saveContentIdentity() const { return { { "bundle", resources.identity() } }; }
 
 Json WorldSession::fieldState() const {
-    Json roles = Json::object();
-    for(const auto& entry : storyStage.roleVisibility)
-        roles[entry.first] = entry.second == SceneActorVisibility::Visible  ? "visible"
-                             : entry.second == SceneActorVisibility::Hidden ? "hidden"
-                                                                            : "blink";
     Json result = { { "frame", frame },
                     { "map", mapId },
                     { "visual", visualId },
-                    { "role_visibility", roles },
                     { "gold", gold },
                     { "visible_scene_objects", visibleSceneObjects },
                     { "buildings", buildings.encode() },
-                    { "presented_party_roles", presentedPartyRoles },
                     { "remembered_formation", rememberedFormation } };
     result.update(progressValue(campaign.worldProgress()));
     return result;
@@ -195,22 +186,6 @@ void WorldSession::restoreField(const Json& value) {
         instances.restore(std::move(savedActors));
     }
     frame = uint32_t(optionalNumber("frame", 0xffffffff, 0));
-    storyStage.roleVisibility.clear();
-    if(value.contains("role_visibility")) {
-        const auto& roles = value.at("role_visibility");
-        if(!roles.is_object() || roles.size() > 65536) throw std::runtime_error("Invalid role visibility table");
-        for(const auto& row : roles.items()) {
-            const auto state = row.value().get<std::string>();
-            if(state == "visible")
-                storyStage.roleVisibility[row.key()] = SceneActorVisibility::Visible;
-            else if(state == "hidden")
-                storyStage.roleVisibility[row.key()] = SceneActorVisibility::Hidden;
-            else if(state == "blink")
-                storyStage.roleVisibility[row.key()] = SceneActorVisibility::Blink;
-            else
-                throw std::runtime_error("Invalid scene role visibility");
-        }
-    }
     visibleSceneObjects.clear();
     gold = optionalNumber("gold", std::numeric_limits<GoldBalance>::max(), 0);
     if(value.contains("visible_scene_objects")) {
@@ -223,23 +198,7 @@ void WorldSession::restoreField(const Json& value) {
             if(!visibleSceneObjects.insert(name).second) throw std::runtime_error("Duplicate saved scene object");
         }
     }
-    presentedPartyRoles.clear();
-    if(value.contains("presented_party_roles")) {
-        const auto& presented = value.at("presented_party_roles");
-        const auto& partyRoles = story.partyRoles();
-        if(!presented.is_array() || presented.size() > partyRoles.size())
-            throw std::runtime_error("Invalid party presentation");
-        for(const auto& entry : presented) {
-            const auto role = entry.get<std::string>();
-            if(std::find(partyRoles.begin(), partyRoles.end(), role) == partyRoles.end() ||
-               !presentedPartyRoles.insert(role).second)
-                throw std::runtime_error("Unknown or duplicate presented party role");
-        }
-    } else {
-        // A save without presentation facts presents every active party member.
-        for(size_t seat = 0; seat < roster.formationCapacity(); ++seat)
-            if(roster.snapshot().formation[seat]) presentedPartyRoles.insert(formationRole(seat));
-    }
+    // Old saves may carry `role_visibility` or `presented_party_roles`; ignore them cleanly.
     if(value.contains("remembered_formation"))
         numbers(value.at("remembered_formation"), rememberedFormation, UINT32_MAX);
     else
@@ -266,7 +225,7 @@ void WorldSession::restoreField(const Json& value) {
         throw std::runtime_error("Unknown checkpoint music");
     walkSpeed = savedCameraSpeed = 2;
     freezeWalkAnimation = false;
-    storyStage.disabledAnimationRoles.clear();
+    storyStage.reset();
     textInk = 15;
     battleDisplay = 0;
     targetPalette = WorldView::palette(scene);

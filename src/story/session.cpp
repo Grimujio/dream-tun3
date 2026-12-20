@@ -43,8 +43,6 @@ void WorldSession::applySceneParticipants(const std::vector<StoryParticipant>& p
         if(campaign.matches(participant.when, roster, inventory)) selected.push_back(&participant);
     if(selected.empty()) return;
     auto previousInstances = instances;
-    auto base = storyStage.nativeCastBase;
-    auto names = storyStage.nativeCastNames;
     auto storyNames = storyStage.storyActorNames;
     auto pending = storyStage.pendingMotion;
     try {
@@ -64,8 +62,6 @@ void WorldSession::applySceneParticipants(const std::vector<StoryParticipant>& p
         }
     } catch(...) {
         instances = std::move(previousInstances);
-        storyStage.nativeCastBase = std::move(base);
-        storyStage.nativeCastNames = std::move(names);
         storyStage.storyActorNames = std::move(storyNames);
         storyStage.pendingMotion = std::move(pending);
         throw;

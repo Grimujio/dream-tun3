@@ -9,7 +9,7 @@ constexpr int dx[4]={0,0,-1,1},dy[4]={-1,1,0,0};
 int cell(int pixel){return pixel/32-(pixel%32<0?1:0);}
 }
 void WorldSession::beginScriptedWalk(const StoryOperation& instruction) {
-    if(storyStage.nativeCastBase || preparedScene || storyStage.pendingMotion || motion.busy() ||
+    if(storyStage.partyHidden || preparedScene || storyStage.pendingMotion || motion.busy() ||
        storyStage.scriptedWalk || camera.busy() || effects.fading() || battling())
         throw std::runtime_error("Cannot begin leader walking during a scene operation");
     const auto x = int(instruction.x);

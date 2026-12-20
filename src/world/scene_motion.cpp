@@ -54,7 +54,7 @@ void WorldSession::queueRoleMovement(const StoryOperation& instruction) {
                request.participants.end())
                 request.participants.push_back(target.actor);
     }
-    for(const auto& role : storyStage.disabledAnimationRoles)
+    for(const auto& role : storyStage.disabledAnimationActors)
         if(const auto actor = actorForScriptRole(role)) request.options.disabledAnimation.insert(*actor);
     storyStage.pendingMotion = std::move(request);
     storyRuntime.ready = false;

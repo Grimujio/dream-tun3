@@ -32,6 +32,7 @@ enum class StoryOp : uint8_t {
     Credits,
     End,
     EndingCard,
+    EndStage,
     FadeFromWhite,
     FadeIn,
     FadeOut,
@@ -67,15 +68,14 @@ enum class StoryOp : uint8_t {
     RequestMapMusic,
     RestoreFormation,
     RestoreHealth,
-    RestoreParty,
     Reward,
     SceneObject,
     SceneSequence,
     ScreenOverlay,
     SelectPartyTactic,
+    SetActorVisibility,
     SetConversation,
     SetFormation,
-    SetHiddenParty,
     SetNpcVisibility,
     SetPose,
     SetProgress,
@@ -199,7 +199,7 @@ struct StoryOperation {
     uint8_t pose = 0;
     bool enabled = false, visible = false, await = false, asynchronous = false, frozen = false;
     bool followFormation = false, inheritLeader = false, choice = false, freezeGridAnimation = false;
-    bool partyFollowers = false, battleBackup = false, fromBackup = false;
+    bool partyFollowers = false, battleBackup = false, fromBackup = false, hideParty = false;
     std::vector<unsigned> members, retain, followerIds;
     std::vector<std::string> flags, roles, actors, visibleActors, disabledAnimation, alternateAnimation;
     std::array<std::string, 4> facingTargets{};

@@ -18,11 +18,6 @@ Json WorldSession::observe() const {
         for(const auto& target : storyStage.pendingMotion->targets)
             pending.push_back(
                 { { "actor", target.actor }, { "x", target.x }, { "y", target.y }, { "pose", target.pose } });
-    Json roleVisibilityState = Json::object();
-    for(const auto& entry : storyStage.roleVisibility)
-        roleVisibilityState[entry.first] = entry.second == SceneActorVisibility::Visible  ? "visible"
-                                           : entry.second == SceneActorVisibility::Hidden ? "hidden"
-                                                                                          : "blink";
     const auto passages = terrain.passages();
     std::string passageBytes;
     passageBytes.reserve(passages.size());
@@ -60,8 +55,9 @@ Json WorldSession::observe() const {
                     { "remembered_formation", rememberedFormation },
                     { "characters", characters },
                     { "animation",
-                      { { "frozen", freezeWalkAnimation }, { "disabled", storyStage.disabledAnimationRoles } } },
-                    { "role_visibility", roleVisibilityState },
+                      { { "frozen", freezeWalkAnimation }, { "disabled", storyStage.disabledAnimationActors } } },
+                    { "party_hidden", storyStage.partyHidden },
+                    { "hidden_story_actors", storyStage.hiddenStoryActors },
                     { "choice", storyRuntime.choice == StoryChoice::Yes  ? "yes"
                                 : storyRuntime.choice == StoryChoice::No ? "no"
                                                                          : "none" },

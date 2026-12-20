@@ -69,8 +69,7 @@ public:
     bool freeToMove() const;
     const PartyRoster& party() const { return roster; }
     const SceneActors& sceneActors() const { return instances; }
-    // Active party used by battles and field items: the story formation while
-    // a story scene owns the party (NG+), otherwise the player's roster.
+    // Active party used by battles and field items (always the player's roster).
     std::vector<CharacterId> activePartyMembers() const;
     Json npcLayoutSnapshot(unsigned map, const Campaign& progress) const;
     const Scene& map() const { return scene; }
@@ -205,11 +204,6 @@ private:
     std::optional<std::string> battleVictoryNext, battleDefeatNext;
     Scene scene;
     PartyFormation rememberedFormation;
-    // NG+ keeps the player's roster frozen. Story formation changes write this
-    // transient formation instead, and battles/scenes read it while active.
-    PartyFormation storyFormation;
-    bool storyFormationActive = false;
-    PartySnapshot currentPartySnapshot() const;
     struct PreparedScene {
         unsigned map, visual;
         Scene scene;
@@ -224,8 +218,6 @@ private:
     uint32_t frame = 0;
     GoldBalance gold = 0;
     std::set<std::string> visibleSceneObjects;
-    // Scene staging controls who is presented; roster membership does not imply visibility.
-    std::set<std::string> presentedPartyRoles;
     unsigned transitions = 0;
     std::string lastMessage;
     std::optional<MusicId> currentMusic;
@@ -278,7 +270,6 @@ private:
     const SceneActor& actorForRole(const std::string& role) const;
     std::optional<std::string> actorForScriptRole(const std::string& role) const;
     std::string formationRole(size_t seat) const;
-    SceneActorVisibility visibilityForRole(const std::string& role) const;
     bool isPartyRole(const std::string& role) const;
     std::vector<std::string> partyInstances() const;
     std::vector<std::string> walkingParty() const;
@@ -286,18 +277,16 @@ private:
                               bool useInsertedOrigin = false) const;
     void queueRoleMovement(const StoryOperation& instruction);
     void queueRoleStep(const StoryOperation& instruction);
-    void regroupSceneParty();
-    void clearStoryActors();
-    void removeStoryCast(SceneActors& candidate) const;
-    void finishStoryCast();
+    void clearStoryStage();
+    void clearStoryStageFrom(SceneActors& candidate) const;
+    void rebuildPartyActors(std::optional<ScenePosition> anchor = std::nullopt);
+    void endStoryStage(const std::string& anchorActor = {});
     void stageNativeCast(const std::vector<StoryPlacement>& operations);
-    void restoreNativeCast();
     void beginNamedMovement(const StoryOperation& instruction);
     void beginNamedReaction(const StoryOperation& instruction);
     void applyNamedActorState(const StoryOperation& instruction);
     void releaseNamedActors(const StoryOperation& instruction);
     void beginReaction(ReactionKind kind, const std::vector<std::array<int, 2>>& positions);
-    void restoreRetainedParty();
     void recruitForEvent(CharacterId id, bool inheritLeader = false);
     void assembleEventFormation(const std::vector<unsigned>& members, const std::vector<unsigned>& retained);
     enum class BattlePartySource { Party, Backup };

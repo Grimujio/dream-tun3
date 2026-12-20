@@ -40,6 +40,7 @@ def validate_operands(node,location):
         if node['op']=='set_pose':number(node['pose'],16)
         if node['op']=='stage_roles':
             if not isinstance(node['actors'],list):raise ValueError('Scene actors must be a list')
+            if 'hide_party' in node and type(node['hide_party']) is not bool:raise ValueError('Invalid hide_party flag')
             staged=set()
             for row in node['actors']:
                 if row['actor'] in staged:raise ValueError('Duplicate staged role: '+row['actor'])
@@ -71,9 +72,11 @@ def validate_operands(node,location):
             name(node['group'])
             if node['op']=='set_conversation':name(node['stage'])
         if node['op'] in ('set_progress','clear_progress','toggle_progress'):name(node['flag'])
-        if node['op']=='set_hidden_party':
-            if not isinstance(node['hidden_roles'],list) or len(set(node['hidden_roles']))!=len(node['hidden_roles']):raise ValueError('Invalid hidden role list')
-            for actor in node['hidden_roles']:name(actor)
+        if node['op']=='set_actor_visibility':
+            if not isinstance(node['hidden_actors'],list) or len(set(node['hidden_actors']))!=len(node['hidden_actors']):raise ValueError('Invalid hidden actor list')
+            for actor in node['hidden_actors']:name(actor)
+        if node['op']=='end_stage':
+            if 'anchor_actor' in node:name(node['anchor_actor'])
         if node['op']=='building_command':
             name(node['building']);name(node['part'])
             if node['action'] not in ('open','close','set_open','set_closed','toggle'):raise ValueError('Unknown building action: '+str(node['action']))
@@ -106,8 +109,10 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
         if kind=='character' and alias in character_ids:return {'kind':'character','id':number(character_ids[alias],0xFFFF_FFFF,1)}
         if kind=='npc' and alias in source['npcs']:return {'kind':'npc','id':number(source['npcs'][alias],255,1)}
         raise ValueError('Unknown typed mainline actor reference: '+str(reference))
-    def role(alias):
-        if alias not in roles:raise ValueError('Unknown mainline scene role: '+str(alias))
+    party_roles=set(source['world']['party_roles'])
+    def role(alias, event_actors=None):
+        if alias not in roles and (event_actors is None or alias not in event_actors):
+            raise ValueError('Unknown mainline scene role: '+str(alias))
         return name(alias)
     symbol_tables=source.get('symbols',{})
     def symbol(table,alias):
@@ -137,6 +142,12 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
                                catalog=catalog,source_root=source_root)
     for query in source.get('conditions',{}):compile_condition(source,source['package'],query,progress_flags=progress_flags)
     for event, rows in selected.items():
+        event_actors=set()
+        for row in rows:
+            if row.get('op')=='cast' and row.get('lifetime')=='scene':
+                for actor in row.get('actors',[]):
+                    if isinstance(actor,dict) and isinstance(actor.get('actor'),str):
+                        event_actors.add(actor['actor'])
         for index,row in enumerate(rows):
             if row['op'] in ('initialize_actors','grid_paths','pixel_paths','set_party','message','recruit'):
                 raise ValueError('Declare named actors, paths and dialogues instead of runtime operands')
@@ -153,7 +164,7 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
                 elif op in SYMBOLS:
                     field,table=SYMBOLS[op];node['value']=symbol(table,body.pop(field))
                 elif op=='step_actor':
-                    actor=role(body.pop('actor'));direction=body.pop('direction')
+                    actor=role(body.pop('actor'), event_actors);direction=body.pop('direction')
                     if direction not in ('north','south','west','east'):raise ValueError('Unknown step direction')
                     node.update(actor=actor,direction=direction)
                 elif op=='branch_flag_count':
@@ -165,7 +176,7 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
                 elif op=='set_pose':
                     pose=facing_pose(body)
                     for field in ('facing','frame','pose'):body.pop(field,None)
-                    node.update(actor=role(body.pop('actor')),pose=pose)
+                    node.update(actor=role(body.pop('actor'), event_actors),pose=pose)
                 elif op=='recruit_character':
                     identity=number(character_ids[body.pop('character')],0xFFFF_FFFF,1);inherit=body.pop('inherit_leader')
                     if type(inherit) is not bool:raise ValueError('Invalid mainline recruitment policy')
@@ -201,12 +212,17 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
                     disabled=body.pop('disabled_roles')
                     if not isinstance(disabled,list) or any(not isinstance(actor,str) for actor in disabled) or len(set(disabled))!=len(disabled):
                         raise ValueError('Invalid disabled animation role list')
-                    node['disabled_roles']=[role(actor) for actor in disabled]
-                elif op=='set_hidden_party':
-                    hidden=body.pop('hidden_roles')
-                    if not isinstance(hidden,list) or len(set(hidden))!=len(hidden) or any(actor not in world['party_roles'] for actor in hidden):
-                        raise ValueError('Unknown hidden party role')
-                    node['hidden_roles']=hidden
+                    node['disabled_roles']=[role(actor, event_actors) for actor in disabled]
+                elif op=='set_actor_visibility':
+                    hidden=body.pop('hidden_actors')
+                    if not isinstance(hidden,list) or len(set(hidden))!=len(hidden) or any(not isinstance(actor,str) or actor in party_roles for actor in hidden):
+                        raise ValueError('Invalid hidden story actor list')
+                    node['hidden_actors']=[role(actor, event_actors) for actor in hidden]
+                elif op=='end_stage':
+                    if 'anchor_actor' in body:
+                        anchor=body.pop('anchor_actor')
+                        if anchor in party_roles:raise ValueError('End stage anchor cannot be a party role')
+                        node['anchor_actor']=role(anchor, event_actors)
                 elif op=='building_command':
                     if 'building' in body:
                         raise ValueError('Use a named building part from story/bindings.json')
@@ -238,12 +254,18 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
                             at=placement(path,32768,-32768) if space=='grid' else placement(path,1048576,-1048576)
                             xy=[at[0],at[1]]
                             pose=at[2]
-                        node['paths'].append({'actor':role(path['actor']),'position':xy+[pose]})
+                        node['paths'].append({'actor':role(path['actor'], event_actors),'position':xy+[pose]})
                 elif op=='cast':
                     if body.pop('lifetime')!='scene':raise ValueError('Imported cast must declare scene lifetime')
                     node['op']='stage_roles';node['actors']=[]
+                    if 'hide_party' in body:
+                        hide=body.pop('hide_party')
+                        if type(hide) is not bool:raise ValueError('Invalid hide_party flag')
+                        if hide:node['hide_party']=True
                     for actor in body.pop('actors'):
                         fields(actor,('actor','reference','conversation'),('at','facing','frame','pose','anchor'))
+                        if actor['actor'] in party_roles:
+                            raise ValueError('Story actor cannot occupy party slot: '+actor['actor'])
                         if ('at' in actor)==('anchor' in actor):raise ValueError('Cast actor needs position or anchor')
                         if 'anchor' in actor:
                             if buildings is None:raise ValueError('Anchor target requires buildings catalog')
@@ -258,14 +280,14 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
                             at=placement(actor,1048576,-1048576)
                             xy=[at[0],at[1]]
                             pose=at[2]
-                        node['actors'].append({'actor':role(actor['actor']),'reference':actor_reference(actor['reference']),
+                        node['actors'].append({'actor':name(actor['actor']),'reference':actor_reference(actor['reference']),
                                                'position':xy+[pose],'conversation':actor['conversation']})
                         if actor['conversation'] and actor['conversation'] not in npc_groups:raise ValueError('Unknown staged NPC dialogue')
-                elif op=='remove_actor':node['actor']=role(body.pop('actor'))
-                elif op=='position_actor':node['actor']=role(body.pop('actor'))
+                elif op=='remove_actor':node['actor']=role(body.pop('actor'), event_actors)
+                elif op=='position_actor':node['actor']=role(body.pop('actor'), event_actors)
                 elif op=='reaction':
                     if body.get('effect') not in REACTION_EFFECTS:raise ValueError('Unknown named reaction effect: '+key)
-                    node['actors']=[role(actor) for actor in body.pop('actors')]
+                    node['actors']=[role(actor, event_actors) for actor in body.pop('actors')]
                 if 'participants' in body:
                     rows_participating = body.pop('participants')
                     if node['op'] not in ('stage_roles', 'move_roles') or not isinstance(rows_participating, list) or not 1 <= len(rows_participating) <= 64:

@@ -28,6 +28,7 @@ StoryOp opcode(const std::string& name, const std::string& location) {
         { "branch_flag_count", StoryOp::BranchFlagCount },
         { "credits", StoryOp::Credits },
         { "end", StoryOp::End },
+        { "end_stage", StoryOp::EndStage },
         { "ending_card", StoryOp::EndingCard },
         { "fade_from_white", StoryOp::FadeFromWhite },
         { "fade_in", StoryOp::FadeIn },
@@ -64,15 +65,14 @@ StoryOp opcode(const std::string& name, const std::string& location) {
         { "request_map_music", StoryOp::RequestMapMusic },
         { "restore_formation", StoryOp::RestoreFormation },
         { "restore_health", StoryOp::RestoreHealth },
-        { "restore_party", StoryOp::RestoreParty },
         { "reward", StoryOp::Reward },
         { "scene_object", StoryOp::SceneObject },
         { "scene_sequence", StoryOp::SceneSequence },
         { "screen_overlay", StoryOp::ScreenOverlay },
         { "select_party_tactic", StoryOp::SelectPartyTactic },
+        { "set_actor_visibility", StoryOp::SetActorVisibility },
         { "set_conversation", StoryOp::SetConversation },
         { "set_formation", StoryOp::SetFormation },
-        { "set_hidden_party", StoryOp::SetHiddenParty },
         { "set_npc_visibility", StoryOp::SetNpcVisibility },
         { "set_pose", StoryOp::SetPose },
         { "set_progress", StoryOp::SetProgress },
@@ -152,6 +152,7 @@ StoryOperation operation(const Json& value, const std::string& location) {
     result.inheritLeader = boolField("inherit_leader");
     result.choice = boolField("choice");
     result.fromBackup = boolField("from_backup");
+    result.hideParty = boolField("hide_party");
 
     switch(result.op) {
     case StoryOp::Condition: result.when = condition(value.at("when"), location + ".when"); break;
@@ -244,12 +245,13 @@ StoryOperation operation(const Json& value, const std::string& location) {
     case StoryOp::Reaction:
         for(const auto& row : value.at("actors")) result.actors.push_back(text(row, location + ".actors"));
         break;
+    case StoryOp::EndStage: result.actor = stringField("anchor_actor"); break;
     case StoryOp::PixelWalkAnimation:
         for(const auto& row : value.at("disabled_roles"))
             result.roles.push_back(text(row, location + ".disabled_roles"));
         break;
-    case StoryOp::SetHiddenParty:
-        for(const auto& row : value.at("hidden_roles")) result.roles.push_back(text(row, location + ".hidden_roles"));
+    case StoryOp::SetActorVisibility:
+        for(const auto& row : value.at("hidden_actors")) result.roles.push_back(text(row, location + ".hidden_actors"));
         break;
     case StoryOp::SetNpcVisibility:
         result.map = unsignedField("map", 65535);
@@ -354,6 +356,7 @@ const char* storyOperationName(StoryOp op) {
     case StoryOp::BranchFlagCount: return "branch_flag_count";
     case StoryOp::Credits: return "credits";
     case StoryOp::End: return "end";
+    case StoryOp::EndStage: return "end_stage";
     case StoryOp::EndingCard: return "ending_card";
     case StoryOp::FadeFromWhite: return "fade_from_white";
     case StoryOp::FadeIn: return "fade_in";
@@ -390,15 +393,14 @@ const char* storyOperationName(StoryOp op) {
     case StoryOp::RequestMapMusic: return "request_map_music";
     case StoryOp::RestoreFormation: return "restore_formation";
     case StoryOp::RestoreHealth: return "restore_health";
-    case StoryOp::RestoreParty: return "restore_party";
     case StoryOp::Reward: return "reward";
     case StoryOp::SceneObject: return "scene_object";
     case StoryOp::SceneSequence: return "scene_sequence";
     case StoryOp::ScreenOverlay: return "screen_overlay";
     case StoryOp::SelectPartyTactic: return "select_party_tactic";
+    case StoryOp::SetActorVisibility: return "set_actor_visibility";
     case StoryOp::SetConversation: return "set_conversation";
     case StoryOp::SetFormation: return "set_formation";
-    case StoryOp::SetHiddenParty: return "set_hidden_party";
     case StoryOp::SetNpcVisibility: return "set_npc_visibility";
     case StoryOp::SetPose: return "set_pose";
     case StoryOp::SetProgress: return "set_progress";
@@ -423,6 +425,7 @@ StoryExecutor storyOperationExecutor(StoryOp op) {
     switch(op) {
     case StoryOp::BuildingCommand:
     case StoryOp::ClearProgress:
+    case StoryOp::EndStage:
     case StoryOp::GridWalkAnimation:
     case StoryOp::IncrementConversation:
     case StoryOp::MoveRoles:
@@ -430,9 +433,8 @@ StoryExecutor storyOperationExecutor(StoryOp op) {
     case StoryOp::PositionActor:
     case StoryOp::Reaction:
     case StoryOp::RemoveActor:
-    case StoryOp::RestoreParty:
+    case StoryOp::SetActorVisibility:
     case StoryOp::SetConversation:
-    case StoryOp::SetHiddenParty:
     case StoryOp::SetNpcVisibility:
     case StoryOp::SetPose:
     case StoryOp::SetProgress:

@@ -38,7 +38,7 @@ bool WorldSession::executeEventAction(const EventInstruction& instruction, std::
     case StoryOp::MoveActors: beginNamedMovement(ins); break;
     case StoryOp::ActorReaction: beginNamedReaction(ins); break;
     case StoryOp::ActorState: applyNamedActorState(ins); break;
-    case StoryOp::ReleaseCast: restoreNativeCast(); break;
+    case StoryOp::ReleaseCast: clearStoryStage(); break;
     case StoryOp::ReleaseActors: releaseNamedActors(ins); break;
     case StoryOp::RecruitCharacter: recruitForEvent(ins.value, ins.inheritLeader); break;
     case StoryOp::SetFormation: setEventFormation(ins.members); break;
@@ -52,8 +52,8 @@ bool WorldSession::executeEventAction(const EventInstruction& instruction, std::
         storyRuntime.ready = false;
         break;
     case StoryOp::EndingCard:
-        clearStoryActors();
-        restoreRetainedParty();
+        clearStoryStage();
+        rebuildPartyActors();
         credits.beginEnding();
         flow = Flow::Ending;
         storyRuntime.ready = false;
@@ -156,7 +156,8 @@ bool WorldSession::executeEventAction(const EventInstruction& instruction, std::
         if(preparedScene) {
             if(motion.busy() || storyStage.pendingMotion || storyStage.scriptedWalk)
                 throw std::runtime_error("Cannot commit a scene during movement");
-            removeStoryCast(actors);
+            clearStoryStageFrom(actors);
+            synchronizeFormation(roster.snapshot(), actors);
             applyMetadata(candidate, actors, nextCamera);
         }
         auto npcs = planNpcLayout(destination, actors, campaign);
@@ -164,7 +165,7 @@ bool WorldSession::executeEventAction(const EventInstruction& instruction, std::
         auto nextField = field;
         nextField.load(destination);
         const auto palette = WorldView::palette(candidate);
-        if(preparedScene) finishStoryCast();
+        if(preparedScene) storyStage.clearCast();
         scene = std::move(candidate);
         preparedScene.reset();
         instances = std::move(npcs);

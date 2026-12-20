@@ -12,15 +12,12 @@ WorldSession::WorldSession(const Content& c)
       rules(c.combatCatalog()), roster(rules, story.partyRoles().size()), instances(rules.characterCatalog()),
       combat(c), inventory(c), field(c), decorations(c), buildings(c.buildingCatalog()), narration(c), credits(c),
       view(c), interactions(*this, *this, *this, *this), battleInput(combat), interfaceView(c), campaign(story) {
-    storyFormation.assign(roster.formationCapacity(), 0);
     frameArt = TileAtlas::load(readAsset("assets/dialogue_frame.atlas"), "assets/dialogue_frame.atlas");
     choiceArt = TileAtlas::load(readAsset("assets/dialogue_choice.atlas"), "assets/dialogue_choice.atlas");
     overlayImages.emplace(*c.characterResources(), "assets/overlays/sprites.json");
     reactionImages.emplace(*c.characterResources(), "assets/reactions/sprites.json");
     treasureImages.emplace(*c.characterResources(), "assets/treasure/sprites.json");
     rememberedFormation.assign(roster.formationCapacity(), 0);
-    storyFormation.assign(roster.formationCapacity(), 0);
-    storyFormationActive = false;
 }
 InventoryResult WorldSession::buyFromMerchant(const std::string& shelfId, unsigned item, unsigned quantity) {
     const auto& shelf = economy.shopShelf(shelfId);
@@ -63,7 +60,6 @@ void WorldSession::newGame() {
     playthroughValue = 1;
     worldMapPixels.clear();
     terrain = {};
-    presentedPartyRoles = { formationRole(0) };
     instances.clear();
     motion.cancel();
     storyStage.reset();
@@ -150,6 +146,7 @@ void WorldSession::startNextCycle() {
     PartyRoster carriedRoster(rules, roster.formationCapacity());
     carriedRoster.decode(carriedParty);
     roster.startNextCycle(carriedRoster);
+    synchronizeFormation(roster.snapshot(), instances);
     inventory.restoreCarry(carriedBag);
     lootProgress.restore(carriedLoot, inventory);
     gold = carriedGold;
@@ -186,16 +183,12 @@ std::vector<PlaybackRequest> WorldSession::drainAudio() {
     return result;
 }
 void WorldSession::beginBattle(BattleSelection selection, BattlePartySource source) {
-    restoreNativeCast();
     const auto seed = CombatRandom::fromWorldFrame(frame);
     BattleRequest request{ mapId, selection, {} };
     request.playthrough = playthroughValue;
-    if(source == BattlePartySource::Backup) {
+    if(source == BattlePartySource::Backup && playthroughValue == 1) {
         auto& seats = request.seats.emplace();
         std::copy_n(rememberedFormation.begin(), seats.size(), seats.begin());
-    } else if(storyFormationActive) {
-        auto& seats = request.seats.emplace();
-        std::copy_n(storyFormation.begin(), seats.size(), seats.begin());
     }
     combat.begin(request, roster, seed, &inventory);
     effects.palette().suspend();
@@ -204,14 +197,9 @@ void WorldSession::beginBattle(BattleSelection selection, BattlePartySource sour
     storyRuntime.ready = false;
     requestAudio(combat.runtime().state.music);
 }
-PartySnapshot WorldSession::currentPartySnapshot() const {
-    auto snapshot = roster.snapshot();
-    if(storyFormationActive) snapshot.formation = storyFormation;
-    return snapshot;
-}
 std::vector<CharacterId> WorldSession::activePartyMembers() const {
     std::vector<CharacterId> result;
-    const auto& formation = currentPartySnapshot().formation;
+    const auto& formation = roster.snapshot().formation;
     for(size_t slot = 0; slot < PartyRoster::activeCapacity && slot < formation.size(); ++slot)
         if(formation[slot]) result.push_back(formation[slot]);
     return result;

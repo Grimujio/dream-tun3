@@ -15,7 +15,7 @@ const std::vector<StoryParticipant>& participantsOf(const StoryInstruction& inst
 } // namespace
 
 void WorldSession::startEvent(const MapEventTarget& target) {
-    if(storyStage.nativeCastBase || !storyStage.storyActorNames.empty()) clearStoryActors();
+    if(!storyStage.storyActorNames.empty() || storyStage.partyHidden) clearStoryStage();
     storyRuntime.start(target);
     savedCameraSpeed = uint8_t(camera.speed());
 }
@@ -36,11 +36,11 @@ void WorldSession::pollEvent() {
                 if constexpr(std::is_same_v<Type, ControlInstruction>) {
                     switch(op.op) {
                     case StoryOp::End:
-                        clearStoryActors();
+                        clearStoryStage();
+                        rebuildPartyActors();
                         storyRuntime.finish();
                         camera.setSpeed(savedCameraSpeed);
                         walkSpeed = 2;
-                        restoreRetainedParty();
                         finished = true;
                         return;
                     case StoryOp::Invalid:

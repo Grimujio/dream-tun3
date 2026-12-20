@@ -17,13 +17,11 @@ bool WorldSession::executeSceneAction(const SceneInstruction& instruction, bool&
     switch(ins.op) {
     case StoryOp::StageRoles: {
         auto candidate = instances;
-        auto presented = presentedPartyRoles;
         std::set<std::string> declared;
         for(const auto& row : ins.placements) {
-            const auto role = row.role.empty() ? row.actor : row.role;
-            if(story.isPartyRole(role)) presented.insert(role);
-            if(!declared.insert(role).second) throw std::runtime_error("Duplicate staged role: " + role);
-            if(role == formationRole(0)) storyStage.castStandsForParty = true;
+            const auto name = row.role.empty() ? row.actor : row.role;
+            if(story.isPartyRole(name)) throw std::runtime_error("Story actor cannot occupy party slot: " + name);
+            if(!declared.insert(name).second) throw std::runtime_error("Duplicate staged actor: " + name);
             const auto reference = row.reference.kind == StoryActorReference::Kind::Character
                                        ? SceneActorReference::character(row.reference.id)
                                        : SceneActorReference::npc(row.reference.id);
@@ -33,18 +31,18 @@ bool WorldSession::executeSceneAction(const SceneInstruction& instruction, bool&
             position.setPose(row.pose);
             position.heading.reset();
             position.conversation = row.conversation;
-            SceneActor actor{ "role/" + role, reference, std::move(position), SceneActorLifetime::Layout,
+            SceneActor actor{ name, reference, std::move(position), SceneActorLifetime::Layout,
                               SceneActorSource::Story };
-            actor.role = role;
-            actor.visibility = visibilityForRole(role);
-            actor.followsParty = row.followsParty || story.followsParty(role);
+            actor.role = name;
+            actor.visibility = SceneActorVisibility::Visible;
+            actor.followsParty = false;
             actor.layout = row.layout;
-            if(const auto prior = candidate.forRole(SceneActorSource::Story, role)) candidate.erase(*prior);
+            if(candidate.contains(name)) candidate.remove(SceneActorSource::Story, name);
             candidate.place(std::move(actor));
         }
         instances = std::move(candidate);
-        for(const auto& name : declared) storyStage.storyActorNames.insert("role/" + name);
-        presentedPartyRoles = std::move(presented);
+        for(const auto& name : declared) storyStage.storyActorNames.insert(name);
+        if(ins.hideParty) storyStage.partyHidden = true;
         break;
     }
     case StoryOp::MoveRoles: queueRoleMovement(ins); break;
@@ -69,10 +67,12 @@ bool WorldSession::executeSceneAction(const SceneInstruction& instruction, bool&
         const auto role = ins.actor;
         if(const auto name = actorForScriptRole(role)) {
             const auto source = instances.actor(*name).source;
+            if(source == SceneActorSource::Party)
+                throw std::runtime_error("Cannot remove a formal party actor: " + role);
             instances.remove(source, *name);
             if(source == SceneActorSource::Story) {
                 storyStage.storyActorNames.erase(*name);
-                if(isPartyRole(role)) presentedPartyRoles.erase(role);
+                storyStage.hiddenStoryActors.erase(*name);
             }
         }
         immediate = true;
@@ -88,34 +88,24 @@ bool WorldSession::executeSceneAction(const SceneInstruction& instruction, bool&
         if(!positions.empty()) beginReaction(reactionKindOf(ins.effect), positions);
         break;
     }
-    case StoryOp::RestoreParty: regroupSceneParty(); break;
+    case StoryOp::EndStage: endStoryStage(ins.actor); break;
     case StoryOp::GridWalkAnimation: freezeWalkAnimation = ins.frozen; break;
     case StoryOp::PixelWalkAnimation: {
         std::set<std::string> disabled;
-        for(const auto& role : ins.roles) {
-            if(!story.isRole(role) || !disabled.insert(role).second)
-                throw std::runtime_error("Unknown or duplicate disabled animation role: " + role);
+        for(const auto& actor : ins.roles) {
+            if(actor.empty() || !disabled.insert(actor).second)
+                throw std::runtime_error("Unknown or duplicate disabled animation actor: " + actor);
         }
-        storyStage.disabledAnimationRoles = std::move(disabled);
+        storyStage.disabledAnimationActors = std::move(disabled);
         break;
     }
-    case StoryOp::SetHiddenParty: {
-        std::set<std::string> allowed, hidden;
-        for(const auto& role : story.partyRoles()) allowed.insert(role);
-        for(const auto& name : ins.roles)
-            if(!allowed.count(name) || !hidden.insert(name).second)
-                throw std::runtime_error("Invalid hidden party role: " + name);
-        auto policy = storyStage.roleVisibility;
-        auto scene = instances.snapshot();
-        for(const auto& role : allowed)
-            policy[role] = hidden.count(role) ? SceneActorVisibility::Hidden : SceneActorVisibility::Visible;
-        for(auto& actor : scene.actors) {
-            if(actor.source != SceneActorSource::Party) continue;
-            const auto found = policy.find(actor.role);
-            if(found != policy.end()) actor.visibility = found->second;
+    case StoryOp::SetActorVisibility: {
+        std::set<std::string> hidden;
+        for(const auto& name : ins.roles) {
+            if(name.empty() || story.isPartyRole(name) || !hidden.insert(name).second)
+                throw std::runtime_error("Invalid hidden story actor: " + name);
         }
-        instances.restore(std::move(scene));
-        storyStage.roleVisibility = std::move(policy);
+        storyStage.hiddenStoryActors = std::move(hidden);
         immediate = true;
         break;
     }
