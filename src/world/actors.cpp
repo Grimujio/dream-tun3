@@ -180,9 +180,10 @@ void WorldSession::clearStoryActors(){
 }
 void WorldSession::restoreRetainedParty(){
     auto candidate=instances;
+    const auto snapshot = currentPartySnapshot();
+    const auto& formation = snapshot.formation;
     for(const auto value : story.retainedPartyMembers()) {
         const auto id = CharacterId(value);
-        const auto& formation = roster.snapshot().formation;
         const auto seat=std::find(formation.begin(),formation.end(),id);if(seat==formation.end())continue;
         const bool represented=std::any_of(candidate.snapshot().actors.begin(),candidate.snapshot().actors.end(),
             [&](const auto& actor){return actor.source==SceneActorSource::Party&&actor.reference.kind==SceneActorKind::Character&&actor.reference.id==id;});
@@ -190,7 +191,7 @@ void WorldSession::restoreRetainedParty(){
         SceneActor actor{"party/"+std::to_string(id),SceneActorReference::character(id),leader().position,SceneActorLifetime::Layout,SceneActorSource::Party};
         actor.role=formationRole(size_t(seat-formation.begin()));actor.followsParty=true;actor.position.conversation.clear();
         actor.visibility=visibilityForRole(actor.role);
-        if(const auto previous=candidate.forRole(SceneActorSource::Party,actor.role))throw std::runtime_error("Retained party role is occupied: "+actor.role);
+        if(candidate.forRole(SceneActorSource::Party, actor.role)) continue;
         candidate.place(std::move(actor));
     }
     instances=std::move(candidate);

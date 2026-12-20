@@ -2,136 +2,276 @@
   "events": {
     "大地图·马超掩护赤壁败军撤走": {
       "tiles": [
-        {"map": "大地图", "on": "step", "at": [10, 42]}
+        {
+          "map": "大地图",
+          "on": "step",
+          "at": [
+            10,
+            42
+          ]
+        }
       ],
       "steps": [
-        {"op": "fade_out"},
-        {"op": "prepare_scene", "map": "曹袁交界/关隘一/大地图来路"},
-        {"op": "commit_scene"},
-        {"op": "remove_actor", "actor": "场景人物1"},
-        {"op": "remember_formation"},
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "prepare_scene",
+          "map": "关隘/关隘一/大地图来路"
+        },
+        {
+          "op": "commit_scene"
+        },
+        {
+          "op": "remove_actor",
+          "actor": "场景人物1"
+        },
+        {
+          "op": "remember_formation"
+        },
         {
           "op": "cast",
           "lifetime": "scene",
           "actors": [
             {
               "actor": "领队",
-              "reference": {"character": "刘备"},
-              "at": [160, 352],
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                160,
+                352
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴2",
-              "reference": {"character": "孔明"},
-              "at": [192, 352],
+              "reference": {
+                "character": "孔明"
+              },
+              "at": [
+                192,
+                352
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴3",
-              "reference": {"character": "关羽"},
-              "at": [128, 352],
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                128,
+                352
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴4",
-              "reference": {"character": "张飞"},
-              "at": [128, 384],
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                128,
+                384
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴5",
-              "reference": {"character": "赵云"},
-              "at": [160, 384],
+              "reference": {
+                "character": "赵云"
+              },
+              "at": [
+                160,
+                384
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴9",
-              "reference": {"character": "魏延"},
-              "at": [160, 416],
+              "reference": {
+                "character": "魏延"
+              },
+              "at": [
+                160,
+                416
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴6",
-              "reference": {"character": "黄忠"},
-              "at": [192, 384],
+              "reference": {
+                "character": "黄忠"
+              },
+              "at": [
+                192,
+                384
+              ],
               "facing": "south",
               "conversation": ""
             },
             {
               "actor": "同伴7",
-              "reference": {"character": "马超"},
-              "at": [192, 192],
+              "reference": {
+                "character": "马超"
+              },
+              "at": [
+                192,
+                192
+              ],
               "facing": "south",
               "conversation": ""
             },
             {
               "actor": "客人",
-              "reference": {"npc": "白袍文官立绘"},
-              "at": [160, 192],
+              "reference": {
+                "npc": "曹操立绘"
+              },
+              "at": [
+                160,
+                192
+              ],
               "facing": "south",
               "conversation": "交谈_曹操快至东北的洞_c70cd94d0e"
             }
           ]
         },
-        {"op": "music", "track": "剧情会面"},
-        {"op": "fade_in"},
+        {
+          "op": "music",
+          "track": "剧情会面"
+        },
+        {
+          "op": "fade_in"
+        },
         {
           "op": "move",
           "space": "grid",
           "follow_formation": true,
           "paths": [
-            {"actor": "领队", "at": [5, 8], "facing": "north"},
-            {"actor": "同伴2", "at": [6, 8], "facing": "north"},
-            {"actor": "同伴3", "at": [4, 8], "facing": "north"},
-            {"actor": "同伴4", "at": [4, 9], "facing": "north"},
-            {"actor": "同伴5", "at": [5, 9], "facing": "north"},
-            {"actor": "同伴9", "at": [5, 10], "facing": "north"},
-            {"actor": "同伴6", "at": [6, 9], "facing": "north"}
+            {
+              "actor": "领队",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                6,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                4,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                4,
+                9
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                5,
+                9
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                5,
+                10
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                6,
+                9
+              ],
+              "facing": "north"
+            }
           ]
         },
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "曹操", "text": "曹操：刘备！！\n哈哈哈～你终于还是追杀来了吗？"},
-            {"speaker": "刘备", "text": "刘备：曹操，因为有你的野心，才会有乱世的纷争。\n而你，究竟要踩过多少人的血肉，才会满足你一统天下的野心！"},
-            {"speaker": "曹操", "text": "曹操：哼！轮不到你这一个小辈来教训我！\n我的理想，你们这些人是不会懂的！"},
-            {"speaker": "刘备", "text": "刘备：你···"},
-            {"speaker": "马超", "text": "马超：废话少说，你们这些狗贼！"}
+            {
+              "speaker": "曹操",
+              "text": "曹操：刘备！！\n哈哈哈～你终于还是追杀来了吗？"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：曹操，因为有你的野心，才会有乱世的纷争。\n而你，究竟要踩过多少人的血肉，才会满足你一统天下的野心！"
+            },
+            {
+              "speaker": "曹操",
+              "text": "曹操：哼！轮不到你这一个小辈来教训我！\n我的理想，你们这些人是不会懂的！"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：你···"
+            },
+            {
+              "speaker": "马超",
+              "text": "马超：废话少说，你们这些狗贼！"
+            }
           ]
         },
-        {"op": "set_pose", "actor": "同伴7", "facing": "west"},
-        {"op": "wait", "ticks": 32},
-        {"op": "dialogue", "dialogue": [{"speaker": "马超", "text": "马超：丞相，你先走，这里有我就够了！"}]},
-        {"op": "set_pose", "actor": "客人", "facing": "east"},
-        {"op": "wait", "ticks": 32},
-        {"op": "dialogue", "dialogue": [{"speaker": "曹操", "text": "曹操：孟起，这里就交给你了！\n千万不要让你爹含冤在黄泉之下呀！"}]},
         {
-          "op": "move",
-          "space": "grid",
-          "follow_formation": true,
-          "paths": [
-            {"actor": "客人", "at": [5, 4], "facing": "north"}
-          ]
+          "op": "set_pose",
+          "actor": "同伴7",
+          "facing": "west"
         },
-        {"op": "remove_actor", "actor": "客人"},
-        {"op": "set_pose", "actor": "同伴7", "facing": "south"},
-        {"op": "wait", "ticks": 32},
-        {"op": "dialogue", "dialogue": [{"speaker": "马超", "text": "马超：就让我看看，你们打败丞相百万大军的实力吧！"}]},
-        {"op": "fade_out"},
-        {"op": "wait", "ticks": 1},
-        {"op": "battle", "party_source": "backup", "battle": "战斗·曹袁交界关隘一马超"},
-        {"op": "fade_in"},
-        {"op": "wait", "ticks": 32},
+        {
+          "op": "wait",
+          "ticks": 32
+        },
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "马超", "text": "马超：····！\n丞相现在一定已脱险了吧，也该是撤退的时候了。\n刘备，记住！！\n我一定会取下你的首级，祭奠我爹在天之灵！"}
+            {
+              "speaker": "马超",
+              "text": "马超：丞相，你先走，这里有我就够了！"
+            }
+          ]
+        },
+        {
+          "op": "set_pose",
+          "actor": "客人",
+          "facing": "east"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "曹操",
+              "text": "曹操：孟起，这里就交给你了！\n千万不要让你爹含冤在黄泉之下呀！"
+            }
           ]
         },
         {
@@ -139,35 +279,179 @@
           "space": "grid",
           "follow_formation": true,
           "paths": [
-            {"actor": "同伴7", "at": [5, 4], "facing": "north"}
+            {
+              "actor": "客人",
+              "at": [
+                5,
+                4
+              ],
+              "facing": "north"
+            }
           ]
         },
-        {"op": "dialogue", "dialogue": [{"speaker": "刘备", "text": "刘备：····孟起··～\n这中间一定有极深的误会！"}]},
+        {
+          "op": "remove_actor",
+          "actor": "客人"
+        },
+        {
+          "op": "set_pose",
+          "actor": "同伴7",
+          "facing": "south"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "马超",
+              "text": "马超：就让我看看，你们打败丞相百万大军的实力吧！"
+            }
+          ]
+        },
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "wait",
+          "ticks": 1
+        },
+        {
+          "op": "battle",
+          "party_source": "backup",
+          "battle": "战斗·关隘一马超"
+        },
+        {
+          "op": "fade_in"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "马超",
+              "text": "马超：····！\n丞相现在一定已脱险了吧，也该是撤退的时候了。\n刘备，记住！！\n我一定会取下你的首级，祭奠我爹在天之灵！"
+            }
+          ]
+        },
         {
           "op": "move",
           "space": "grid",
           "follow_formation": true,
           "paths": [
-            {"actor": "领队", "at": [5, 8], "facing": "north"},
-            {"actor": "同伴2", "at": [5, 8], "facing": "north"},
-            {"actor": "同伴3", "at": [5, 8], "facing": "north"},
-            {"actor": "同伴4", "at": [5, 8], "facing": "north"},
-            {"actor": "同伴5", "at": [5, 8], "facing": "north"},
-            {"actor": "同伴9", "at": [5, 8], "facing": "north"},
-            {"actor": "同伴6", "at": [5, 8], "facing": "north"}
+            {
+              "actor": "同伴7",
+              "at": [
+                5,
+                4
+              ],
+              "facing": "north"
+            }
           ]
         },
-        {"op": "restore_party"},
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "刘备",
+              "text": "刘备：····孟起··～\n这中间一定有极深的误会！"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "op": "restore_party"
+        },
         {
           "op": "walk_leader",
-          "position": [5, 4],
+          "position": [
+            5,
+            4
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
         },
-        {"use": "切换场景并播放地图音乐", "with": {"入口": "涪水/主街/大地图进城"}},
-        {"op": "set_progress", "flag": "涪水入口开放"},
-        {"op": "end"}
+        {
+          "use": "切换场景并播放地图音乐",
+          "with": {
+            "入口": "涪水/主街/大地图进城"
+          }
+        },
+        {
+          "op": "set_progress",
+          "flag": "涪水入口开放"
+        },
+        {
+          "op": "end"
+        }
       ]
     }
   }

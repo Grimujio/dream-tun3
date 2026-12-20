@@ -33,7 +33,8 @@ void BattleRuntime::finishAction(unsigned actor) {
         for(const auto tid : endTraits) recordSettlementEvent(EnemyTraitTriggerEvent{ actor, tid });
     if(restored) change({ actor, restored, CombatChange::HealHp });
     if(!unit.outOfFight() && unit.ailment.advance(AilmentTiming::ActionFinished, unit.ally)) {
-        const bool boss = !unit.ally && rules.enemy(unit.enemyId).category != EnemyCategory::Normal;
+        const bool boss = !unit.ally && (rules.enemy(unit.enemyId).role == rules::EnemyRole::Boss ||
+                                         rules.enemy(unit.enemyId).role == rules::EnemyRole::StorySpecial);
         const uint64_t poisonLoss = std::max<uint64_t>(20, boss ? combat_arithmetic::mulDiv(unit.maxHp, 15, 1000)
                                                                 : combat_arithmetic::percent(unit.maxHp, 3));
         change({ actor, poisonLoss, CombatChange::DamageHp });
@@ -64,11 +65,24 @@ void BattleRuntime::checkOutcome() {
 }
 void BattleRuntime::recordSettlementEvent(BattleSettlementEvent event) {
     if(const auto* enemyTrait = std::get_if<EnemyTraitTriggerEvent>(&event)) {
-        if(const auto* def = rules.definitions().trait(enemyTrait->traitId); def && !def->name.empty())
+        if(const auto* def = rules.definitions().trait(enemyTrait->traitId); def && !def->name.empty()) {
+            diagnose("trait " + def->name + " on " + slotName(enemyTrait->combatant));
             view.showEnemyTraitNotice(def->name, 22);
+        }
     }
     if(settlementEventLog.size() == 256) settlementEventLog.erase(settlementEventLog.begin());
     settlementEventLog.push_back(std::move(event));
+}
+std::string BattleRuntime::slotName(unsigned slot) const {
+    if(slot >= state.units.size()) return "none";
+    const auto& unit = state.units[slot];
+    if(!unit.ally) return "E" + std::to_string(slot - 4) + "#" + std::to_string(unit.enemyId);
+    return "P" + std::to_string(slot) + "#" + std::to_string(state.party[slot].id);
+}
+void BattleRuntime::diagnose(std::string line) {
+    line = "t=" + std::to_string(elapsed) + ' ' + line;
+    if(diagnostic.size() == 1024) diagnostic.erase(diagnostic.begin());
+    diagnostic.push_back(std::move(line));
 }
 void BattleRuntime::requestAudio(PlaybackRequest request) {
     if(audioRequests.size() == 256) audioRequests.erase(audioRequests.begin());
@@ -84,6 +98,26 @@ void BattleRuntime::startPresentation(unsigned actor) {
     if(!performing) actionChain = { true, actor, actingSerial, 0 };
     actionModifiers = {};
     const auto& action = active->action;
+    {
+        std::string line = "action " + slotName(actor) + ' ';
+        if(const auto* attack = std::get_if<BattleAttack>(&action))
+            line += attack->target ? "attack ->" + slotName(*attack->target) : std::string("attack");
+        else if(const auto* cast = std::get_if<BattleSkill>(&action))
+            line += (cast->kind == BattleSkillKind::Tactic ? "tactic " : "special ") + std::to_string(cast->id) +
+                    " ->" + slotName(cast->target.value_or(8));
+        else if(const auto* item = std::get_if<BattleItem>(&action))
+            line += "item ->" + slotName(item->target);
+        else if(std::holds_alternative<BattleGuard>(action))
+            line += "guard";
+        else if(std::holds_alternative<BattleEscape>(action))
+            line += "escape";
+        else if(std::holds_alternative<BattleWait>(action))
+            line += "wait";
+        else
+            line += "switch";
+        if(performing) line += " (follow-up)";
+        diagnose(std::move(line));
+    }
     if(actor < 4 && !std::holds_alternative<BattleAttack>(action)) switchedInDirectAttack[actor] = false;
     if(std::holds_alternative<BattleAttack>(action))
         enterActionStage(BattleActionStage::AttackWindup);
@@ -296,7 +330,7 @@ void BattleRuntime::stepAttack(unsigned actor) {
             const bool finishClip =
                 contact == BattleFeedback::FollowThrough || (performing && performing->isQimouFollowUp);
             applyAttackImpact(actor);
-            if(!finishClip && hasQueuedFollowUp(actor, false) && !derivedActions.front().isQimouFollowUp) {
+            if(!finishClip && hasQueuedFollowUp(actor, false)) {
                 continueFollowUpInPlace(actor);
                 return;
             }
@@ -308,8 +342,7 @@ void BattleRuntime::stepAttack(unsigned actor) {
     case BattleActionStage::SwingEnd: {
         const auto clip = playback().feedback(BattleCue::AttackClipComplete, state, actor);
         if(clip == BattleFeedback::Pending) return;
-        if(clip != BattleFeedback::Interrupted && hasQueuedFollowUp(actor, false) &&
-           !derivedActions.front().isQimouFollowUp) {
+        if(clip != BattleFeedback::Interrupted && hasQueuedFollowUp(actor, false)) {
             continueFollowUpInPlace(actor);
             return;
         }
@@ -356,6 +389,7 @@ void BattleRuntime::stepCast(unsigned actor) {
         }
         return;
     case BattleActionStage::CastImpact:
+        if(!reached(BattleCue::EffectsComplete)) return;
         execute(actor);
         if(phase == BattlePhase::Running)
             enterActionStage(BattleActionStage::CastEffects);
@@ -470,15 +504,18 @@ bool BattleRuntime::startDerivedAction(bool inPlace) {
                                           *strike.tactic, target };
         performing = strike;
         if(inPlace && !strike.tactic) {
+            diagnose("action " + slotName(strike.actor) + " attack ->" + slotName(target.value_or(8)) + " (follow-up)");
             lastAttackTarget = 8;
             actingSerial = strike.sourceSerial ? strike.sourceSerial : ++actionSerial;
             actionModifiers = {};
             prepareAttack(strike.actor);
             enterActionStage(BattleActionStage::StartSwing);
         } else if(inPlace) {
+            diagnose("action " + slotName(strike.actor) + " tactic/special " + std::to_string(*strike.tactic) +
+                     " (follow-up)");
             actingSerial = strike.sourceSerial ? strike.sourceSerial : ++actionSerial;
             actionModifiers = {};
-            view.pose(state, strike.actor, "cast");
+            if(!view.beginFollowUpCast(state, strike.actor)) view.pose(state, strike.actor, "cast");
             enterActionStage(BattleActionStage::CastImpact);
         } else {
             startPresentation(strike.actor);

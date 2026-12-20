@@ -2,17 +2,50 @@
   "events": {
     "意识世界·白光恢复全队": {
       "tiles": [
-        {"map": "意识世界/境界6", "on": "step", "at": [5, 5]},
-        {"map": "意识世界/境界7", "on": "step", "at": [5, 5]}
+        {
+          "map": "意识世界/境界6",
+          "on": "step",
+          "at": [
+            5,
+            5
+          ]
+        },
+        {
+          "map": "意识世界/境界7",
+          "on": "step",
+          "at": [
+            5,
+            5
+          ]
+        }
       ],
       "steps": [
-        {"op": "fade_settings", "interval": 8, "scope": "sprite_palette"},
-        {"op": "fade_white"},
-        {"op": "fade_from_white"},
-        {"op": "fade_settings", "interval": 2, "scope": "all"},
-        {"op": "restore_health"},
-        {"op": "dialogue", "dialogue": "全队体力与谋略恢复"},
-        {"op": "end"}
+        {
+          "op": "fade_settings",
+          "interval": 8,
+          "scope": "sprite_palette"
+        },
+        {
+          "op": "fade_white"
+        },
+        {
+          "op": "fade_from_white"
+        },
+        {
+          "op": "fade_settings",
+          "interval": 2,
+          "scope": "all"
+        },
+        {
+          "op": "restore_health"
+        },
+        {
+          "op": "dialogue",
+          "dialogue": "全队体力与谋略恢复"
+        },
+        {
+          "op": "end"
+        }
       ]
     }
   }

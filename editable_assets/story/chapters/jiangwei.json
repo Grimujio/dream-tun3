@@ -2,5 +2,8 @@
   "schema": 3,
   "chapter": "jiangwei",
   "package": "主线",
-  "scripts": ["曹袁交界酒馆·姜维拦战与典韦要挟.json", "王朗伏击谷·救姜维之母并迎姜维入队.json"]
+  "scripts": [
+    "关隘酒馆·姜维拦战与典韦要挟.json",
+    "王朗伏击谷·救姜维之母并迎姜维入队.json"
+  ]
 }

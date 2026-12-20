@@ -67,8 +67,10 @@ void BattleView::resultNotice(BattleNotice notice,unsigned actor,uint64_t value,
             constexpr unsigned advance = 4, ink = 3, outline = 1;
             constexpr std::array<unsigned, 4> edges{ 0, 2, 5, 8 };
             const auto width = columns * 8;
-            const auto size = decimal.size() * advance;
-            if(size > width) throw std::runtime_error("Battle result banner is too narrow for its amount");
+            std::string shown = decimal;
+            const size_t maxDigits = width / advance;
+            if(shown.size() > maxDigits) shown.assign(maxDigits, '9');
+            const auto size = shown.size() * advance;
             for(unsigned y = 0; y < 16; ++y)
                 for(size_t x = 0; x < width; ++x) {
                     unsigned color = background;
@@ -76,7 +78,7 @@ void BattleView::resultNotice(BattleNotice notice,unsigned actor,uint64_t value,
                         const auto offset = x - (width - size);
                         const auto column = offset % advance;
                         if(column < 3) {
-                            const auto from = unsigned(decimal[offset / advance] - '0') * tilePixelCount * 2 + y * 8;
+                            const auto from = unsigned(shown[offset / advance] - '0') * tilePixelCount * 2 + y * 8;
                             for(unsigned source = edges[column]; source < edges[column + 1]; ++source) {
                                 const auto sample = digits.at(from + source);
                                 if(sample == ink) {

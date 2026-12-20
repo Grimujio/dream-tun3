@@ -3,12 +3,16 @@
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
+#include <iterator>
 #include <string>
+#include <vector>
 
 namespace tt {
 // Opt-in diagnostic trail of the running world, switched from the game settings.
 // A line is written whenever the traced state changes and as a periodic heartbeat;
-// the file rolls over to "<name>.1" so the trail stays bounded.
+// inside a battle every action and HP/MP change is written as well.
+// the file keeps only its newest half once it passes the size limit, so the trail stays bounded
+// and old lines are discarded.
 class WorldTrace {
 public:
     explicit WorldTrace(std::filesystem::path file, uintmax_t rollBytes = defaultRollBytes)
@@ -25,6 +29,7 @@ public:
     void step(const WorldSession* world, uint32_t tick) {
         if(!enabled || !world || (tick & 1)) return;
         const auto state = world->observe();
+        traceBattle(world->battle());
         std::string cell = "none";
         const auto leader = world->party().leaderId();
         for(const auto& actor : state.at("actors"))
@@ -40,11 +45,39 @@ public:
         previous = key;
         write("frame=" + state.at("frame").dump() + ' ' + key);
     }
+    // Faults are recorded even when the player switched the trail off.
+    void note(const std::string& line) { write("fault " + line); }
+    // The newest lines of the file, for attaching to a fault report.
+    std::string tail(size_t lines = 200) const {
+        std::ifstream input(file, std::ios::binary);
+        std::string text{ std::istreambuf_iterator<char>(input), std::istreambuf_iterator<char>() };
+        if(text.empty()) return text;
+        size_t start = 0;
+        for(size_t found = text.size(), seen = 0; seen <= lines; ++seen) {
+            found = text.rfind('\n', found - 1);
+            if(found == std::string::npos) break;
+            // The file ends with a newline, so the (lines + 1)-th one bounds the window.
+            if(seen == lines) start = found + 1;
+            if(found == 0) break;
+        }
+        return text.substr(start);
+    }
 
 private:
+    // Battle lines are appended to a bounded log; write only the ones not yet seen.
+    void traceBattle(const BattleRuntime& battle) {
+        if(battle.phase == BattlePhase::Inactive) {
+            seenBattleLines = 0;
+            return;
+        }
+        const size_t size = battle.diagnostic.size();
+        const size_t fresh = size >= seenBattleLines ? size - seenBattleLines : size;
+        for(size_t index = size - fresh; index < size; ++index) write(battle.diagnostic[index]);
+        seenBattleLines = size;
+    }
     void open() {
         stream.close();
-        stream.open(file, std::ios::app);
+        stream.open(file, std::ios::binary | std::ios::app);
         written = 0;
         if(!stream) return;
         stream.seekp(0, std::ios::end);
@@ -62,20 +95,31 @@ private:
     }
     void roll() {
         stream.close();
-        auto earlier = file;
-        earlier += ".1";
+        // Keep the newest half of the same file, starting at a line boundary.
         std::error_code error;
-        std::filesystem::remove(earlier, error);
-        std::filesystem::rename(file, earlier, error);
-        if(error) std::filesystem::remove(file, error);
-        open();
-        written = 0;
+        const auto size = std::filesystem::file_size(file, error);
+        std::string tail;
+        if(!error && size > 0) {
+            std::ifstream input(file, std::ios::binary);
+            tail.resize(size_t(size / 2), '\0');
+            input.seekg(std::streamoff(size - std::streamoff(tail.size())));
+            input.read(tail.data(), std::streamsize(tail.size()));
+            tail.resize(size_t(input.gcount()));
+            const auto newline = tail.find('\n');
+            tail.erase(0, newline == std::string::npos ? tail.size() : newline + 1);
+        }
+        // Binary keeps the copied tail byte-identical instead of re-expanding line endings.
+        stream.open(file, std::ios::binary | std::ios::trunc);
+        stream << tail;
+        stream.flush();
+        written = stream ? tail.size() : 0;
     }
     std::filesystem::path file;
     std::ofstream stream;
     uintmax_t rollBytes;
     std::string previous;
     uintmax_t written = 0;
+    size_t seenBattleLines = 0;
     bool enabled = false;
     static constexpr uintmax_t defaultRollBytes = 2 * 1024 * 1024;
 };

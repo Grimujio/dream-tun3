@@ -21,7 +21,7 @@
         "passage": "open",
         "trigger": {
           "on": "step",
-          "target": "主线/曹袁交界关隘一·守关士兵验袁绍书信"
+          "target": "主线/关隘一·守关士兵验袁绍书信"
         }
       },
       {
@@ -32,7 +32,7 @@
         "passage": "open",
         "trigger": {
           "on": "step",
-          "target": "主线/徐州民居·关羽斩颜良文丑后兄弟重聚"
+          "target": "主线/白马关·关羽斩颜良诛文丑后兄弟重聚"
         }
       },
       {
@@ -43,7 +43,7 @@
         "passage": "open",
         "trigger": {
           "on": "step",
-          "target": "主线/曹袁交界关隘三·张辽拦阻关羽出关"
+          "target": "主线/关隘三·张辽拦阻关羽出关"
         }
       },
       {
@@ -54,7 +54,7 @@
         "passage": "open",
         "trigger": {
           "on": "step",
-          "target": "主线/曹袁交界关隘四·败张济后魏延入队"
+          "target": "主线/关隘四·败张济后魏延入队"
         }
       },
       {
@@ -76,7 +76,7 @@
         "passage": "open",
         "trigger": {
           "on": "step",
-          "target": "主线/曹袁交界民居·败郭汜后暂释吕布"
+          "target": "主线/关隘民居·败郭汜后暂释吕布"
         }
       },
       {
@@ -127,7 +127,7 @@
         "passage": "open",
         "trigger": {
           "on": "step",
-          "target": "主线/大地图·前往汉中关-关道一"
+          "target": "主线/大地图·前往赤壁-关道一"
         }
       },
       {
@@ -149,7 +149,7 @@
         "passage": "open",
         "trigger": {
           "on": "step",
-          "target": "主线/曹袁交界关隘三·马超试武归队"
+          "target": "主线/关隘三·马超试武归队"
         }
       },
       {
@@ -182,7 +182,7 @@
         "passage": "open",
         "trigger": {
           "on": "step",
-          "target": "主线/曹袁交界关隘一·曹植护父拦战"
+          "target": "主线/关隘一·曹植护父拦战"
         }
       },
       {
@@ -474,7 +474,7 @@
         "passage": "open",
         "trigger": {
           "on": "step",
-          "target": "主线/白马关-关道一·前往白马关-关道二"
+          "target": "主线/袁术洞-洞窟一·前往袁术洞-洞窟二"
         }
       }
     ],
@@ -548,7 +548,7 @@
         "passage": "open",
         "trigger": {
           "on": "step",
-          "target": "主线/困龙谷·击退妖兽救赵云入队"
+          "target": "主线/玄蛇洞·击退妖兽"
         }
       },
       {
@@ -559,7 +559,7 @@
         "passage": "open",
         "trigger": {
           "on": "step",
-          "target": "主线/困龙谷·击退妖兽救赵云入队"
+          "target": "主线/玄蛇洞·击退妖兽"
         }
       }
     ],
@@ -598,7 +598,7 @@
         "passage": "blocked",
         "trigger": {
           "on": "bump",
-          "target": "主线/荆州围城·曹昂奉父命拦战"
+          "target": "主线/朝天洞·曹昂奉父命拦战"
         }
       }
     ],
@@ -665,7 +665,7 @@
         "passage": "open",
         "trigger": {
           "on": "step",
-          "target": "主线/吕布营地·击败吕布后议赴隆中请孔明"
+          "target": "主线/雅雀林·击败吕布后议赴隆中请孔明"
         }
       },
       {
@@ -676,7 +676,7 @@
         "passage": "open",
         "trigger": {
           "on": "step",
-          "target": "主线/吕布营地·击败吕布后议赴隆中请孔明"
+          "target": "主线/雅雀林·击败吕布后议赴隆中请孔明"
         }
       },
       {
@@ -687,7 +687,7 @@
         "passage": "open",
         "trigger": {
           "on": "step",
-          "target": "主线/吕布营地·击败吕布后议赴隆中请孔明"
+          "target": "主线/雅雀林·击败吕布后议赴隆中请孔明"
         }
       },
       {
@@ -698,7 +698,7 @@
         "passage": "open",
         "trigger": {
           "on": "step",
-          "target": "主线/吕布营地·击败吕布后议赴隆中请孔明"
+          "target": "主线/雅雀林·击败吕布后议赴隆中请孔明"
         }
       }
     ],
@@ -918,7 +918,7 @@
         "passage": "open",
         "trigger": {
           "on": "step",
-          "target": "主线/夷陵洞窟·击退剑奴救阿勇"
+          "target": "主线/长沙矿穴·击退剑奴救阿勇"
         }
       },
       {
@@ -929,7 +929,7 @@
         "passage": "open",
         "trigger": {
           "on": "step",
-          "target": "主线/夷陵洞窟·击退剑奴救阿勇"
+          "target": "主线/长沙矿穴·击退剑奴救阿勇"
         }
       }
     ],
@@ -962,7 +962,7 @@
         "passage": "open",
         "trigger": {
           "on": "step",
-          "target": "主线/马腾墓-墓道一·前往马腾墓-墓道二"
+          "target": "主线/千魂冢-墓道一·前往千魂冢-墓道二"
         }
       },
       {
@@ -973,7 +973,7 @@
         "passage": "open",
         "trigger": {
           "on": "step",
-          "target": "主线/马腾墓-墓道一·前往马腾墓-墓道二"
+          "target": "主线/千魂冢-墓道一·前往千魂冢-墓道二"
         }
       }
     ],
@@ -986,7 +986,7 @@
         "passage": "open",
         "trigger": {
           "on": "step",
-          "target": "主线/马腾墓·马岱查明曹操嫁祸刘备"
+          "target": "主线/千魂冢·马岱查明曹操嫁祸刘备"
         }
       },
       {
@@ -997,7 +997,7 @@
         "passage": "open",
         "trigger": {
           "on": "step",
-          "target": "主线/马腾墓·马岱查明曹操嫁祸刘备"
+          "target": "主线/千魂冢·马岱查明曹操嫁祸刘备"
         }
       }
     ],
@@ -1063,7 +1063,7 @@
         "passage": "open",
         "trigger": {
           "on": "step",
-          "target": "主线/天水山道-山道8·前往天水山道-山道9"
+          "target": "主线/飞燕林-山道8·前往飞燕林-山道9"
         }
       },
       {
@@ -1074,7 +1074,7 @@
         "passage": "open",
         "trigger": {
           "on": "step",
-          "target": "主线/天水山道-山道8·前往天水山道-山道9"
+          "target": "主线/飞燕林-山道8·前往飞燕林-山道9"
         }
       },
       {
@@ -1085,7 +1085,7 @@
         "passage": "open",
         "trigger": {
           "on": "step",
-          "target": "主线/天水山道-山道8·前往天水山道-山道9"
+          "target": "主线/飞燕林-山道8·前往飞燕林-山道9"
         }
       },
       {
@@ -1096,7 +1096,7 @@
         "passage": "open",
         "trigger": {
           "on": "step",
-          "target": "主线/天水山道-山道8·前往天水山道-山道9"
+          "target": "主线/飞燕林-山道8·前往飞燕林-山道9"
         }
       }
     ],
@@ -1216,7 +1216,7 @@
         "passage": "open",
         "trigger": {
           "on": "step",
-          "target": "主线/四机关迷宫·击退炎神取得磁石"
+          "target": "主线/结晶洞窟·击退炎神取得磁石"
         }
       },
       {
@@ -1227,7 +1227,7 @@
         "passage": "open",
         "trigger": {
           "on": "step",
-          "target": "主线/四机关迷宫·击退炎神取得磁石"
+          "target": "主线/结晶洞窟·击退炎神取得磁石"
         }
       }
     ],

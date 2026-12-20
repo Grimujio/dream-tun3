@@ -2,65 +2,149 @@
   "events": {
     "楼桑村·张飞设酒与三人结义": {
       "steps": [
-        {"op": "fade_out"},
+        {
+          "op": "fade_out"
+        },
         {
           "op": "set_npc_visibility",
           "map": "楼桑村/酒馆",
-          "visible": ["楼桑村酒保", "喝醉的汉子", "叹兵的老人"]
+          "visible": [
+            "楼桑村酒保",
+            "喝醉的汉子",
+            "叹兵的老人"
+          ]
         },
-        {"op": "prepare_scene", "map": "楼桑村/酒馆/主街来路"},
-        {"op": "commit_scene"},
-        {"op": "remember_formation"},
+        {
+          "op": "prepare_scene",
+          "map": "楼桑村/酒馆/主街来路"
+        },
+        {
+          "op": "commit_scene"
+        },
+        {
+          "op": "remember_formation"
+        },
         {
           "op": "cast",
           "lifetime": "scene",
           "actors": [
             {
               "actor": "同伴2",
-              "reference": {"character": "关羽"},
-              "at": [320, 224],
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                320,
+                224
+              ],
               "facing": "south",
               "conversation": ""
             },
             {
               "actor": "同伴3",
-              "reference": {"character": "张飞"},
-              "at": [288, 320],
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                288,
+                320
+              ],
               "facing": "east",
               "conversation": ""
             }
           ]
         },
-        {"op": "fade_in"},
-        {"op": "pan_camera", "speed": 1, "position": [4, 8], "asynchronous": false, "policy": "retarget"},
-        {"op": "wait", "ticks": 32},
-        {"op": "set_pose", "actor": "同伴3", "facing": "south"},
-        {"op": "wait", "ticks": 32},
-        {"op": "dialogue", "dialogue": [{"speaker": "张飞", "text": "张飞：哇哈哈～你果然来了！"}]},
+        {
+          "op": "fade_in"
+        },
+        {
+          "op": "pan_camera",
+          "speed": 1,
+          "position": [
+            4,
+            8
+          ],
+          "asynchronous": false,
+          "policy": "retarget"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "set_pose",
+          "actor": "同伴3",
+          "facing": "south"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "张飞",
+              "text": "张飞：哇哈哈～你果然来了！"
+            }
+          ]
+        },
         {
           "op": "move",
           "space": "grid",
           "follow_formation": true,
           "paths": [
-            {"actor": "领队", "at": [10, 11], "facing": "north"}
+            {
+              "actor": "领队",
+              "at": [
+                10,
+                11
+              ],
+              "facing": "north"
+            }
           ]
         },
-        {"op": "set_pose", "actor": "同伴3", "facing": "east"},
-        {"op": "wait", "ticks": 32},
+        {
+          "op": "set_pose",
+          "actor": "同伴3",
+          "facing": "east"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "张飞", "text": "张飞：这里的酒，可是出了名的烈！不要客气，干一杯吧！"},
+            {
+              "speaker": "张飞",
+              "text": "张飞：这里的酒，可是出了名的烈！不要客气，干一杯吧！"
+            },
             {
               "speaker": "刘备",
               "text": "刘备：呀～！好酒。\n····\n当今天下乱象四起，朝中尽是无才之辈横行，内外交困！而各地方，原本只要不扰民，便可相安无事。偏偏钜鹿山张角聚集了一批黄巾贼，各州募兵令一下，岂不是给了拥兵自立的机会？"
             },
-            {"speaker": "张飞", "text": "张飞：···俺从来都没想过这个问题！"},
-            {"speaker": "刘备", "text": "刘备：这种乱象，对野心家来说，自是时势造英雄的机会。对我们百姓来说，不免又是浩劫一场！"},
-            {"speaker": "张飞", "text": "张飞：我们为什么不能成为统一中原的王者！"}
+            {
+              "speaker": "张飞",
+              "text": "张飞：···俺从来都没想过这个问题！"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：这种乱象，对野心家来说，自是时势造英雄的机会。对我们百姓来说，不免又是浩劫一场！"
+            },
+            {
+              "speaker": "张飞",
+              "text": "张飞：我们为什么不能成为统一中原的王者！"
+            }
           ]
         },
-        {"op": "reaction", "actors": ["领队"], "effect": "pulse"},
+        {
+          "op": "reaction",
+          "actors": [
+            "领队"
+          ],
+          "effect": "pulse"
+        },
         {
           "op": "dialogue",
           "dialogue": [
@@ -70,22 +154,56 @@
             }
           ]
         },
-        {"op": "pan_camera", "speed": 4, "position": [4, 6], "asynchronous": false, "policy": "retarget"},
-        {"op": "dialogue", "dialogue": [{"speaker": "关羽", "text": "关羽：好！说得好！"}]},
-        {"op": "set_pose", "actor": "同伴3", "facing": "north"},
+        {
+          "op": "pan_camera",
+          "speed": 4,
+          "position": [
+            4,
+            6
+          ],
+          "asynchronous": false,
+          "policy": "retarget"
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "关羽",
+              "text": "关羽：好！说得好！"
+            }
+          ]
+        },
+        {
+          "op": "set_pose",
+          "actor": "同伴3",
+          "facing": "north"
+        },
         {
           "op": "move",
           "space": "grid",
           "follow_formation": true,
           "paths": [
-            {"actor": "同伴2", "at": [10, 8], "facing": "south"}
+            {
+              "actor": "同伴2",
+              "at": [
+                10,
+                8
+              ],
+              "facing": "south"
+            }
           ]
         },
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "关羽", "text": "关羽：好一个有骨气的汉室后裔！\n在下关羽，无意中听见二人对话，不自觉地被吸引了！"},
-            {"speaker": "张飞", "text": "张飞：哈哈哈！一起来喝杯酒吧。"}
+            {
+              "speaker": "关羽",
+              "text": "关羽：好一个有骨气的汉室后裔！\n在下关羽，无意中听见二人对话，不自觉地被吸引了！"
+            },
+            {
+              "speaker": "张飞",
+              "text": "张飞：哈哈哈！一起来喝杯酒吧。"
+            }
           ]
         },
         {
@@ -93,75 +211,188 @@
           "space": "grid",
           "follow_formation": true,
           "paths": [
-            {"actor": "同伴2", "at": [10, 9], "facing": "south"}
+            {
+              "actor": "同伴2",
+              "at": [
+                10,
+                9
+              ],
+              "facing": "south"
+            }
           ]
         },
-        {"op": "set_pose", "actor": "同伴3", "facing": "east"},
-        {"op": "wait", "ticks": 32},
+        {
+          "op": "set_pose",
+          "actor": "同伴3",
+          "facing": "east"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "关羽", "text": "关羽：玄德兄既然有此念，为何仍愿做一个平凡的百姓？"},
-            {"speaker": "刘备", "text": "刘备：···\n在下家中尚有病弱的娘亲，在她未康复前，说什么我也不会离开的··即使放弃我的理想···"},
-            {"speaker": "张飞", "text": "张飞：····\n在这里喝酒，实在太闷了，这样好了，就一同到俺家喝个痛快吧！一个也不许溜！"},
-            {"speaker": "刘备", "text": "刘备：难得巧遇有志知己，我一定奉陪到底！"}
+            {
+              "speaker": "关羽",
+              "text": "关羽：玄德兄既然有此念，为何仍愿做一个平凡的百姓？"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：···\n在下家中尚有病弱的娘亲，在她未康复前，说什么我也不会离开的··即使放弃我的理想···"
+            },
+            {
+              "speaker": "张飞",
+              "text": "张飞：····\n在这里喝酒，实在太闷了，这样好了，就一同到俺家喝个痛快吧！一个也不许溜！"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：难得巧遇有志知己，我一定奉陪到底！"
+            }
           ]
         },
-        {"op": "fade_settings", "interval": 8, "scope": "all"},
-        {"op": "fade_out"},
-        {"op": "prepare_scene", "map": "楼桑村/村外/主街来路"},
-        {"op": "commit_scene"},
+        {
+          "op": "fade_settings",
+          "interval": 8,
+          "scope": "all"
+        },
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "prepare_scene",
+          "map": "楼桑村/村外/主街来路"
+        },
+        {
+          "op": "commit_scene"
+        },
         {
           "op": "cast",
           "lifetime": "scene",
           "actors": [
             {
               "actor": "领队",
-              "reference": {"character": "刘备"},
-              "at": [288, 160],
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                288,
+                160
+              ],
               "facing": "south",
               "conversation": ""
             },
             {
               "actor": "同伴2",
-              "reference": {"character": "关羽"},
-              "at": [256, 192],
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                256,
+                192
+              ],
               "facing": "east",
               "conversation": ""
             },
             {
               "actor": "同伴3",
-              "reference": {"character": "张飞"},
-              "at": [320, 192],
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                320,
+                192
+              ],
               "facing": "west",
               "conversation": ""
             }
           ]
         },
-        {"op": "pan_camera", "speed": 4, "position": [4, 3], "asynchronous": false, "policy": "retarget"},
-        {"op": "fade_in"},
+        {
+          "op": "pan_camera",
+          "speed": 4,
+          "position": [
+            4,
+            3
+          ],
+          "asynchronous": false,
+          "policy": "retarget"
+        },
+        {
+          "op": "fade_in"
+        },
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "张飞", "text": "张飞：哈哈哈！能认识你们二位，真是俺这一生最大的快乐啦！"},
-            {"speaker": "刘备", "text": "刘备：翼德兄真是个性情中人！"},
-            {"speaker": "张飞", "text": "张飞：我看这么办！\n咱们结拜成兄弟，一起守护汉室血脉！"},
-            {"speaker": "关羽", "text": "关羽：能结识二位，是关某的荣幸。"},
-            {"speaker": "张飞", "text": "张飞：大哥的年纪最大，就是大哥啦！"},
-            {"speaker": "刘备", "text": "刘备：这··"},
-            {"speaker": "关羽", "text": "关羽：大哥切勿再推辞。"},
-            {"speaker": "张飞", "text": "张飞：而二哥就是云长啦！俺生来就一副直脑筋，年岁最小，最适合当老三啦！哈哈哈～"}
+            {
+              "speaker": "张飞",
+              "text": "张飞：哈哈哈！能认识你们二位，真是俺这一生最大的快乐啦！"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：翼德兄真是个性情中人！"
+            },
+            {
+              "speaker": "张飞",
+              "text": "张飞：我看这么办！\n咱们结拜成兄弟，一起守护汉室血脉！"
+            },
+            {
+              "speaker": "关羽",
+              "text": "关羽：能结识二位，是关某的荣幸。"
+            },
+            {
+              "speaker": "张飞",
+              "text": "张飞：大哥的年纪最大，就是大哥啦！"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：这··"
+            },
+            {
+              "speaker": "关羽",
+              "text": "关羽：大哥切勿再推辞。"
+            },
+            {
+              "speaker": "张飞",
+              "text": "张飞：而二哥就是云长啦！俺生来就一副直脑筋，年岁最小，最适合当老三啦！哈哈哈～"
+            }
           ]
         },
-        {"op": "set_walk_speed", "speed": 1},
-        {"op": "pan_camera", "speed": 1, "position": [4, 1], "asynchronous": true, "policy": "retarget"},
+        {
+          "op": "set_walk_speed",
+          "speed": 1
+        },
+        {
+          "op": "pan_camera",
+          "speed": 1,
+          "position": [
+            4,
+            1
+          ],
+          "asynchronous": true,
+          "policy": "retarget"
+        },
         {
           "op": "move",
           "space": "pixel",
           "follow_formation": true,
           "paths": [
-            {"actor": "同伴2", "at": [224, 192], "facing": "north"},
-            {"actor": "同伴3", "at": [320, 160], "facing": "north"}
+            {
+              "actor": "同伴2",
+              "at": [
+                224,
+                192
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                320,
+                160
+              ],
+              "facing": "north"
+            }
           ]
         },
         {
@@ -169,9 +400,30 @@
           "space": "pixel",
           "follow_formation": true,
           "paths": [
-            {"actor": "领队", "at": [240, 112], "facing": "north"},
-            {"actor": "同伴2", "at": [208, 144], "facing": "north"},
-            {"actor": "同伴3", "at": [272, 144], "facing": "north"}
+            {
+              "actor": "领队",
+              "at": [
+                240,
+                112
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                208,
+                144
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                272,
+                144
+              ],
+              "facing": "north"
+            }
           ]
         },
         {
@@ -182,18 +434,41 @@
             }
           ]
         },
-        {"op": "set_pose", "actor": "领队", "facing": "south"},
-        {"op": "wait", "ticks": 32},
-        {"op": "dialogue", "dialogue": [{"speaker": "刘备", "text": "刘备：以后我们便是生死与共的兄弟了！"}]},
-        {"op": "set_walk_speed", "speed": 2},
+        {
+          "op": "set_pose",
+          "actor": "领队",
+          "facing": "south"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "刘备",
+              "text": "刘备：以后我们便是生死与共的兄弟了！"
+            }
+          ]
+        },
+        {
+          "op": "set_walk_speed",
+          "speed": 2
+        },
         {
           "op": "cast",
           "lifetime": "scene",
           "actors": [
             {
               "actor": "同伴4",
-              "reference": {"npc": "老者立绘"},
-              "at": [240, 256],
+              "reference": {
+                "npc": "男村民立绘"
+              },
+              "at": [
+                240,
+                256
+              ],
               "facing": "north",
               "conversation": ""
             }
@@ -204,16 +479,37 @@
           "space": "pixel",
           "follow_formation": true,
           "paths": [
-            {"actor": "同伴4", "at": [240, 192], "facing": "north"}
+            {
+              "actor": "同伴4",
+              "at": [
+                240,
+                192
+              ],
+              "facing": "north"
+            }
           ]
         },
-        {"op": "set_pose", "actor": "同伴2", "facing": "south"},
-        {"op": "set_pose", "actor": "同伴3", "facing": "south"},
+        {
+          "op": "set_pose",
+          "actor": "同伴2",
+          "facing": "south"
+        },
+        {
+          "op": "set_pose",
+          "actor": "同伴3",
+          "facing": "south"
+        },
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "村民", "text": "村民：玄德！你快回去，令堂她···令堂可能撑不住了！"},
-            {"speaker": "刘备", "text": "刘备：什么！\n娘！"}
+            {
+              "speaker": "村民",
+              "text": "村民：玄德！你快回去，令堂她···令堂可能撑不住了！"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：什么！\n娘！"
+            }
           ]
         },
         {
@@ -221,81 +517,210 @@
           "space": "pixel",
           "follow_formation": true,
           "paths": [
-            {"actor": "领队", "at": [240, 288], "facing": "south"},
-            {"actor": "同伴2", "at": [208, 144], "facing": "south"},
-            {"actor": "同伴3", "at": [272, 144], "facing": "south"},
-            {"actor": "同伴4", "at": [240, 288], "facing": "south"}
+            {
+              "actor": "领队",
+              "at": [
+                240,
+                288
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                208,
+                144
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                272,
+                144
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                240,
+                288
+              ],
+              "facing": "south"
+            }
           ]
         },
-        {"op": "fade_out"},
-        {"op": "music", "track": "结义与会师"},
-        {"op": "prepare_scene", "map": "楼桑村/刘备宅/主街来路"},
-        {"op": "commit_scene"},
-        {"op": "remove_actor", "actor": "同伴2"},
-        {"op": "remove_actor", "actor": "同伴3"},
-        {"op": "remove_actor", "actor": "同伴4"},
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "music",
+          "track": "结义与会师"
+        },
+        {
+          "op": "prepare_scene",
+          "map": "楼桑村/刘备宅/主街来路"
+        },
+        {
+          "op": "commit_scene"
+        },
+        {
+          "op": "remove_actor",
+          "actor": "同伴2"
+        },
+        {
+          "op": "remove_actor",
+          "actor": "同伴3"
+        },
+        {
+          "op": "remove_actor",
+          "actor": "同伴4"
+        },
         {
           "op": "walk_leader",
-          "position": [6, 3],
+          "position": [
+            6,
+            3
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
         },
-        {"op": "set_pose", "actor": "领队", "facing": "west"},
-        {"op": "fade_in"},
+        {
+          "op": "set_pose",
+          "actor": "领队",
+          "facing": "west"
+        },
+        {
+          "op": "fade_in"
+        },
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "刘备", "text": "刘备：娘！"},
-            {"speaker": "刘母", "text": "刘母：娘··娘终于··不再是你的包袱了，咳咳··咳咳··呢啊～\n放心··飞··飞翔吧～"},
-            {"speaker": "刘备", "text": "刘备：不会的，娘。\n娘，您一定会好起来的！"},
-            {"speaker": "刘母", "text": "刘母：能见你最后一面··我已经满足了。记住··你是··中山靖··王··之··后······"},
-            {"speaker": "刘备", "text": "刘备：娘！"}
+            {
+              "speaker": "刘备",
+              "text": "刘备：娘！"
+            },
+            {
+              "speaker": "刘母",
+              "text": "刘母：娘··娘终于··不再是你的包袱了，咳咳··咳咳··呢啊～\n放心··飞··飞翔吧～"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：不会的，娘。\n娘，您一定会好起来的！"
+            },
+            {
+              "speaker": "刘母",
+              "text": "刘母：能见你最后一面··我已经满足了。记住··你是··中山靖··王··之··后······"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：娘！"
+            }
           ]
         },
-        {"op": "fade_out"},
-        {"op": "set_npc_visibility", "map": "楼桑村/刘备宅", "visible": []},
-        {"op": "commit_scene"},
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "set_npc_visibility",
+          "map": "楼桑村/刘备宅",
+          "visible": []
+        },
+        {
+          "op": "commit_scene"
+        },
         {
           "op": "cast",
           "lifetime": "scene",
           "actors": [
             {
               "actor": "领队",
-              "reference": {"character": "刘备"},
-              "at": [320, 160],
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                320,
+                160
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴2",
-              "reference": {"character": "关羽"},
-              "at": [288, 192],
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                288,
+                192
+              ],
               "facing": "east",
               "conversation": ""
             },
             {
               "actor": "同伴3",
-              "reference": {"character": "张飞"},
-              "at": [320, 224],
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                320,
+                224
+              ],
               "facing": "north",
               "conversation": ""
             }
           ]
         },
-        {"op": "pan_camera", "speed": 2, "position": [5, 2], "asynchronous": false, "policy": "retarget"},
-        {"op": "request_map_music"},
-        {"op": "fade_in"},
-        {"op": "wait", "ticks": 32},
-        {"op": "set_pose", "actor": "领队", "facing": "south"},
-        {"op": "wait", "ticks": 32},
+        {
+          "op": "pan_camera",
+          "speed": 2,
+          "position": [
+            5,
+            2
+          ],
+          "asynchronous": false,
+          "policy": "retarget"
+        },
+        {
+          "op": "request_map_music"
+        },
+        {
+          "op": "fade_in"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "set_pose",
+          "actor": "领队",
+          "facing": "south"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "刘备", "text": "刘备：娘的后事已了，我再没有牵挂了！现在，该是为天下尽一份力的时候了！"},
-            {"speaker": "张飞", "text": "张飞：俺这条命，任大哥差遣了！"},
-            {"speaker": "关羽", "text": "关羽：大哥是想平叛黄巾贼吧？"},
-            {"speaker": "刘备", "text": "刘备：嗯。\n黄巾贼不过是一群乌合之众，在未成气候前，必须加以歼灭。这就上[[ink]]钜鹿山[[ink]]，击溃黄巾贼！"}
+            {
+              "speaker": "刘备",
+              "text": "刘备：娘的后事已了，我再没有牵挂了！现在，该是为天下尽一份力的时候了！"
+            },
+            {
+              "speaker": "张飞",
+              "text": "张飞：俺这条命，任大哥差遣了！"
+            },
+            {
+              "speaker": "关羽",
+              "text": "关羽：大哥是想平叛黄巾贼吧？"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：嗯。\n黄巾贼不过是一群乌合之众，在未成气候前，必须加以歼灭。这就上[[ink]]钜鹿山[[ink]]，击溃黄巾贼！"
+            }
           ]
         },
         {
@@ -303,19 +728,65 @@
           "space": "grid",
           "follow_formation": true,
           "paths": [
-            {"actor": "领队", "at": [10, 6], "facing": "south"},
-            {"actor": "同伴2", "at": [10, 6], "facing": "south"},
-            {"actor": "同伴3", "at": [10, 6], "facing": "south"}
+            {
+              "actor": "领队",
+              "at": [
+                10,
+                6
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                10,
+                6
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                10,
+                6
+              ],
+              "facing": "south"
+            }
           ]
         },
-        {"op": "restore_party"},
-        {"op": "fade_settings", "interval": 2, "scope": "all"},
-        {"op": "clear_progress", "flag": "楼桑张飞等候读檄文后的会合"},
-        {"op": "set_progress", "flag": "桃园结义后可前往钜鹿山"},
-        {"op": "increment_conversation", "group": "交谈_刘备呀你母亲的病_71bc029c6b"},
-        {"op": "recruit_character", "character": "关羽", "inherit_leader": false},
-        {"op": "recruit_character", "character": "张飞", "inherit_leader": false},
-        {"op": "end"}
+        {
+          "op": "restore_party"
+        },
+        {
+          "op": "fade_settings",
+          "interval": 2,
+          "scope": "all"
+        },
+        {
+          "op": "clear_progress",
+          "flag": "楼桑张飞等候读檄文后的会合"
+        },
+        {
+          "op": "set_progress",
+          "flag": "桃园结义后可前往钜鹿山"
+        },
+        {
+          "op": "increment_conversation",
+          "group": "交谈_刘备呀你母亲的病_71bc029c6b"
+        },
+        {
+          "op": "recruit_character",
+          "character": "关羽",
+          "inherit_leader": false
+        },
+        {
+          "op": "recruit_character",
+          "character": "张飞",
+          "inherit_leader": false
+        },
+        {
+          "op": "end"
+        }
       ]
     }
   }

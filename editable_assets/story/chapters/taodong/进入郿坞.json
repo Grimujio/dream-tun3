@@ -2,14 +2,35 @@
   "events": {
     "讨董·进入郿坞": {
       "tiles": [
-        {"map": "大地图", "on": "step", "at": [36, 9]}
+        {
+          "map": "大地图",
+          "on": "step",
+          "at": [
+            36,
+            9
+          ]
+        }
       ],
       "steps": [
-        {"op": "fade_out"},
-        {"op": "prepare_scene", "map": "讨董·郿坞"},
-        {"op": "commit_scene"},
-        {"op": "building_command", "part": "讨董郿坞·主关门", "action": "set_closed", "await": false},
-        {"op": "request_map_music"},
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "prepare_scene",
+          "map": "讨董·郿坞"
+        },
+        {
+          "op": "commit_scene"
+        },
+        {
+          "op": "building_command",
+          "part": "讨董郿坞·主关门",
+          "action": "set_closed",
+          "await": false
+        },
+        {
+          "op": "request_map_music"
+        },
         {
           "op": "condition",
           "when": "讨董·郿坞待战",
@@ -20,35 +41,66 @@
               "actors": [
                 {
                   "actor": "同伴5",
-                  "reference": {"npc": "讨董董卓"},
-                  "at": [160, 192],
+                  "reference": {
+                    "npc": "讨董董卓"
+                  },
+                  "at": [
+                    160,
+                    192
+                  ],
                   "facing": "south",
                   "conversation": ""
                 },
                 {
                   "actor": "领队",
-                  "reference": {"character": "刘备"},
-                  "at": [160, 320],
+                  "reference": {
+                    "character": "刘备"
+                  },
+                  "at": [
+                    160,
+                    320
+                  ],
                   "facing": "north",
                   "conversation": ""
                 },
                 {
                   "actor": "同伴7",
-                  "reference": {"npc": "白袍文官立绘"},
-                  "at": [224, 320],
+                  "reference": {
+                    "npc": "曹操立绘"
+                  },
+                  "at": [
+                    224,
+                    320
+                  ],
                   "facing": "north",
                   "conversation": ""
                 }
               ]
             },
-            {"op": "fade_in"},
+            {
+              "op": "fade_in"
+            },
             {
               "op": "move",
               "space": "grid",
               "follow_formation": true,
               "paths": [
-                {"actor": "领队", "at": [5, 8], "facing": "north"},
-                {"actor": "同伴7", "at": [7, 8], "facing": "north"}
+                {
+                  "actor": "领队",
+                  "at": [
+                    5,
+                    8
+                  ],
+                  "facing": "north"
+                },
+                {
+                  "actor": "同伴7",
+                  "at": [
+                    7,
+                    8
+                  ],
+                  "facing": "north"
+                }
               ]
             },
             {
@@ -57,15 +109,25 @@
               "actors": [
                 {
                   "actor": "同伴2",
-                  "reference": {"character": "关羽"},
-                  "at": [160, 256],
+                  "reference": {
+                    "character": "关羽"
+                  },
+                  "at": [
+                    160,
+                    256
+                  ],
                   "facing": "north",
                   "conversation": ""
                 },
                 {
                   "actor": "同伴3",
-                  "reference": {"character": "张飞"},
-                  "at": [160, 256],
+                  "reference": {
+                    "character": "张飞"
+                  },
+                  "at": [
+                    160,
+                    256
+                  ],
                   "facing": "north",
                   "conversation": ""
                 }
@@ -76,30 +138,75 @@
               "space": "grid",
               "follow_formation": true,
               "paths": [
-                {"actor": "同伴2", "at": [4, 8], "facing": "north"},
-                {"actor": "同伴3", "at": [6, 8], "facing": "north"}
+                {
+                  "actor": "同伴2",
+                  "at": [
+                    4,
+                    8
+                  ],
+                  "facing": "north"
+                },
+                {
+                  "actor": "同伴3",
+                  "at": [
+                    6,
+                    8
+                  ],
+                  "facing": "north"
+                }
               ]
             },
-            {"op": "dialogue", "dialogue": "讨董对白·郿坞阵前"},
-            {"name": "重整迎战队伍", "op": "remember_formation"},
-            {"op": "assemble_formation", "members": ["刘备", "关羽", "张飞"], "retain": []},
-            {"op": "fade_out"},
+            {
+              "op": "dialogue",
+              "dialogue": "讨董对白·郿坞阵前"
+            },
+            {
+              "name": "重整迎战队伍",
+              "op": "remember_formation"
+            },
+            {
+              "op": "assemble_formation",
+              "members": [
+                "刘备",
+                "关羽",
+                "张飞"
+              ],
+              "retain": []
+            },
+            {
+              "op": "fade_out"
+            },
             {
               "op": "battle",
               "battle": "战斗·董卓",
               "party_source": "party",
               "victory": [
-                {"op": "fade_in"},
-                {"op": "dialogue", "dialogue": "讨董对白·郿坞呼救"},
-                {"op": "building_command", "part": "讨董郿坞·主关门", "action": "open", "await": true},
+                {
+                  "op": "fade_in"
+                },
+                {
+                  "op": "dialogue",
+                  "dialogue": "讨董对白·郿坞呼救"
+                },
+                {
+                  "op": "building_command",
+                  "part": "讨董郿坞·主关门",
+                  "action": "open",
+                  "await": true
+                },
                 {
                   "op": "cast",
                   "lifetime": "scene",
                   "actors": [
                     {
                       "actor": "同伴6",
-                      "reference": {"npc": "角盔武将立绘"},
-                      "at": [160, 160],
+                      "reference": {
+                        "npc": "吕布立绘"
+                      },
+                      "at": [
+                        160,
+                        160
+                      ],
                       "facing": "south",
                       "conversation": ""
                     }
@@ -110,7 +217,14 @@
                   "space": "pixel",
                   "follow_formation": true,
                   "paths": [
-                    {"actor": "同伴6", "at": [192, 160], "facing": "east"}
+                    {
+                      "actor": "同伴6",
+                      "at": [
+                        192,
+                        160
+                      ],
+                      "facing": "east"
+                    }
                   ]
                 },
                 {
@@ -118,158 +232,384 @@
                   "space": "pixel",
                   "follow_formation": true,
                   "paths": [
-                    {"actor": "同伴6", "at": [192, 192], "facing": "west"}
+                    {
+                      "actor": "同伴6",
+                      "at": [
+                        192,
+                        192
+                      ],
+                      "facing": "west"
+                    }
                   ]
                 },
-                {"op": "building_command", "part": "讨董郿坞·主关门", "action": "close", "await": true},
-                {"op": "set_pose", "actor": "同伴5", "facing": "east"},
-                {"op": "dialogue", "dialogue": "讨董对白·吕布反目"},
-                {"op": "flash"},
-                {"op": "sound", "sound": "progress"},
-                {"op": "wait", "ticks": 12},
-                {"op": "flash"},
-                {"op": "dialogue", "dialogue": "讨董对白·董卓伏诛"},
-                {"op": "remove_actor", "actor": "同伴5"},
-                {"op": "wait", "ticks": 6},
+                {
+                  "op": "building_command",
+                  "part": "讨董郿坞·主关门",
+                  "action": "close",
+                  "await": true
+                },
+                {
+                  "op": "set_pose",
+                  "actor": "同伴5",
+                  "facing": "east"
+                },
+                {
+                  "op": "dialogue",
+                  "dialogue": "讨董对白·吕布反目"
+                },
+                {
+                  "op": "flash"
+                },
+                {
+                  "op": "sound",
+                  "sound": "progress"
+                },
+                {
+                  "op": "wait",
+                  "ticks": 12
+                },
+                {
+                  "op": "flash"
+                },
+                {
+                  "op": "dialogue",
+                  "dialogue": "讨董对白·董卓伏诛"
+                },
+                {
+                  "op": "remove_actor",
+                  "actor": "同伴5"
+                },
+                {
+                  "op": "wait",
+                  "ticks": 6
+                },
                 {
                   "op": "cast",
                   "lifetime": "scene",
                   "actors": [
                     {
                       "actor": "同伴5",
-                      "reference": {"npc": "讨董董卓"},
-                      "at": [160, 192],
+                      "reference": {
+                        "npc": "讨董董卓"
+                      },
+                      "at": [
+                        160,
+                        192
+                      ],
                       "facing": "east",
                       "conversation": ""
                     }
                   ]
                 },
-                {"op": "wait", "ticks": 6},
-                {"op": "remove_actor", "actor": "同伴5"},
-                {"op": "wait", "ticks": 6},
+                {
+                  "op": "wait",
+                  "ticks": 6
+                },
+                {
+                  "op": "remove_actor",
+                  "actor": "同伴5"
+                },
+                {
+                  "op": "wait",
+                  "ticks": 6
+                },
                 {
                   "op": "cast",
                   "lifetime": "scene",
                   "actors": [
                     {
                       "actor": "同伴5",
-                      "reference": {"npc": "讨董董卓"},
-                      "at": [160, 192],
+                      "reference": {
+                        "npc": "讨董董卓"
+                      },
+                      "at": [
+                        160,
+                        192
+                      ],
                       "facing": "east",
                       "conversation": ""
                     }
                   ]
                 },
-                {"op": "wait", "ticks": 6},
-                {"op": "remove_actor", "actor": "同伴5"},
-                {"op": "wait", "ticks": 6},
+                {
+                  "op": "wait",
+                  "ticks": 6
+                },
+                {
+                  "op": "remove_actor",
+                  "actor": "同伴5"
+                },
+                {
+                  "op": "wait",
+                  "ticks": 6
+                },
                 {
                   "op": "cast",
                   "lifetime": "scene",
                   "actors": [
                     {
                       "actor": "同伴5",
-                      "reference": {"npc": "讨董董卓"},
-                      "at": [160, 192],
+                      "reference": {
+                        "npc": "讨董董卓"
+                      },
+                      "at": [
+                        160,
+                        192
+                      ],
                       "facing": "east",
                       "conversation": ""
                     }
                   ]
                 },
-                {"op": "wait", "ticks": 6},
-                {"op": "remove_actor", "actor": "同伴5"},
-                {"op": "set_pose", "actor": "同伴6", "facing": "south"},
-                {"op": "dialogue", "dialogue": "讨董对白·吕布去洛阳"},
                 {
-                  "op": "move",
-                  "space": "pixel",
-                  "follow_formation": true,
-                  "paths": [
-                    {"actor": "同伴6", "at": [160, 192], "facing": "west"}
-                  ]
+                  "op": "wait",
+                  "ticks": 6
                 },
-                {"op": "set_pose", "actor": "同伴6", "facing": "north"},
-                {"op": "building_command", "part": "讨董郿坞·主关门", "action": "open", "await": true},
                 {
-                  "op": "move",
-                  "space": "pixel",
-                  "follow_formation": true,
-                  "paths": [
-                    {"actor": "同伴6", "at": [160, 160], "facing": "north"}
-                  ]
+                  "op": "remove_actor",
+                  "actor": "同伴5"
                 },
-                {"op": "remove_actor", "actor": "同伴6"},
-                {"op": "building_command", "part": "讨董郿坞·主关门", "action": "close", "await": true},
-                {"op": "set_pose", "actor": "同伴7", "facing": "west"},
-                {"op": "set_pose", "actor": "领队", "facing": "east"},
-                {"op": "dialogue", "dialogue": "讨董对白·曹操邀徐州"},
                 {
-                  "op": "move",
-                  "space": "pixel",
-                  "follow_formation": true,
-                  "paths": [
-                    {"actor": "同伴7", "at": [224, 192], "facing": "north"}
-                  ]
+                  "op": "set_pose",
+                  "actor": "同伴6",
+                  "facing": "south"
+                },
+                {
+                  "op": "dialogue",
+                  "dialogue": "讨董对白·吕布去洛阳"
                 },
                 {
                   "op": "move",
                   "space": "pixel",
                   "follow_formation": true,
                   "paths": [
-                    {"actor": "同伴7", "at": [160, 192], "facing": "west"}
+                    {
+                      "actor": "同伴6",
+                      "at": [
+                        160,
+                        192
+                      ],
+                      "facing": "west"
+                    }
                   ]
                 },
-                {"op": "set_pose", "actor": "同伴7", "facing": "north"},
-                {"op": "building_command", "part": "讨董郿坞·主关门", "action": "open", "await": true},
+                {
+                  "op": "set_pose",
+                  "actor": "同伴6",
+                  "facing": "north"
+                },
+                {
+                  "op": "building_command",
+                  "part": "讨董郿坞·主关门",
+                  "action": "open",
+                  "await": true
+                },
                 {
                   "op": "move",
                   "space": "pixel",
                   "follow_formation": true,
                   "paths": [
-                    {"actor": "同伴7", "at": [160, 160], "facing": "north"}
+                    {
+                      "actor": "同伴6",
+                      "at": [
+                        160,
+                        160
+                      ],
+                      "facing": "north"
+                    }
                   ]
                 },
-                {"op": "remove_actor", "actor": "同伴7"},
-                {"op": "building_command", "part": "讨董郿坞·主关门", "action": "close", "await": true},
+                {
+                  "op": "remove_actor",
+                  "actor": "同伴6"
+                },
+                {
+                  "op": "building_command",
+                  "part": "讨董郿坞·主关门",
+                  "action": "close",
+                  "await": true
+                },
+                {
+                  "op": "set_pose",
+                  "actor": "同伴7",
+                  "facing": "west"
+                },
+                {
+                  "op": "set_pose",
+                  "actor": "领队",
+                  "facing": "east"
+                },
+                {
+                  "op": "dialogue",
+                  "dialogue": "讨董对白·曹操邀徐州"
+                },
+                {
+                  "op": "move",
+                  "space": "pixel",
+                  "follow_formation": true,
+                  "paths": [
+                    {
+                      "actor": "同伴7",
+                      "at": [
+                        224,
+                        192
+                      ],
+                      "facing": "north"
+                    }
+                  ]
+                },
+                {
+                  "op": "move",
+                  "space": "pixel",
+                  "follow_formation": true,
+                  "paths": [
+                    {
+                      "actor": "同伴7",
+                      "at": [
+                        160,
+                        192
+                      ],
+                      "facing": "west"
+                    }
+                  ]
+                },
+                {
+                  "op": "set_pose",
+                  "actor": "同伴7",
+                  "facing": "north"
+                },
+                {
+                  "op": "building_command",
+                  "part": "讨董郿坞·主关门",
+                  "action": "open",
+                  "await": true
+                },
+                {
+                  "op": "move",
+                  "space": "pixel",
+                  "follow_formation": true,
+                  "paths": [
+                    {
+                      "actor": "同伴7",
+                      "at": [
+                        160,
+                        160
+                      ],
+                      "facing": "north"
+                    }
+                  ]
+                },
+                {
+                  "op": "remove_actor",
+                  "actor": "同伴7"
+                },
+                {
+                  "op": "building_command",
+                  "part": "讨董郿坞·主关门",
+                  "action": "close",
+                  "await": true
+                },
                 {
                   "op": "move",
                   "space": "grid",
                   "follow_formation": true,
                   "paths": [
-                    {"actor": "领队", "at": [5, 7], "facing": "north"}
+                    {
+                      "actor": "领队",
+                      "at": [
+                        5,
+                        7
+                      ],
+                      "facing": "north"
+                    }
                   ]
                 },
-                {"op": "set_pose", "actor": "领队", "facing": "south"},
-                {"op": "dialogue", "dialogue": "讨董对白·刘备辞行决定"},
-                {"op": "set_progress", "flag": "讨董进程·董卓已除"},
-                {"op": "set_progress", "flag": "讨董进程·曹操手谕"},
+                {
+                  "op": "set_pose",
+                  "actor": "领队",
+                  "facing": "south"
+                },
+                {
+                  "op": "dialogue",
+                  "dialogue": "讨董对白·刘备辞行决定"
+                },
+                {
+                  "op": "set_progress",
+                  "flag": "讨董进程·董卓已除"
+                },
+                {
+                  "op": "set_progress",
+                  "flag": "讨董进程·曹操手谕"
+                },
                 {
                   "op": "move",
                   "space": "grid",
                   "follow_formation": true,
                   "paths": [
-                    {"actor": "同伴2", "at": [5, 7], "facing": "north"},
-                    {"actor": "同伴3", "at": [5, 7], "facing": "north"}
+                    {
+                      "actor": "同伴2",
+                      "at": [
+                        5,
+                        7
+                      ],
+                      "facing": "north"
+                    },
+                    {
+                      "actor": "同伴3",
+                      "at": [
+                        5,
+                        7
+                      ],
+                      "facing": "north"
+                    }
                   ]
                 },
-                {"op": "remove_actor", "actor": "同伴2"},
-                {"op": "remove_actor", "actor": "同伴3"},
-                {"op": "restore_formation"},
-                {"op": "restore_party"},
-                {"op": "end"}
+                {
+                  "op": "remove_actor",
+                  "actor": "同伴2"
+                },
+                {
+                  "op": "remove_actor",
+                  "actor": "同伴3"
+                },
+                {
+                  "op": "restore_formation"
+                },
+                {
+                  "op": "restore_party"
+                },
+                {
+                  "op": "end"
+                }
               ],
               "defeat": [
-                {"op": "restore_health"},
-                {"op": "restore_formation"},
-                {"op": "fade_in"},
-                {"op": "dialogue", "dialogue": "讨董对白·郿坞败"},
-                {"op": "jump", "target": "重整迎战队伍"}
+                {
+                  "op": "restore_health"
+                },
+                {
+                  "op": "restore_formation"
+                },
+                {
+                  "op": "fade_in"
+                },
+                {
+                  "op": "dialogue",
+                  "dialogue": "讨董对白·郿坞败"
+                },
+                {
+                  "op": "jump",
+                  "target": "重整迎战队伍"
+                }
               ]
             }
           ],
           "no": [
-            {"op": "fade_in"},
-            {"op": "end"}
+            {
+              "op": "fade_in"
+            },
+            {
+              "op": "end"
+            }
           ]
         }
       ]
@@ -277,33 +617,59 @@
   },
   "dialogues": {
     "讨董对白·郿坞阵前": [
-      {"text": "董卓：哼，手下败将也敢闯我郿坞？待老夫将你们碎尸万段！"},
-      {"text": "曹操：董贼倒行逆施，今日便是你的死期！"}
+      {
+        "text": "董卓：哼，手下败将也敢闯我郿坞？待老夫将你们碎尸万段！"
+      },
+      {
+        "text": "曹操：董贼倒行逆施，今日便是你的死期！"
+      }
     ],
     "讨董对白·郿坞呼救": [
-      {"text": "董卓：呃啊……护驾！奉先！吾儿奉先何在！"}
+      {
+        "text": "董卓：呃啊……护驾！奉先！吾儿奉先何在！"
+      }
     ],
     "讨董对白·吕布反目": [
-      {"text": "董卓：奉先来得正好！快替为父杀了这群逆贼！"},
-      {"text": "吕布：董贼祸乱朝纲，残害忠良，天人共愤！今日奉天子密诏，特来诛杀国贼！"},
-      {"text": "董卓：你……你这反骨逆子，竟敢背叛老夫！！"},
-      {"text": "吕布：多说无益，董贼受死！"}
+      {
+        "text": "董卓：奉先来得正好！快替为父杀了这群逆贼！"
+      },
+      {
+        "text": "吕布：董贼祸乱朝纲，残害忠良，天人共愤！今日奉天子密诏，特来诛杀国贼！"
+      },
+      {
+        "text": "董卓：你……你这反骨逆子，竟敢背叛老夫！！"
+      },
+      {
+        "text": "吕布：多说无益，董贼受死！"
+      }
     ],
     "讨董对白·董卓伏诛": [
-      {"text": "董卓：呃啊啊……我不甘心……！"}
+      {
+        "text": "董卓：呃啊啊……我不甘心……！"
+      }
     ],
     "讨董对白·吕布去洛阳": [
-      {"text": "吕布：董贼已死，此地不宜久留，我且往[[ink]]洛阳[[ink]]而去！"}
+      {
+        "text": "吕布：董贼已死，此地不宜久留，我且往[[ink]]洛阳[[ink]]而去！"
+      }
     ],
     "讨董对白·曹操邀徐州": [
-      {"text": "曹操：吕布既奔[[ink]]洛阳[[ink]]，我须先入关救护天子！玄德公，这封手谕请收好，凭此南过[[ink]]界桥关[[ink]]，咱们[[ink]]徐州城[[ink]]再会！"}
+      {
+        "text": "曹操：吕布既奔[[ink]]洛阳[[ink]]，我须先入关救护天子！玄德公，这封手谕请收好，凭此南过[[ink]]界桥关[[ink]]，咱们[[ink]]徐州城[[ink]]再会！"
+      }
     ],
     "讨董对白·刘备辞行决定": [
-      {"text": "刘备：二弟、三弟，董卓已除。咱们先回[[ink]]酸枣[[ink]]大营向公孙兄辞行，再凭手谕南过[[ink]]界桥关[[ink]]赴[[ink]]徐州城[[ink]]！"},
-      {"text": "关羽：大哥重情重义，理当如此！"}
+      {
+        "text": "刘备：二弟、三弟，董卓已除。咱们先回[[ink]]酸枣[[ink]]大营向公孙兄辞行，再凭手谕南过[[ink]]界桥关[[ink]]赴[[ink]]徐州城[[ink]]！"
+      },
+      {
+        "text": "关羽：大哥重情重义，理当如此！"
+      }
     ],
     "讨董对白·郿坞败": [
-      {"text": "刘备：不可大意，再攻董卓！"}
+      {
+        "text": "刘备：不可大意，再攻董卓！"
+      }
     ]
   }
 }

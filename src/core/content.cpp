@@ -15,7 +15,7 @@
 namespace tt {
 namespace {
 void applyPlaythroughOverrides(CombatCatalog& catalog, const Json& document, unsigned playthrough) {
-    if(!document.is_object() || document.at("schema") != 3 || !document.contains("enemies") ||
+    if(!document.is_object() || document.at("schema") != 4 || !document.contains("enemies") ||
        !document.at("enemies").is_array())
         throw std::runtime_error("Invalid compiled playthrough enemy table");
     std::set<unsigned> seen;
@@ -25,29 +25,21 @@ void applyPlaythroughOverrides(CombatCatalog& catalog, const Json& document, uns
         if(!catalog.hasEnemy(id)) throw std::runtime_error("Unknown playthrough enemy ID");
         auto& enemy = catalog.enemy(id);
         if(!seen.insert(id).second) throw std::runtime_error("Duplicate playthrough enemy override");
-        const bool storySpecial = enemy.category == EnemyCategory::StorySpecial;
-        const auto hp = json_checks::positive(row.at("hp"), 0xffffffffu);
-        const auto attack = json_checks::positive(row.at("attack"), 0xffffffffu);
-        const auto defense = json_checks::positive(row.at("defense"), 0xffffffffu);
-        const auto magicDefense = json_checks::bounded(row.at("magic_defense"), 0xffffffffu);
-        const auto intelligence = json_checks::bounded(row.at("intelligence"), 0xffffffffu);
-        const auto speed = json_checks::positive(row.at("speed"), 0xffffffffu);
-        const auto targetLevel = json_checks::positive(row.at("target_level"), UINT32_MAX);
+        const bool storySpecial = enemy.role == rules::EnemyRole::StorySpecial;
         const auto xpReward = json_checks::bounded(row.at("xp_reward"), 0xffffffff);
-        const auto goldReward = json_checks::bounded(row.at("gold_reward"), UINT64_MAX);
-        if(storySpecial && (xpReward || goldReward))
+        if(storySpecial && (xpReward || enemy.goldReward))
             throw std::runtime_error("Story special enemy must keep zero reward overrides");
-        if(!storySpecial && (!xpReward || goldReward != enemy.goldReward))
-            throw std::runtime_error("Invalid playthrough enemy rewards");
-        enemy.hp = unsigned(hp);
-        enemy.attack = unsigned(attack);
-        enemy.defense = unsigned(defense);
-        enemy.magicDefense = unsigned(magicDefense);
-        enemy.intelligence = unsigned(intelligence);
-        enemy.speed = unsigned(speed);
-        enemy.targetLevel = unsigned(targetLevel);
+        if(!storySpecial && !xpReward) throw std::runtime_error("Invalid playthrough enemy rewards");
+        const unsigned targetLevel = enemy.targetLevels[playthrough - 2];
+        const auto stats = catalog.resolveEnemyStats(uint16_t(id), targetLevel, playthrough);
+        enemy.hp = stats.maxHp;
+        enemy.attack = stats.attack;
+        enemy.defense = stats.defense;
+        enemy.magicDefense = stats.magicDefense;
+        enemy.intelligence = stats.intelligence;
+        enemy.speed = stats.speed;
+        enemy.targetLevel = targetLevel;
         enemy.xpReward = unsigned(xpReward);
-        enemy.goldReward = goldReward;
     }
     for(const auto& enemy : catalog.enemies)
         if(seen.find(enemy.id) == seen.end()) throw std::runtime_error("Playthrough table does not cover every enemy");

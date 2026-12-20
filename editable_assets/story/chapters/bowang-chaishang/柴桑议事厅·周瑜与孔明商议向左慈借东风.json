@@ -2,65 +2,110 @@
   "events": {
     "柴桑议事厅·周瑜与孔明商议向左慈借东风": {
       "steps": [
-        {"use": "切换场景", "with": {"入口": "柴桑/码头/主街来路"}},
+        {
+          "use": "切换场景",
+          "with": {
+            "入口": "柴桑/码头/主街来路"
+          }
+        },
         {
           "op": "walk_leader",
-          "position": [7, 5],
+          "position": [
+            7,
+            5
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
         },
-        {"op": "remember_formation"},
+        {
+          "op": "remember_formation"
+        },
         {
           "op": "cast",
           "lifetime": "scene",
           "actors": [
             {
               "actor": "领队",
-              "reference": {"character": "刘备"},
-              "at": [224, 160],
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                224,
+                160
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴2",
-              "reference": {"character": "关羽"},
-              "at": [224, 160],
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                224,
+                160
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴3",
-              "reference": {"character": "张飞"},
-              "at": [224, 160],
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                224,
+                160
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴4",
-              "reference": {"character": "孔明"},
-              "at": [224, 160],
+              "reference": {
+                "character": "孔明"
+              },
+              "at": [
+                224,
+                160
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴5",
-              "reference": {"character": "赵云"},
-              "at": [224, 160],
+              "reference": {
+                "character": "赵云"
+              },
+              "at": [
+                224,
+                160
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴6",
-              "reference": {"character": "黄忠"},
-              "at": [224, 160],
+              "reference": {
+                "character": "黄忠"
+              },
+              "at": [
+                224,
+                160
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴9",
-              "reference": {"character": "魏延"},
-              "at": [256, 160],
+              "reference": {
+                "character": "魏延"
+              },
+              "at": [
+                256,
+                160
+              ],
               "facing": "north",
               "conversation": ""
             }
@@ -71,29 +116,99 @@
           "space": "grid",
           "follow_formation": true,
           "paths": [
-            {"actor": "领队", "at": [7, 5], "facing": "north"},
-            {"actor": "同伴2", "at": [6, 6], "facing": "north"},
-            {"actor": "同伴3", "at": [7, 6], "facing": "north"},
-            {"actor": "同伴4", "at": [8, 5], "facing": "north"},
-            {"actor": "同伴5", "at": [8, 6], "facing": "north"},
-            {"actor": "同伴6", "at": [6, 5], "facing": "north"},
-            {"actor": "同伴9", "at": [7, 5], "facing": "north"}
+            {
+              "actor": "领队",
+              "at": [
+                7,
+                5
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                6,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                7,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                8,
+                5
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                8,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                6,
+                5
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                7,
+                5
+              ],
+              "facing": "north"
+            }
           ]
         },
-        {"op": "wait", "ticks": 32},
+        {
+          "op": "wait",
+          "ticks": 32
+        },
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "孙权", "text": "孙权：辛苦您了，玄德公。"},
-            {"speaker": "周瑜", "text": "周瑜：····\n孔明先生，破曹之计我已筹思多日····\n只是天时不顺，心中总有一事难安··\n还望先生为我解这心头之忧。"},
-            {"speaker": "孔明", "text": "孔明：都督不必忧心。曹军船舰以铁索相连，正宜用火攻破之。\n兵法的运用，就是要出奇制胜，攻其不备！\n都督万事俱备，只欠东风。"},
+            {
+              "speaker": "孙权",
+              "text": "孙权：辛苦您了，玄德公。"
+            },
+            {
+              "speaker": "周瑜",
+              "text": "周瑜：····\n孔明先生，破曹之计我已筹思多日····\n只是天时不顺，心中总有一事难安··\n还望先生为我解这心头之忧。"
+            },
+            {
+              "speaker": "孔明",
+              "text": "孔明：都督不必忧心。曹军船舰以铁索相连，正宜用火攻破之。\n兵法的运用，就是要出奇制胜，攻其不备！\n都督万事俱备，只欠东风。"
+            },
             {
               "speaker": "周瑜",
               "text": "周瑜：···！！\n先生竟知我心事……不愧是卧龙····\n只是如今正值隆冬，北风不止，我忧的正是天时。\n若天公不作美，这番筹谋只怕都要付诸东流。\n这便如何是好～"
             },
-            {"speaker": "孔明", "text": "孔明：都督放心，此计可行。曹操三日后，就会到了吧。\n到时，我定借来一阵强烈的东南风！"},
-            {"speaker": "周瑜", "text": "周瑜：···！！"},
-            {"speaker": "孔明", "text": "孔明：时间紧迫，我们这就告辞。"}
+            {
+              "speaker": "孔明",
+              "text": "孔明：都督放心，此计可行。曹操三日后，就会到了吧。\n到时，我定借来一阵强烈的东南风！"
+            },
+            {
+              "speaker": "周瑜",
+              "text": "周瑜：···！！"
+            },
+            {
+              "speaker": "孔明",
+              "text": "孔明：时间紧迫，我们这就告辞。"
+            }
           ]
         },
         {
@@ -101,13 +216,62 @@
           "space": "grid",
           "follow_formation": true,
           "paths": [
-            {"actor": "领队", "at": [7, 10], "facing": "north"},
-            {"actor": "同伴2", "at": [6, 10], "facing": "north"},
-            {"actor": "同伴3", "at": [7, 10], "facing": "north"},
-            {"actor": "同伴4", "at": [8, 10], "facing": "north"},
-            {"actor": "同伴5", "at": [8, 10], "facing": "north"},
-            {"actor": "同伴6", "at": [6, 10], "facing": "north"},
-            {"actor": "同伴9", "at": [7, 10], "facing": "north"}
+            {
+              "actor": "领队",
+              "at": [
+                7,
+                10
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                6,
+                10
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                7,
+                10
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                8,
+                10
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                8,
+                10
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                6,
+                10
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                7,
+                10
+              ],
+              "facing": "north"
+            }
           ]
         },
         {
@@ -115,90 +279,196 @@
           "space": "pixel",
           "follow_formation": true,
           "paths": [
-            {"actor": "场景人物1", "at": [224, 128], "facing": "east"},
-            {"actor": "同伴9", "at": [256, 128], "facing": "east"}
+            {
+              "actor": "场景人物1",
+              "at": [
+                224,
+                128
+              ],
+              "facing": "east"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                256,
+                128
+              ],
+              "facing": "east"
+            }
           ]
         },
-        {"op": "wait", "ticks": 32},
-        {"op": "set_pose", "actor": "场景人物2", "facing": "west"},
-        {"op": "wait", "ticks": 32},
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "set_pose",
+          "actor": "场景人物2",
+          "facing": "west"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "孙权", "text": "孙权：周瑜··你认为如何？"},
-            {"speaker": "周瑜", "text": "周瑜：··太可怕··太可怕了···\n有了孔明相助，刘备日后必成大患。\n此人绝不能留，绝不能留！"}
+            {
+              "speaker": "孙权",
+              "text": "孙权：周瑜··你认为如何？"
+            },
+            {
+              "speaker": "周瑜",
+              "text": "周瑜：··太可怕··太可怕了···\n有了孔明相助，刘备日后必成大患。\n此人绝不能留，绝不能留！"
+            }
           ]
         },
-        {"op": "fade_settings", "interval": 8, "scope": "all"},
-        {"op": "fade_out"},
-        {"op": "prepare_scene", "map": "柴桑/议事厅/主街来路"},
-        {"op": "commit_scene"},
+        {
+          "op": "fade_settings",
+          "interval": 8,
+          "scope": "all"
+        },
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "prepare_scene",
+          "map": "柴桑/议事厅/主街来路"
+        },
+        {
+          "op": "commit_scene"
+        },
         {
           "op": "cast",
           "lifetime": "scene",
           "actors": [
             {
               "actor": "领队",
-              "reference": {"character": "刘备"},
-              "at": [96, 128],
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                96,
+                128
+              ],
               "facing": "south",
               "conversation": ""
             },
             {
               "actor": "同伴2",
-              "reference": {"character": "关羽"},
-              "at": [64, 160],
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                64,
+                160
+              ],
               "facing": "east",
               "conversation": ""
             },
             {
               "actor": "同伴3",
-              "reference": {"character": "张飞"},
-              "at": [128, 160],
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                128,
+                160
+              ],
               "facing": "west",
               "conversation": ""
             },
             {
               "actor": "同伴4",
-              "reference": {"character": "孔明"},
-              "at": [96, 192],
+              "reference": {
+                "character": "孔明"
+              },
+              "at": [
+                96,
+                192
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴5",
-              "reference": {"character": "赵云"},
-              "at": [64, 96],
+              "reference": {
+                "character": "赵云"
+              },
+              "at": [
+                64,
+                96
+              ],
               "facing": "south",
               "conversation": ""
             },
             {
               "actor": "同伴6",
-              "reference": {"character": "黄忠"},
-              "at": [128, 96],
+              "reference": {
+                "character": "黄忠"
+              },
+              "at": [
+                128,
+                96
+              ],
               "facing": "south",
               "conversation": ""
             },
             {
               "actor": "同伴9",
-              "reference": {"character": "魏延"},
-              "at": [160, 96],
+              "reference": {
+                "character": "魏延"
+              },
+              "at": [
+                160,
+                96
+              ],
               "facing": "south",
               "conversation": ""
             }
           ]
         },
-        {"op": "pan_camera", "speed": 2, "position": [0, 1], "asynchronous": false, "policy": "retarget"},
-        {"op": "fade_in"},
-        {"op": "fade_settings", "interval": 2, "scope": "all"},
+        {
+          "op": "pan_camera",
+          "speed": 2,
+          "position": [
+            0,
+            1
+          ],
+          "asynchronous": false,
+          "policy": "retarget"
+        },
+        {
+          "op": "fade_in"
+        },
+        {
+          "op": "fade_settings",
+          "interval": 2,
+          "scope": "all"
+        },
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "刘备", "text": "刘备：先生如此坚定的表情，是有了改变风向的计策吗？"},
-            {"speaker": "孔明", "text": "孔明：可以这么说，授我兵法的恩师，有一位擅奇门遁甲的奇人，名为[[ink]]左慈[[ink]]。\n有了他，定能改变风向。"},
-            {"speaker": "刘备", "text": "刘备：可是要如何找到左慈先生呢？"},
-            {"speaker": "孔明", "text": "孔明：很凑巧的，他就在东南方的[[ink]]耸天塔[[ink]]中。"},
-            {"speaker": "刘备", "text": "刘备：东南方的[[ink]]耸天塔[[ink]]吗？这就立刻行动，寻求[[ink]]左慈[[ink]]先生的帮助。"}
+            {
+              "speaker": "刘备",
+              "text": "刘备：先生如此坚定的表情，是有了改变风向的计策吗？"
+            },
+            {
+              "speaker": "孔明",
+              "text": "孔明：可以这么说，授我兵法的恩师，有一位擅奇门遁甲的奇人，名为[[ink]]左慈[[ink]]。\n有了他，定能改变风向。"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：可是要如何找到左慈先生呢？"
+            },
+            {
+              "speaker": "孔明",
+              "text": "孔明：很凑巧的，他就在东南方的[[ink]]耸天塔[[ink]]中。"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：东南方的[[ink]]耸天塔[[ink]]吗？这就立刻行动，寻求[[ink]]左慈[[ink]]先生的帮助。"
+            }
           ]
         },
         {
@@ -206,13 +476,62 @@
           "space": "grid",
           "follow_formation": true,
           "paths": [
-            {"actor": "领队", "at": [4, 4], "facing": "south"},
-            {"actor": "同伴2", "at": [2, 4], "facing": "east"},
-            {"actor": "同伴3", "at": [4, 4], "facing": "south"},
-            {"actor": "同伴4", "at": [4, 6], "facing": "north"},
-            {"actor": "同伴5", "at": [3, 3], "facing": "east"},
-            {"actor": "同伴6", "at": [4, 4], "facing": "south"},
-            {"actor": "同伴9", "at": [5, 4], "facing": "south"}
+            {
+              "actor": "领队",
+              "at": [
+                4,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                2,
+                4
+              ],
+              "facing": "east"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                4,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                3,
+                3
+              ],
+              "facing": "east"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                4,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                5,
+                4
+              ],
+              "facing": "south"
+            }
           ]
         },
         {
@@ -220,21 +539,86 @@
           "space": "grid",
           "follow_formation": true,
           "paths": [
-            {"actor": "领队", "at": [4, 4], "facing": "south"},
-            {"actor": "同伴2", "at": [4, 4], "facing": "south"},
-            {"actor": "同伴3", "at": [4, 4], "facing": "south"},
-            {"actor": "同伴4", "at": [4, 4], "facing": "south"},
-            {"actor": "同伴5", "at": [4, 4], "facing": "south"},
-            {"actor": "同伴6", "at": [4, 4], "facing": "south"},
-            {"actor": "同伴9", "at": [5, 4], "facing": "south"}
+            {
+              "actor": "领队",
+              "at": [
+                4,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                4,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                4,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                4,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                4,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                4,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                5,
+                4
+              ],
+              "facing": "south"
+            }
           ]
         },
-        {"op": "restore_party"},
-        {"op": "clear_progress", "flag": "黄忠加入后待会见柴桑孙权"},
-        {"op": "increment_conversation", "group": "交谈_孙权刘备呀造船之_4746d6959f"},
-        {"op": "increment_conversation", "group": "交谈_周瑜孔明呀就麻烦_7595be70dc"},
-        {"op": "set_progress", "flag": "孙权会见后待触发左慈内府"},
-        {"op": "end"}
+        {
+          "op": "restore_party"
+        },
+        {
+          "op": "clear_progress",
+          "flag": "黄忠加入后待会见柴桑孙权"
+        },
+        {
+          "op": "increment_conversation",
+          "group": "交谈_孙权刘备呀造船之_4746d6959f"
+        },
+        {
+          "op": "increment_conversation",
+          "group": "交谈_周瑜孔明呀就麻烦_7595be70dc"
+        },
+        {
+          "op": "set_progress",
+          "flag": "孙权会见后待触发左慈内府"
+        },
+        {
+          "op": "end"
+        }
       ]
     }
   }

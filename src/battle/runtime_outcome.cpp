@@ -7,6 +7,9 @@ void BattleRuntime::enterResultStage(ResultStage stage,unsigned delay){
 }
 void BattleRuntime::beginOutcome(BattlePhase result){
     phase=outcome=result;
+    diagnose(std::string("outcome=") + (result == BattlePhase::Victory  ? "victory"
+                                        : result == BattlePhase::Defeat ? "defeat"
+                                                                        : "escaped"));
     resultSlot=resultShare=resultFadeSteps=resultLootIndex=resultGrowthLevel=0;
     resultLearnedSkills.clear();
     resultLearnedIndex = 0;

@@ -8468,83 +8468,27 @@
               "tokens": [
                 {
                   "type": "authored_glyph",
-                  "value": 21069
+                  "value": 35199
                 },
                 {
                   "type": "authored_glyph",
-                  "value": 20960
+                  "value": 36793
                 },
                 {
                   "type": "authored_glyph",
-                  "value": 22825
+                  "value": 27934
                 },
                 {
                   "type": "authored_glyph",
-                  "value": 20063
+                  "value": 31391
                 },
                 {
                   "type": "authored_glyph",
-                  "value": 26469
+                  "value": 37324
                 },
                 {
                   "type": "authored_glyph",
-                  "value": 20102
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 19968
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 20010
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 22823
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 21460
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 21606
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 65281
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 20182
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 21644
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 25105
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 32422
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 23450
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 35201
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 38500
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 25481
+                  "value": 30340
                 },
                 {
                   "type": "authored_glyph",
@@ -8556,34 +8500,62 @@
                 },
                 {
                   "type": "authored_glyph",
-                  "value": 21602
+                  "value": 22909
                 },
                 {
                   "type": "authored_glyph",
-                  "value": 65374
+                  "value": 21487
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 24597
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 21606
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 65281
                 },
                 {
                   "type": "newline"
                 },
                 {
                   "type": "authored_glyph",
-                  "value": 20294
+                  "value": 25105
                 },
                 {
                   "type": "authored_glyph",
-                  "value": 26159
+                  "value": 29616
                 },
                 {
                   "type": "authored_glyph",
-                  "value": 33258
+                  "value": 22312
                 },
                 {
                   "type": "authored_glyph",
-                  "value": 20174
+                  "value": 37117
                 },
                 {
                   "type": "authored_glyph",
-                  "value": 20182
+                  "value": 19981
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 25954
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 21040
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 26449
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 22806
                 },
                 {
                   "type": "authored_glyph",
@@ -8591,51 +8563,15 @@
                 },
                 {
                   "type": "authored_glyph",
+                  "value": 29609
+                },
+                {
+                  "type": "authored_glyph",
                   "value": 20102
                 },
                 {
                   "type": "authored_glyph",
-                  "value": 20043
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 21518
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 65292
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 23601
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 27809
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 26377
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 22238
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 26469
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 183
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 183
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 183
+                  "value": 65374
                 }
               ],
               "end_action": "close"
@@ -8648,7 +8584,7 @@
               "tokens": [
                 {
                   "type": "authored_glyph",
-                  "value": 21710
+                  "value": 21703
                 },
                 {
                   "type": "authored_glyph",
@@ -8660,46 +8596,7 @@
                 },
                 {
                   "type": "authored_glyph",
-                  "value": 19981
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 26159
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 21069
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 20960
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 22825
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 30340
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 22823
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 21460
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 21527
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 65311
-                },
-                {
-                  "type": "newline"
+                  "value": 20204
                 },
                 {
                   "type": "authored_glyph",
@@ -8711,15 +8608,11 @@
                 },
                 {
                   "type": "authored_glyph",
-                  "value": 20320
+                  "value": 38500
                 },
                 {
                   "type": "authored_glyph",
-                  "value": 20204
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 25226
+                  "value": 25481
                 },
                 {
                   "type": "authored_glyph",
@@ -8731,15 +8624,15 @@
                 },
                 {
                   "type": "authored_glyph",
-                  "value": 38500
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 25481
-                },
-                {
-                  "type": "authored_glyph",
                   "value": 30340
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 33521
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 38596
                 },
                 {
                   "type": "authored_glyph",
@@ -10165,103 +10058,7 @@
                 },
                 {
                   "type": "authored_glyph",
-                  "value": 21069
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 20960
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 22825
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 26469
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 20102
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 19968
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 20010
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 24180
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 36731
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 20154
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 65292
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 22909
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 20687
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 21483
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 20160
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 20040
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 183
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 183
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 20113
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 183
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 30340
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 65292
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 20063
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 26159
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 19982
+                  "value": 37027
                 },
                 {
                   "type": "authored_glyph",
@@ -10273,6 +10070,34 @@
                 },
                 {
                   "type": "authored_glyph",
+                  "value": 20982
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 29467
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 26080
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 27604
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 65292
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 21069
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 21435
+                },
+                {
+                  "type": "authored_glyph",
                   "value": 25361
                 },
                 {
@@ -10281,39 +10106,15 @@
                 },
                 {
                   "type": "authored_glyph",
-                  "value": 21435
+                  "value": 30340
                 },
                 {
                   "type": "authored_glyph",
-                  "value": 20102
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 12290
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 36825
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 19968
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 21435
+                  "value": 20154
                 },
                 {
                   "type": "authored_glyph",
                   "value": 65292
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 23601
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 20877
                 },
                 {
                   "type": "authored_glyph",
@@ -10325,6 +10126,26 @@
                 },
                 {
                   "type": "authored_glyph",
+                  "value": 19968
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 20010
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 33021
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 27963
+                },
+                {
+                  "type": "authored_glyph",
+                  "value": 30528
+                },
+                {
+                  "type": "authored_glyph",
                   "value": 22238
                 },
                 {
@@ -10333,11 +10154,7 @@
                 },
                 {
                   "type": "authored_glyph",
-                  "value": 36807
-                },
-                {
-                  "type": "authored_glyph",
-                  "value": 20102
+                  "value": 30340
                 },
                 {
                   "type": "authored_glyph",
@@ -34089,7 +33906,7 @@
           "continuation": {
             "next": {
               "regions": {
-                "29": "主线/马腾墓道一·领队西望并显现墓道人物"
+                "29": "主线/千魂冢道一·领队西望并显现墓道人物"
               }
             }
           }
@@ -34327,7 +34144,7 @@
           "continuation": {
             "next": {
               "regions": {
-                "29": "主线/马腾墓道一·领队北望并隐藏墓道人物"
+                "29": "主线/千魂冢道一·领队北望并隐藏墓道人物"
               }
             }
           }

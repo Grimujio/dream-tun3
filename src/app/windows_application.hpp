@@ -50,6 +50,86 @@ class WindowsApplication {
     tt::WorldLayeredFrame layeredFrame;
     tt::WorldTrace trace{ saveDirectory / "game.log" };
     uint32_t traceTicks = 0;
+    // Fault recovery: the newest stable field state is kept in memory so a failing
+    // frame can be rolled back instead of ending the game.
+    std::optional<tt::Json> recovery;
+    tt::WorldSession* recoveryOwner = nullptr;
+    uint32_t recoveryTick = 0, lastFaultTick = 0;
+    unsigned recentFaults = 0;
+    std::function<void(const std::string& report, bool resumed)> faultReporter;
+    static constexpr uint32_t recoveryInterval = 120;
+    static constexpr unsigned faultLimit = 3;
+    // Background work that already failed is consumed so it cannot fail again.
+    template <class Work> static void dropFailure(Work& work) {
+        if(!work.valid()) return;
+        try {
+            if(work.wait_for(std::chrono::seconds(0)) == std::future_status::ready) work.get();
+        } catch(...) {}
+    }
+    void captureRecovery() {
+        if(!world || !world->canSave()) return;
+        if(recoveryOwner != world.get()) {
+            recoveryOwner = world.get();
+            recovery.reset();
+        }
+        if(recovery && traceTicks - recoveryTick < recoveryInterval) return;
+        try {
+            recovery = world->checkpoint();
+            recoveryTick = traceTicks;
+        } catch(const std::exception&) {
+            // An unstable moment keeps the previous snapshot.
+        }
+    }
+    std::string faultContext() const {
+        if(!world) return "title screen";
+        try {
+            const auto state = world->observe();
+            return "map " + state.at("map").dump() + "/" + state.at("visual").dump() + ", event " +
+                   state.at("node").dump() + ", operation " + state.at("last_operation").dump() + ", frame " +
+                   state.at("frame").dump();
+        } catch(const std::exception&) { return "world state unavailable"; }
+    }
+    // Called with the failure of a frame, an input or a paint. Rolls the game back to the
+    // newest snapshot (or to the title screen), reports, and returns whether to keep running.
+    bool recover(const std::string& detail) {
+        const bool inWindow = traceTicks - lastFaultTick < 600;
+        lastFaultTick = traceTicks;
+        recentFaults = inWindow ? recentFaults + 1 : 1;
+        const auto context = faultContext();
+        const bool resumable = recovery && recoveryOwner == world.get() && recentFaults <= faultLimit;
+        trace.note(context + ": " + detail);
+        std::unique_ptr<tt::WorldSession> restored;
+        if(resumable) {
+            try {
+                restored = tt::WorldSession::fromCheckpoint(content, *recovery);
+            } catch(const std::exception& error) {
+                trace.note(std::string("snapshot restore failed: ") + error.what());
+            }
+        }
+        // The live world may hold whatever broke; it is never continued.
+        world.reset();
+        requestedStart.reset();
+        dropFailure(preparedWorld);
+        dropFailure(preparedPreviews);
+        dropFailure(pendingLoad);
+        audio.stop();
+        pending.clear();
+        const bool resumed = bool(restored);
+        if(!restored)
+            returnToTitle();
+        else {
+            world = std::move(restored);
+            // The snapshot still describes the restored world, so a repeat fault can roll back again.
+            recoveryOwner = world.get();
+            world->setBattleDifficulty(difficulty);
+            suppressConfirm = true;
+            pacer.reset();
+            world->recordFeedback(true, "游戏出错，已回到片刻之前并记录报告");
+            collect();
+        }
+        if(faultReporter) faultReporter("where: " + context + "\nerror: " + detail + "\n\n" + trace.tail(), resumed);
+        return recentFaults <= faultLimit;
+    }
     // One dispatch path for both devices: the keyboard resolves a key code and
     // the gamepad resolves a control, then both publish the same key actions.
     void pressKeyAction(tt::KeyAction action) {
@@ -295,6 +375,10 @@ public:
     const tt::WorldSession* session() const { return world.get(); }
     // The diagnostic trail is switched once at startup from the saved game settings.
     void setLogging(bool on) { trace.setEnabled(on); }
+    // Receives every recovered fault: the report text and whether the game resumed.
+    void setFaultReporter(std::function<void(const std::string& report, bool resumed)> reporter) {
+        faultReporter = std::move(reporter);
+    }
     const SdlAudioDevice& audioDevice() const { return audio; }
     bool loading() const { return pendingLoad.valid(); }
     bool stretchFullscreen() const { return stretchFullscreenMode; }
@@ -321,13 +405,19 @@ public:
     void setVolume(unsigned percent) { audio.setVolume(percent); }
     void key(unsigned code) {
         using tt::KeyAction;
-        for(unsigned index = 0; index < unsigned(KeyAction::Count); ++index)
-            if(keyboard.matches(KeyAction(index), code)) {
-                pressKeyAction(KeyAction(index));
-                return;
-            }
-        // The unassigned space bar still confirms on the title screen.
-        if(!world && keyboard.titleConfirm(code)) pressKeyAction(KeyAction::Confirm);
+        try {
+            for(unsigned index = 0; index < unsigned(KeyAction::Count); ++index)
+                if(keyboard.matches(KeyAction(index), code)) {
+                    pressKeyAction(KeyAction(index));
+                    return;
+                }
+            // The unassigned space bar still confirms on the title screen.
+            if(!world && keyboard.titleConfirm(code)) pressKeyAction(KeyAction::Confirm);
+        } catch(const std::exception& e) {
+            if(!recover(e.what())) throw;
+        } catch(...) {
+            if(!recover("unknown exception")) throw;
+        }
     }
     FrameViewport frameViewport(bool menu) const {
         const auto size = tt::gameFrame;
@@ -343,6 +433,16 @@ public:
         }
     }
     bool paint(SdlClientSurface& surface) {
+        try {
+            return present(surface);
+        } catch(const std::exception& e) {
+            if(!recover(e.what())) throw;
+        } catch(...) {
+            if(!recover("unknown exception")) throw;
+        }
+        return present(surface);
+    }
+    bool present(SdlClientSurface& surface) {
         if(world && !loading() && world->buildLayeredFrame(layeredFrame, pacer.alpha())) {
             if(!surface.presentLayered(layeredFrame, !stretchFullscreenMode)) return false;
             if(pendingLoad.valid()) loadBlackPresented = true;
@@ -369,6 +469,17 @@ public:
     }
     unsigned tick(SDL_Window* window, uint64_t timestamp, bool enabled, tt::InputActions held) {
         currentWindow = window;
+        try {
+            return advance(timestamp, enabled, held);
+        } catch(const std::exception& e) {
+            if(!recover(e.what())) throw;
+        } catch(...) {
+            if(!recover("unknown exception")) throw;
+        }
+        audio.pump(pending, false, muted, false);
+        return 0;
+    }
+    unsigned advance(uint64_t timestamp, bool enabled, tt::InputActions held) {
         completeStart();
         completeLoad();
         if(loading()) {
@@ -388,6 +499,7 @@ public:
                 else
                     title.advance();
             }
+            captureRecovery();
             trace.step(world.get(), ++traceTicks);
             if(loading()) {
                 audio.pump(pending, false, muted, false);

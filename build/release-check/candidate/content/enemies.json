@@ -1,18 +1,20 @@
 {
-  "schema": 1,
+  "schema": 2,
   "enemies": [
     {
       "id": 1,
       "effect_band": 0,
-      "category": "normal",
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 2,
-      "hp": 35,
+      "target_levels": [
+        70,
+        120,
+        170,
+        220
+      ],
       "mp": 0,
-      "attack": 25,
-      "defense": 7,
-      "magic_defense": 2,
-      "intelligence": 0,
-      "speed": 5,
+      "speed_tier": 60,
       "element": "wind",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -25,6 +27,12 @@
       "skills": [],
       "gold_reward": 100,
       "xp_reward": 35,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
       "drops": [
         {
           "item": 177,
@@ -46,15 +54,17 @@
     {
       "id": 2,
       "effect_band": 0,
-      "category": "normal",
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 1,
-      "hp": 30,
+      "target_levels": [
+        70,
+        120,
+        170,
+        220
+      ],
       "mp": 0,
-      "attack": 20,
-      "defense": 5,
-      "magic_defense": 1,
-      "intelligence": 0,
-      "speed": 7,
+      "speed_tier": 90,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -66,20 +76,28 @@
       },
       "skills": [],
       "gold_reward": 70,
-      "xp_reward": 25
+      "xp_reward": 25,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      }
     },
     {
       "id": 3,
       "effect_band": 0,
-      "category": "normal",
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 1,
-      "hp": 20,
+      "target_levels": [
+        70,
+        120,
+        170,
+        220
+      ],
       "mp": 0,
-      "attack": 20,
-      "defense": 5,
-      "magic_defense": 1,
-      "intelligence": 0,
-      "speed": 9,
+      "speed_tier": 120,
       "element": "ice",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -91,23 +109,28 @@
       },
       "skills": [],
       "gold_reward": 60,
-      "xp_reward": 20
+      "xp_reward": 20,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      }
     },
     {
       "id": 4,
       "effect_band": 0,
-      "category": "boss",
-      "traits": [
-        128
-      ],
+      "role": "boss",
+      "mdef_tier": "A",
       "level": 5,
-      "hp": 90,
+      "target_levels": [
+        70,
+        120,
+        170,
+        220
+      ],
       "mp": 50,
-      "attack": 35,
-      "defense": 10,
-      "magic_defense": 9,
-      "intelligence": 20,
-      "speed": 9,
+      "speed_tier": 90,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -122,6 +145,15 @@
       ],
       "gold_reward": 500,
       "xp_reward": 100,
+      "archetype": {
+        "hp": 750,
+        "attack": 1087,
+        "defense": 776,
+        "intelligence": 854
+      },
+      "traits": [
+        128
+      ],
       "first_win": {
         "item": 177,
         "quantity": 1
@@ -130,18 +162,17 @@
     {
       "id": 5,
       "effect_band": 0,
-      "category": "boss",
-      "traits": [
-        101
-      ],
+      "role": "boss",
+      "mdef_tier": "B",
       "level": 5,
-      "hp": 90,
+      "target_levels": [
+        70,
+        120,
+        170,
+        220
+      ],
       "mp": 50,
-      "attack": 35,
-      "defense": 10,
-      "magic_defense": 6,
-      "intelligence": 20,
-      "speed": 9,
+      "speed_tier": 90,
       "element": "ice",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -156,6 +187,15 @@
       ],
       "gold_reward": 500,
       "xp_reward": 100,
+      "archetype": {
+        "hp": 750,
+        "attack": 1087,
+        "defense": 776,
+        "intelligence": 854
+      },
+      "traits": [
+        101
+      ],
       "first_win": {
         "item": 203,
         "quantity": 1
@@ -164,18 +204,17 @@
     {
       "id": 6,
       "effect_band": 0,
-      "category": "boss",
-      "traits": [
-        123
-      ],
+      "role": "boss",
+      "mdef_tier": "S",
       "level": 10,
-      "hp": 180,
+      "target_levels": [
+        70,
+        120,
+        170,
+        220
+      ],
       "mp": 50,
-      "attack": 45,
-      "defense": 20,
-      "magic_defense": 22,
-      "intelligence": 20,
-      "speed": 15,
+      "speed_tier": 90,
       "element": "ice",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -191,6 +230,15 @@
       ],
       "gold_reward": 1000,
       "xp_reward": 200,
+      "archetype": {
+        "hp": 750,
+        "attack": 833,
+        "defense": 905,
+        "intelligence": 750
+      },
+      "traits": [
+        123
+      ],
       "first_win": {
         "item": 250,
         "quantity": 1
@@ -199,18 +247,17 @@
     {
       "id": 7,
       "effect_band": 0,
-      "category": "normal",
-      "traits": [
-        130
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 6,
-      "hp": 60,
+      "target_levels": [
+        70,
+        120,
+        170,
+        220
+      ],
       "mp": 20,
-      "attack": 40,
-      "defense": 20,
-      "magic_defense": 3,
-      "intelligence": 10,
-      "speed": 14,
+      "speed_tier": 120,
       "element": "wind",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -225,6 +272,15 @@
       ],
       "gold_reward": 300,
       "xp_reward": 80,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        130
+      ],
       "drops": [
         {
           "item": 179,
@@ -246,18 +302,17 @@
     {
       "id": 8,
       "effect_band": 0,
-      "category": "normal",
-      "traits": [
-        105
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 6,
-      "hp": 60,
+      "target_levels": [
+        70,
+        120,
+        170,
+        220
+      ],
       "mp": 0,
-      "attack": 48,
-      "defense": 25,
-      "magic_defense": 3,
-      "intelligence": 0,
-      "speed": 7,
+      "speed_tier": 60,
       "element": "ice",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -270,6 +325,15 @@
       "skills": [],
       "gold_reward": 300,
       "xp_reward": 80,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        105
+      ],
       "drops": [
         {
           "item": 179,
@@ -291,18 +355,17 @@
     {
       "id": 9,
       "effect_band": 0,
-      "category": "normal",
-      "traits": [
-        101
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 5,
-      "hp": 50,
+      "target_levels": [
+        70,
+        120,
+        170,
+        220
+      ],
       "mp": 0,
-      "attack": 45,
-      "defense": 15,
-      "magic_defense": 3,
-      "intelligence": 0,
-      "speed": 9,
+      "speed_tier": 90,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -314,23 +377,31 @@
       },
       "skills": [],
       "gold_reward": 200,
-      "xp_reward": 60
+      "xp_reward": 60,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        101
+      ]
     },
     {
       "id": 10,
       "effect_band": 1,
-      "category": "normal",
-      "traits": [
-        107
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 5,
-      "hp": 40,
+      "target_levels": [
+        70,
+        120,
+        170,
+        220
+      ],
       "mp": 0,
-      "attack": 40,
-      "defense": 15,
-      "magic_defense": 3,
-      "intelligence": 0,
-      "speed": 9,
+      "speed_tier": 90,
       "element": "ice",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -342,23 +413,31 @@
       },
       "skills": [],
       "gold_reward": 150,
-      "xp_reward": 60
+      "xp_reward": 60,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        107
+      ]
     },
     {
       "id": 11,
       "effect_band": 1,
-      "category": "normal",
-      "traits": [
-        111
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 8,
-      "hp": 80,
+      "target_levels": [
+        70,
+        120,
+        170,
+        220
+      ],
       "mp": 0,
-      "attack": 60,
-      "defense": 35,
-      "magic_defense": 4,
-      "intelligence": 0,
-      "speed": 13,
+      "speed_tier": 90,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -371,6 +450,15 @@
       "skills": [],
       "gold_reward": 300,
       "xp_reward": 120,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        111
+      ],
       "drops": [
         {
           "item": 181,
@@ -392,15 +480,17 @@
     {
       "id": 12,
       "effect_band": 1,
-      "category": "normal",
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 7,
-      "hp": 70,
+      "target_levels": [
+        70,
+        120,
+        170,
+        220
+      ],
       "mp": 0,
-      "attack": 56,
-      "defense": 30,
-      "magic_defense": 4,
-      "intelligence": 0,
-      "speed": 15,
+      "speed_tier": 120,
       "element": "ice",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -413,6 +503,12 @@
       "skills": [],
       "gold_reward": 300,
       "xp_reward": 100,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
       "drops": [
         {
           "item": 179,
@@ -434,18 +530,17 @@
     {
       "id": 13,
       "effect_band": 1,
-      "category": "normal",
-      "traits": [
-        109
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 6,
-      "hp": 60,
+      "target_levels": [
+        70,
+        120,
+        170,
+        220
+      ],
       "mp": 30,
-      "attack": 58,
-      "defense": 20,
-      "magic_defense": 3,
-      "intelligence": 10,
-      "speed": 10,
+      "speed_tier": 90,
       "element": "wind",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -460,6 +555,15 @@
       ],
       "gold_reward": 200,
       "xp_reward": 80,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        109
+      ],
       "drops": [
         {
           "item": 205,
@@ -481,15 +585,17 @@
     {
       "id": 14,
       "effect_band": 1,
-      "category": "normal",
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 8,
-      "hp": 70,
+      "target_levels": [
+        70,
+        120,
+        170,
+        220
+      ],
       "mp": 0,
-      "attack": 70,
-      "defense": 35,
-      "magic_defense": 4,
-      "intelligence": 0,
-      "speed": 21,
+      "speed_tier": 150,
       "element": "wind",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -501,23 +607,28 @@
       },
       "skills": [],
       "gold_reward": 500,
-      "xp_reward": 120
+      "xp_reward": 120,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      }
     },
     {
       "id": 15,
       "effect_band": 1,
-      "category": "normal",
-      "traits": [
-        104
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 11,
-      "hp": 100,
+      "target_levels": [
+        70,
+        120,
+        170,
+        220
+      ],
       "mp": 0,
-      "attack": 75,
-      "defense": 40,
-      "magic_defense": 6,
-      "intelligence": 0,
-      "speed": 11,
+      "speed_tier": 60,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -530,6 +641,15 @@
       "skills": [],
       "gold_reward": 600,
       "xp_reward": 160,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        104
+      ],
       "drops": [
         {
           "item": 181,
@@ -551,18 +671,17 @@
     {
       "id": 16,
       "effect_band": 1,
-      "category": "normal",
-      "traits": [
-        101
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 10,
-      "hp": 90,
+      "target_levels": [
+        70,
+        120,
+        170,
+        220
+      ],
       "mp": 0,
-      "attack": 77,
-      "defense": 35,
-      "magic_defense": 5,
-      "intelligence": 0,
-      "speed": 15,
+      "speed_tier": 90,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -575,6 +694,15 @@
       "skills": [],
       "gold_reward": 600,
       "xp_reward": 140,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        101
+      ],
       "drops": [
         {
           "item": 181,
@@ -596,18 +724,17 @@
     {
       "id": 17,
       "effect_band": 1,
-      "category": "normal",
-      "traits": [
-        108
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 12,
-      "hp": 100,
+      "target_levels": [
+        70,
+        120,
+        170,
+        220
+      ],
       "mp": 0,
-      "attack": 110,
-      "defense": 50,
-      "magic_defense": 6,
-      "intelligence": 0,
-      "speed": 25,
+      "speed_tier": 120,
       "element": "ice",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -620,6 +747,15 @@
       "skills": [],
       "gold_reward": 700,
       "xp_reward": 200,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        108
+      ],
       "drops": [
         {
           "item": 185,
@@ -641,18 +777,17 @@
     {
       "id": 18,
       "effect_band": 1,
-      "category": "normal",
-      "traits": [
-        108
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 13,
-      "hp": 120,
+      "target_levels": [
+        70,
+        120,
+        170,
+        220
+      ],
       "mp": 0,
-      "attack": 115,
-      "defense": 60,
-      "magic_defense": 7,
-      "intelligence": 0,
-      "speed": 34,
+      "speed_tier": 150,
       "element": "ice",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -665,6 +800,15 @@
       "skills": [],
       "gold_reward": 800,
       "xp_reward": 220,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        108
+      ],
       "drops": [
         {
           "item": 213,
@@ -686,18 +830,17 @@
     {
       "id": 19,
       "effect_band": 1,
-      "category": "normal",
-      "traits": [
-        118
-      ],
+      "role": "mob",
+      "mdef_tier": "B",
       "level": 14,
-      "hp": 130,
+      "target_levels": [
+        70,
+        120,
+        170,
+        220
+      ],
       "mp": 100,
-      "attack": 120,
-      "defense": 70,
-      "magic_defense": 14,
-      "intelligence": 20,
-      "speed": 30,
+      "speed_tier": 120,
       "element": "thunder",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -712,6 +855,15 @@
       ],
       "gold_reward": 900,
       "xp_reward": 240,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        118
+      ],
       "drops": [
         {
           "item": 211,
@@ -733,18 +885,17 @@
     {
       "id": 20,
       "effect_band": 2,
-      "category": "normal",
-      "traits": [
-        121
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 9,
-      "hp": 80,
+      "target_levels": [
+        70,
+        120,
+        170,
+        220
+      ],
       "mp": 0,
-      "attack": 108,
-      "defense": 35,
-      "magic_defense": 5,
-      "intelligence": 0,
-      "speed": 23,
+      "speed_tier": 150,
       "element": "wind",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -756,23 +907,31 @@
       },
       "skills": [],
       "gold_reward": 700,
-      "xp_reward": 120
+      "xp_reward": 120,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        121
+      ]
     },
     {
       "id": 21,
       "effect_band": 2,
-      "category": "normal",
-      "traits": [
-        112
-      ],
+      "role": "mob",
+      "mdef_tier": "A",
       "level": 10,
-      "hp": 90,
+      "target_levels": [
+        70,
+        120,
+        170,
+        220
+      ],
       "mp": 100,
-      "attack": 105,
-      "defense": 40,
-      "magic_defense": 16,
-      "intelligence": 20,
-      "speed": 21,
+      "speed_tier": 120,
       "element": "ice",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -788,6 +947,15 @@
       ],
       "gold_reward": 800,
       "xp_reward": 140,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        112
+      ],
       "drops": [
         {
           "item": 206,
@@ -809,18 +977,17 @@
     {
       "id": 22,
       "effect_band": 2,
-      "category": "normal",
-      "traits": [
-        107
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 13,
-      "hp": 120,
+      "target_levels": [
+        70,
+        120,
+        170,
+        220
+      ],
       "mp": 50,
-      "attack": 100,
-      "defense": 50,
-      "magic_defense": 7,
-      "intelligence": 20,
-      "speed": 27,
+      "speed_tier": 120,
       "element": "ice",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -836,6 +1003,15 @@
       ],
       "gold_reward": 900,
       "xp_reward": 200,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        107
+      ],
       "drops": [
         {
           "item": 25,
@@ -857,18 +1033,17 @@
     {
       "id": 23,
       "effect_band": 2,
-      "category": "boss",
-      "traits": [
-        141
-      ],
+      "role": "boss",
+      "mdef_tier": "B",
       "level": 20,
-      "hp": 700,
+      "target_levels": [
+        80,
+        130,
+        180,
+        230
+      ],
       "mp": 200,
-      "attack": 100,
-      "defense": 50,
-      "magic_defense": 19,
-      "intelligence": 40,
-      "speed": 37,
+      "speed_tier": 90,
       "element": "wind",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -884,6 +1059,15 @@
       ],
       "gold_reward": 2000,
       "xp_reward": 3000,
+      "archetype": {
+        "hp": 750,
+        "attack": 860,
+        "defense": 970,
+        "intelligence": 750
+      },
+      "traits": [
+        141
+      ],
       "first_win": {
         "item": 185,
         "quantity": 1
@@ -892,18 +1076,17 @@
     {
       "id": 24,
       "effect_band": 2,
-      "category": "boss",
-      "traits": [
-        142
-      ],
+      "role": "boss",
+      "mdef_tier": "B",
       "level": 25,
-      "hp": 900,
+      "target_levels": [
+        80,
+        130,
+        180,
+        230
+      ],
       "mp": 200,
-      "attack": 110,
-      "defense": 50,
-      "magic_defense": 24,
-      "intelligence": 40,
-      "speed": 48,
+      "speed_tier": 90,
       "element": "wind",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -918,6 +1101,15 @@
       ],
       "gold_reward": 1000,
       "xp_reward": 3000,
+      "archetype": {
+        "hp": 750,
+        "attack": 750,
+        "defense": 750,
+        "intelligence": 750
+      },
+      "traits": [
+        142
+      ],
       "first_win": {
         "item": 191,
         "quantity": 1
@@ -926,18 +1118,17 @@
     {
       "id": 25,
       "effect_band": 2,
-      "category": "boss",
-      "traits": [
-        142
-      ],
+      "role": "boss",
+      "mdef_tier": "B",
       "level": 28,
-      "hp": 1000,
+      "target_levels": [
+        80,
+        130,
+        180,
+        230
+      ],
       "mp": 200,
-      "attack": 120,
-      "defense": 50,
-      "magic_defense": 26,
-      "intelligence": 10,
-      "speed": 55,
+      "speed_tier": 90,
       "element": "fire",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -953,6 +1144,15 @@
       ],
       "gold_reward": 1000,
       "xp_reward": 2000,
+      "archetype": {
+        "hp": 750,
+        "attack": 750,
+        "defense": 750,
+        "intelligence": 750
+      },
+      "traits": [
+        142
+      ],
       "first_win": {
         "item": 254,
         "quantity": 1
@@ -961,19 +1161,17 @@
     {
       "id": 26,
       "effect_band": 2,
-      "category": "boss",
-      "traits": [
-        121,
-        113
-      ],
+      "role": "boss",
+      "mdef_tier": "B",
       "level": 30,
-      "hp": 1300,
+      "target_levels": [
+        80,
+        130,
+        180,
+        230
+      ],
       "mp": 300,
-      "attack": 140,
-      "defense": 70,
-      "magic_defense": 28,
-      "intelligence": 20,
-      "speed": 79,
+      "speed_tier": 120,
       "element": "wind",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -988,23 +1186,32 @@
         48
       ],
       "gold_reward": 3000,
-      "xp_reward": 4000
+      "xp_reward": 4000,
+      "archetype": {
+        "hp": 750,
+        "attack": 750,
+        "defense": 750,
+        "intelligence": 750
+      },
+      "traits": [
+        121,
+        113
+      ]
     },
     {
       "id": 27,
       "effect_band": 2,
-      "category": "boss",
-      "traits": [
-        148
-      ],
+      "role": "boss",
+      "mdef_tier": "B",
       "level": 35,
-      "hp": 1800,
+      "target_levels": [
+        90,
+        140,
+        190,
+        240
+      ],
       "mp": 300,
-      "attack": 150,
-      "defense": 100,
-      "magic_defense": 33,
-      "intelligence": 100,
-      "speed": 119,
+      "speed_tier": 150,
       "element": "thunder",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -1020,6 +1227,15 @@
       ],
       "gold_reward": 4000,
       "xp_reward": 10000,
+      "archetype": {
+        "hp": 750,
+        "attack": 750,
+        "defense": 816,
+        "intelligence": 770
+      },
+      "traits": [
+        148
+      ],
       "first_win": {
         "item": 192,
         "quantity": 1
@@ -1028,15 +1244,17 @@
     {
       "id": 28,
       "effect_band": 2,
-      "category": "story_special",
+      "role": "story_special",
+      "mdef_tier": "C",
       "level": 99,
-      "hp": 2000000000,
+      "target_levels": [
+        120,
+        170,
+        220,
+        270
+      ],
       "mp": 100,
-      "attack": 200000,
-      "defense": 200000,
-      "magic_defense": 200000,
-      "intelligence": 200000,
-      "speed": 883,
+      "speed_tier": 2000,
       "element": "none",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -1057,15 +1275,17 @@
     {
       "id": 29,
       "effect_band": 2,
-      "category": "story_special",
+      "role": "story_special",
+      "mdef_tier": "C",
       "level": 99,
-      "hp": 2000000000,
+      "target_levels": [
+        120,
+        170,
+        220,
+        270
+      ],
       "mp": 100,
-      "attack": 200000,
-      "defense": 200000,
-      "magic_defense": 200000,
-      "intelligence": 200000,
-      "speed": 883,
+      "speed_tier": 2000,
       "element": "none",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -1086,15 +1306,17 @@
     {
       "id": 30,
       "effect_band": 3,
-      "category": "story_special",
+      "role": "story_special",
+      "mdef_tier": "C",
       "level": 99,
-      "hp": 2000000000,
+      "target_levels": [
+        120,
+        170,
+        220,
+        270
+      ],
       "mp": 100,
-      "attack": 200000,
-      "defense": 200000,
-      "magic_defense": 200000,
-      "intelligence": 200000,
-      "speed": 883,
+      "speed_tier": 2000,
       "element": "none",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -1115,18 +1337,17 @@
     {
       "id": 31,
       "effect_band": 3,
-      "category": "normal",
-      "traits": [
-        111
-      ],
+      "role": "mob",
+      "mdef_tier": "B",
       "level": 13,
-      "hp": 190,
+      "target_levels": [
+        70,
+        120,
+        170,
+        220
+      ],
       "mp": 50,
-      "attack": 130,
-      "defense": 50,
-      "magic_defense": 13,
-      "intelligence": 20,
-      "speed": 27,
+      "speed_tier": 120,
       "element": "wind",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -1141,6 +1362,15 @@
       ],
       "gold_reward": 800,
       "xp_reward": 230,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        111
+      ],
       "drops": [
         {
           "item": 181,
@@ -1162,18 +1392,17 @@
     {
       "id": 32,
       "effect_band": 3,
-      "category": "normal",
-      "traits": [
-        102
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 16,
-      "hp": 200,
+      "target_levels": [
+        80,
+        130,
+        180,
+        230
+      ],
       "mp": 0,
-      "attack": 135,
-      "defense": 60,
-      "magic_defense": 8,
-      "intelligence": 0,
-      "speed": 37,
+      "speed_tier": 120,
       "element": "fire",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -1186,6 +1415,15 @@
       "skills": [],
       "gold_reward": 1000,
       "xp_reward": 280,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        102
+      ],
       "drops": [
         {
           "item": 212,
@@ -1207,18 +1445,17 @@
     {
       "id": 33,
       "effect_band": 3,
-      "category": "normal",
-      "traits": [
-        131
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 15,
-      "hp": 180,
+      "target_levels": [
+        70,
+        120,
+        170,
+        220
+      ],
       "mp": 0,
-      "attack": 130,
-      "defense": 60,
-      "magic_defense": 8,
-      "intelligence": 0,
-      "speed": 42,
+      "speed_tier": 150,
       "element": "ice",
       "hit_rate": 90,
       "critical_rate": 10,
@@ -1231,6 +1468,15 @@
       "skills": [],
       "gold_reward": 900,
       "xp_reward": 240,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        131
+      ],
       "drops": [
         {
           "item": 213,
@@ -1252,18 +1498,17 @@
     {
       "id": 34,
       "effect_band": 3,
-      "category": "normal",
-      "traits": [
-        108
-      ],
+      "role": "mob",
+      "mdef_tier": "B",
       "level": 13,
-      "hp": 210,
+      "target_levels": [
+        70,
+        120,
+        170,
+        220
+      ],
       "mp": 50,
-      "attack": 138,
-      "defense": 50,
-      "magic_defense": 13,
-      "intelligence": 30,
-      "speed": 27,
+      "speed_tier": 120,
       "element": "ice",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -1278,6 +1523,15 @@
       ],
       "gold_reward": 800,
       "xp_reward": 210,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 956
+      },
+      "traits": [
+        108
+      ],
       "drops": [
         {
           "item": 214,
@@ -1299,18 +1553,17 @@
     {
       "id": 35,
       "effect_band": 3,
-      "category": "normal",
-      "traits": [
-        108
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 19,
-      "hp": 220,
+      "target_levels": [
+        80,
+        130,
+        180,
+        230
+      ],
       "mp": 0,
-      "attack": 150,
-      "defense": 50,
-      "magic_defense": 9,
-      "intelligence": 0,
-      "speed": 45,
+      "speed_tier": 120,
       "element": "fire",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -1323,6 +1576,15 @@
       "skills": [],
       "gold_reward": 1000,
       "xp_reward": 650,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        108
+      ],
       "drops": [
         {
           "item": 185,
@@ -1344,18 +1606,17 @@
     {
       "id": 36,
       "effect_band": 3,
-      "category": "normal",
-      "traits": [
-        109
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 20,
-      "hp": 230,
+      "target_levels": [
+        80,
+        130,
+        180,
+        230
+      ],
       "mp": 0,
-      "attack": 155,
-      "defense": 60,
-      "magic_defense": 10,
-      "intelligence": 0,
-      "speed": 37,
+      "speed_tier": 90,
       "element": "earth",
       "hit_rate": 90,
       "critical_rate": 10,
@@ -1368,6 +1629,15 @@
       "skills": [],
       "gold_reward": 1200,
       "xp_reward": 700,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        109
+      ],
       "drops": [
         {
           "item": 184,
@@ -1389,18 +1659,17 @@
     {
       "id": 37,
       "effect_band": 3,
-      "category": "normal",
-      "traits": [
-        133
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 19,
-      "hp": 220,
+      "target_levels": [
+        80,
+        130,
+        180,
+        230
+      ],
       "mp": 0,
-      "attack": 160,
-      "defense": 50,
-      "magic_defense": 9,
-      "intelligence": 0,
-      "speed": 45,
+      "speed_tier": 120,
       "element": "thunder",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -1413,6 +1682,15 @@
       "skills": [],
       "gold_reward": 1000,
       "xp_reward": 670,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        133
+      ],
       "drops": [
         {
           "item": 181,
@@ -1434,18 +1712,17 @@
     {
       "id": 38,
       "effect_band": 3,
-      "category": "normal",
-      "traits": [
-        125
-      ],
+      "role": "mob",
+      "mdef_tier": "A",
       "level": 22,
-      "hp": 240,
+      "target_levels": [
+        80,
+        130,
+        180,
+        230
+      ],
       "mp": 70,
-      "attack": 165,
-      "defense": 60,
-      "magic_defense": 34,
-      "intelligence": 30,
-      "speed": 55,
+      "speed_tier": 120,
       "element": "thunder",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -1461,6 +1738,15 @@
       ],
       "gold_reward": 1300,
       "xp_reward": 700,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        125
+      ],
       "drops": [
         {
           "item": 27,
@@ -1482,18 +1768,17 @@
     {
       "id": 39,
       "effect_band": 3,
-      "category": "normal",
-      "traits": [
-        111
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 23,
-      "hp": 260,
+      "target_levels": [
+        80,
+        130,
+        180,
+        230
+      ],
       "mp": 0,
-      "attack": 170,
-      "defense": 70,
-      "magic_defense": 11,
-      "intelligence": 0,
-      "speed": 58,
+      "speed_tier": 120,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -1506,6 +1791,15 @@
       "skills": [],
       "gold_reward": 1450,
       "xp_reward": 750,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        111
+      ],
       "drops": [
         {
           "item": 182,
@@ -1527,18 +1821,17 @@
     {
       "id": 40,
       "effect_band": 4,
-      "category": "normal",
-      "traits": [
-        104
-      ],
+      "role": "mob",
+      "mdef_tier": "B",
       "level": 24,
-      "hp": 270,
+      "target_levels": [
+        80,
+        130,
+        180,
+        230
+      ],
       "mp": 70,
-      "attack": 175,
-      "defense": 80,
-      "magic_defense": 23,
-      "intelligence": 35,
-      "speed": 61,
+      "speed_tier": 120,
       "element": "ice",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -1554,6 +1847,15 @@
       ],
       "gold_reward": 1500,
       "xp_reward": 800,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        104
+      ],
       "drops": [
         {
           "item": 194,
@@ -1575,18 +1877,17 @@
     {
       "id": 41,
       "effect_band": 4,
-      "category": "normal",
-      "traits": [
-        111
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 25,
-      "hp": 280,
+      "target_levels": [
+        80,
+        130,
+        180,
+        230
+      ],
       "mp": 0,
-      "attack": 170,
-      "defense": 90,
-      "magic_defense": 12,
-      "intelligence": 0,
-      "speed": 64,
+      "speed_tier": 120,
       "element": "fire",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -1599,6 +1900,15 @@
       "skills": [],
       "gold_reward": 1600,
       "xp_reward": 830,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        111
+      ],
       "drops": [
         {
           "item": 191,
@@ -1620,18 +1930,17 @@
     {
       "id": 42,
       "effect_band": 4,
-      "category": "normal",
-      "traits": [
-        108
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 24,
-      "hp": 270,
+      "target_levels": [
+        80,
+        130,
+        180,
+        230
+      ],
       "mp": 0,
-      "attack": 178,
-      "defense": 80,
-      "magic_defense": 12,
-      "intelligence": 0,
-      "speed": 76,
+      "speed_tier": 150,
       "element": "thunder",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -1644,6 +1953,15 @@
       "skills": [],
       "gold_reward": 1500,
       "xp_reward": 800,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        108
+      ],
       "drops": [
         {
           "item": 213,
@@ -1665,18 +1983,17 @@
     {
       "id": 43,
       "effect_band": 4,
-      "category": "normal",
-      "traits": [
-        107
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 23,
-      "hp": 260,
+      "target_levels": [
+        80,
+        130,
+        180,
+        230
+      ],
       "mp": 70,
-      "attack": 174,
-      "defense": 69,
-      "magic_defense": 11,
-      "intelligence": 30,
-      "speed": 58,
+      "speed_tier": 120,
       "element": "ice",
       "hit_rate": 90,
       "critical_rate": 5,
@@ -1691,6 +2008,15 @@
       ],
       "gold_reward": 1500,
       "xp_reward": 760,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        107
+      ],
       "drops": [
         {
           "item": 32,
@@ -1702,18 +2028,17 @@
     {
       "id": 44,
       "effect_band": 4,
-      "category": "normal",
-      "traits": [
-        112
-      ],
+      "role": "mob",
+      "mdef_tier": "A",
       "level": 26,
-      "hp": 290,
+      "target_levels": [
+        80,
+        130,
+        180,
+        230
+      ],
       "mp": 70,
-      "attack": 180,
-      "defense": 120,
-      "magic_defense": 39,
-      "intelligence": 30,
-      "speed": 84,
+      "speed_tier": 150,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -1728,6 +2053,15 @@
       ],
       "gold_reward": 1600,
       "xp_reward": 860,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        112
+      ],
       "drops": [
         {
           "item": 221,
@@ -1749,18 +2083,17 @@
     {
       "id": 45,
       "effect_band": 4,
-      "category": "normal",
-      "traits": [
-        112
-      ],
+      "role": "mob",
+      "mdef_tier": "A",
       "level": 27,
-      "hp": 300,
+      "target_levels": [
+        80,
+        130,
+        180,
+        230
+      ],
       "mp": 50,
-      "attack": 184,
-      "defense": 130,
-      "magic_defense": 41,
-      "intelligence": 35,
-      "speed": 70,
+      "speed_tier": 120,
       "element": "wind",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -1775,6 +2108,15 @@
       ],
       "gold_reward": 1700,
       "xp_reward": 900,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        112
+      ],
       "drops": [
         {
           "item": 254,
@@ -1796,19 +2138,17 @@
     {
       "id": 46,
       "effect_band": 4,
-      "category": "normal",
-      "traits": [
-        121,
-        122
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 25,
-      "hp": 280,
+      "target_levels": [
+        80,
+        130,
+        180,
+        230
+      ],
       "mp": 50,
-      "attack": 188,
-      "defense": 100,
-      "magic_defense": 12,
-      "intelligence": 10,
-      "speed": 64,
+      "speed_tier": 120,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -1823,6 +2163,16 @@
       ],
       "gold_reward": 1100,
       "xp_reward": 820,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        121,
+        122
+      ],
       "drops": [
         {
           "item": 15,
@@ -1834,18 +2184,17 @@
     {
       "id": 47,
       "effect_band": 4,
-      "category": "normal",
-      "traits": [
-        104
-      ],
+      "role": "mob",
+      "mdef_tier": "B",
       "level": 31,
-      "hp": 310,
+      "target_levels": [
+        90,
+        140,
+        190,
+        240
+      ],
       "mp": 70,
-      "attack": 190,
-      "defense": 130,
-      "magic_defense": 29,
-      "intelligence": 30,
-      "speed": 103,
+      "speed_tier": 150,
       "element": "ice",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -1860,6 +2209,15 @@
       ],
       "gold_reward": 1600,
       "xp_reward": 940,
+      "archetype": {
+        "hp": 1072,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        104
+      ],
       "drops": [
         {
           "item": 191,
@@ -1881,18 +2239,17 @@
     {
       "id": 48,
       "effect_band": 4,
-      "category": "normal",
-      "traits": [
-        101
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 32,
-      "hp": 330,
+      "target_levels": [
+        90,
+        140,
+        190,
+        240
+      ],
       "mp": 0,
-      "attack": 195,
-      "defense": 140,
-      "magic_defense": 15,
-      "intelligence": 0,
-      "speed": 64,
+      "speed_tier": 90,
       "element": "thunder",
       "hit_rate": 90,
       "critical_rate": 0,
@@ -1905,6 +2262,15 @@
       "skills": [],
       "gold_reward": 1800,
       "xp_reward": 990,
+      "archetype": {
+        "hp": 1077,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        101
+      ],
       "drops": [
         {
           "item": 305,
@@ -1926,18 +2292,17 @@
     {
       "id": 49,
       "effect_band": 4,
-      "category": "normal",
-      "traits": [
-        101
-      ],
+      "role": "mob",
+      "mdef_tier": "B",
       "level": 30,
-      "hp": 390,
+      "target_levels": [
+        80,
+        130,
+        180,
+        230
+      ],
       "mp": 50,
-      "attack": 198,
-      "defense": 110,
-      "magic_defense": 28,
-      "intelligence": 30,
-      "speed": 79,
+      "speed_tier": 120,
       "element": "wind",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -1952,6 +2317,15 @@
       ],
       "gold_reward": 1500,
       "xp_reward": 1000,
+      "archetype": {
+        "hp": 1100,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        101
+      ],
       "drops": [
         {
           "item": 219,
@@ -1973,19 +2347,17 @@
     {
       "id": 50,
       "effect_band": 5,
-      "category": "boss",
-      "traits": [
-        115,
-        129
-      ],
+      "role": "boss",
+      "mdef_tier": "B",
       "level": 33,
-      "hp": 600,
+      "target_levels": [
+        90,
+        140,
+        190,
+        240
+      ],
       "mp": 180,
-      "attack": 160,
-      "defense": 120,
-      "magic_defense": 31,
-      "intelligence": 80,
-      "speed": 89,
+      "speed_tier": 120,
       "element": "ice",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -2001,6 +2373,16 @@
       ],
       "gold_reward": 3000,
       "xp_reward": 8700,
+      "archetype": {
+        "hp": 750,
+        "attack": 750,
+        "defense": 1077,
+        "intelligence": 750
+      },
+      "traits": [
+        115,
+        129
+      ],
       "first_win": {
         "item": 193,
         "quantity": 1
@@ -2009,19 +2391,17 @@
     {
       "id": 51,
       "effect_band": 5,
-      "category": "boss",
-      "traits": [
-        138,
-        136
-      ],
+      "role": "boss",
+      "mdef_tier": "B",
       "level": 36,
-      "hp": 1100,
+      "target_levels": [
+        90,
+        140,
+        190,
+        240
+      ],
       "mp": 300,
-      "attack": 170,
-      "defense": 135,
-      "magic_defense": 34,
-      "intelligence": 120,
-      "speed": 98,
+      "speed_tier": 120,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -2038,6 +2418,16 @@
       ],
       "gold_reward": 5000,
       "xp_reward": 10900,
+      "archetype": {
+        "hp": 750,
+        "attack": 750,
+        "defense": 1057,
+        "intelligence": 889
+      },
+      "traits": [
+        138,
+        136
+      ],
       "first_win": {
         "item": 196,
         "quantity": 1
@@ -2046,19 +2436,17 @@
     {
       "id": 52,
       "effect_band": 5,
-      "category": "boss",
-      "traits": [
-        118,
-        132
-      ],
+      "role": "boss",
+      "mdef_tier": "A",
       "level": 35,
-      "hp": 1300,
+      "target_levels": [
+        90,
+        140,
+        190,
+        240
+      ],
       "mp": 300,
-      "attack": 220,
-      "defense": 165,
-      "magic_defense": 52,
-      "intelligence": 160,
-      "speed": 119,
+      "speed_tier": 150,
       "element": "thunder",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -2074,6 +2462,16 @@
       ],
       "gold_reward": 4500,
       "xp_reward": 9800,
+      "archetype": {
+        "hp": 750,
+        "attack": 903,
+        "defense": 1347,
+        "intelligence": 1233
+      },
+      "traits": [
+        118,
+        132
+      ],
       "first_win": {
         "item": 200,
         "quantity": 1
@@ -2082,18 +2480,17 @@
     {
       "id": 53,
       "effect_band": 5,
-      "category": "boss",
-      "traits": [
-        157
-      ],
+      "role": "boss",
+      "mdef_tier": "A",
       "level": 35,
-      "hp": 2000,
+      "target_levels": [
+        90,
+        140,
+        190,
+        240
+      ],
       "mp": 300,
-      "attack": 240,
-      "defense": 140,
-      "magic_defense": 52,
-      "intelligence": 200,
-      "speed": 142,
+      "speed_tier": 180,
       "element": "wind",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -2109,6 +2506,15 @@
       ],
       "gold_reward": 4500,
       "xp_reward": 9800,
+      "archetype": {
+        "hp": 750,
+        "attack": 985,
+        "defense": 1143,
+        "intelligence": 1350
+      },
+      "traits": [
+        157
+      ],
       "first_win": {
         "item": 189,
         "quantity": 1
@@ -2117,19 +2523,17 @@
     {
       "id": 54,
       "effect_band": 5,
-      "category": "boss",
-      "traits": [
-        103,
-        105
-      ],
+      "role": "boss",
+      "mdef_tier": "C",
       "level": 37,
-      "hp": 2800,
+      "target_levels": [
+        90,
+        140,
+        190,
+        240
+      ],
       "mp": 300,
-      "attack": 245,
-      "defense": 145,
-      "magic_defense": 17,
-      "intelligence": 200,
-      "speed": 152,
+      "speed_tier": 180,
       "element": "fire",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -2145,6 +2549,16 @@
       ],
       "gold_reward": 4500,
       "xp_reward": 10400,
+      "archetype": {
+        "hp": 750,
+        "attack": 933,
+        "defense": 1086,
+        "intelligence": 1350
+      },
+      "traits": [
+        103,
+        105
+      ],
       "first_win": {
         "item": 194,
         "quantity": 1
@@ -2153,20 +2567,17 @@
     {
       "id": 55,
       "effect_band": 5,
-      "category": "boss",
-      "traits": [
-        138,
-        139,
-        136
-      ],
+      "role": "boss",
+      "mdef_tier": "B",
       "level": 40,
-      "hp": 3200,
+      "target_levels": [
+        90,
+        140,
+        190,
+        240
+      ],
       "mp": 500,
-      "attack": 250,
-      "defense": 160,
-      "magic_defense": 37,
-      "intelligence": 220,
-      "speed": 194,
+      "speed_tier": 210,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -2183,6 +2594,17 @@
       ],
       "gold_reward": 8000,
       "xp_reward": 16300,
+      "archetype": {
+        "hp": 750,
+        "attack": 857,
+        "defense": 1058,
+        "intelligence": 1350
+      },
+      "traits": [
+        138,
+        139,
+        136
+      ],
       "first_win": {
         "item": 201,
         "quantity": 1
@@ -2191,19 +2613,17 @@
     {
       "id": 56,
       "effect_band": 5,
-      "category": "boss",
-      "traits": [
-        124,
-        112
-      ],
+      "role": "boss",
+      "mdef_tier": "S",
       "level": 40,
-      "hp": 4000,
+      "target_levels": [
+        90,
+        140,
+        190,
+        240
+      ],
       "mp": 500,
-      "attack": 260,
-      "defense": 150,
-      "magic_defense": 82,
-      "intelligence": 200,
-      "speed": 166,
+      "speed_tier": 180,
       "element": "ice",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -2219,6 +2639,16 @@
       ],
       "gold_reward": 9000,
       "xp_reward": 17400,
+      "archetype": {
+        "hp": 750,
+        "attack": 891,
+        "defense": 992,
+        "intelligence": 1286
+      },
+      "traits": [
+        124,
+        112
+      ],
       "first_win": {
         "item": 265,
         "quantity": 1
@@ -2227,18 +2657,17 @@
     {
       "id": 57,
       "effect_band": 5,
-      "category": "boss",
-      "traits": [
-        142
-      ],
+      "role": "boss",
+      "mdef_tier": "C",
       "level": 42,
-      "hp": 2500,
+      "target_levels": [
+        90,
+        140,
+        190,
+        240
+      ],
       "mp": 530,
-      "attack": 250,
-      "defense": 140,
-      "magic_defense": 21,
-      "intelligence": 2,
-      "speed": 117,
+      "speed_tier": 120,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -2255,6 +2684,15 @@
       ],
       "gold_reward": 10000,
       "xp_reward": 18600,
+      "archetype": {
+        "hp": 750,
+        "attack": 802,
+        "defense": 857,
+        "intelligence": 750
+      },
+      "traits": [
+        142
+      ],
       "first_win": {
         "item": 200,
         "quantity": 1
@@ -2263,18 +2701,17 @@
     {
       "id": 58,
       "effect_band": 5,
-      "category": "boss",
-      "traits": [
-        144
-      ],
+      "role": "boss",
+      "mdef_tier": "C",
       "level": 44,
-      "hp": 2300,
+      "target_levels": [
+        90,
+        140,
+        190,
+        240
+      ],
       "mp": 560,
-      "attack": 240,
-      "defense": 120,
-      "magic_defense": 23,
-      "intelligence": 60,
-      "speed": 93,
+      "speed_tier": 90,
       "element": "thunder",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -2290,6 +2727,15 @@
       ],
       "gold_reward": 20000,
       "xp_reward": 26000,
+      "archetype": {
+        "hp": 750,
+        "attack": 750,
+        "defense": 750,
+        "intelligence": 750
+      },
+      "traits": [
+        144
+      ],
       "first_win": {
         "item": 192,
         "quantity": 1
@@ -2298,18 +2744,17 @@
     {
       "id": 59,
       "effect_band": 5,
-      "category": "boss",
-      "traits": [
-        142
-      ],
+      "role": "boss",
+      "mdef_tier": "C",
       "level": 46,
-      "hp": 2500,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 530,
-      "attack": 250,
-      "defense": 140,
-      "magic_defense": 25,
-      "intelligence": 2,
-      "speed": 131,
+      "speed_tier": 120,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -2325,6 +2770,15 @@
       ],
       "gold_reward": 10000,
       "xp_reward": 20800,
+      "archetype": {
+        "hp": 750,
+        "attack": 750,
+        "defense": 750,
+        "intelligence": 750
+      },
+      "traits": [
+        142
+      ],
       "first_win": {
         "item": 200,
         "quantity": 1
@@ -2333,18 +2787,17 @@
     {
       "id": 60,
       "effect_band": 6,
-      "category": "boss",
-      "traits": [
-        104
-      ],
+      "role": "boss",
+      "mdef_tier": "C",
       "level": 35,
-      "hp": 1200,
+      "target_levels": [
+        90,
+        140,
+        190,
+        240
+      ],
       "mp": 0,
-      "attack": 160,
-      "defense": 110,
-      "magic_defense": 17,
-      "intelligence": 0,
-      "speed": 95,
+      "speed_tier": 120,
       "element": "ice",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -2357,6 +2810,15 @@
       "skills": [],
       "gold_reward": 3000,
       "xp_reward": 8700,
+      "archetype": {
+        "hp": 750,
+        "attack": 750,
+        "defense": 898,
+        "intelligence": 1000
+      },
+      "traits": [
+        104
+      ],
       "first_win": {
         "item": 225,
         "quantity": 1
@@ -2365,19 +2827,17 @@
     {
       "id": 61,
       "effect_band": 6,
-      "category": "normal",
-      "traits": [
-        113,
-        105
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 40,
-      "hp": 460,
+      "target_levels": [
+        90,
+        140,
+        190,
+        240
+      ],
       "mp": 0,
-      "attack": 250,
-      "defense": 150,
-      "magic_defense": 19,
-      "intelligence": 0,
-      "speed": 111,
+      "speed_tier": 120,
       "element": "fire",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -2389,23 +2849,32 @@
       },
       "skills": [],
       "gold_reward": 1950,
-      "xp_reward": 400
+      "xp_reward": 400,
+      "archetype": {
+        "hp": 986,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        113,
+        105
+      ]
     },
     {
       "id": 62,
       "effect_band": 6,
-      "category": "normal",
-      "traits": [
-        107
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 41,
-      "hp": 430,
+      "target_levels": [
+        90,
+        140,
+        190,
+        240
+      ],
       "mp": 0,
-      "attack": 230,
-      "defense": 130,
-      "magic_defense": 20,
-      "intelligence": 0,
-      "speed": 142,
+      "speed_tier": 150,
       "element": "ice",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -2417,23 +2886,31 @@
       },
       "skills": [],
       "gold_reward": 1600,
-      "xp_reward": 380
+      "xp_reward": 380,
+      "archetype": {
+        "hp": 900,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        107
+      ]
     },
     {
       "id": 63,
       "effect_band": 6,
-      "category": "normal",
-      "traits": [
-        112
-      ],
+      "role": "mob",
+      "mdef_tier": "A",
       "level": 43,
-      "hp": 440,
+      "target_levels": [
+        90,
+        140,
+        190,
+        240
+      ],
       "mp": 0,
-      "attack": 240,
-      "defense": 140,
-      "magic_defense": 70,
-      "intelligence": 0,
-      "speed": 120,
+      "speed_tier": 120,
       "element": "thunder",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -2445,23 +2922,31 @@
       },
       "skills": [],
       "gold_reward": 1800,
-      "xp_reward": 390
+      "xp_reward": 390,
+      "archetype": {
+        "hp": 900,
+        "attack": 1097,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        112
+      ]
     },
     {
       "id": 64,
       "effect_band": 6,
-      "category": "normal",
-      "traits": [
-        130
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 45,
-      "hp": 470,
+      "target_levels": [
+        90,
+        140,
+        190,
+        240
+      ],
       "mp": 100,
-      "attack": 270,
-      "defense": 160,
-      "magic_defense": 24,
-      "intelligence": 50,
-      "speed": 127,
+      "speed_tier": 120,
       "element": "wind",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -2477,6 +2962,15 @@
       ],
       "gold_reward": 6000,
       "xp_reward": 700,
+      "archetype": {
+        "hp": 900,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        130
+      ],
       "drops": [
         {
           "item": 193,
@@ -2498,18 +2992,17 @@
     {
       "id": 65,
       "effect_band": 6,
-      "category": "normal",
-      "traits": [
-        105
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 46,
-      "hp": 460,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 0,
-      "attack": 250,
-      "defense": 150,
-      "magic_defense": 25,
-      "intelligence": 0,
-      "speed": 131,
+      "speed_tier": 120,
       "element": "earth",
       "hit_rate": 90,
       "critical_rate": 10,
@@ -2522,6 +3015,15 @@
       "skills": [],
       "gold_reward": 1800,
       "xp_reward": 1050,
+      "archetype": {
+        "hp": 900,
+        "attack": 1044,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        105
+      ],
       "drops": [
         {
           "item": 261,
@@ -2543,18 +3045,17 @@
     {
       "id": 66,
       "effect_band": 6,
-      "category": "normal",
-      "traits": [
-        112
-      ],
+      "role": "mob",
+      "mdef_tier": "A",
       "level": 44,
-      "hp": 470,
+      "target_levels": [
+        90,
+        140,
+        190,
+        240
+      ],
       "mp": 60,
-      "attack": 260,
-      "defense": 160,
-      "magic_defense": 73,
-      "intelligence": 60,
-      "speed": 124,
+      "speed_tier": 120,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -2571,6 +3072,15 @@
       ],
       "gold_reward": 1950,
       "xp_reward": 1150,
+      "archetype": {
+        "hp": 900,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        112
+      ],
       "drops": [
         {
           "item": 254,
@@ -2592,18 +3102,17 @@
     {
       "id": 67,
       "effect_band": 6,
-      "category": "normal",
-      "traits": [
-        107
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 46,
-      "hp": 450,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 50,
-      "attack": 240,
-      "defense": 140,
-      "magic_defense": 25,
-      "intelligence": 50,
-      "speed": 163,
+      "speed_tier": 150,
       "element": "ice",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -2618,6 +3127,15 @@
       ],
       "gold_reward": 1700,
       "xp_reward": 1000,
+      "archetype": {
+        "hp": 900,
+        "attack": 1002,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        107
+      ],
       "drops": [
         {
           "item": 32,
@@ -2634,18 +3152,17 @@
     {
       "id": 68,
       "effect_band": 6,
-      "category": "normal",
-      "traits": [
-        104
-      ],
+      "role": "mob",
+      "mdef_tier": "B",
       "level": 48,
-      "hp": 460,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 90,
-      "attack": 290,
-      "defense": 150,
-      "magic_defense": 54,
-      "intelligence": 50,
-      "speed": 173,
+      "speed_tier": 150,
       "element": "wind",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -2661,6 +3178,15 @@
       ],
       "gold_reward": 1950,
       "xp_reward": 1100,
+      "archetype": {
+        "hp": 900,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        104
+      ],
       "drops": [
         {
           "item": 189,
@@ -2682,18 +3208,17 @@
     {
       "id": 69,
       "effect_band": 6,
-      "category": "normal",
-      "traits": [
-        133
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 45,
-      "hp": 480,
+      "target_levels": [
+        90,
+        140,
+        190,
+        240
+      ],
       "mp": 0,
-      "attack": 300,
-      "defense": 170,
-      "magic_defense": 24,
-      "intelligence": 0,
-      "speed": 127,
+      "speed_tier": 120,
       "element": "wind",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -2706,6 +3231,15 @@
       "skills": [],
       "gold_reward": 2100,
       "xp_reward": 1140,
+      "archetype": {
+        "hp": 900,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        133
+      ],
       "drops": [
         {
           "item": 190,
@@ -2727,18 +3261,17 @@
     {
       "id": 70,
       "effect_band": 7,
-      "category": "normal",
-      "traits": [
-        108
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 46,
-      "hp": 450,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 0,
-      "attack": 270,
-      "defense": 140,
-      "magic_defense": 25,
-      "intelligence": 0,
-      "speed": 131,
+      "speed_tier": 120,
       "element": "fire",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -2751,6 +3284,15 @@
       "skills": [],
       "gold_reward": 1750,
       "xp_reward": 1080,
+      "archetype": {
+        "hp": 900,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        108
+      ],
       "drops": [
         {
           "item": 214,
@@ -2772,18 +3314,17 @@
     {
       "id": 71,
       "effect_band": 7,
-      "category": "normal",
-      "traits": [
-        133
-      ],
+      "role": "mob",
+      "mdef_tier": "B",
       "level": 47,
-      "hp": 480,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 0,
-      "attack": 300,
-      "defense": 170,
-      "magic_defense": 52,
-      "intelligence": 0,
-      "speed": 134,
+      "speed_tier": 120,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -2796,6 +3337,15 @@
       "skills": [],
       "gold_reward": 2100,
       "xp_reward": 1170,
+      "archetype": {
+        "hp": 900,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        133
+      ],
       "drops": [
         {
           "item": 308,
@@ -2817,18 +3367,17 @@
     {
       "id": 72,
       "effect_band": 7,
-      "category": "normal",
-      "traits": [
-        114
-      ],
+      "role": "mob",
+      "mdef_tier": "B",
       "level": 45,
-      "hp": 490,
+      "target_levels": [
+        90,
+        140,
+        190,
+        240
+      ],
       "mp": 100,
-      "attack": 310,
-      "defense": 180,
-      "magic_defense": 48,
-      "intelligence": 50,
-      "speed": 127,
+      "speed_tier": 120,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -2844,6 +3393,15 @@
       ],
       "gold_reward": 2300,
       "xp_reward": 1250,
+      "archetype": {
+        "hp": 900,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        114
+      ],
       "drops": [
         {
           "item": 192,
@@ -2865,18 +3423,17 @@
     {
       "id": 73,
       "effect_band": 7,
-      "category": "normal",
-      "traits": [
-        111
-      ],
+      "role": "mob",
+      "mdef_tier": "B",
       "level": 47,
-      "hp": 460,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 0,
-      "attack": 280,
-      "defense": 150,
-      "magic_defense": 52,
-      "intelligence": 0,
-      "speed": 134,
+      "speed_tier": 120,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -2889,6 +3446,15 @@
       "skills": [],
       "gold_reward": 1950,
       "xp_reward": 1130,
+      "archetype": {
+        "hp": 900,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        111
+      ],
       "drops": [
         {
           "item": 306,
@@ -2910,18 +3476,17 @@
     {
       "id": 74,
       "effect_band": 7,
-      "category": "normal",
-      "traits": [
-        123
-      ],
+      "role": "mob",
+      "mdef_tier": "A",
       "level": 48,
-      "hp": 490,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 100,
-      "attack": 310,
-      "defense": 180,
-      "magic_defense": 87,
-      "intelligence": 50,
-      "speed": 173,
+      "speed_tier": 150,
       "element": "wind",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -2937,6 +3502,15 @@
       ],
       "gold_reward": 2400,
       "xp_reward": 1350,
+      "archetype": {
+        "hp": 900,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        123
+      ],
       "drops": [
         {
           "item": 189,
@@ -2958,18 +3532,17 @@
     {
       "id": 75,
       "effect_band": 7,
-      "category": "normal",
-      "traits": [
-        123
-      ],
+      "role": "mob",
+      "mdef_tier": "A",
       "level": 49,
-      "hp": 480,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 100,
-      "attack": 300,
-      "defense": 170,
-      "magic_defense": 90,
-      "intelligence": 50,
-      "speed": 106,
+      "speed_tier": 90,
       "element": "thunder",
       "hit_rate": 90,
       "critical_rate": 5,
@@ -2986,6 +3559,15 @@
       ],
       "gold_reward": 2100,
       "xp_reward": 1250,
+      "archetype": {
+        "hp": 900,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        123
+      ],
       "drops": [
         {
           "item": 18,
@@ -3007,18 +3589,17 @@
     {
       "id": 76,
       "effect_band": 7,
-      "category": "normal",
-      "traits": [
-        120
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 48,
-      "hp": 500,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 0,
-      "attack": 320,
-      "defense": 190,
-      "magic_defense": 27,
-      "intelligence": 0,
-      "speed": 138,
+      "speed_tier": 120,
       "element": "fire",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -3031,6 +3612,15 @@
       "skills": [],
       "gold_reward": 2600,
       "xp_reward": 1400,
+      "archetype": {
+        "hp": 900,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        120
+      ],
       "drops": [
         {
           "item": 194,
@@ -3052,20 +3642,17 @@
     {
       "id": 77,
       "effect_band": 7,
-      "category": "boss",
-      "traits": [
-        102,
-        132
-      ],
+      "role": "boss",
+      "mdef_tier": "A",
       "level": 50,
-      "hp": 8000,
-      "hard_hp_percent": 200,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 500,
-      "attack": 310,
-      "defense": 210,
-      "magic_defense": 93,
-      "intelligence": 200,
-      "speed": 145,
+      "speed_tier": 120,
       "element": "none",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -3084,6 +3671,17 @@
       ],
       "gold_reward": 20000,
       "xp_reward": 19900,
+      "archetype": {
+        "hp": 841,
+        "attack": 786,
+        "defense": 976,
+        "intelligence": 952
+      },
+      "hard_hp_percent": 200,
+      "traits": [
+        102,
+        132
+      ],
       "first_win": {
         "item": 315,
         "quantity": 1
@@ -3092,20 +3690,17 @@
     {
       "id": 78,
       "effect_band": 7,
-      "category": "boss",
-      "traits": [
-        122,
-        112
-      ],
+      "role": "boss",
+      "mdef_tier": "A",
       "level": 53,
-      "hp": 5500,
-      "hard_hp_percent": 200,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 300,
-      "attack": 280,
-      "defense": 210,
-      "magic_defense": 104,
-      "intelligence": 200,
-      "speed": 157,
+      "speed_tier": 120,
       "element": "wind",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -3124,6 +3719,17 @@
       ],
       "gold_reward": 10000,
       "xp_reward": 7500,
+      "archetype": {
+        "hp": 750,
+        "attack": 750,
+        "defense": 893,
+        "intelligence": 878
+      },
+      "hard_hp_percent": 200,
+      "traits": [
+        122,
+        112
+      ],
       "first_win": {
         "item": 317,
         "quantity": 1
@@ -3132,19 +3738,17 @@
     {
       "id": 79,
       "effect_band": 7,
-      "category": "boss",
-      "traits": [
-        146
-      ],
+      "role": "boss",
+      "mdef_tier": "B",
       "level": 47,
-      "hp": 7000,
-      "hard_hp_percent": 200,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 400,
-      "attack": 290,
-      "defense": 220,
-      "magic_defense": 52,
-      "intelligence": 200,
-      "speed": 134,
+      "speed_tier": 120,
       "element": "ice",
       "hit_rate": 90,
       "critical_rate": 10,
@@ -3161,6 +3765,16 @@
       ],
       "gold_reward": 30000,
       "xp_reward": 14900,
+      "archetype": {
+        "hp": 827,
+        "attack": 800,
+        "defense": 1126,
+        "intelligence": 1037
+      },
+      "hard_hp_percent": 200,
+      "traits": [
+        146
+      ],
       "first_win": {
         "item": 268,
         "quantity": 1
@@ -3169,19 +3783,17 @@
     {
       "id": 80,
       "effect_band": 8,
-      "category": "boss",
-      "traits": [
-        146
-      ],
+      "role": "boss",
+      "mdef_tier": "B",
       "level": 47,
-      "hp": 9000,
-      "hard_hp_percent": 200,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 500,
-      "attack": 340,
-      "defense": 230,
-      "magic_defense": 52,
-      "intelligence": 200,
-      "speed": 134,
+      "speed_tier": 120,
       "element": "ice",
       "hit_rate": 90,
       "critical_rate": 10,
@@ -3198,6 +3810,16 @@
       ],
       "gold_reward": 40000,
       "xp_reward": 23600,
+      "archetype": {
+        "hp": 1063,
+        "attack": 938,
+        "defense": 1177,
+        "intelligence": 1037
+      },
+      "hard_hp_percent": 200,
+      "traits": [
+        146
+      ],
       "first_win": {
         "item": 269,
         "quantity": 1
@@ -3206,19 +3828,17 @@
     {
       "id": 81,
       "effect_band": 8,
-      "category": "boss",
-      "traits": [
-        147
-      ],
+      "role": "boss",
+      "mdef_tier": "S",
       "level": 56,
-      "hp": 10000,
-      "hard_hp_percent": 200,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 1000,
-      "attack": 360,
-      "defense": 200,
-      "magic_defense": 156,
-      "intelligence": 200,
-      "speed": 168,
+      "speed_tier": 120,
       "element": "fire",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -3236,6 +3856,16 @@
       ],
       "gold_reward": 50000,
       "xp_reward": 24900,
+      "archetype": {
+        "hp": 852,
+        "attack": 784,
+        "defense": 781,
+        "intelligence": 813
+      },
+      "hard_hp_percent": 200,
+      "traits": [
+        147
+      ],
       "first_win": {
         "item": 270,
         "quantity": 1
@@ -3244,19 +3874,17 @@
     {
       "id": 82,
       "effect_band": 8,
-      "category": "boss",
-      "traits": [
-        148
-      ],
+      "role": "boss",
+      "mdef_tier": "B",
       "level": 60,
-      "hp": 11000,
-      "hard_hp_percent": 200,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 1000,
-      "attack": 370,
-      "defense": 230,
-      "magic_defense": 80,
-      "intelligence": 200,
-      "speed": 184,
+      "speed_tier": 120,
       "element": "thunder",
       "hit_rate": 90,
       "critical_rate": 10,
@@ -3274,6 +3902,16 @@
       ],
       "gold_reward": 60000,
       "xp_reward": 27300,
+      "archetype": {
+        "hp": 825,
+        "attack": 750,
+        "defense": 808,
+        "intelligence": 750
+      },
+      "hard_hp_percent": 200,
+      "traits": [
+        148
+      ],
       "first_win": {
         "item": 201,
         "quantity": 1
@@ -3282,19 +3920,17 @@
     {
       "id": 83,
       "effect_band": 8,
-      "category": "normal",
-      "traits": [
-        113,
-        105
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 48,
-      "hp": 550,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 0,
-      "attack": 310,
-      "defense": 185,
-      "magic_defense": 27,
-      "intelligence": 0,
-      "speed": 173,
+      "speed_tier": 150,
       "element": "fire",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -3306,23 +3942,32 @@
       },
       "skills": [],
       "gold_reward": 2800,
-      "xp_reward": 410
+      "xp_reward": 410,
+      "archetype": {
+        "hp": 900,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        113,
+        105
+      ]
     },
     {
       "id": 84,
       "effect_band": 8,
-      "category": "normal",
-      "traits": [
-        107
-      ],
+      "role": "elite",
+      "mdef_tier": "C",
       "level": 49,
-      "hp": 520,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 0,
-      "attack": 300,
-      "defense": 170,
-      "magic_defense": 28,
-      "intelligence": 0,
-      "speed": 213,
+      "speed_tier": 180,
       "element": "ice",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -3334,24 +3979,31 @@
       },
       "skills": [],
       "gold_reward": 2600,
-      "xp_reward": 390
+      "xp_reward": 390,
+      "archetype": {
+        "hp": 750,
+        "attack": 960,
+        "defense": 1048,
+        "intelligence": 1000
+      },
+      "traits": [
+        107
+      ]
     },
     {
       "id": 85,
       "effect_band": 8,
-      "category": "normal",
-      "traits": [
-        121,
-        122
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 50,
-      "hp": 500,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 0,
-      "attack": 300,
-      "defense": 160,
-      "magic_defense": 29,
-      "intelligence": 0,
-      "speed": 145,
+      "speed_tier": 120,
       "element": "thunder",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -3363,23 +4015,32 @@
       },
       "skills": [],
       "gold_reward": 2300,
-      "xp_reward": 380
+      "xp_reward": 380,
+      "archetype": {
+        "hp": 900,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        121,
+        122
+      ]
     },
     {
       "id": 86,
       "effect_band": 8,
-      "category": "normal",
-      "traits": [
-        134
-      ],
+      "role": "mob",
+      "mdef_tier": "A",
       "level": 55,
-      "hp": 630,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 50,
-      "attack": 340,
-      "defense": 220,
-      "magic_defense": 110,
-      "intelligence": 30,
-      "speed": 205,
+      "speed_tier": 150,
       "element": "fire",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -3394,6 +4055,15 @@
       ],
       "gold_reward": 3000,
       "xp_reward": 1350,
+      "archetype": {
+        "hp": 900,
+        "attack": 1097,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        134
+      ],
       "drops": [
         {
           "item": 28,
@@ -3415,19 +4085,17 @@
     {
       "id": 87,
       "effect_band": 8,
-      "category": "normal",
-      "traits": [
-        102,
-        113
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 53,
-      "hp": 600,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 0,
-      "attack": 328,
-      "defense": 200,
-      "magic_defense": 33,
-      "intelligence": 0,
-      "speed": 196,
+      "speed_tier": 150,
       "element": "ice",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -3439,24 +4107,32 @@
       },
       "skills": [],
       "gold_reward": 2850,
-      "xp_reward": 1430
+      "xp_reward": 1430,
+      "archetype": {
+        "hp": 900,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        102,
+        113
+      ]
     },
     {
       "id": 88,
       "effect_band": 8,
-      "category": "normal",
-      "traits": [
-        105,
-        122
-      ],
+      "role": "elite",
+      "mdef_tier": "B",
       "level": 52,
-      "hp": 580,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 50,
-      "attack": 310,
-      "defense": 190,
-      "magic_defense": 63,
-      "intelligence": 30,
-      "speed": 229,
+      "speed_tier": 180,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -3471,6 +4147,16 @@
       ],
       "gold_reward": 2700,
       "xp_reward": 1480,
+      "archetype": {
+        "hp": 750,
+        "attack": 932,
+        "defense": 1069,
+        "intelligence": 750
+      },
+      "traits": [
+        105,
+        122
+      ],
       "drops": [
         {
           "item": 221,
@@ -3492,18 +4178,17 @@
     {
       "id": 89,
       "effect_band": 8,
-      "category": "normal",
-      "traits": [
-        133
-      ],
+      "role": "mob",
+      "mdef_tier": "B",
       "level": 54,
-      "hp": 600,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 50,
-      "attack": 330,
-      "defense": 200,
-      "magic_defense": 67,
-      "intelligence": 30,
-      "speed": 120,
+      "speed_tier": 90,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -3520,6 +4205,15 @@
       ],
       "gold_reward": 3100,
       "xp_reward": 1500,
+      "archetype": {
+        "hp": 900,
+        "attack": 1097,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        133
+      ],
       "drops": [
         {
           "item": 27,
@@ -3541,18 +4235,17 @@
     {
       "id": 90,
       "effect_band": 9,
-      "category": "normal",
-      "traits": [
-        114
-      ],
+      "role": "mob",
+      "mdef_tier": "B",
       "level": 55,
-      "hp": 570,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 0,
-      "attack": 320,
-      "defense": 180,
-      "magic_defense": 69,
-      "intelligence": 0,
-      "speed": 123,
+      "speed_tier": 90,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -3565,6 +4258,15 @@
       "skills": [],
       "gold_reward": 2900,
       "xp_reward": 1550,
+      "archetype": {
+        "hp": 900,
+        "attack": 1051,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        114
+      ],
       "drops": [
         {
           "item": 308,
@@ -3586,18 +4288,17 @@
     {
       "id": 91,
       "effect_band": 9,
-      "category": "normal",
-      "traits": [
-        134
-      ],
+      "role": "mob",
+      "mdef_tier": "B",
       "level": 54,
-      "hp": 550,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 0,
-      "attack": 300,
-      "defense": 160,
-      "magic_defense": 67,
-      "intelligence": 0,
-      "speed": 160,
+      "speed_tier": 120,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -3610,6 +4311,15 @@
       "skills": [],
       "gold_reward": 2700,
       "xp_reward": 1600,
+      "archetype": {
+        "hp": 900,
+        "attack": 1010,
+        "defense": 1018,
+        "intelligence": 1000
+      },
+      "traits": [
+        134
+      ],
       "drops": [
         {
           "item": 307,
@@ -3631,18 +4341,17 @@
     {
       "id": 92,
       "effect_band": 9,
-      "category": "normal",
-      "traits": [
-        111
-      ],
+      "role": "mob",
+      "mdef_tier": "B",
       "level": 56,
-      "hp": 650,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 50,
-      "attack": 345,
-      "defense": 210,
-      "magic_defense": 71,
-      "intelligence": 30,
-      "speed": 210,
+      "speed_tier": 150,
       "element": "wind",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -3658,6 +4367,15 @@
       ],
       "gold_reward": 2950,
       "xp_reward": 1700,
+      "archetype": {
+        "hp": 900,
+        "attack": 1089,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        111
+      ],
       "drops": [
         {
           "item": 312,
@@ -3679,18 +4397,17 @@
     {
       "id": 93,
       "effect_band": 9,
-      "category": "normal",
-      "traits": [
-        133
-      ],
+      "role": "elite",
+      "mdef_tier": "B",
       "level": 58,
-      "hp": 700,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 0,
-      "attack": 380,
-      "defense": 240,
-      "magic_defense": 76,
-      "intelligence": 0,
-      "speed": 263,
+      "speed_tier": 180,
       "element": "thunder",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -3703,6 +4420,15 @@
       "skills": [],
       "gold_reward": 3400,
       "xp_reward": 1750,
+      "archetype": {
+        "hp": 750,
+        "attack": 943,
+        "defense": 1138,
+        "intelligence": 1000
+      },
+      "traits": [
+        133
+      ],
       "drops": [
         {
           "item": 317,
@@ -3724,18 +4450,17 @@
     {
       "id": 94,
       "effect_band": 9,
-      "category": "normal",
-      "traits": [
-        111
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 57,
-      "hp": 660,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 0,
-      "attack": 330,
-      "defense": 220,
-      "magic_defense": 37,
-      "intelligence": 0,
-      "speed": 172,
+      "speed_tier": 120,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -3748,6 +4473,15 @@
       "skills": [],
       "gold_reward": 3100,
       "xp_reward": 1800,
+      "archetype": {
+        "hp": 900,
+        "attack": 1033,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        111
+      ],
       "drops": [
         {
           "item": 305,
@@ -3769,19 +4503,17 @@
     {
       "id": 95,
       "effect_band": 9,
-      "category": "normal",
-      "traits": [
-        131,
-        105
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 62,
-      "hp": 730,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 50,
-      "attack": 375,
-      "defense": 240,
-      "magic_defense": 42,
-      "intelligence": 30,
-      "speed": 239,
+      "speed_tier": 150,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -3796,6 +4528,16 @@
       ],
       "gold_reward": 3400,
       "xp_reward": 1900,
+      "archetype": {
+        "hp": 900,
+        "attack": 1045,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        131,
+        105
+      ],
       "drops": [
         {
           "item": 315,
@@ -3817,18 +4559,17 @@
     {
       "id": 96,
       "effect_band": 9,
-      "category": "normal",
-      "traits": [
-        105
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 61,
-      "hp": 700,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 50,
-      "attack": 400,
-      "defense": 210,
-      "magic_defense": 41,
-      "intelligence": 30,
-      "speed": 188,
+      "speed_tier": 120,
       "element": "fire",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -3843,6 +4584,15 @@
       ],
       "gold_reward": 3200,
       "xp_reward": 1970,
+      "archetype": {
+        "hp": 900,
+        "attack": 1092,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        105
+      ],
       "drops": [
         {
           "item": 221,
@@ -3864,19 +4614,17 @@
     {
       "id": 97,
       "effect_band": 9,
-      "category": "normal",
-      "traits": [
-        113,
-        101
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 60,
-      "hp": 690,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 0,
-      "attack": 380,
-      "defense": 220,
-      "magic_defense": 40,
-      "intelligence": 0,
-      "speed": 184,
+      "speed_tier": 120,
       "element": "ice",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -3888,23 +4636,32 @@
       },
       "skills": [],
       "gold_reward": 3100,
-      "xp_reward": 2050
+      "xp_reward": 2050,
+      "archetype": {
+        "hp": 900,
+        "attack": 1082,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        113,
+        101
+      ]
     },
     {
       "id": 98,
       "effect_band": 9,
-      "category": "normal",
-      "traits": [
-        107
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 62,
-      "hp": 600,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 0,
-      "attack": 340,
-      "defense": 230,
-      "magic_defense": 42,
-      "intelligence": 0,
-      "speed": 239,
+      "speed_tier": 150,
       "element": "thunder",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -3916,23 +4673,31 @@
       },
       "skills": [],
       "gold_reward": 3000,
-      "xp_reward": 2080
+      "xp_reward": 2080,
+      "archetype": {
+        "hp": 900,
+        "attack": 948,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        107
+      ]
     },
     {
       "id": 99,
       "effect_band": 9,
-      "category": "normal",
-      "traits": [
-        111
-      ],
+      "role": "mob",
+      "mdef_tier": "B",
       "level": 63,
-      "hp": 640,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 70,
-      "attack": 415,
-      "defense": 240,
-      "magic_defense": 86,
-      "intelligence": 30,
-      "speed": 195,
+      "speed_tier": 120,
       "element": "wind",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -3947,6 +4712,15 @@
       ],
       "gold_reward": 3200,
       "xp_reward": 2150,
+      "archetype": {
+        "hp": 900,
+        "attack": 1085,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        111
+      ],
       "drops": [
         {
           "item": 308,
@@ -3968,18 +4742,17 @@
     {
       "id": 100,
       "effect_band": 10,
-      "category": "normal",
-      "traits": [
-        112
-      ],
+      "role": "mob",
+      "mdef_tier": "A",
       "level": 64,
-      "hp": 680,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 100,
-      "attack": 395,
-      "defense": 250,
-      "magic_defense": 141,
-      "intelligence": 30,
-      "speed": 249,
+      "speed_tier": 150,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -3996,6 +4769,15 @@
       ],
       "gold_reward": 3500,
       "xp_reward": 2220,
+      "archetype": {
+        "hp": 900,
+        "attack": 1051,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        112
+      ],
       "drops": [
         {
           "item": 270,
@@ -4017,18 +4799,17 @@
     {
       "id": 101,
       "effect_band": 10,
-      "category": "normal",
-      "traits": [
-        133
-      ],
+      "role": "mob",
+      "mdef_tier": "B",
       "level": 65,
-      "hp": 750,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 50,
-      "attack": 410,
-      "defense": 260,
-      "magic_defense": 90,
-      "intelligence": 35,
-      "speed": 203,
+      "speed_tier": 120,
       "element": "ice",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -4044,6 +4825,15 @@
       ],
       "gold_reward": 3500,
       "xp_reward": 2280,
+      "archetype": {
+        "hp": 900,
+        "attack": 1056,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        133
+      ],
       "drops": [
         {
           "item": 200,
@@ -4065,19 +4855,17 @@
     {
       "id": 102,
       "effect_band": 10,
-      "category": "normal",
-      "traits": [
-        116,
-        115
-      ],
+      "role": "mob",
+      "mdef_tier": "B",
       "level": 68,
-      "hp": 780,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 50,
-      "attack": 440,
-      "defense": 270,
-      "magic_defense": 100,
-      "intelligence": 30,
-      "speed": 215,
+      "speed_tier": 120,
       "element": "thunder",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -4092,6 +4880,16 @@
       ],
       "gold_reward": 3600,
       "xp_reward": 2350,
+      "archetype": {
+        "hp": 900,
+        "attack": 1056,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        116,
+        115
+      ],
       "drops": [
         {
           "item": 225,
@@ -4113,18 +4911,17 @@
     {
       "id": 103,
       "effect_band": 10,
-      "category": "normal",
-      "traits": [
-        103
-      ],
+      "role": "mob",
+      "mdef_tier": "B",
       "level": 64,
-      "hp": 730,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 0,
-      "attack": 400,
-      "defense": 250,
-      "magic_defense": 88,
-      "intelligence": 0,
-      "speed": 249,
+      "speed_tier": 150,
       "element": "wind",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -4137,6 +4934,15 @@
       "skills": [],
       "gold_reward": 3200,
       "xp_reward": 2420,
+      "archetype": {
+        "hp": 900,
+        "attack": 1057,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        103
+      ],
       "drops": [
         {
           "item": 267,
@@ -4158,19 +4964,17 @@
     {
       "id": 104,
       "effect_band": 10,
-      "category": "boss",
-      "traits": [
-        151
-      ],
+      "role": "boss",
+      "mdef_tier": "B",
       "level": 66,
-      "hp": 14000,
-      "hard_hp_percent": 200,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 900,
-      "attack": 410,
-      "defense": 270,
-      "magic_defense": 94,
-      "intelligence": 200,
-      "speed": 207,
+      "speed_tier": 120,
       "element": "fire",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -4187,6 +4991,16 @@
       ],
       "gold_reward": 10000,
       "xp_reward": 25300,
+      "archetype": {
+        "hp": 879,
+        "attack": 750,
+        "defense": 818,
+        "intelligence": 750
+      },
+      "hard_hp_percent": 200,
+      "traits": [
+        151
+      ],
       "first_win": {
         "item": 225,
         "quantity": 1
@@ -4195,20 +5009,17 @@
     {
       "id": 105,
       "effect_band": 10,
-      "category": "boss",
-      "traits": [
-        123,
-        119
-      ],
+      "role": "boss",
+      "mdef_tier": "S",
       "level": 69,
-      "hp": 12000,
-      "hard_hp_percent": 200,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 900,
-      "attack": 440,
-      "defense": 220,
-      "magic_defense": 227,
-      "intelligence": 220,
-      "speed": 219,
+      "speed_tier": 120,
       "element": "fire",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -4224,6 +5035,17 @@
       ],
       "gold_reward": 20000,
       "xp_reward": 25300,
+      "archetype": {
+        "hp": 750,
+        "attack": 750,
+        "defense": 750,
+        "intelligence": 750
+      },
+      "hard_hp_percent": 200,
+      "traits": [
+        123,
+        119
+      ],
       "first_win": {
         "item": 28,
         "quantity": 1
@@ -4232,20 +5054,17 @@
     {
       "id": 106,
       "effect_band": 10,
-      "category": "boss",
-      "traits": [
-        113,
-        129
-      ],
+      "role": "boss",
+      "mdef_tier": "A",
       "level": 68,
-      "hp": 14000,
-      "hard_hp_percent": 200,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 900,
-      "attack": 440,
-      "defense": 220,
-      "magic_defense": 160,
-      "intelligence": 200,
-      "speed": 215,
+      "speed_tier": 120,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -4262,6 +5081,17 @@
       ],
       "gold_reward": 30000,
       "xp_reward": 27800,
+      "archetype": {
+        "hp": 832,
+        "attack": 750,
+        "defense": 750,
+        "intelligence": 750
+      },
+      "hard_hp_percent": 200,
+      "traits": [
+        113,
+        129
+      ],
       "first_win": {
         "item": 347,
         "quantity": 1
@@ -4270,19 +5100,17 @@
     {
       "id": 107,
       "effect_band": 10,
-      "category": "boss",
-      "traits": [
-        151
-      ],
+      "role": "boss",
+      "mdef_tier": "B",
       "level": 61,
-      "hp": 14000,
-      "hard_hp_percent": 200,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 900,
-      "attack": 460,
-      "defense": 270,
-      "magic_defense": 82,
-      "intelligence": 200,
-      "speed": 188,
+      "speed_tier": 120,
       "element": "fire",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -4299,6 +5127,16 @@
       ],
       "gold_reward": 40000,
       "xp_reward": 27800,
+      "archetype": {
+        "hp": 1016,
+        "attack": 892,
+        "defense": 924,
+        "intelligence": 750
+      },
+      "hard_hp_percent": 200,
+      "traits": [
+        151
+      ],
       "first_win": {
         "item": 225,
         "quantity": 1
@@ -4307,20 +5145,17 @@
     {
       "id": 108,
       "effect_band": 10,
-      "category": "boss",
-      "traits": [
-        144,
-        145
-      ],
+      "role": "boss",
+      "mdef_tier": "C",
       "level": 70,
-      "hp": 10000,
-      "hard_hp_percent": 200,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 900,
-      "attack": 450,
-      "defense": 300,
-      "magic_defense": 53,
-      "intelligence": 120,
-      "speed": 168,
+      "speed_tier": 90,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -4337,6 +5172,17 @@
       ],
       "gold_reward": 20000,
       "xp_reward": 17700,
+      "archetype": {
+        "hp": 750,
+        "attack": 750,
+        "defense": 830,
+        "intelligence": 750
+      },
+      "hard_hp_percent": 200,
+      "traits": [
+        144,
+        145
+      ],
       "first_win": {
         "item": 265,
         "quantity": 1
@@ -4345,19 +5191,17 @@
     {
       "id": 109,
       "effect_band": 10,
-      "category": "boss",
-      "traits": [
-        143
-      ],
+      "role": "boss",
+      "mdef_tier": "C",
       "level": 71,
-      "hp": 10000,
-      "hard_hp_percent": 200,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 1000,
-      "attack": 420,
-      "defense": 300,
-      "magic_defense": 55,
-      "intelligence": 140,
-      "speed": 171,
+      "speed_tier": 90,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -4373,6 +5217,16 @@
       ],
       "gold_reward": 21000,
       "xp_reward": 17700,
+      "archetype": {
+        "hp": 750,
+        "attack": 750,
+        "defense": 812,
+        "intelligence": 750
+      },
+      "hard_hp_percent": 200,
+      "traits": [
+        143
+      ],
       "first_win": {
         "item": 312,
         "quantity": 1
@@ -4381,20 +5235,17 @@
     {
       "id": 110,
       "effect_band": 11,
-      "category": "boss",
-      "traits": [
-        123,
-        112
-      ],
+      "role": "boss",
+      "mdef_tier": "S",
       "level": 77,
-      "hp": 16000,
-      "hard_hp_percent": 200,
+      "target_levels": [
+        120,
+        170,
+        220,
+        270
+      ],
       "mp": 1000,
-      "attack": 460,
-      "defense": 300,
-      "magic_defense": 284,
-      "intelligence": 160,
-      "speed": 253,
+      "speed_tier": 120,
       "element": "none",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -4415,6 +5266,17 @@
       ],
       "gold_reward": 50000,
       "xp_reward": 30400,
+      "archetype": {
+        "hp": 757,
+        "attack": 750,
+        "defense": 750,
+        "intelligence": 750
+      },
+      "hard_hp_percent": 200,
+      "traits": [
+        123,
+        112
+      ],
       "first_win": {
         "item": 318,
         "quantity": 1
@@ -4423,20 +5285,17 @@
     {
       "id": 111,
       "effect_band": 11,
-      "category": "boss",
-      "traits": [
-        147,
-        154
-      ],
+      "role": "boss",
+      "mdef_tier": "A",
       "level": 76,
-      "hp": 17000,
-      "hard_hp_percent": 200,
+      "target_levels": [
+        120,
+        170,
+        220,
+        270
+      ],
       "mp": 900,
-      "attack": 460,
-      "defense": 310,
-      "magic_defense": 202,
-      "intelligence": 140,
-      "speed": 249,
+      "speed_tier": 120,
       "element": "wind",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -4455,6 +5314,17 @@
       ],
       "gold_reward": 60000,
       "xp_reward": 32900,
+      "archetype": {
+        "hp": 824,
+        "attack": 750,
+        "defense": 756,
+        "intelligence": 750
+      },
+      "hard_hp_percent": 200,
+      "traits": [
+        147,
+        154
+      ],
       "first_win": {
         "item": 265,
         "quantity": 1
@@ -4463,19 +5333,17 @@
     {
       "id": 112,
       "effect_band": 11,
-      "category": "boss",
-      "traits": [
-        153
-      ],
+      "role": "boss",
+      "mdef_tier": "A",
       "level": 86,
-      "hp": 20000,
-      "hard_hp_percent": 200,
+      "target_levels": [
+        120,
+        170,
+        220,
+        270
+      ],
       "mp": 900,
-      "attack": 480,
-      "defense": 310,
-      "magic_defense": 254,
-      "intelligence": 160,
-      "speed": 294,
+      "speed_tier": 120,
       "element": "ice",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -4497,6 +5365,16 @@
       ],
       "gold_reward": 60000,
       "xp_reward": 45500,
+      "archetype": {
+        "hp": 779,
+        "attack": 750,
+        "defense": 750,
+        "intelligence": 750
+      },
+      "hard_hp_percent": 200,
+      "traits": [
+        153
+      ],
       "first_win": {
         "item": 318,
         "quantity": 1
@@ -4505,19 +5383,17 @@
     {
       "id": 113,
       "effect_band": 11,
-      "category": "normal",
-      "traits": [
-        121,
-        122
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 60,
-      "hp": 630,
+      "target_levels": [
+        100,
+        150,
+        200,
+        250
+      ],
       "mp": 50,
-      "attack": 410,
-      "defense": 260,
-      "magic_defense": 40,
-      "intelligence": 20,
-      "speed": 184,
+      "speed_tier": 120,
       "element": "wind",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -4532,6 +5408,16 @@
       ],
       "gold_reward": 3100,
       "xp_reward": 620,
+      "archetype": {
+        "hp": 900,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        121,
+        122
+      ],
       "drops": [
         {
           "item": 15,
@@ -4543,19 +5429,17 @@
     {
       "id": 114,
       "effect_band": 11,
-      "category": "normal",
-      "traits": [
-        113,
-        105
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 63,
-      "hp": 660,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 0,
-      "attack": 460,
-      "defense": 290,
-      "magic_defense": 43,
-      "intelligence": 0,
-      "speed": 195,
+      "speed_tier": 120,
       "element": "fire",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -4567,23 +5451,32 @@
       },
       "skills": [],
       "gold_reward": 3500,
-      "xp_reward": 650
+      "xp_reward": 650,
+      "archetype": {
+        "hp": 900,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        113,
+        105
+      ]
     },
     {
       "id": 115,
       "effect_band": 11,
-      "category": "normal",
-      "traits": [
-        107
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 62,
-      "hp": 650,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 50,
-      "attack": 430,
-      "defense": 260,
-      "magic_defense": 42,
-      "intelligence": 30,
-      "speed": 239,
+      "speed_tier": 150,
       "element": "ice",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -4598,6 +5491,15 @@
       ],
       "gold_reward": 3300,
       "xp_reward": 600,
+      "archetype": {
+        "hp": 900,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        107
+      ],
       "drops": [
         {
           "item": 27,
@@ -4609,18 +5511,17 @@
     {
       "id": 116,
       "effect_band": 11,
-      "category": "normal",
-      "traits": [
-        108
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 62,
-      "hp": 670,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 0,
-      "attack": 440,
-      "defense": 290,
-      "magic_defense": 42,
-      "intelligence": 0,
-      "speed": 191,
+      "speed_tier": 120,
       "element": "thunder",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -4633,6 +5534,15 @@
       "skills": [],
       "gold_reward": 3300,
       "xp_reward": 2400,
+      "archetype": {
+        "hp": 900,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        108
+      ],
       "drops": [
         {
           "item": 265,
@@ -4654,15 +5564,17 @@
     {
       "id": 117,
       "effect_band": 11,
-      "category": "normal",
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 64,
-      "hp": 630,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 0,
-      "attack": 440,
-      "defense": 300,
-      "magic_defense": 44,
-      "intelligence": 0,
-      "speed": 249,
+      "speed_tier": 150,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -4675,6 +5587,12 @@
       "skills": [],
       "gold_reward": 3500,
       "xp_reward": 2500,
+      "archetype": {
+        "hp": 900,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
       "drops": [
         {
           "item": 201,
@@ -4696,18 +5614,17 @@
     {
       "id": 118,
       "effect_band": 11,
-      "category": "normal",
-      "traits": [
-        131
-      ],
+      "role": "elite",
+      "mdef_tier": "B",
       "level": 63,
-      "hp": 660,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 70,
-      "attack": 460,
-      "defense": 310,
-      "magic_defense": 86,
-      "intelligence": 10,
-      "speed": 293,
+      "speed_tier": 180,
       "element": "thunder",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -4722,6 +5639,15 @@
       ],
       "gold_reward": 3400,
       "xp_reward": 2600,
+      "archetype": {
+        "hp": 750,
+        "attack": 966,
+        "defense": 1293,
+        "intelligence": 750
+      },
+      "traits": [
+        131
+      ],
       "drops": [
         {
           "item": 347,
@@ -4743,18 +5669,17 @@
     {
       "id": 119,
       "effect_band": 11,
-      "category": "normal",
-      "traits": [
-        112
-      ],
+      "role": "mob",
+      "mdef_tier": "A",
       "level": 66,
-      "hp": 680,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 50,
-      "attack": 430,
-      "defense": 320,
-      "magic_defense": 150,
-      "intelligence": 10,
-      "speed": 259,
+      "speed_tier": 150,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -4769,6 +5694,15 @@
       ],
       "gold_reward": 360,
       "xp_reward": 2550,
+      "archetype": {
+        "hp": 900,
+        "attack": 1067,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        112
+      ],
       "drops": [
         {
           "item": 20,
@@ -4785,18 +5719,17 @@
     {
       "id": 120,
       "effect_band": 12,
-      "category": "normal",
-      "traits": [
-        114
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 65,
-      "hp": 670,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 0,
-      "attack": 460,
-      "defense": 310,
-      "magic_defense": 45,
-      "intelligence": 0,
-      "speed": 254,
+      "speed_tier": 150,
       "element": "fire",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -4809,6 +5742,15 @@
       "skills": [],
       "gold_reward": 3500,
       "xp_reward": 2650,
+      "archetype": {
+        "hp": 900,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        114
+      ],
       "drops": [
         {
           "item": 270,
@@ -4830,18 +5772,17 @@
     {
       "id": 121,
       "effect_band": 12,
-      "category": "normal",
-      "traits": [
-        112
-      ],
+      "role": "elite",
+      "mdef_tier": "A",
       "level": 64,
-      "hp": 650,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 33,
-      "attack": 460,
-      "defense": 300,
-      "magic_defense": 141,
-      "intelligence": 30,
-      "speed": 299,
+      "speed_tier": 180,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -4856,6 +5797,15 @@
       ],
       "gold_reward": 3400,
       "xp_reward": 2750,
+      "archetype": {
+        "hp": 750,
+        "attack": 955,
+        "defense": 1223,
+        "intelligence": 750
+      },
+      "traits": [
+        112
+      ],
       "drops": [
         {
           "item": 347,
@@ -4877,18 +5827,17 @@
     {
       "id": 122,
       "effect_band": 12,
-      "category": "normal",
-      "traits": [
-        102
-      ],
+      "role": "mob",
+      "mdef_tier": "B",
       "level": 67,
-      "hp": 680,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 60,
-      "attack": 470,
-      "defense": 330,
-      "magic_defense": 97,
-      "intelligence": 40,
-      "speed": 264,
+      "speed_tier": 150,
       "element": "thunder",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -4905,6 +5854,15 @@
       ],
       "gold_reward": 3700,
       "xp_reward": 2750,
+      "archetype": {
+        "hp": 900,
+        "attack": 1098,
+        "defense": 1100,
+        "intelligence": 900
+      },
+      "traits": [
+        102
+      ],
       "drops": [
         {
           "item": 344,
@@ -4926,18 +5884,17 @@
     {
       "id": 123,
       "effect_band": 12,
-      "category": "normal",
-      "traits": [
-        103
-      ],
+      "role": "elite",
+      "mdef_tier": "C",
       "level": 64,
-      "hp": 660,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 0,
-      "attack": 470,
-      "defense": 290,
-      "magic_defense": 44,
-      "intelligence": 0,
-      "speed": 299,
+      "speed_tier": 180,
       "element": "wind",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -4950,6 +5907,15 @@
       "skills": [],
       "gold_reward": 3500,
       "xp_reward": 2850,
+      "archetype": {
+        "hp": 750,
+        "attack": 965,
+        "defense": 1182,
+        "intelligence": 1000
+      },
+      "traits": [
+        103
+      ],
       "drops": [
         {
           "item": 225,
@@ -4971,18 +5937,17 @@
     {
       "id": 124,
       "effect_band": 12,
-      "category": "normal",
-      "traits": [
-        133
-      ],
+      "role": "mob",
+      "mdef_tier": "B",
       "level": 66,
-      "hp": 680,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 0,
-      "attack": 480,
-      "defense": 320,
-      "magic_defense": 94,
-      "intelligence": 0,
-      "speed": 259,
+      "speed_tier": 150,
       "element": "thunder",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -4995,6 +5960,15 @@
       "skills": [],
       "gold_reward": 3400,
       "xp_reward": 2950,
+      "archetype": {
+        "hp": 900,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        133
+      ],
       "drops": [
         {
           "item": 318,
@@ -5016,18 +5990,17 @@
     {
       "id": 125,
       "effect_band": 12,
-      "category": "normal",
-      "traits": [
-        103
-      ],
+      "role": "mob",
+      "mdef_tier": "C",
       "level": 66,
-      "hp": 670,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 0,
-      "attack": 490,
-      "defense": 310,
-      "magic_defense": 47,
-      "intelligence": 0,
-      "speed": 259,
+      "speed_tier": 150,
       "element": "thunder",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -5040,6 +6013,15 @@
       "skills": [],
       "gold_reward": 3400,
       "xp_reward": 2900,
+      "archetype": {
+        "hp": 900,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        103
+      ],
       "drops": [
         {
           "item": 344,
@@ -5061,18 +6043,17 @@
     {
       "id": 126,
       "effect_band": 12,
-      "category": "normal",
-      "traits": [
-        111
-      ],
+      "role": "elite",
+      "mdef_tier": "B",
       "level": 67,
-      "hp": 680,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 70,
-      "attack": 520,
-      "defense": 330,
-      "magic_defense": 97,
-      "intelligence": 50,
-      "speed": 317,
+      "speed_tier": 180,
       "element": "ice",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -5087,6 +6068,15 @@
       ],
       "gold_reward": 3700,
       "xp_reward": 3000,
+      "archetype": {
+        "hp": 750,
+        "attack": 977,
+        "defense": 1254,
+        "intelligence": 750
+      },
+      "traits": [
+        111
+      ],
       "drops": [
         {
           "item": 318,
@@ -5108,19 +6098,17 @@
     {
       "id": 127,
       "effect_band": 12,
-      "category": "normal",
-      "traits": [
-        102,
-        134
-      ],
+      "role": "mob",
+      "mdef_tier": "B",
       "level": 66,
-      "hp": 680,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 0,
-      "attack": 510,
-      "defense": 320,
-      "magic_defense": 94,
-      "intelligence": 0,
-      "speed": 259,
+      "speed_tier": 150,
       "element": "ice",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -5133,6 +6121,16 @@
       "skills": [],
       "gold_reward": 3400,
       "xp_reward": 3100,
+      "archetype": {
+        "hp": 900,
+        "attack": 1100,
+        "defense": 1100,
+        "intelligence": 1000
+      },
+      "traits": [
+        102,
+        134
+      ],
       "drops": [
         {
           "item": 226,
@@ -5154,20 +6152,17 @@
     {
       "id": 128,
       "effect_band": 12,
-      "category": "boss",
-      "traits": [
-        148,
-        150
-      ],
+      "role": "boss",
+      "mdef_tier": "B",
       "level": 70,
-      "hp": 16000,
-      "hard_hp_percent": 200,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 900,
-      "attack": 500,
-      "defense": 300,
-      "magic_defense": 107,
-      "intelligence": 200,
-      "speed": 279,
+      "speed_tier": 150,
       "element": "fire",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -5185,6 +6180,17 @@
       ],
       "gold_reward": 50000,
       "xp_reward": 74200,
+      "archetype": {
+        "hp": 902,
+        "attack": 799,
+        "defense": 830,
+        "intelligence": 750
+      },
+      "hard_hp_percent": 200,
+      "traits": [
+        148,
+        150
+      ],
       "first_win": {
         "item": 225,
         "quantity": 1
@@ -5193,15 +6199,17 @@
     {
       "id": 129,
       "effect_band": 12,
-      "category": "story_special",
+      "role": "story_special",
+      "mdef_tier": "C",
       "level": 70,
-      "hp": 2000000000,
+      "target_levels": [
+        90,
+        140,
+        190,
+        240
+      ],
       "mp": 60000,
-      "attack": 200000,
-      "defense": 200000,
-      "magic_defense": 200000,
-      "intelligence": 200000,
-      "speed": 558,
+      "speed_tier": 2000,
       "element": "none",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -5220,15 +6228,17 @@
     {
       "id": 130,
       "effect_band": 13,
-      "category": "story_special",
+      "role": "story_special",
+      "mdef_tier": "C",
       "level": 72,
-      "hp": 2000000000,
+      "target_levels": [
+        90,
+        140,
+        190,
+        240
+      ],
       "mp": 60000,
-      "attack": 200000,
-      "defense": 200000,
-      "magic_defense": 200000,
-      "intelligence": 200000,
-      "speed": 580,
+      "speed_tier": 2000,
       "element": "none",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -5247,19 +6257,17 @@
     {
       "id": 131,
       "effect_band": 13,
-      "category": "boss",
-      "traits": [
-        157
-      ],
+      "role": "boss",
+      "mdef_tier": "A",
       "level": 75,
-      "hp": 17000,
-      "hard_hp_percent": 200,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 900,
-      "attack": 580,
-      "defense": 340,
-      "magic_defense": 196,
-      "intelligence": 300,
-      "speed": 306,
+      "speed_tier": 150,
       "element": "wind",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -5277,6 +6285,16 @@
       ],
       "gold_reward": 40000,
       "xp_reward": 77900,
+      "archetype": {
+        "hp": 846,
+        "attack": 839,
+        "defense": 847,
+        "intelligence": 784
+      },
+      "hard_hp_percent": 200,
+      "traits": [
+        157
+      ],
       "first_win": {
         "item": 269,
         "quantity": 1
@@ -5285,20 +6303,17 @@
     {
       "id": 132,
       "effect_band": 13,
-      "category": "boss",
-      "traits": [
-        144,
-        152
-      ],
+      "role": "boss",
+      "mdef_tier": "C",
       "level": 73,
-      "hp": 19000,
-      "hard_hp_percent": 200,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 900,
-      "attack": 600,
-      "defense": 340,
-      "magic_defense": 58,
-      "intelligence": 300,
-      "speed": 295,
+      "speed_tier": 150,
       "element": "fire",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -5317,6 +6332,17 @@
       ],
       "gold_reward": 50000,
       "xp_reward": 80300,
+      "archetype": {
+        "hp": 993,
+        "attack": 902,
+        "defense": 882,
+        "intelligence": 817
+      },
+      "hard_hp_percent": 200,
+      "traits": [
+        144,
+        152
+      ],
       "first_win": {
         "item": 226,
         "quantity": 1
@@ -5325,20 +6351,17 @@
     {
       "id": 133,
       "effect_band": 13,
-      "category": "boss",
-      "traits": [
-        155,
-        157
-      ],
+      "role": "boss",
+      "mdef_tier": "S",
       "level": 85,
-      "hp": 20000,
-      "hard_hp_percent": 200,
+      "target_levels": [
+        120,
+        170,
+        220,
+        270
+      ],
       "mp": 900,
-      "attack": 630,
-      "defense": 350,
-      "magic_defense": 342,
-      "intelligence": 300,
-      "speed": 362,
+      "speed_tier": 150,
       "element": "none",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -5358,6 +6381,17 @@
       ],
       "gold_reward": 60000,
       "xp_reward": 80300,
+      "archetype": {
+        "hp": 795,
+        "attack": 763,
+        "defense": 750,
+        "intelligence": 750
+      },
+      "hard_hp_percent": 200,
+      "traits": [
+        155,
+        157
+      ],
       "first_win": {
         "item": 270,
         "quantity": 1
@@ -5366,20 +6400,17 @@
     {
       "id": 134,
       "effect_band": 13,
-      "category": "boss",
-      "traits": [
-        124,
-        132
-      ],
+      "role": "boss",
+      "mdef_tier": "S",
       "level": 80,
-      "hp": 18000,
-      "hard_hp_percent": 200,
+      "target_levels": [
+        120,
+        170,
+        220,
+        270
+      ],
       "mp": 900,
-      "attack": 650,
-      "defense": 350,
-      "magic_defense": 306,
-      "intelligence": 300,
-      "speed": 333,
+      "speed_tier": 150,
       "element": "fire",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -5398,6 +6429,17 @@
       ],
       "gold_reward": 50000,
       "xp_reward": 80300,
+      "archetype": {
+        "hp": 796,
+        "attack": 858,
+        "defense": 791,
+        "intelligence": 750
+      },
+      "hard_hp_percent": 200,
+      "traits": [
+        124,
+        132
+      ],
       "first_win": {
         "item": 28,
         "quantity": 1
@@ -5406,20 +6448,17 @@
     {
       "id": 135,
       "effect_band": 13,
-      "category": "boss",
-      "traits": [
-        148,
-        149
-      ],
+      "role": "boss",
+      "mdef_tier": "B",
       "level": 72,
-      "hp": 21000,
-      "hard_hp_percent": 200,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 900,
-      "attack": 630,
-      "defense": 360,
-      "magic_defense": 113,
-      "intelligence": 300,
-      "speed": 290,
+      "speed_tier": 150,
       "element": "thunder",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -5439,6 +6478,17 @@
       ],
       "gold_reward": 60000,
       "xp_reward": 80300,
+      "archetype": {
+        "hp": 1125,
+        "attack": 916,
+        "defense": 955,
+        "intelligence": 835
+      },
+      "hard_hp_percent": 200,
+      "traits": [
+        148,
+        149
+      ],
       "first_win": {
         "item": 344,
         "quantity": 1
@@ -5447,19 +6497,17 @@
     {
       "id": 136,
       "effect_band": 13,
-      "category": "boss",
-      "traits": [
-        156
-      ],
+      "role": "boss",
+      "mdef_tier": "B",
       "level": 73,
-      "hp": 15000,
-      "hard_hp_percent": 200,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 0,
-      "attack": 640,
-      "defense": 380,
-      "magic_defense": 116,
-      "intelligence": 0,
-      "speed": 295,
+      "speed_tier": 150,
       "element": "fire",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -5472,6 +6520,16 @@
       "skills": [],
       "gold_reward": 0,
       "xp_reward": 80300,
+      "archetype": {
+        "hp": 784,
+        "attack": 907,
+        "defense": 986,
+        "intelligence": 1000
+      },
+      "hard_hp_percent": 200,
+      "traits": [
+        156
+      ],
       "first_win": {
         "item": 201,
         "quantity": 1
@@ -5480,20 +6538,17 @@
     {
       "id": 137,
       "effect_band": 13,
-      "category": "boss",
-      "traits": [
-        155,
-        157
-      ],
+      "role": "boss",
+      "mdef_tier": "A",
       "level": 73,
-      "hp": 15000,
-      "hard_hp_percent": 200,
+      "target_levels": [
+        110,
+        160,
+        210,
+        260
+      ],
       "mp": 900,
-      "attack": 640,
-      "defense": 380,
-      "magic_defense": 186,
-      "intelligence": 300,
-      "speed": 295,
+      "speed_tier": 150,
       "element": "fire",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -5512,6 +6567,17 @@
       ],
       "gold_reward": 0,
       "xp_reward": 80300,
+      "archetype": {
+        "hp": 784,
+        "attack": 907,
+        "defense": 986,
+        "intelligence": 817
+      },
+      "hard_hp_percent": 200,
+      "traits": [
+        155,
+        157
+      ],
       "first_win": {
         "item": 317,
         "quantity": 1
@@ -5520,20 +6586,17 @@
     {
       "id": 138,
       "effect_band": 13,
-      "category": "boss",
-      "traits": [
-        155,
-        157
-      ],
+      "role": "boss",
+      "mdef_tier": "S",
       "level": 99,
-      "hp": 40000,
-      "hard_hp_percent": 200,
+      "target_levels": [
+        120,
+        170,
+        220,
+        270
+      ],
       "mp": 2000,
-      "attack": 700,
-      "defense": 500,
-      "magic_defense": 442,
-      "intelligence": 320,
-      "speed": 706,
+      "speed_tier": 240,
       "element": "none",
       "hit_rate": 100,
       "critical_rate": 10,
@@ -5559,6 +6622,17 @@
       ],
       "gold_reward": 0,
       "xp_reward": 0,
+      "archetype": {
+        "hp": 1223,
+        "attack": 750,
+        "defense": 829,
+        "intelligence": 750
+      },
+      "hard_hp_percent": 200,
+      "traits": [
+        155,
+        157
+      ],
       "first_win": {
         "item": 318,
         "quantity": 1
@@ -5567,18 +6641,17 @@
     {
       "id": 139,
       "effect_band": 13,
-      "category": "boss",
-      "traits": [
-        137
-      ],
+      "role": "boss",
+      "mdef_tier": "B",
       "level": 12,
-      "hp": 240,
+      "target_levels": [
+        70,
+        120,
+        170,
+        220
+      ],
       "mp": 0,
-      "attack": 48,
-      "defense": 22,
-      "magic_defense": 12,
-      "intelligence": 20,
-      "speed": 19,
+      "speed_tier": 90,
       "element": "none",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -5590,23 +6663,31 @@
       },
       "skills": [],
       "gold_reward": 300,
-      "xp_reward": 500
+      "xp_reward": 500,
+      "archetype": {
+        "hp": 750,
+        "attack": 791,
+        "defense": 885,
+        "intelligence": 750
+      },
+      "traits": [
+        137
+      ]
     },
     {
       "id": 140,
       "effect_band": 14,
-      "category": "boss",
-      "traits": [
-        105
-      ],
+      "role": "boss",
+      "mdef_tier": "C",
       "level": 13,
-      "hp": 320,
+      "target_levels": [
+        70,
+        120,
+        170,
+        220
+      ],
       "mp": 30,
-      "attack": 54,
-      "defense": 26,
-      "magic_defense": 7,
-      "intelligence": 24,
-      "speed": 21,
+      "speed_tier": 90,
       "element": "fire",
       "hit_rate": 100,
       "critical_rate": 0,
@@ -5621,6 +6702,15 @@
       ],
       "gold_reward": 800,
       "xp_reward": 1000,
+      "archetype": {
+        "hp": 750,
+        "attack": 807,
+        "defense": 911,
+        "intelligence": 750
+      },
+      "traits": [
+        105
+      ],
       "first_win": {
         "item": 246,
         "quantity": 1
@@ -5629,18 +6719,17 @@
     {
       "id": 141,
       "effect_band": 14,
-      "category": "boss",
-      "traits": [
-        138
-      ],
+      "role": "boss",
+      "mdef_tier": "B",
       "level": 15,
-      "hp": 420,
+      "target_levels": [
+        80,
+        130,
+        180,
+        230
+      ],
       "mp": 60,
-      "attack": 62,
-      "defense": 30,
-      "magic_defense": 15,
-      "intelligence": 28,
-      "speed": 25,
+      "speed_tier": 90,
       "element": "earth",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -5655,6 +6744,15 @@
       ],
       "gold_reward": 1200,
       "xp_reward": 1300,
+      "archetype": {
+        "hp": 750,
+        "attack": 789,
+        "defense": 877,
+        "intelligence": 750
+      },
+      "traits": [
+        138
+      ],
       "first_win": {
         "item": 147,
         "quantity": 1
@@ -5663,18 +6761,17 @@
     {
       "id": 142,
       "effect_band": 14,
-      "category": "boss",
-      "traits": [
-        140
-      ],
+      "role": "boss",
+      "mdef_tier": "B",
       "level": 18,
-      "hp": 520,
+      "target_levels": [
+        80,
+        130,
+        180,
+        230
+      ],
       "mp": 70,
-      "attack": 70,
-      "defense": 34,
-      "magic_defense": 17,
-      "intelligence": 32,
-      "speed": 32,
+      "speed_tier": 90,
       "element": "fire",
       "hit_rate": 100,
       "critical_rate": 5,
@@ -5690,10 +6787,34 @@
       ],
       "gold_reward": 1500,
       "xp_reward": 1600,
+      "archetype": {
+        "hp": 750,
+        "attack": 758,
+        "defense": 842,
+        "intelligence": 750
+      },
+      "traits": [
+        140
+      ],
       "first_win": {
         "item": 204,
         "quantity": 1
       }
     }
-  ]
+  ],
+  "speed_roles": {
+    "min_multiplier": 0.8,
+    "max_multiplier": 2.5,
+    "roles": {
+      "mob": 0.85,
+      "elite": 1.1,
+      "boss": 1.4
+    },
+    "playthrough_multipliers": {
+      "2": 1.0,
+      "3": 1.2,
+      "4": 1.45,
+      "5": 1.75
+    }
+  }
 }

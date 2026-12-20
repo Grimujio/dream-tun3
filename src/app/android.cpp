@@ -4,13 +4,17 @@
 #include <android/asset_manager_jni.h>
 #include <jni.h>
 #include "tt/render/viewport.hpp"
+#include "android_settings.hpp"
 #include "windows_application.hpp"
-#include "display_mode_button.hpp"
+#include "settings_button.hpp"
 #include "touch_ui.hpp"
 #include "../platform/sdl_client_surface.hpp"
+#include <array>
 #include <chrono>
 #include <filesystem>
 #include <fstream>
+#include <mutex>
+#include <optional>
 #include <sstream>
 #include <stdexcept>
 #include <string>
@@ -122,7 +126,82 @@ void playTouchFeedback() {
     }
     env->DeleteLocalRef(activity);
 }
+
+// The settings panel is a native Android dialog. Java hands every request back
+// through JNI; the main loop applies them in order between frames.
+enum class SettingsRequestKind { Preview, Confirm, Revert, BeginEditing };
+struct SettingsRequest {
+    SettingsRequestKind kind;
+    AndroidSettings settings{}; // Preview: sizes and picture mode; Confirm: everything but positions
+};
+struct SettingsPort {
+    std::mutex mutex;
+    std::vector<SettingsRequest> queue;
+};
+SettingsPort settingsPort;
+
+void queueSettings(SettingsRequest request) {
+    std::lock_guard<std::mutex> lock(settingsPort.mutex);
+    settingsPort.queue.push_back(std::move(request));
+}
+
+std::vector<SettingsRequest> takeSettingsRequests() {
+    std::lock_guard<std::mutex> lock(settingsPort.mutex);
+    std::vector<SettingsRequest> requests;
+    requests.swap(settingsPort.queue);
+    return requests;
+}
+
+// duration 1 is long; gravity is android.view.Gravity.BOTTOM (80), which SDL forwards as is.
+void showToast(const char* message) { SDL_ShowAndroidToast(message, 1, 80, 0, 120); }
+
+void showSettingsPanel(const AndroidSettings& settings) {
+    auto* env = static_cast<JNIEnv*>(SDL_GetAndroidJNIEnv());
+    const auto activity = static_cast<jobject>(SDL_GetAndroidActivity());
+    if(!env || !activity) return;
+    const jclass activityClass = env->GetObjectClass(activity);
+    if(activityClass) {
+        const jmethodID show = env->GetMethodID(activityClass, "showGameSettings", "(IIZZZ)V");
+        if(show)
+            env->CallVoidMethod(activity, show, jint(settings.sizes.buttons), jint(settings.sizes.pad),
+                                jboolean(settings.vibration), jboolean(settings.hard), jboolean(settings.stretch));
+        env->DeleteLocalRef(activityClass);
+    }
+    if(env->ExceptionCheck()) {
+        env->ExceptionClear();
+        SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Android settings panel unavailable");
+    }
+    env->DeleteLocalRef(activity);
+}
+
 } // namespace
+
+extern "C" JNIEXPORT void JNICALL Java_com_tunshi_game_TunshiActivity_nativePreviewGameSettings(JNIEnv*, jclass,
+                                                                                                jint buttons, jint pad,
+                                                                                                jboolean stretch) {
+    SettingsRequest request{ SettingsRequestKind::Preview };
+    request.settings.sizes = { tt::snapTouchSize(buttons), tt::snapTouchSize(pad) };
+    request.settings.stretch = stretch != JNI_FALSE;
+    queueSettings(std::move(request));
+}
+
+extern "C" JNIEXPORT void JNICALL Java_com_tunshi_game_TunshiActivity_nativeApplyGameSettings(
+    JNIEnv*, jclass, jint buttons, jint pad, jboolean vibration, jboolean hard, jboolean stretch) {
+    AndroidSettings settings;
+    settings.sizes = { tt::snapTouchSize(buttons), tt::snapTouchSize(pad) };
+    settings.vibration = vibration != JNI_FALSE;
+    settings.hard = hard != JNI_FALSE;
+    settings.stretch = stretch != JNI_FALSE;
+    queueSettings({ SettingsRequestKind::Confirm, settings });
+}
+
+extern "C" JNIEXPORT void JNICALL Java_com_tunshi_game_TunshiActivity_nativeCancelGameSettings(JNIEnv*, jclass) {
+    queueSettings({ SettingsRequestKind::Revert, {} });
+}
+
+extern "C" JNIEXPORT void JNICALL Java_com_tunshi_game_TunshiActivity_nativeBeginLayoutEdit(JNIEnv*, jclass) {
+    queueSettings({ SettingsRequestKind::BeginEditing, {} });
+}
 
 int SDL_main(int, char**) {
     SDL_SetHint(SDL_HINT_ORIENTATIONS, "LandscapeLeft LandscapeRight");
@@ -139,37 +218,129 @@ int SDL_main(int, char**) {
 
         WindowsApplication app(contentDir, saveDir);
         app.setStretchFullscreen(false);
+        AndroidSettings settings = loadAndroidSettings(baseDir / androidSettingsFilename);
+        app.setDifficulty(settings.hard ? tt::BattleDifficulty::Hard : tt::BattleDifficulty::Easy);
+        app.setStretchFullscreen(settings.stretch);
         tt::TouchControls touch;
         SdlClientSurface surface;
         TouchUi touchUi;
-        DisplayModeButton displayButton;
-        bool stretchFullscreen = false;
-        int64_t displayButtonFinger = tt::touchNoFinger;
+        SettingsButton settingsButton;
+        // The native panel is up: the game waits for it. While placing keys, the
+        // player drags them to where the thumbs rest and the game waits too; the
+        // panel's own save or cancel then decides, like every other setting.
+        bool panelOpen = false;
+        bool editing = false;
+        int64_t gearFinger = tt::touchNoFinger;
+        int64_t editFinger = tt::touchNoFinger;
+        unsigned editTarget = tt::touchPadControl;
+        tt::TouchPoint editGrab{};
+        SDL_Rect viewportSafe{};
+        int viewportWidth = 0, viewportHeight = 0;
         surface.createWindow(u8"吞食天地 III", 1280, 720, 320, 224, false);
         touchUi.load(surface.sdlRenderer(), "touch_ui");
         surface.setOverlayCallback([&](SDL_Renderer* renderer, int outW, int outH) {
             touchUi.render(renderer, touch, outW, outH);
-            if(!app.session()) displayButton.render(renderer, outW, outH, stretchFullscreen);
+            settingsButton.render(renderer, outW, outH);
         });
 
         // The layout follows the safe area of the window, so every init and
         // every size change recomputes it.
         const auto refreshLayout = [&] {
-            int windowWidth = 0, windowHeight = 0;
-            SDL_GetWindowSize(surface.sdlWindow(), &windowWidth, &windowHeight);
-            SDL_Rect safe{};
-            if(!SDL_GetWindowSafeArea(surface.sdlWindow(), &safe) || safe.w <= 0 || safe.h <= 0)
-                safe = { 0, 0, windowWidth, windowHeight };
-            touch.setViewport(float(windowWidth), float(windowHeight),
-                              { float(safe.x), float(safe.y), float(safe.w), float(safe.h) });
-            displayButton.layout(float(windowWidth), float(windowHeight), safe);
+            SDL_GetWindowSize(surface.sdlWindow(), &viewportWidth, &viewportHeight);
+            if(!SDL_GetWindowSafeArea(surface.sdlWindow(), &viewportSafe) || viewportSafe.w <= 0 || viewportSafe.h <= 0)
+                viewportSafe = { 0, 0, viewportWidth, viewportHeight };
+            const tt::TouchRect safe{ float(viewportSafe.x), float(viewportSafe.y), float(viewportSafe.w),
+                                      float(viewportSafe.h) };
+            touch.setViewport(float(viewportWidth), float(viewportHeight), safe, touch.sizes());
+            settingsButton.layout(float(viewportWidth), float(viewportHeight), viewportSafe);
         };
+        const auto persistSettings = [&] {
+            try {
+                saveAndroidSettings(baseDir / androidSettingsFilename, settings);
+            } catch(const std::exception& error) {
+                SDL_LogWarn(SDL_LOG_CATEGORY_APPLICATION, "Android settings were not saved: %s", error.what());
+            }
+        };
+        // The confirmed state: applied to the game and written to disk. The
+        // places of the keys belong to the layout editor and are kept as they are.
+        const auto applySettings = [&](const AndroidSettings& next) {
+            settings = next;
+            settings.positions = touch.positions();
+            touch.setSizes(settings.sizes);
+            app.setDifficulty(settings.hard ? tt::BattleDifficulty::Hard : tt::BattleDifficulty::Easy);
+            app.setStretchFullscreen(settings.stretch);
+            persistSettings();
+        };
+        const auto showPreview = [&](const AndroidSettings& preview) {
+            touch.setSizes(preview.sizes);
+            app.setStretchFullscreen(preview.stretch);
+        };
+        // The default places for the current sizes; the editor stores offsets from them.
+        const auto defaultLayout = [&] {
+            const tt::TouchRect safe{ float(viewportSafe.x), float(viewportSafe.y), float(viewportSafe.w),
+                                      float(viewportSafe.h) };
+            return tt::TouchLayout::compute(float(viewportWidth), float(viewportHeight), safe, touch.sizes());
+        };
+        // The key under a point, else the pad; keys win when they overlap the pad.
+        const auto pickControl = [&](tt::TouchPoint point) {
+            const auto& layout = touch.layout();
+            int best = tt::touchNoButton;
+            float bestDistance = 0.0f;
+            for(unsigned index = 0; index < tt::touchButtonCount; ++index) {
+                const float distance = tt::touchDistance(point, layout.buttonCenter[index]);
+                if(distance > 1.25f * layout.buttonRadius[index]) continue;
+                if(best == tt::touchNoButton || distance < bestDistance) {
+                    best = int(index);
+                    bestDistance = distance;
+                }
+            }
+            if(best != tt::touchNoButton) return best;
+            return layout.directionPad.contains(point) ? int(tt::touchPadControl) : tt::touchNoButton;
+        };
+        const auto beginEditing = [&] {
+            touch.releaseAll();
+            editing = true;
+            editFinger = tt::touchNoFinger;
+            showToast("拖动按键和方向键到顺手的位置。摆好后点右上角的齿轮，在设置里保存");
+        };
+        const auto dragControl = [&](tt::TouchPoint point) {
+            const auto base = defaultLayout();
+            const float x = point.x - editGrab.x, y = point.y - editGrab.y;
+            auto offsets = touch.positions();
+            if(editTarget == tt::touchPadControl)
+                offsets.pad = { (x - base.directionPad.x) / base.layout.w, (y - base.directionPad.y) / base.layout.h };
+            else
+                offsets.buttons[editTarget] = { (x - base.buttonCenter[editTarget].x) / base.layout.w,
+                                                (y - base.buttonCenter[editTarget].y) / base.layout.h };
+            touch.setPositions(offsets);
+        };
+        const auto paused = [&] { return panelOpen || editing; };
         refreshLayout();
+        touch.setSizes(settings.sizes);
+        settings.positions = touch.setPositions(settings.positions).positions;
 
         bool quit = false;
         bool active = true;
         uint64_t previousFrame = now();
         while(!quit) {
+            for(const auto& request : takeSettingsRequests()) {
+                switch(request.kind) {
+                case SettingsRequestKind::Preview: showPreview(request.settings); break;
+                case SettingsRequestKind::Confirm:
+                    applySettings(request.settings);
+                    panelOpen = false;
+                    break;
+                case SettingsRequestKind::Revert:
+                    showPreview(settings);
+                    touch.setPositions(settings.positions);
+                    panelOpen = false;
+                    break;
+                case SettingsRequestKind::BeginEditing:
+                    panelOpen = false;
+                    beginEditing();
+                    break;
+                }
+            }
             SDL_Event event{};
             while(SDL_PollEvent(&event)) {
                 surface.handleEvent(event);
@@ -182,7 +353,8 @@ int SDL_main(int, char**) {
                 case SDL_EVENT_WINDOW_FOCUS_LOST:
                     active = false;
                     touch.releaseAll();
-                    displayButtonFinger = tt::touchNoFinger;
+                    gearFinger = tt::touchNoFinger;
+                    editFinger = tt::touchNoFinger;
                     app.focus(false);
                     break;
                 case SDL_EVENT_WILL_ENTER_FOREGROUND:
@@ -198,27 +370,59 @@ int SDL_main(int, char**) {
                 case SDL_EVENT_FINGER_MOTION:
                 case SDL_EVENT_FINGER_UP:
                 case SDL_EVENT_FINGER_CANCELED: {
-                    if(!active) break;
+                    if(!active || panelOpen) break;
                     int windowWidth = 0, windowHeight = 0;
                     SDL_GetWindowSize(surface.sdlWindow(), &windowWidth, &windowHeight);
                     const float x = event.tfinger.x * float(windowWidth);
                     const float y = event.tfinger.y * float(windowHeight);
-                    // The display toggle owns its finger so the tap never reaches
-                    // the virtual controls.
-                    if(displayButtonFinger != tt::touchNoFinger &&
-                       event.tfinger.fingerID == SDL_FingerID(displayButtonFinger)) {
-                        if(event.type == SDL_EVENT_FINGER_UP) {
-                            if(!app.session() && displayButton.hitTest(x, y)) {
-                                stretchFullscreen = !stretchFullscreen;
-                                app.setStretchFullscreen(stretchFullscreen);
-                            }
-                            displayButtonFinger = tt::touchNoFinger;
-                        } else if(event.type == SDL_EVENT_FINGER_CANCELED)
-                            displayButtonFinger = tt::touchNoFinger;
+                    // An overlay button owns its finger so the tap never
+                    // reaches the virtual controls.
+                    const auto track = [&](int64_t& owner, bool inside, const auto& tap) {
+                        const auto finger = int64_t(event.tfinger.fingerID);
+                        if(owner != tt::touchNoFinger && finger == owner) {
+                            if(event.type == SDL_EVENT_FINGER_UP) {
+                                if(inside) tap();
+                                owner = tt::touchNoFinger;
+                            } else if(event.type == SDL_EVENT_FINGER_CANCELED)
+                                owner = tt::touchNoFinger;
+                            return true;
+                        }
+                        if(event.type == SDL_EVENT_FINGER_DOWN && inside) {
+                            owner = finger;
+                            return true;
+                        }
+                        return false;
+                    };
+                    // The gear opens the panel; after placing keys it ends the
+                    // placing, and the panel's save or cancel settles the rest.
+                    if(track(gearFinger, settingsButton.hitTest(x, y), [&] {
+                           editing = false;
+                           editFinger = tt::touchNoFinger;
+                           panelOpen = true;
+                           showSettingsPanel(settings);
+                       }))
                         break;
-                    }
-                    if(event.type == SDL_EVENT_FINGER_DOWN && !app.session() && displayButton.hitTest(x, y)) {
-                        displayButtonFinger = event.tfinger.fingerID;
+                    if(editing) {
+                        const auto finger = int64_t(event.tfinger.fingerID);
+                        const tt::TouchPoint point{ x, y };
+                        if(editFinger != tt::touchNoFinger && finger == editFinger) {
+                            if(event.type == SDL_EVENT_FINGER_MOTION)
+                                dragControl(point);
+                            else
+                                editFinger = tt::touchNoFinger;
+                        } else if(event.type == SDL_EVENT_FINGER_DOWN && editFinger == tt::touchNoFinger) {
+                            const int target = pickControl(point);
+                            if(target != tt::touchNoButton) {
+                                const auto& layout = touch.layout();
+                                editFinger = finger;
+                                editTarget = unsigned(target);
+                                // The control keeps the point where it was grabbed.
+                                editGrab = editTarget == tt::touchPadControl
+                                               ? tt::TouchPoint{ x - layout.directionPad.x, y - layout.directionPad.y }
+                                               : tt::TouchPoint{ x - layout.buttonCenter[editTarget].x,
+                                                                 y - layout.buttonCenter[editTarget].y };
+                            }
+                        }
                         break;
                     }
                     if(event.type == SDL_EVENT_FINGER_DOWN)
@@ -241,13 +445,20 @@ int SDL_main(int, char**) {
             const uint64_t frame = now();
             touch.advance(double(frame - previousFrame) / 1.0e6);
             previousFrame = frame;
+            // The picture keeps drawing under the panel and the editor so size
+            // changes show at once, but the game itself does not advance.
+            if(paused()) {
+                app.paint(surface);
+                SDL_Delay(16);
+                continue;
+            }
             if(!active) {
                 app.tick(surface.sdlWindow(), frame, false, {});
                 SDL_Delay(16);
                 continue;
             }
             for(const auto action : touch.drainPressed()) {
-                playTouchFeedback();
+                if(settings.vibration) playTouchFeedback();
                 if(const unsigned vk = keyActionToVk(action, app.bindings())) app.key(vk);
             }
             app.tick(surface.sdlWindow(), frame, true, touch.held());

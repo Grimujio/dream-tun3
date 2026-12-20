@@ -7,38 +7,97 @@
           "space": "grid",
           "follow_formation": true,
           "paths": [
-            {"actor": "同伴2", "at": [9, 6], "facing": "south"},
-            {"actor": "同伴3", "at": [7, 6], "facing": "south"}
+            {
+              "actor": "同伴2",
+              "at": [
+                9,
+                6
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                7,
+                6
+              ],
+              "facing": "south"
+            }
           ]
         },
-        {"op": "dialogue", "dialogue": "讨董对白·张角战后回村"},
+        {
+          "op": "dialogue",
+          "dialogue": "讨董对白·张角战后回村"
+        },
         {
           "op": "move",
           "space": "grid",
           "follow_formation": true,
           "paths": [
-            {"actor": "同伴2", "at": [8, 7], "facing": "south"},
-            {"actor": "同伴3", "at": [8, 7], "facing": "south"}
+            {
+              "actor": "同伴2",
+              "at": [
+                8,
+                7
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                8,
+                7
+              ],
+              "facing": "south"
+            }
           ]
         },
-        {"op": "remove_actor", "actor": "同伴2"},
-        {"op": "remove_actor", "actor": "同伴3"},
-        {"op": "restore_party"},
-        {"op": "set_progress", "flag": "讨董进程·黄巾已平"},
+        {
+          "op": "remove_actor",
+          "actor": "同伴2"
+        },
+        {
+          "op": "remove_actor",
+          "actor": "同伴3"
+        },
+        {
+          "op": "restore_party"
+        },
+        {
+          "op": "set_progress",
+          "flag": "讨董进程·黄巾已平"
+        },
         {
           "op": "set_npc_visibility",
           "map": "楼桑村/主街",
-          "visible": ["怕黄巾的村民", "要从军的小子", "卖草鞋的汉子", "问刘母病情的村妇", "西口老者", "幽州传令兵"]
+          "visible": [
+            "怕黄巾的村民",
+            "要从军的小子",
+            "卖草鞋的汉子",
+            "问刘母病情的村妇",
+            "西口老者",
+            "幽州传令兵"
+          ]
         },
-        {"op": "fade_settings", "interval": 2, "scope": "all"},
-        {"op": "end"}
+        {
+          "op": "fade_settings",
+          "interval": 2,
+          "scope": "all"
+        },
+        {
+          "op": "end"
+        }
       ]
     }
   },
   "dialogues": {
     "讨董对白·张角战后回村": [
-      {"text": "刘备：张角既诛，黄巾之乱总算平定了！二弟、三弟，咱们先回[[ink]]楼桑村[[ink]]向乡亲们报喜吧！"},
-      {"text": "关羽：大哥所言极是，这就动身回[[ink]]楼桑村[[ink]]！"}
+      {
+        "text": "刘备：张角既诛，黄巾之乱总算平定了！二弟、三弟，咱们先回[[ink]]楼桑村[[ink]]向乡亲们报喜吧！"
+      },
+      {
+        "text": "关羽：大哥所言极是，这就动身回[[ink]]楼桑村[[ink]]！"
+      }
     ]
   }
 }

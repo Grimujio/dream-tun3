@@ -223,6 +223,17 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int show) {
         app.setDifficulty(prefs.difficulty);
         app.setVolume(prefs.volume);
         app.setLogging(prefs.logging);
+        app.setFaultReporter([&](const std::string& report, bool resumed) {
+            const auto written = tt::platform::writeCrashReport(crashDirectory, "runtime", 0, nullptr, report);
+            std::wstring message = resumed ? L"游戏出错了，已回到片刻之前的状态，可以继续游玩。"
+                                           : L"游戏出错了，已返回标题画面，请读取存档继续。";
+            message += L"\n未保存的进度可能丢失。";
+            if(written.log.empty())
+                message += L"\n错误报告写入失败。";
+            else
+                message += L"\n错误报告：" + written.log.wstring();
+            MessageBoxW(nullptr, message.c_str(), L"吞食天地 III", MB_OK | MB_ICONWARNING | MB_SETFOREGROUND);
+        });
         constexpr int gameScale = 4;
         SdlClientSurface surface;
         surface.createWindow(u8"吞食天地 III", tt::gameFrame.width * gameScale, tt::gameFrame.height * gameScale,
@@ -342,8 +353,9 @@ int WINAPI wWinMain(HINSTANCE, HINSTANCE, PWSTR, int show) {
         }
         return 0;
     } catch(const std::exception& e) {
-        tt::platform::writeCrashReport(crashDirectory, "startup", 0, nullptr, e.what());
-        MessageBoxW(nullptr, wide(e.what()).c_str(), L"Tunshi startup error", MB_OK | MB_ICONERROR);
+        tt::platform::writeCrashReport(crashDirectory, "fatal", 0, nullptr, e.what());
+        MessageBoxW(nullptr, wide(std::string("游戏遇到无法继续的错误，即将退出。\n\n") + e.what()).c_str(),
+                    L"吞食天地 III", MB_OK | MB_ICONERROR);
         return 1;
     }
 }

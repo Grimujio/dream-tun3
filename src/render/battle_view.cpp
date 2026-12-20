@@ -26,6 +26,7 @@ BattleView::BattleView(const Content& c)
             if(trait.second.openingClip) openingClipTraits.emplace(character.id, trait.first);
             if(trait.second.retryClip) retryClipTraits.emplace(character.id, trait.first);
             if(trait.second.itemCast) itemCastTraits.emplace(character.id, trait.first);
+            if(trait.second.followUpCast) followUpCastTraits.emplace(character.id, trait.first);
         }
         if(!recolors.empty()) weaponRecolors.emplace(character.id, std::move(recolors));
     }
@@ -79,7 +80,7 @@ const BattleClip& BattleView::animation(const CombatSetup& setup, unsigned slot)
 }
 void BattleView::pose(const CombatSetup& setup, unsigned slot, const std::string& name) {
     const auto& unit = setup.units.at(slot);
-    if(!unit.ally && name != "idle") throw std::runtime_error("Enemy pose has no imported clip");
+    if(!unit.ally && name != "idle") return;
     if(name == "retreat" || name == "ko") {
         attackWeaponElement.at(slot) = 0;
         attackWeaponTier.at(slot) = 0;

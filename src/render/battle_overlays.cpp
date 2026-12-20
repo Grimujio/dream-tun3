@@ -56,7 +56,7 @@ void BattleOverlays::reveal(FloatingNumber& number, const std::array<int, 4>& bo
 
 void BattleOverlays::showPopup(unsigned slot, uint64_t amount, unsigned kind, bool waitingForImpact,
                                const std::array<int, 4>& bounds, Palette& palette, std::optional<uint32_t> color) {
-    if(kind<1||kind>5||!active)throw std::runtime_error("Invalid battle popup");
+    if(kind < 1 || kind > 5 || !active) return;
     auto& track=popups.at(slot);
     FloatingNumber number{ { kind, amount } };
     number.sprite.color = color;
@@ -71,7 +71,7 @@ void BattleOverlays::showPopup(unsigned slot, uint64_t amount, unsigned kind, bo
 void BattleOverlays::showStaggeredPopup(unsigned slot, uint64_t amount, unsigned kind, unsigned delayAfterPrimary,
                                         int offsetX, int offsetY, const std::array<int, 4>& bounds, Palette& palette,
                                         bool nonBlocking) {
-    if(kind<1||kind>5||!active)throw std::runtime_error("Invalid battle popup");
+    if(kind < 1 || kind > 5 || !active) return;
     auto& track=popups.at(slot);
     FloatingNumber number{{kind,amount}};
     number.delay=delayAfterPrimary;

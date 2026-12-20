@@ -1,3 +1,18 @@
 {
-  "events": {"野战遭遇后淡入返回": {"steps": [{"op": "battle", "battle": "野战遭遇"}, {"op": "fade_in"}, {"op": "end"}]}}
+  "events": {
+    "野战遭遇后淡入返回": {
+      "steps": [
+        {
+          "op": "battle",
+          "battle": "野战遭遇"
+        },
+        {
+          "op": "fade_in"
+        },
+        {
+          "op": "end"
+        }
+      ]
+    }
+  }
 }

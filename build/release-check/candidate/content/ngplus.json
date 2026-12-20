@@ -1,7389 +1,2845 @@
 {
-  "schema": 3,
+  "schema": 4,
   "enemies": [
     {
       "playthrough": 2,
       "id": 1,
-      "hp": 870,
-      "attack": 772,
-      "defense": 311,
-      "magic_defense": 106,
-      "intelligence": 0,
-      "speed": 190,
-      "target_level": 70,
-      "xp_reward": 5800,
-      "gold_reward": 100
+      "xp_reward": 5800
     },
     {
       "playthrough": 2,
       "id": 2,
-      "hp": 796,
-      "attack": 674,
-      "defense": 263,
-      "magic_defense": 106,
-      "intelligence": 0,
-      "speed": 190,
-      "target_level": 70,
-      "xp_reward": 5000,
-      "gold_reward": 70
+      "xp_reward": 5000
     },
     {
       "playthrough": 2,
       "id": 3,
-      "hp": 530,
-      "attack": 674,
-      "defense": 263,
-      "magic_defense": 106,
-      "intelligence": 0,
-      "speed": 190,
-      "target_level": 70,
-      "xp_reward": 3500,
-      "gold_reward": 60
+      "xp_reward": 3500
     },
     {
       "playthrough": 2,
       "id": 4,
-      "hp": 1825,
-      "attack": 795,
-      "defense": 338,
-      "magic_defense": 340,
-      "intelligence": 378,
-      "speed": 313,
-      "target_level": 70,
-      "xp_reward": 22500,
-      "gold_reward": 500
+      "xp_reward": 22500
     },
     {
       "playthrough": 2,
       "id": 5,
-      "hp": 1825,
-      "attack": 795,
-      "defense": 338,
-      "magic_defense": 213,
-      "intelligence": 378,
-      "speed": 313,
-      "target_level": 70,
-      "xp_reward": 22500,
-      "gold_reward": 500
+      "xp_reward": 22500
     },
     {
       "playthrough": 2,
       "id": 6,
-      "hp": 2476,
-      "attack": 658,
-      "defense": 397,
-      "magic_defense": 468,
-      "intelligence": 295,
-      "speed": 313,
-      "target_level": 70,
-      "xp_reward": 45000,
-      "gold_reward": 1000
+      "xp_reward": 45000
     },
     {
       "playthrough": 2,
       "id": 7,
-      "hp": 1133,
-      "attack": 831,
-      "defense": 601,
-      "magic_defense": 106,
-      "intelligence": 178,
-      "speed": 190,
-      "target_level": 70,
-      "xp_reward": 7000,
-      "gold_reward": 300
+      "xp_reward": 7000
     },
     {
       "playthrough": 2,
       "id": 8,
-      "hp": 1133,
-      "attack": 880,
-      "defense": 752,
-      "magic_defense": 106,
-      "intelligence": 0,
-      "speed": 190,
-      "target_level": 70,
-      "xp_reward": 7900,
-      "gold_reward": 300
+      "xp_reward": 7900
     },
     {
       "playthrough": 2,
       "id": 9,
-      "hp": 1014,
-      "attack": 880,
-      "defense": 507,
-      "magic_defense": 106,
-      "intelligence": 0,
-      "speed": 190,
-      "target_level": 70,
-      "xp_reward": 7200,
-      "gold_reward": 200
+      "xp_reward": 7200
     },
     {
       "playthrough": 2,
       "id": 10,
-      "hp": 811,
-      "attack": 880,
-      "defense": 507,
-      "magic_defense": 106,
-      "intelligence": 0,
-      "speed": 190,
-      "target_level": 70,
-      "xp_reward": 6200,
-      "gold_reward": 150
+      "xp_reward": 6200
     },
     {
       "playthrough": 2,
       "id": 11,
-      "hp": 1283,
-      "attack": 880,
-      "defense": 836,
-      "magic_defense": 106,
-      "intelligence": 0,
-      "speed": 190,
-      "target_level": 70,
-      "xp_reward": 8500,
-      "gold_reward": 300
+      "xp_reward": 8500
     },
     {
       "playthrough": 2,
       "id": 12,
-      "hp": 1217,
-      "attack": 880,
-      "defense": 819,
-      "magic_defense": 106,
-      "intelligence": 0,
-      "speed": 190,
-      "target_level": 70,
-      "xp_reward": 7900,
-      "gold_reward": 300
+      "xp_reward": 7900
     },
     {
       "playthrough": 2,
       "id": 13,
-      "hp": 1133,
-      "attack": 880,
-      "defense": 601,
-      "magic_defense": 106,
-      "intelligence": 178,
-      "speed": 190,
-      "target_level": 70,
-      "xp_reward": 8100,
-      "gold_reward": 200
+      "xp_reward": 8100
     },
     {
       "playthrough": 2,
       "id": 14,
-      "hp": 1123,
-      "attack": 880,
-      "defense": 836,
-      "magic_defense": 106,
-      "intelligence": 0,
-      "speed": 190,
-      "target_level": 70,
-      "xp_reward": 8150,
-      "gold_reward": 500
+      "xp_reward": 8150
     },
     {
       "playthrough": 2,
       "id": 15,
-      "hp": 1276,
-      "attack": 880,
-      "defense": 715,
-      "magic_defense": 106,
-      "intelligence": 0,
-      "speed": 190,
-      "target_level": 70,
-      "xp_reward": 8100,
-      "gold_reward": 600
+      "xp_reward": 8100
     },
     {
       "playthrough": 2,
       "id": 16,
-      "hp": 1238,
-      "attack": 880,
-      "defense": 694,
-      "magic_defense": 106,
-      "intelligence": 0,
-      "speed": 190,
-      "target_level": 70,
-      "xp_reward": 8200,
-      "gold_reward": 600
+      "xp_reward": 8200
     },
     {
       "playthrough": 2,
       "id": 17,
-      "hp": 1180,
-      "attack": 880,
-      "defense": 812,
-      "magic_defense": 106,
-      "intelligence": 0,
-      "speed": 190,
-      "target_level": 70,
-      "xp_reward": 8600,
-      "gold_reward": 700
+      "xp_reward": 8600
     },
     {
       "playthrough": 2,
       "id": 18,
-      "hp": 1317,
-      "attack": 880,
-      "defense": 890,
-      "magic_defense": 106,
-      "intelligence": 0,
-      "speed": 190,
-      "target_level": 70,
-      "xp_reward": 9000,
-      "gold_reward": 800
+      "xp_reward": 9000
     },
     {
       "playthrough": 2,
       "id": 19,
-      "hp": 1323,
-      "attack": 880,
-      "defense": 946,
-      "magic_defense": 213,
-      "intelligence": 228,
-      "speed": 190,
-      "target_level": 70,
-      "xp_reward": 9500,
-      "gold_reward": 900
+      "xp_reward": 9500
     },
     {
       "playthrough": 2,
       "id": 20,
-      "hp": 1192,
-      "attack": 880,
-      "defense": 758,
-      "magic_defense": 106,
-      "intelligence": 0,
-      "speed": 190,
-      "target_level": 70,
-      "xp_reward": 10000,
-      "gold_reward": 700
+      "xp_reward": 10000
     },
     {
       "playthrough": 2,
       "id": 21,
-      "hp": 1238,
-      "attack": 880,
-      "defense": 793,
-      "magic_defense": 340,
-      "intelligence": 295,
-      "speed": 190,
-      "target_level": 70,
-      "xp_reward": 9800,
-      "gold_reward": 800
+      "xp_reward": 9800
     },
     {
       "playthrough": 2,
       "id": 22,
-      "hp": 1317,
-      "attack": 880,
-      "defense": 742,
-      "magic_defense": 106,
-      "intelligence": 242,
-      "speed": 190,
-      "target_level": 70,
-      "xp_reward": 9200,
-      "gold_reward": 900
+      "xp_reward": 9200
     },
     {
       "playthrough": 2,
       "id": 23,
-      "hp": 5788,
-      "attack": 817,
-      "defense": 486,
-      "magic_defense": 278,
-      "intelligence": 395,
-      "speed": 373,
-      "target_level": 80,
-      "xp_reward": 100000,
-      "gold_reward": 2000
+      "xp_reward": 100000
     },
     {
       "playthrough": 2,
       "id": 24,
-      "hp": 5655,
-      "attack": 687,
-      "defense": 352,
-      "magic_defense": 278,
-      "intelligence": 307,
-      "speed": 373,
-      "target_level": 80,
-      "xp_reward": 55000,
-      "gold_reward": 1000
+      "xp_reward": 55000
     },
     {
       "playthrough": 2,
       "id": 25,
-      "hp": 5496,
-      "attack": 655,
-      "defense": 301,
-      "magic_defense": 278,
-      "intelligence": 67,
-      "speed": 373,
-      "target_level": 80,
-      "xp_reward": 51000,
-      "gold_reward": 1000
+      "xp_reward": 51000
     },
     {
       "playthrough": 2,
       "id": 26,
-      "hp": 6577,
-      "attack": 704,
-      "defense": 381,
-      "magic_defense": 278,
-      "intelligence": 124,
-      "speed": 373,
-      "target_level": 80,
-      "xp_reward": 66000,
-      "gold_reward": 3000
+      "xp_reward": 66000
     },
     {
       "playthrough": 2,
       "id": 27,
-      "hp": 9185,
-      "attack": 736,
-      "defense": 520,
-      "magic_defense": 343,
-      "intelligence": 623,
-      "speed": 437,
-      "target_level": 90,
-      "xp_reward": 82000,
-      "gold_reward": 4000
+      "xp_reward": 82000
     },
     {
       "playthrough": 2,
       "id": 28,
-      "hp": 2000000000,
-      "attack": 200000,
-      "defense": 200000,
-      "magic_defense": 200000,
-      "intelligence": 200000,
-      "speed": 631,
-      "target_level": 120,
-      "xp_reward": 0,
-      "gold_reward": 0
+      "xp_reward": 0
     },
     {
       "playthrough": 2,
       "id": 29,
-      "hp": 2000000000,
-      "attack": 200000,
-      "defense": 200000,
-      "magic_defense": 200000,
-      "intelligence": 200000,
-      "speed": 631,
-      "target_level": 120,
-      "xp_reward": 0,
-      "gold_reward": 0
+      "xp_reward": 0
     },
     {
       "playthrough": 2,
       "id": 30,
-      "hp": 2000000000,
-      "attack": 200000,
-      "defense": 200000,
-      "magic_defense": 200000,
-      "intelligence": 200000,
-      "speed": 631,
-      "target_level": 120,
-      "xp_reward": 0,
-      "gold_reward": 0
+      "xp_reward": 0
     },
     {
       "playthrough": 2,
       "id": 31,
-      "hp": 2085,
-      "attack": 880,
-      "defense": 742,
-      "magic_defense": 213,
-      "intelligence": 242,
-      "speed": 190,
-      "target_level": 70,
-      "xp_reward": 11700,
-      "gold_reward": 800
+      "xp_reward": 11700
     },
     {
       "playthrough": 2,
       "id": 32,
-      "hp": 2166,
-      "attack": 1005,
-      "defense": 802,
-      "magic_defense": 139,
-      "intelligence": 0,
-      "speed": 227,
-      "target_level": 80,
-      "xp_reward": 11900,
-      "gold_reward": 1000
+      "xp_reward": 11900
     },
     {
       "playthrough": 2,
       "id": 33,
-      "hp": 1708,
-      "attack": 880,
-      "defense": 743,
-      "magic_defense": 106,
-      "intelligence": 0,
-      "speed": 190,
-      "target_level": 70,
-      "xp_reward": 10300,
-      "gold_reward": 900
+      "xp_reward": 10300
     },
     {
       "playthrough": 2,
       "id": 34,
-      "hp": 2304,
-      "attack": 880,
-      "defense": 742,
-      "magic_defense": 213,
-      "intelligence": 362,
-      "speed": 190,
-      "target_level": 70,
-      "xp_reward": 12300,
-      "gold_reward": 800
+      "xp_reward": 12300
     },
     {
       "playthrough": 2,
       "id": 35,
-      "hp": 1947,
-      "attack": 1005,
-      "defense": 527,
-      "magic_defense": 139,
-      "intelligence": 0,
-      "speed": 227,
-      "target_level": 80,
-      "xp_reward": 10300,
-      "gold_reward": 1000
+      "xp_reward": 10300
     },
     {
       "playthrough": 2,
       "id": 36,
-      "hp": 1902,
-      "attack": 1005,
-      "defense": 583,
-      "magic_defense": 139,
-      "intelligence": 0,
-      "speed": 227,
-      "target_level": 80,
-      "xp_reward": 10500,
-      "gold_reward": 1200
+      "xp_reward": 10500
     },
     {
       "playthrough": 2,
       "id": 37,
-      "hp": 1947,
-      "attack": 1005,
-      "defense": 527,
-      "magic_defense": 139,
-      "intelligence": 0,
-      "speed": 227,
-      "target_level": 80,
-      "xp_reward": 11400,
-      "gold_reward": 1000
+      "xp_reward": 11400
     },
     {
       "playthrough": 2,
       "id": 38,
-      "hp": 1766,
-      "attack": 1005,
-      "defense": 510,
-      "magic_defense": 444,
-      "intelligence": 269,
-      "speed": 227,
-      "target_level": 80,
-      "xp_reward": 10400,
-      "gold_reward": 1300
+      "xp_reward": 10400
     },
     {
       "playthrough": 2,
       "id": 39,
-      "hp": 1809,
-      "attack": 1005,
-      "defense": 557,
-      "magic_defense": 139,
-      "intelligence": 0,
-      "speed": 227,
-      "target_level": 80,
-      "xp_reward": 10600,
-      "gold_reward": 1450
+      "xp_reward": 10600
     },
     {
       "playthrough": 2,
       "id": 40,
-      "hp": 1780,
-      "attack": 1005,
-      "defense": 597,
-      "magic_defense": 278,
-      "intelligence": 282,
-      "speed": 227,
-      "target_level": 80,
-      "xp_reward": 10500,
-      "gold_reward": 1500
+      "xp_reward": 10500
     },
     {
       "playthrough": 2,
       "id": 41,
-      "hp": 1759,
-      "attack": 1005,
-      "defense": 633,
-      "magic_defense": 139,
-      "intelligence": 0,
-      "speed": 227,
-      "target_level": 80,
-      "xp_reward": 10500,
-      "gold_reward": 1600
+      "xp_reward": 10500
     },
     {
       "playthrough": 2,
       "id": 42,
-      "hp": 1780,
-      "attack": 1005,
-      "defense": 597,
-      "magic_defense": 139,
-      "intelligence": 0,
-      "speed": 227,
-      "target_level": 80,
-      "xp_reward": 10000,
-      "gold_reward": 1500
+      "xp_reward": 10000
     },
     {
       "playthrough": 2,
       "id": 43,
-      "hp": 1809,
-      "attack": 1005,
-      "defense": 550,
-      "magic_defense": 139,
-      "intelligence": 254,
-      "speed": 227,
-      "target_level": 80,
-      "xp_reward": 10400,
-      "gold_reward": 1500
+      "xp_reward": 10400
     },
     {
       "playthrough": 2,
       "id": 44,
-      "hp": 1739,
-      "attack": 1005,
-      "defense": 801,
-      "magic_defense": 444,
-      "intelligence": 220,
-      "speed": 227,
-      "target_level": 80,
-      "xp_reward": 11000,
-      "gold_reward": 1600
+      "xp_reward": 11000
     },
     {
       "playthrough": 2,
       "id": 45,
-      "hp": 1721,
-      "attack": 1005,
-      "defense": 822,
-      "magic_defense": 444,
-      "intelligence": 246,
-      "speed": 227,
-      "target_level": 80,
-      "xp_reward": 11000,
-      "gold_reward": 1700
+      "xp_reward": 11000
     },
     {
       "playthrough": 2,
       "id": 46,
-      "hp": 1759,
-      "attack": 1005,
-      "defense": 703,
-      "magic_defense": 139,
-      "intelligence": 77,
-      "speed": 227,
-      "target_level": 80,
-      "xp_reward": 11500,
-      "gold_reward": 1100
+      "xp_reward": 11500
     },
     {
       "playthrough": 2,
       "id": 47,
-      "hp": 1819,
-      "attack": 1073,
-      "defense": 794,
-      "magic_defense": 343,
-      "intelligence": 216,
-      "speed": 265,
-      "target_level": 90,
-      "xp_reward": 11600,
-      "gold_reward": 1600
+      "xp_reward": 11600
     },
     {
       "playthrough": 2,
       "id": 48,
-      "hp": 1868,
-      "attack": 1062,
-      "defense": 817,
-      "magic_defense": 171,
-      "intelligence": 0,
-      "speed": 265,
-      "target_level": 90,
-      "xp_reward": 11700,
-      "gold_reward": 1800
+      "xp_reward": 11700
     },
     {
       "playthrough": 2,
       "id": 49,
-      "hp": 1973,
-      "attack": 996,
-      "defense": 599,
-      "magic_defense": 278,
-      "intelligence": 186,
-      "speed": 227,
-      "target_level": 80,
-      "xp_reward": 11000,
-      "gold_reward": 1500
+      "xp_reward": 11000
     },
     {
       "playthrough": 2,
       "id": 50,
-      "hp": 3269,
-      "attack": 840,
-      "defense": 676,
-      "magic_defense": 343,
-      "intelligence": 536,
-      "speed": 437,
-      "target_level": 90,
-      "xp_reward": 35000,
-      "gold_reward": 3000
+      "xp_reward": 35000
     },
     {
       "playthrough": 2,
       "id": 51,
-      "hp": 5438,
-      "attack": 808,
-      "defense": 676,
-      "magic_defense": 343,
-      "intelligence": 724,
-      "speed": 437,
-      "target_level": 90,
-      "xp_reward": 55000,
-      "gold_reward": 5000
+      "xp_reward": 55000
     },
     {
       "playthrough": 2,
       "id": 52,
-      "hp": 6634,
-      "attack": 1079,
-      "defense": 858,
-      "magic_defense": 548,
-      "intelligence": 998,
-      "speed": 437,
-      "target_level": 90,
-      "xp_reward": 66000,
-      "gold_reward": 4500
+      "xp_reward": 66000
     },
     {
       "playthrough": 2,
       "id": 53,
-      "hp": 10206,
-      "attack": 1178,
-      "defense": 728,
-      "magic_defense": 548,
-      "intelligence": 1247,
-      "speed": 437,
-      "target_level": 90,
-      "xp_reward": 78000,
-      "gold_reward": 4500
+      "xp_reward": 78000
     },
     {
       "playthrough": 2,
       "id": 54,
-      "hp": 13399,
-      "attack": 1130,
-      "defense": 701,
-      "magic_defense": 171,
-      "intelligence": 1165,
-      "speed": 437,
-      "target_level": 90,
-      "xp_reward": 86000,
-      "gold_reward": 4500
+      "xp_reward": 86000
     },
     {
       "playthrough": 2,
       "id": 55,
-      "hp": 14047,
-      "attack": 1058,
-      "defense": 701,
-      "magic_defense": 343,
-      "intelligence": 1169,
-      "speed": 437,
-      "target_level": 90,
-      "xp_reward": 90000,
-      "gold_reward": 8000
+      "xp_reward": 90000
     },
     {
       "playthrough": 2,
       "id": 56,
-      "hp": 17559,
-      "attack": 1100,
-      "defense": 657,
-      "magic_defense": 754,
-      "intelligence": 1063,
-      "speed": 437,
-      "target_level": 90,
-      "xp_reward": 101000,
-      "gold_reward": 9000
+      "xp_reward": 101000
     },
     {
       "playthrough": 2,
       "id": 57,
-      "hp": 10393,
-      "attack": 1001,
-      "defense": 576,
-      "magic_defense": 171,
-      "intelligence": 10,
-      "speed": 437,
-      "target_level": 90,
-      "xp_reward": 74000,
-      "gold_reward": 10000
+      "xp_reward": 74000
     },
     {
       "playthrough": 2,
       "id": 58,
-      "hp": 9078,
-      "attack": 912,
-      "defense": 468,
-      "magic_defense": 171,
-      "intelligence": 284,
-      "speed": 437,
-      "target_level": 90,
-      "xp_reward": 51000,
-      "gold_reward": 20000
+      "xp_reward": 51000
     },
     {
       "playthrough": 2,
       "id": 59,
-      "hp": 11030,
-      "attack": 1038,
-      "defense": 590,
-      "magic_defense": 204,
-      "intelligence": 11,
-      "speed": 501,
-      "target_level": 100,
-      "xp_reward": 66000,
-      "gold_reward": 10000
+      "xp_reward": 66000
     },
     {
       "playthrough": 2,
       "id": 60,
-      "hp": 6123,
-      "attack": 785,
-      "defense": 572,
-      "magic_defense": 171,
-      "intelligence": 0,
-      "speed": 437,
-      "target_level": 90,
-      "xp_reward": 39000,
-      "gold_reward": 3000
+      "xp_reward": 39000
     },
     {
       "playthrough": 2,
       "id": 61,
-      "hp": 2019,
-      "attack": 1058,
-      "defense": 657,
-      "magic_defense": 171,
-      "intelligence": 0,
-      "speed": 265,
-      "target_level": 90,
-      "xp_reward": 12300,
-      "gold_reward": 1950
+      "xp_reward": 12300
     },
     {
       "playthrough": 2,
       "id": 62,
-      "hp": 1835,
-      "attack": 946,
-      "defense": 553,
-      "magic_defense": 171,
-      "intelligence": 0,
-      "speed": 265,
-      "target_level": 90,
-      "xp_reward": 10500,
-      "gold_reward": 1600
+      "xp_reward": 10500
     },
     {
       "playthrough": 2,
       "id": 63,
-      "hp": 1782,
-      "attack": 936,
-      "defense": 561,
-      "magic_defense": 548,
-      "intelligence": 0,
-      "speed": 265,
-      "target_level": 90,
-      "xp_reward": 10300,
-      "gold_reward": 1800
+      "xp_reward": 10300
     },
     {
       "playthrough": 2,
       "id": 64,
-      "hp": 1807,
-      "attack": 1002,
-      "defense": 605,
-      "magic_defense": 171,
-      "intelligence": 231,
-      "speed": 265,
-      "target_level": 90,
-      "xp_reward": 10600,
-      "gold_reward": 6000
+      "xp_reward": 10600
     },
     {
       "playthrough": 2,
       "id": 65,
-      "hp": 2029,
-      "attack": 1038,
-      "defense": 632,
-      "magic_defense": 204,
-      "intelligence": 0,
-      "speed": 304,
-      "target_level": 100,
-      "xp_reward": 12200,
-      "gold_reward": 1800
+      "xp_reward": 12200
     },
     {
       "playthrough": 2,
       "id": 66,
-      "hp": 1855,
-      "attack": 989,
-      "defense": 623,
-      "magic_defense": 548,
-      "intelligence": 284,
-      "speed": 265,
-      "target_level": 90,
-      "xp_reward": 11600,
-      "gold_reward": 1950
+      "xp_reward": 11600
     },
     {
       "playthrough": 2,
       "id": 67,
-      "hp": 1985,
-      "attack": 996,
-      "defense": 590,
-      "magic_defense": 204,
-      "intelligence": 266,
-      "speed": 304,
-      "target_level": 100,
-      "xp_reward": 11900,
-      "gold_reward": 1700
+      "xp_reward": 11900
     },
     {
       "playthrough": 2,
       "id": 68,
-      "hp": 1937,
-      "attack": 1147,
-      "defense": 599,
-      "magic_defense": 408,
-      "intelligence": 253,
-      "speed": 304,
-      "target_level": 100,
-      "xp_reward": 12700,
-      "gold_reward": 1950
+      "xp_reward": 12700
     },
     {
       "playthrough": 2,
       "id": 69,
-      "hp": 1846,
-      "attack": 1113,
-      "defense": 643,
-      "magic_defense": 171,
-      "intelligence": 0,
-      "speed": 265,
-      "target_level": 90,
-      "xp_reward": 12400,
-      "gold_reward": 2100
+      "xp_reward": 12400
     },
     {
       "playthrough": 2,
       "id": 70,
-      "hp": 1985,
-      "attack": 1121,
-      "defense": 590,
-      "magic_defense": 204,
-      "intelligence": 0,
-      "speed": 304,
-      "target_level": 100,
-      "xp_reward": 12100,
-      "gold_reward": 1750
+      "xp_reward": 12100
     },
     {
       "playthrough": 2,
       "id": 71,
-      "hp": 2070,
-      "attack": 1216,
-      "defense": 695,
-      "magic_defense": 408,
-      "intelligence": 0,
-      "speed": 304,
-      "target_level": 100,
-      "xp_reward": 13800,
-      "gold_reward": 2100
+      "xp_reward": 13800
     },
     {
       "playthrough": 2,
       "id": 72,
-      "hp": 1884,
-      "attack": 1131,
-      "defense": 681,
-      "magic_defense": 343,
-      "intelligence": 231,
-      "speed": 265,
-      "target_level": 90,
-      "xp_reward": 13000,
-      "gold_reward": 2300
+      "xp_reward": 13000
     },
     {
       "playthrough": 2,
       "id": 73,
-      "hp": 1984,
-      "attack": 1135,
-      "defense": 614,
-      "magic_defense": 408,
-      "intelligence": 0,
-      "speed": 304,
-      "target_level": 100,
-      "xp_reward": 12900,
-      "gold_reward": 1950
+      "xp_reward": 12900
     },
     {
       "playthrough": 2,
       "id": 74,
-      "hp": 2064,
-      "attack": 1227,
-      "defense": 719,
-      "magic_defense": 652,
-      "intelligence": 253,
-      "speed": 304,
-      "target_level": 100,
-      "xp_reward": 13700,
-      "gold_reward": 2400
+      "xp_reward": 13700
     },
     {
       "playthrough": 2,
       "id": 75,
-      "hp": 1975,
-      "attack": 1161,
-      "defense": 663,
-      "magic_defense": 652,
-      "intelligence": 247,
-      "speed": 304,
-      "target_level": 100,
-      "xp_reward": 13300,
-      "gold_reward": 2100
+      "xp_reward": 13300
     },
     {
       "playthrough": 2,
       "id": 76,
-      "hp": 2106,
-      "attack": 1257,
-      "defense": 759,
-      "magic_defense": 204,
-      "intelligence": 0,
-      "speed": 304,
-      "target_level": 100,
-      "xp_reward": 13800,
-      "gold_reward": 2600
+      "xp_reward": 13800
     },
     {
       "playthrough": 2,
       "id": 77,
-      "hp": 32209,
-      "attack": 1173,
-      "defense": 799,
-      "magic_defense": 652,
-      "intelligence": 965,
-      "speed": 501,
-      "target_level": 100,
-      "xp_reward": 109000,
-      "gold_reward": 20000
+      "xp_reward": 109000
     },
     {
       "playthrough": 2,
       "id": 78,
-      "hp": 20776,
-      "attack": 993,
-      "defense": 745,
-      "magic_defense": 652,
-      "intelligence": 898,
-      "speed": 501,
-      "target_level": 100,
-      "xp_reward": 58000,
-      "gold_reward": 10000
+      "xp_reward": 58000
     },
     {
       "playthrough": 2,
       "id": 79,
-      "hp": 30190,
-      "attack": 1175,
-      "defense": 900,
-      "magic_defense": 408,
-      "intelligence": 1038,
-      "speed": 501,
-      "target_level": 100,
-      "xp_reward": 90000,
-      "gold_reward": 30000
+      "xp_reward": 90000
     },
     {
       "playthrough": 2,
       "id": 80,
-      "hp": 38815,
-      "attack": 1378,
-      "defense": 941,
-      "magic_defense": 408,
-      "intelligence": 1038,
-      "speed": 501,
-      "target_level": 100,
-      "xp_reward": 136000,
-      "gold_reward": 40000
+      "xp_reward": 136000
     },
     {
       "playthrough": 2,
       "id": 81,
-      "hp": 35603,
-      "attack": 1203,
-      "defense": 664,
-      "magic_defense": 897,
-      "intelligence": 840,
-      "speed": 501,
-      "target_level": 100,
-      "xp_reward": 125000,
-      "gold_reward": 50000
+      "xp_reward": 125000
     },
     {
       "playthrough": 2,
       "id": 82,
-      "hp": 36215,
-      "attack": 1141,
-      "defense": 701,
-      "magic_defense": 408,
-      "intelligence": 769,
-      "speed": 501,
-      "target_level": 100,
-      "xp_reward": 121000,
-      "gold_reward": 60000
+      "xp_reward": 121000
     },
     {
       "playthrough": 2,
       "id": 83,
-      "hp": 2316,
-      "attack": 1227,
-      "defense": 739,
-      "magic_defense": 204,
-      "intelligence": 0,
-      "speed": 304,
-      "target_level": 100,
-      "xp_reward": 15500,
-      "gold_reward": 2800
+      "xp_reward": 15500
     },
     {
       "playthrough": 2,
       "id": 84,
-      "hp": 2140,
-      "attack": 1161,
-      "defense": 663,
-      "magic_defense": 204,
-      "intelligence": 0,
-      "speed": 393,
-      "target_level": 100,
-      "xp_reward": 14300,
-      "gold_reward": 2600
+      "xp_reward": 14300
     },
     {
       "playthrough": 2,
       "id": 85,
-      "hp": 2013,
-      "attack": 1135,
-      "defense": 609,
-      "magic_defense": 204,
-      "intelligence": 0,
-      "speed": 304,
-      "target_level": 100,
-      "xp_reward": 13500,
-      "gold_reward": 2300
+      "xp_reward": 13500
     },
     {
       "playthrough": 2,
       "id": 86,
-      "hp": 2286,
-      "attack": 1160,
-      "defense": 746,
-      "magic_defense": 652,
-      "intelligence": 129,
-      "speed": 304,
-      "target_level": 100,
-      "xp_reward": 15300,
-      "gold_reward": 3000
+      "xp_reward": 15300
     },
     {
       "playthrough": 2,
       "id": 87,
-      "hp": 2266,
-      "attack": 1163,
-      "defense": 709,
-      "magic_defense": 204,
-      "intelligence": 0,
-      "speed": 304,
-      "target_level": 100,
-      "xp_reward": 15500,
-      "gold_reward": 2850
+      "xp_reward": 15500
     },
     {
       "playthrough": 2,
       "id": 88,
-      "hp": 2239,
-      "attack": 1124,
-      "defense": 691,
-      "magic_defense": 408,
-      "intelligence": 138,
-      "speed": 393,
-      "target_level": 100,
-      "xp_reward": 16200,
-      "gold_reward": 2700
+      "xp_reward": 16200
     },
     {
       "playthrough": 2,
       "id": 89,
-      "hp": 2220,
-      "attack": 1149,
-      "defense": 694,
-      "magic_defense": 408,
-      "intelligence": 132,
-      "speed": 304,
-      "target_level": 100,
-      "xp_reward": 15600,
-      "gold_reward": 3100
+      "xp_reward": 15600
     },
     {
       "playthrough": 2,
       "id": 90,
-      "hp": 2069,
-      "attack": 1092,
-      "defense": 610,
-      "magic_defense": 408,
-      "intelligence": 0,
-      "speed": 304,
-      "target_level": 100,
-      "xp_reward": 14100,
-      "gold_reward": 2900
+      "xp_reward": 14100
     },
     {
       "playthrough": 2,
       "id": 91,
-      "hp": 2035,
-      "attack": 1045,
-      "defense": 555,
-      "magic_defense": 408,
-      "intelligence": 0,
-      "speed": 304,
-      "target_level": 100,
-      "xp_reward": 14200,
-      "gold_reward": 2700
+      "xp_reward": 14200
     },
     {
       "playthrough": 2,
       "id": 92,
-      "hp": 2314,
-      "attack": 1153,
-      "defense": 697,
-      "magic_defense": 408,
-      "intelligence": 126,
-      "speed": 304,
-      "target_level": 100,
-      "xp_reward": 15700,
-      "gold_reward": 2950
+      "xp_reward": 15700
     },
     {
       "playthrough": 2,
       "id": 93,
-      "hp": 2395,
-      "attack": 1221,
-      "defense": 763,
-      "magic_defense": 408,
-      "intelligence": 0,
-      "speed": 393,
-      "target_level": 100,
-      "xp_reward": 17400,
-      "gold_reward": 3400
+      "xp_reward": 17400
     },
     {
       "playthrough": 2,
       "id": 94,
-      "hp": 2305,
-      "attack": 1081,
-      "defense": 715,
-      "magic_defense": 204,
-      "intelligence": 0,
-      "speed": 304,
-      "target_level": 100,
-      "xp_reward": 15100,
-      "gold_reward": 3100
+      "xp_reward": 15100
     },
     {
       "playthrough": 2,
       "id": 95,
-      "hp": 2664,
-      "attack": 1250,
-      "defense": 789,
-      "magic_defense": 236,
-      "intelligence": 128,
-      "speed": 344,
-      "target_level": 110,
-      "xp_reward": 17100,
-      "gold_reward": 3400
+      "xp_reward": 17100
     },
     {
       "playthrough": 2,
       "id": 96,
-      "hp": 2605,
-      "attack": 1361,
-      "defense": 705,
-      "magic_defense": 236,
-      "intelligence": 130,
-      "speed": 344,
-      "target_level": 110,
-      "xp_reward": 16800,
-      "gold_reward": 3200
+      "xp_reward": 16800
     },
     {
       "playthrough": 2,
       "id": 97,
-      "hp": 2272,
-      "attack": 1171,
-      "defense": 671,
-      "magic_defense": 204,
-      "intelligence": 0,
-      "speed": 304,
-      "target_level": 100,
-      "xp_reward": 15300,
-      "gold_reward": 3100
+      "xp_reward": 15300
     },
     {
       "playthrough": 2,
       "id": 98,
-      "hp": 2190,
-      "attack": 1133,
-      "defense": 756,
-      "magic_defense": 236,
-      "intelligence": 0,
-      "speed": 344,
-      "target_level": 110,
-      "xp_reward": 15400,
-      "gold_reward": 3000
+      "xp_reward": 15400
     },
     {
       "playthrough": 2,
       "id": 99,
-      "hp": 2292,
-      "attack": 1356,
-      "defense": 774,
-      "magic_defense": 473,
-      "intelligence": 125,
-      "speed": 344,
-      "target_level": 110,
-      "xp_reward": 17300,
-      "gold_reward": 3200
+      "xp_reward": 17300
     },
     {
       "playthrough": 2,
       "id": 100,
-      "hp": 2389,
-      "attack": 1267,
-      "defense": 791,
-      "magic_defense": 756,
-      "intelligence": 122,
-      "speed": 344,
-      "target_level": 110,
-      "xp_reward": 16900,
-      "gold_reward": 3500
+      "xp_reward": 16900
     },
     {
       "playthrough": 2,
       "id": 101,
-      "hp": 2587,
-      "attack": 1288,
-      "defense": 806,
-      "magic_defense": 473,
-      "intelligence": 139,
-      "speed": 344,
-      "target_level": 110,
-      "xp_reward": 18500,
-      "gold_reward": 3500
+      "xp_reward": 18500
     },
     {
       "playthrough": 2,
       "id": 102,
-      "hp": 2543,
-      "attack": 1303,
-      "defense": 788,
-      "magic_defense": 473,
-      "intelligence": 111,
-      "speed": 344,
-      "target_level": 110,
-      "xp_reward": 18200,
-      "gold_reward": 3600
+      "xp_reward": 18200
     },
     {
       "playthrough": 2,
       "id": 103,
-      "hp": 2564,
-      "attack": 1284,
-      "defense": 791,
-      "magic_defense": 473,
-      "intelligence": 0,
-      "speed": 344,
-      "target_level": 110,
-      "xp_reward": 17500,
-      "gold_reward": 3200
+      "xp_reward": 17500
     },
     {
       "playthrough": 2,
       "id": 104,
-      "hp": 47358,
-      "attack": 1263,
-      "defense": 820,
-      "magic_defense": 473,
-      "intelligence": 776,
-      "speed": 566,
-      "target_level": 110,
-      "xp_reward": 140000,
-      "gold_reward": 10000
+      "xp_reward": 140000
     },
     {
       "playthrough": 2,
       "id": 105,
-      "hp": 38400,
-      "attack": 1278,
-      "defense": 630,
-      "magic_defense": 1040,
-      "intelligence": 799,
-      "speed": 566,
-      "target_level": 110,
-      "xp_reward": 117000,
-      "gold_reward": 20000
+      "xp_reward": 117000
     },
     {
       "playthrough": 2,
       "id": 106,
-      "hp": 45644,
-      "attack": 1303,
-      "defense": 642,
-      "magic_defense": 756,
-      "intelligence": 742,
-      "speed": 566,
-      "target_level": 110,
-      "xp_reward": 133000,
-      "gold_reward": 30000
+      "xp_reward": 133000
     },
     {
       "playthrough": 2,
       "id": 107,
-      "hp": 52096,
-      "attack": 1565,
-      "defense": 907,
-      "magic_defense": 473,
-      "intelligence": 869,
-      "speed": 566,
-      "target_level": 110,
-      "xp_reward": 164000,
-      "gold_reward": 40000
+      "xp_reward": 164000
     },
     {
       "playthrough": 2,
       "id": 108,
-      "hp": 31440,
-      "attack": 1283,
-      "defense": 843,
-      "magic_defense": 236,
-      "intelligence": 426,
-      "speed": 566,
-      "target_level": 110,
-      "xp_reward": 86000,
-      "gold_reward": 20000
+      "xp_reward": 86000
     },
     {
       "playthrough": 2,
       "id": 109,
-      "hp": 30891,
-      "attack": 1176,
-      "defense": 828,
-      "magic_defense": 236,
-      "intelligence": 486,
-      "speed": 566,
-      "target_level": 110,
-      "xp_reward": 86000,
-      "gold_reward": 21000
+      "xp_reward": 86000
     },
     {
       "playthrough": 2,
       "id": 110,
-      "hp": 50407,
-      "attack": 1283,
-      "defense": 827,
-      "magic_defense": 1183,
-      "intelligence": 559,
-      "speed": 631,
-      "target_level": 120,
-      "xp_reward": 164000,
-      "gold_reward": 50000
+      "xp_reward": 164000
     },
     {
       "playthrough": 2,
       "id": 111,
-      "hp": 54490,
-      "attack": 1305,
-      "defense": 869,
-      "magic_defense": 860,
-      "intelligence": 499,
-      "speed": 631,
-      "target_level": 120,
-      "xp_reward": 179000,
-      "gold_reward": 60000
+      "xp_reward": 179000
     },
     {
       "playthrough": 2,
       "id": 112,
-      "hp": 54698,
-      "attack": 1153,
-      "defense": 739,
-      "magic_defense": 860,
-      "intelligence": 472,
-      "speed": 631,
-      "target_level": 120,
-      "xp_reward": 300000,
-      "gold_reward": 60000
+      "xp_reward": 300000
     },
     {
       "playthrough": 2,
       "id": 113,
-      "hp": 2074,
-      "attack": 1257,
-      "defense": 792,
-      "magic_defense": 204,
-      "intelligence": 77,
-      "speed": 304,
-      "target_level": 100,
-      "xp_reward": 15300,
-      "gold_reward": 3100
+      "xp_reward": 15300
     },
     {
       "playthrough": 2,
       "id": 114,
-      "hp": 2364,
-      "attack": 1383,
-      "defense": 935,
-      "magic_defense": 236,
-      "intelligence": 0,
-      "speed": 344,
-      "target_level": 110,
-      "xp_reward": 18300,
-      "gold_reward": 3500
+      "xp_reward": 18300
     },
     {
       "playthrough": 2,
       "id": 115,
-      "hp": 2372,
-      "attack": 1383,
-      "defense": 855,
-      "magic_defense": 236,
-      "intelligence": 128,
-      "speed": 344,
-      "target_level": 110,
-      "xp_reward": 18000,
-      "gold_reward": 3300
+      "xp_reward": 18000
     },
     {
       "playthrough": 2,
       "id": 116,
-      "hp": 2445,
-      "attack": 1383,
-      "defense": 953,
-      "magic_defense": 236,
-      "intelligence": 0,
-      "speed": 344,
-      "target_level": 110,
-      "xp_reward": 18200,
-      "gold_reward": 3300
+      "xp_reward": 18200
     },
     {
       "playthrough": 2,
       "id": 117,
-      "hp": 2213,
-      "attack": 1383,
-      "defense": 949,
-      "magic_defense": 236,
-      "intelligence": 0,
-      "speed": 344,
-      "target_level": 110,
-      "xp_reward": 16700,
-      "gold_reward": 3500
+      "xp_reward": 16700
     },
     {
       "playthrough": 2,
       "id": 118,
-      "hp": 2364,
-      "attack": 1383,
-      "defense": 999,
-      "magic_defense": 473,
-      "intelligence": 42,
-      "speed": 445,
-      "target_level": 110,
-      "xp_reward": 19900,
-      "gold_reward": 3400
+      "xp_reward": 19900
     },
     {
       "playthrough": 2,
       "id": 119,
-      "hp": 2300,
-      "attack": 1325,
-      "defense": 972,
-      "magic_defense": 756,
-      "intelligence": 39,
-      "speed": 344,
-      "target_level": 110,
-      "xp_reward": 17700,
-      "gold_reward": 360
+      "xp_reward": 17700
     },
     {
       "playthrough": 2,
       "id": 120,
-      "hp": 2311,
-      "attack": 1383,
-      "defense": 961,
-      "magic_defense": 236,
-      "intelligence": 0,
-      "speed": 344,
-      "target_level": 110,
-      "xp_reward": 18300,
-      "gold_reward": 3500
+      "xp_reward": 18300
     },
     {
       "playthrough": 2,
       "id": 121,
-      "hp": 2283,
-      "attack": 1383,
-      "defense": 949,
-      "magic_defense": 756,
-      "intelligence": 122,
-      "speed": 445,
-      "target_level": 110,
-      "xp_reward": 19900,
-      "gold_reward": 3400
+      "xp_reward": 19900
     },
     {
       "playthrough": 2,
       "id": 122,
-      "hp": 2259,
-      "attack": 1383,
-      "defense": 984,
-      "magic_defense": 473,
-      "intelligence": 152,
-      "speed": 344,
-      "target_level": 110,
-      "xp_reward": 19100,
-      "gold_reward": 3700
+      "xp_reward": 19100
     },
     {
       "playthrough": 2,
       "id": 123,
-      "hp": 2318,
-      "attack": 1383,
-      "defense": 917,
-      "magic_defense": 236,
-      "intelligence": 0,
-      "speed": 445,
-      "target_level": 110,
-      "xp_reward": 19900,
-      "gold_reward": 3500
+      "xp_reward": 19900
     },
     {
       "playthrough": 2,
       "id": 124,
-      "hp": 2300,
-      "attack": 1383,
-      "defense": 972,
-      "magic_defense": 473,
-      "intelligence": 0,
-      "speed": 344,
-      "target_level": 110,
-      "xp_reward": 19400,
-      "gold_reward": 3400
+      "xp_reward": 19400
     },
     {
       "playthrough": 2,
       "id": 125,
-      "hp": 2266,
-      "attack": 1383,
-      "defense": 941,
-      "magic_defense": 236,
-      "intelligence": 0,
-      "speed": 344,
-      "target_level": 110,
-      "xp_reward": 18300,
-      "gold_reward": 3400
+      "xp_reward": 18300
     },
     {
       "playthrough": 2,
       "id": 126,
-      "hp": 2259,
-      "attack": 1383,
-      "defense": 984,
-      "magic_defense": 473,
-      "intelligence": 190,
-      "speed": 445,
-      "target_level": 110,
-      "xp_reward": 21600,
-      "gold_reward": 3700
+      "xp_reward": 21600
     },
     {
       "playthrough": 2,
       "id": 127,
-      "hp": 2300,
-      "attack": 1383,
-      "defense": 972,
-      "magic_defense": 473,
-      "intelligence": 0,
-      "speed": 344,
-      "target_level": 110,
-      "xp_reward": 20900,
-      "gold_reward": 3400
+      "xp_reward": 20900
     },
     {
       "playthrough": 2,
       "id": 128,
-      "hp": 50304,
-      "attack": 1426,
-      "defense": 843,
-      "magic_defense": 473,
-      "intelligence": 710,
-      "speed": 566,
-      "target_level": 110,
-      "xp_reward": 148000,
-      "gold_reward": 50000
+      "xp_reward": 148000
     },
     {
       "playthrough": 2,
       "id": 129,
-      "hp": 2000000000,
-      "attack": 200000,
-      "defense": 200000,
-      "magic_defense": 200000,
-      "intelligence": 200000,
-      "speed": 437,
-      "target_level": 90,
-      "xp_reward": 0,
-      "gold_reward": 0
+      "xp_reward": 0
     },
     {
       "playthrough": 2,
       "id": 130,
-      "hp": 2000000000,
-      "attack": 200000,
-      "defense": 200000,
-      "magic_defense": 200000,
-      "intelligence": 200000,
-      "speed": 437,
-      "target_level": 90,
-      "xp_reward": 0,
-      "gold_reward": 0
+      "xp_reward": 0
     },
     {
       "playthrough": 2,
       "id": 131,
-      "hp": 48939,
-      "attack": 1507,
-      "defense": 872,
-      "magic_defense": 756,
-      "intelligence": 959,
-      "speed": 566,
-      "target_level": 110,
-      "xp_reward": 156000,
-      "gold_reward": 40000
+      "xp_reward": 156000
     },
     {
       "playthrough": 2,
       "id": 132,
-      "hp": 56610,
-      "attack": 1616,
-      "defense": 903,
-      "magic_defense": 236,
-      "intelligence": 998,
-      "speed": 566,
-      "target_level": 110,
-      "xp_reward": 172000,
-      "gold_reward": 50000
+      "xp_reward": 172000
     },
     {
       "playthrough": 2,
       "id": 133,
-      "hp": 55530,
-      "attack": 1538,
-      "defense": 848,
-      "magic_defense": 1183,
-      "intelligence": 901,
-      "speed": 631,
-      "target_level": 120,
-      "xp_reward": 176000,
-      "gold_reward": 60000
+      "xp_reward": 176000
     },
     {
       "playthrough": 2,
       "id": 134,
-      "hp": 54000,
-      "attack": 1722,
-      "defense": 918,
-      "magic_defense": 1183,
-      "intelligence": 988,
-      "speed": 631,
-      "target_level": 120,
-      "xp_reward": 179000,
-      "gold_reward": 50000
+      "xp_reward": 179000
     },
     {
       "playthrough": 2,
       "id": 135,
-      "hp": 63675,
-      "attack": 1729,
-      "defense": 975,
-      "magic_defense": 473,
-      "intelligence": 1021,
-      "speed": 566,
-      "target_level": 110,
-      "xp_reward": 195000,
-      "gold_reward": 60000
+      "xp_reward": 195000
     },
     {
       "playthrough": 2,
       "id": 136,
-      "hp": 44692,
-      "attack": 1724,
-      "defense": 1009,
-      "magic_defense": 473,
-      "intelligence": 0,
-      "speed": 566,
-      "target_level": 110,
-      "xp_reward": 115000,
-      "gold_reward": 0
+      "xp_reward": 115000
     },
     {
       "playthrough": 2,
       "id": 137,
-      "hp": 44692,
-      "attack": 1724,
-      "defense": 1009,
-      "magic_defense": 756,
-      "intelligence": 998,
-      "speed": 566,
-      "target_level": 110,
-      "xp_reward": 125000,
-      "gold_reward": 0
+      "xp_reward": 125000
     },
     {
       "playthrough": 2,
       "id": 138,
-      "hp": 90804,
-      "attack": 1395,
-      "defense": 994,
-      "magic_defense": 1183,
-      "intelligence": 761,
-      "speed": 631,
-      "target_level": 120,
-      "xp_reward": 500000,
-      "gold_reward": 0
+      "xp_reward": 500000
     },
     {
       "playthrough": 2,
       "id": 139,
-      "hp": 3138,
-      "attack": 690,
-      "defense": 415,
-      "magic_defense": 213,
-      "intelligence": 315,
-      "speed": 313,
-      "target_level": 70,
-      "xp_reward": 40000,
-      "gold_reward": 300
+      "xp_reward": 40000
     },
     {
       "playthrough": 2,
       "id": 140,
-      "hp": 3801,
-      "attack": 722,
-      "defense": 433,
-      "magic_defense": 106,
-      "intelligence": 335,
-      "speed": 313,
-      "target_level": 70,
-      "xp_reward": 35000,
-      "gold_reward": 800
+      "xp_reward": 35000
     },
     {
       "playthrough": 2,
       "id": 141,
-      "hp": 4463,
-      "attack": 753,
-      "defense": 450,
-      "magic_defense": 278,
-      "intelligence": 355,
-      "speed": 373,
-      "target_level": 80,
-      "xp_reward": 90000,
-      "gold_reward": 1200
+      "xp_reward": 90000
     },
     {
       "playthrough": 2,
       "id": 142,
-      "hp": 5126,
-      "attack": 785,
-      "defense": 468,
-      "magic_defense": 278,
-      "intelligence": 375,
-      "speed": 373,
-      "target_level": 80,
-      "xp_reward": 120000,
-      "gold_reward": 1500
+      "xp_reward": 120000
     },
     {
       "playthrough": 3,
       "id": 1,
-      "hp": 1967,
-      "attack": 1528,
-      "defense": 616,
-      "magic_defense": 269,
-      "intelligence": 0,
-      "speed": 460,
-      "target_level": 120,
-      "xp_reward": 18500,
-      "gold_reward": 100
+      "xp_reward": 18500
     },
     {
       "playthrough": 3,
       "id": 2,
-      "hp": 1800,
-      "attack": 1338,
-      "defense": 522,
-      "magic_defense": 269,
-      "intelligence": 0,
-      "speed": 460,
-      "target_level": 120,
-      "xp_reward": 16000,
-      "gold_reward": 70
+      "xp_reward": 16000
     },
     {
       "playthrough": 3,
       "id": 3,
-      "hp": 1200,
-      "attack": 1338,
-      "defense": 522,
-      "magic_defense": 269,
-      "intelligence": 0,
-      "speed": 460,
-      "target_level": 120,
-      "xp_reward": 11200,
-      "gold_reward": 60
+      "xp_reward": 11200
     },
     {
       "playthrough": 3,
       "id": 4,
-      "hp": 4115,
-      "attack": 1573,
-      "defense": 668,
-      "magic_defense": 860,
-      "intelligence": 879,
-      "speed": 757,
-      "target_level": 120,
-      "xp_reward": 71900,
-      "gold_reward": 500
+      "xp_reward": 71900
     },
     {
       "playthrough": 3,
       "id": 5,
-      "hp": 4115,
-      "attack": 1573,
-      "defense": 668,
-      "magic_defense": 538,
-      "intelligence": 879,
-      "speed": 757,
-      "target_level": 120,
-      "xp_reward": 71900,
-      "gold_reward": 500
+      "xp_reward": 71900
     },
     {
       "playthrough": 3,
       "id": 6,
-      "hp": 5580,
-      "attack": 1304,
-      "defense": 785,
-      "magic_defense": 1183,
-      "intelligence": 684,
-      "speed": 757,
-      "target_level": 120,
-      "xp_reward": 143800,
-      "gold_reward": 1000
+      "xp_reward": 143800
     },
     {
       "playthrough": 3,
       "id": 7,
-      "hp": 2553,
-      "attack": 1621,
-      "defense": 1190,
-      "magic_defense": 269,
-      "intelligence": 414,
-      "speed": 460,
-      "target_level": 120,
-      "xp_reward": 21700,
-      "gold_reward": 300
+      "xp_reward": 21700
     },
     {
       "playthrough": 3,
       "id": 8,
-      "hp": 2553,
-      "attack": 1621,
-      "defense": 1488,
-      "magic_defense": 269,
-      "intelligence": 0,
-      "speed": 460,
-      "target_level": 120,
-      "xp_reward": 23500,
-      "gold_reward": 300
+      "xp_reward": 23500
     },
     {
       "playthrough": 3,
       "id": 9,
-      "hp": 2286,
-      "attack": 1621,
-      "defense": 1003,
-      "magic_defense": 269,
-      "intelligence": 0,
-      "speed": 460,
-      "target_level": 120,
-      "xp_reward": 22100,
-      "gold_reward": 200
+      "xp_reward": 22100
     },
     {
       "playthrough": 3,
       "id": 10,
-      "hp": 1829,
-      "attack": 1621,
-      "defense": 1003,
-      "magic_defense": 269,
-      "intelligence": 0,
-      "speed": 460,
-      "target_level": 120,
-      "xp_reward": 19800,
-      "gold_reward": 150
+      "xp_reward": 19800
     },
     {
       "playthrough": 3,
       "id": 11,
-      "hp": 2891,
-      "attack": 1621,
-      "defense": 1655,
-      "magic_defense": 269,
-      "intelligence": 0,
-      "speed": 460,
-      "target_level": 120,
-      "xp_reward": 24600,
-      "gold_reward": 300
+      "xp_reward": 24600
     },
     {
       "playthrough": 3,
       "id": 12,
-      "hp": 2740,
-      "attack": 1621,
-      "defense": 1623,
-      "magic_defense": 269,
-      "intelligence": 0,
-      "speed": 460,
-      "target_level": 120,
-      "xp_reward": 23500,
-      "gold_reward": 300
+      "xp_reward": 23500
     },
     {
       "playthrough": 3,
       "id": 13,
-      "hp": 2553,
-      "attack": 1621,
-      "defense": 1190,
-      "magic_defense": 269,
-      "intelligence": 414,
-      "speed": 460,
-      "target_level": 120,
-      "xp_reward": 23800,
-      "gold_reward": 200
+      "xp_reward": 23800
     },
     {
       "playthrough": 3,
       "id": 14,
-      "hp": 2530,
-      "attack": 1621,
-      "defense": 1655,
-      "magic_defense": 269,
-      "intelligence": 0,
-      "speed": 460,
-      "target_level": 120,
-      "xp_reward": 23900,
-      "gold_reward": 500
+      "xp_reward": 23900
     },
     {
       "playthrough": 3,
       "id": 15,
-      "hp": 2876,
-      "attack": 1621,
-      "defense": 1415,
-      "magic_defense": 269,
-      "intelligence": 0,
-      "speed": 460,
-      "target_level": 120,
-      "xp_reward": 23800,
-      "gold_reward": 600
+      "xp_reward": 23800
     },
     {
       "playthrough": 3,
       "id": 16,
-      "hp": 2790,
-      "attack": 1621,
-      "defense": 1374,
-      "magic_defense": 269,
-      "intelligence": 0,
-      "speed": 460,
-      "target_level": 120,
-      "xp_reward": 24000,
-      "gold_reward": 600
+      "xp_reward": 24000
     },
     {
       "playthrough": 3,
       "id": 17,
-      "hp": 2661,
-      "attack": 1621,
-      "defense": 1607,
-      "magic_defense": 269,
-      "intelligence": 0,
-      "speed": 460,
-      "target_level": 120,
-      "xp_reward": 24800,
-      "gold_reward": 700
+      "xp_reward": 24800
     },
     {
       "playthrough": 3,
       "id": 18,
-      "hp": 2969,
-      "attack": 1621,
-      "defense": 1764,
-      "magic_defense": 269,
-      "intelligence": 0,
-      "speed": 460,
-      "target_level": 120,
-      "xp_reward": 25500,
-      "gold_reward": 800
+      "xp_reward": 25500
     },
     {
       "playthrough": 3,
       "id": 19,
-      "hp": 2984,
-      "attack": 1621,
-      "defense": 1872,
-      "magic_defense": 538,
-      "intelligence": 531,
-      "speed": 460,
-      "target_level": 120,
-      "xp_reward": 26400,
-      "gold_reward": 900
+      "xp_reward": 26400
     },
     {
       "playthrough": 3,
       "id": 20,
-      "hp": 2686,
-      "attack": 1621,
-      "defense": 1500,
-      "magic_defense": 269,
-      "intelligence": 0,
-      "speed": 460,
-      "target_level": 120,
-      "xp_reward": 27300,
-      "gold_reward": 700
+      "xp_reward": 27300
     },
     {
       "playthrough": 3,
       "id": 21,
-      "hp": 2790,
-      "attack": 1621,
-      "defense": 1571,
-      "magic_defense": 860,
-      "intelligence": 684,
-      "speed": 460,
-      "target_level": 120,
-      "xp_reward": 26900,
-      "gold_reward": 800
+      "xp_reward": 26900
     },
     {
       "playthrough": 3,
       "id": 22,
-      "hp": 2969,
-      "attack": 1621,
-      "defense": 1470,
-      "magic_defense": 269,
-      "intelligence": 562,
-      "speed": 460,
-      "target_level": 120,
-      "xp_reward": 25800,
-      "gold_reward": 900
+      "xp_reward": 25800
     },
     {
       "playthrough": 3,
       "id": 23,
-      "hp": 11895,
-      "attack": 1500,
-      "defense": 889,
-      "magic_defense": 603,
-      "intelligence": 830,
-      "speed": 836,
-      "target_level": 130,
-      "xp_reward": 264100,
-      "gold_reward": 2000
+      "xp_reward": 264100
     },
     {
       "playthrough": 3,
       "id": 24,
-      "hp": 11637,
-      "attack": 1262,
-      "defense": 645,
-      "magic_defense": 603,
-      "intelligence": 647,
-      "speed": 836,
-      "target_level": 130,
-      "xp_reward": 175700,
-      "gold_reward": 1000
+      "xp_reward": 175700
     },
     {
       "playthrough": 3,
       "id": 25,
-      "hp": 11313,
-      "attack": 1203,
-      "defense": 552,
-      "magic_defense": 603,
-      "intelligence": 141,
-      "speed": 836,
-      "target_level": 130,
-      "xp_reward": 162900,
-      "gold_reward": 1000
+      "xp_reward": 162900
     },
     {
       "playthrough": 3,
       "id": 26,
-      "hp": 13542,
-      "attack": 1295,
-      "defense": 700,
-      "magic_defense": 603,
-      "intelligence": 262,
-      "speed": 836,
-      "target_level": 130,
-      "xp_reward": 202000,
-      "gold_reward": 3000
+      "xp_reward": 202000
     },
     {
       "playthrough": 3,
       "id": 27,
-      "hp": 17368,
-      "attack": 1268,
-      "defense": 894,
-      "magic_defense": 668,
-      "intelligence": 1207,
-      "speed": 915,
-      "target_level": 140,
-      "xp_reward": 231900,
-      "gold_reward": 4000
+      "xp_reward": 231900
     },
     {
       "playthrough": 3,
       "id": 28,
-      "hp": 2000000000,
-      "attack": 200000,
-      "defense": 200000,
-      "magic_defense": 200000,
-      "intelligence": 200000,
-      "speed": 1152,
-      "target_level": 170,
-      "xp_reward": 0,
-      "gold_reward": 0
+      "xp_reward": 0
     },
     {
       "playthrough": 3,
       "id": 29,
-      "hp": 2000000000,
-      "attack": 200000,
-      "defense": 200000,
-      "magic_defense": 200000,
-      "intelligence": 200000,
-      "speed": 1152,
-      "target_level": 170,
-      "xp_reward": 0,
-      "gold_reward": 0
+      "xp_reward": 0
     },
     {
       "playthrough": 3,
       "id": 30,
-      "hp": 2000000000,
-      "attack": 200000,
-      "defense": 200000,
-      "magic_defense": 200000,
-      "intelligence": 200000,
-      "speed": 1152,
-      "target_level": 170,
-      "xp_reward": 0,
-      "gold_reward": 0
+      "xp_reward": 0
     },
     {
       "playthrough": 3,
       "id": 31,
-      "hp": 4701,
-      "attack": 1621,
-      "defense": 1470,
-      "magic_defense": 538,
-      "intelligence": 562,
-      "speed": 460,
-      "target_level": 120,
-      "xp_reward": 30300,
-      "gold_reward": 800
+      "xp_reward": 30300
     },
     {
       "playthrough": 3,
       "id": 32,
-      "hp": 4446,
-      "attack": 1756,
-      "defense": 1468,
-      "magic_defense": 301,
-      "intelligence": 0,
-      "speed": 508,
-      "target_level": 130,
-      "xp_reward": 30600,
-      "gold_reward": 1000
+      "xp_reward": 30600
     },
     {
       "playthrough": 3,
       "id": 33,
-      "hp": 3855,
-      "attack": 1621,
-      "defense": 1472,
-      "magic_defense": 269,
-      "intelligence": 0,
-      "speed": 460,
-      "target_level": 120,
-      "xp_reward": 27800,
-      "gold_reward": 900
+      "xp_reward": 27800
     },
     {
       "playthrough": 3,
       "id": 34,
-      "hp": 5196,
-      "attack": 1621,
-      "defense": 1470,
-      "magic_defense": 538,
-      "intelligence": 843,
-      "speed": 460,
-      "target_level": 120,
-      "xp_reward": 31300,
-      "gold_reward": 800
+      "xp_reward": 31300
     },
     {
       "playthrough": 3,
       "id": 35,
-      "hp": 4002,
-      "attack": 1756,
-      "defense": 965,
-      "magic_defense": 301,
-      "intelligence": 0,
-      "speed": 508,
-      "target_level": 130,
-      "xp_reward": 27800,
-      "gold_reward": 1000
+      "xp_reward": 27800
     },
     {
       "playthrough": 3,
       "id": 36,
-      "hp": 3908,
-      "attack": 1756,
-      "defense": 1067,
-      "magic_defense": 301,
-      "intelligence": 0,
-      "speed": 508,
-      "target_level": 130,
-      "xp_reward": 28200,
-      "gold_reward": 1200
+      "xp_reward": 28200
     },
     {
       "playthrough": 3,
       "id": 37,
-      "hp": 4002,
-      "attack": 1756,
-      "defense": 965,
-      "magic_defense": 301,
-      "intelligence": 0,
-      "speed": 508,
-      "target_level": 130,
-      "xp_reward": 29800,
-      "gold_reward": 1000
+      "xp_reward": 29800
     },
     {
       "playthrough": 3,
       "id": 38,
-      "hp": 3631,
-      "attack": 1756,
-      "defense": 934,
-      "magic_defense": 964,
-      "intelligence": 564,
-      "speed": 508,
-      "target_level": 130,
-      "xp_reward": 28000,
-      "gold_reward": 1300
+      "xp_reward": 28000
     },
     {
       "playthrough": 3,
       "id": 39,
-      "hp": 3721,
-      "attack": 1756,
-      "defense": 1022,
-      "magic_defense": 301,
-      "intelligence": 0,
-      "speed": 508,
-      "target_level": 130,
-      "xp_reward": 28400,
-      "gold_reward": 1450
+      "xp_reward": 28400
     },
     {
       "playthrough": 3,
       "id": 40,
-      "hp": 3663,
-      "attack": 1756,
-      "defense": 1094,
-      "magic_defense": 603,
-      "intelligence": 594,
-      "speed": 508,
-      "target_level": 130,
-      "xp_reward": 28200,
-      "gold_reward": 1500
+      "xp_reward": 28200
     },
     {
       "playthrough": 3,
       "id": 41,
-      "hp": 3620,
-      "attack": 1756,
-      "defense": 1161,
-      "magic_defense": 301,
-      "intelligence": 0,
-      "speed": 508,
-      "target_level": 130,
-      "xp_reward": 28200,
-      "gold_reward": 1600
+      "xp_reward": 28200
     },
     {
       "playthrough": 3,
       "id": 42,
-      "hp": 3663,
-      "attack": 1756,
-      "defense": 1094,
-      "magic_defense": 301,
-      "intelligence": 0,
-      "speed": 508,
-      "target_level": 130,
-      "xp_reward": 27300,
-      "gold_reward": 1500
+      "xp_reward": 27300
     },
     {
       "playthrough": 3,
       "id": 43,
-      "hp": 3721,
-      "attack": 1756,
-      "defense": 1007,
-      "magic_defense": 301,
-      "intelligence": 535,
-      "speed": 508,
-      "target_level": 130,
-      "xp_reward": 28000,
-      "gold_reward": 1500
+      "xp_reward": 28000
     },
     {
       "playthrough": 3,
       "id": 44,
-      "hp": 3579,
-      "attack": 1756,
-      "defense": 1468,
-      "magic_defense": 964,
-      "intelligence": 464,
-      "speed": 508,
-      "target_level": 130,
-      "xp_reward": 29100,
-      "gold_reward": 1600
+      "xp_reward": 29100
     },
     {
       "playthrough": 3,
       "id": 45,
-      "hp": 3541,
-      "attack": 1756,
-      "defense": 1508,
-      "magic_defense": 964,
-      "intelligence": 518,
-      "speed": 508,
-      "target_level": 130,
-      "xp_reward": 29100,
-      "gold_reward": 1700
+      "xp_reward": 29100
     },
     {
       "playthrough": 3,
       "id": 46,
-      "hp": 3620,
-      "attack": 1756,
-      "defense": 1289,
-      "magic_defense": 301,
-      "intelligence": 162,
-      "speed": 508,
-      "target_level": 130,
-      "xp_reward": 29900,
-      "gold_reward": 1100
+      "xp_reward": 29900
     },
     {
       "playthrough": 3,
       "id": 47,
-      "hp": 3439,
-      "attack": 1849,
-      "defense": 1364,
-      "magic_defense": 668,
-      "intelligence": 418,
-      "speed": 555,
-      "target_level": 140,
-      "xp_reward": 30100,
-      "gold_reward": 1600
+      "xp_reward": 30100
     },
     {
       "playthrough": 3,
       "id": 48,
-      "hp": 3530,
-      "attack": 1829,
-      "defense": 1405,
-      "magic_defense": 334,
-      "intelligence": 0,
-      "speed": 555,
-      "target_level": 140,
-      "xp_reward": 30300,
-      "gold_reward": 1800
+      "xp_reward": 30300
     },
     {
       "playthrough": 3,
       "id": 49,
-      "hp": 4063,
-      "attack": 1756,
-      "defense": 1100,
-      "magic_defense": 603,
-      "intelligence": 393,
-      "speed": 508,
-      "target_level": 130,
-      "xp_reward": 29100,
-      "gold_reward": 1500
+      "xp_reward": 29100
     },
     {
       "playthrough": 3,
       "id": 50,
-      "hp": 6180,
-      "attack": 1447,
-      "defense": 1162,
-      "magic_defense": 668,
-      "intelligence": 1037,
-      "speed": 915,
-      "target_level": 140,
-      "xp_reward": 111800,
-      "gold_reward": 3000
+      "xp_reward": 111800
     },
     {
       "playthrough": 3,
       "id": 51,
-      "hp": 10282,
-      "attack": 1393,
-      "defense": 1163,
-      "magic_defense": 668,
-      "intelligence": 1402,
-      "speed": 915,
-      "target_level": 140,
-      "xp_reward": 175700,
-      "gold_reward": 5000
+      "xp_reward": 175700
     },
     {
       "playthrough": 3,
       "id": 52,
-      "hp": 12543,
-      "attack": 1860,
-      "defense": 1475,
-      "magic_defense": 1068,
-      "intelligence": 1931,
-      "speed": 915,
-      "target_level": 140,
-      "xp_reward": 202000,
-      "gold_reward": 4500
+      "xp_reward": 202000
     },
     {
       "playthrough": 3,
       "id": 53,
-      "hp": 19298,
-      "attack": 2029,
-      "defense": 1252,
-      "magic_defense": 1068,
-      "intelligence": 2414,
-      "speed": 915,
-      "target_level": 140,
-      "xp_reward": 224500,
-      "gold_reward": 4500
+      "xp_reward": 224500
     },
     {
       "playthrough": 3,
       "id": 54,
-      "hp": 25337,
-      "attack": 1948,
-      "defense": 1206,
-      "magic_defense": 334,
-      "intelligence": 2258,
-      "speed": 915,
-      "target_level": 140,
-      "xp_reward": 239100,
-      "gold_reward": 4500
+      "xp_reward": 239100
     },
     {
       "playthrough": 3,
       "id": 55,
-      "hp": 26565,
-      "attack": 1823,
-      "defense": 1205,
-      "magic_defense": 668,
-      "intelligence": 2268,
-      "speed": 915,
-      "target_level": 140,
-      "xp_reward": 246400,
-      "gold_reward": 8000
+      "xp_reward": 246400
     },
     {
       "playthrough": 3,
       "id": 56,
-      "hp": 33207,
-      "attack": 1896,
-      "defense": 1130,
-      "magic_defense": 1469,
-      "intelligence": 2062,
-      "speed": 915,
-      "target_level": 140,
-      "xp_reward": 265800,
-      "gold_reward": 9000
+      "xp_reward": 265800
     },
     {
       "playthrough": 3,
       "id": 57,
-      "hp": 19658,
-      "attack": 1726,
-      "defense": 991,
-      "magic_defense": 334,
-      "intelligence": 19,
-      "speed": 915,
-      "target_level": 140,
-      "xp_reward": 217100,
-      "gold_reward": 10000
+      "xp_reward": 217100
     },
     {
       "playthrough": 3,
       "id": 58,
-      "hp": 17171,
-      "attack": 1573,
-      "defense": 805,
-      "magic_defense": 334,
-      "intelligence": 553,
-      "speed": 915,
-      "target_level": 140,
-      "xp_reward": 162900,
-      "gold_reward": 20000
+      "xp_reward": 162900
     },
     {
       "playthrough": 3,
       "id": 59,
-      "hp": 19458,
-      "attack": 1695,
-      "defense": 963,
-      "magic_defense": 366,
-      "intelligence": 19,
-      "speed": 994,
-      "target_level": 150,
-      "xp_reward": 202000,
-      "gold_reward": 10000
+      "xp_reward": 202000
     },
     {
       "playthrough": 3,
       "id": 60,
-      "hp": 11579,
-      "attack": 1353,
-      "defense": 984,
-      "magic_defense": 334,
-      "intelligence": 0,
-      "speed": 915,
-      "target_level": 140,
-      "xp_reward": 124600,
-      "gold_reward": 3000
+      "xp_reward": 124600
     },
     {
       "playthrough": 3,
       "id": 61,
-      "hp": 3819,
-      "attack": 1823,
-      "defense": 1130,
-      "magic_defense": 334,
-      "intelligence": 0,
-      "speed": 555,
-      "target_level": 140,
-      "xp_reward": 31300,
-      "gold_reward": 1950
+      "xp_reward": 31300
     },
     {
       "playthrough": 3,
       "id": 62,
-      "hp": 3470,
-      "attack": 1631,
-      "defense": 951,
-      "magic_defense": 334,
-      "intelligence": 0,
-      "speed": 555,
-      "target_level": 140,
-      "xp_reward": 28200,
-      "gold_reward": 1600
+      "xp_reward": 28200
     },
     {
       "playthrough": 3,
       "id": 63,
-      "hp": 3370,
-      "attack": 1614,
-      "defense": 965,
-      "magic_defense": 1068,
-      "intelligence": 0,
-      "speed": 555,
-      "target_level": 140,
-      "xp_reward": 27800,
-      "gold_reward": 1800
+      "xp_reward": 27800
     },
     {
       "playthrough": 3,
       "id": 64,
-      "hp": 3419,
-      "attack": 1727,
-      "defense": 1041,
-      "magic_defense": 334,
-      "intelligence": 449,
-      "speed": 555,
-      "target_level": 140,
-      "xp_reward": 28400,
-      "gold_reward": 6000
+      "xp_reward": 28400
     },
     {
       "playthrough": 3,
       "id": 65,
-      "hp": 3580,
-      "attack": 1695,
-      "defense": 1032,
-      "magic_defense": 366,
-      "intelligence": 0,
-      "speed": 603,
-      "target_level": 150,
-      "xp_reward": 31100,
-      "gold_reward": 1800
+      "xp_reward": 31100
     },
     {
       "playthrough": 3,
       "id": 66,
-      "hp": 3509,
-      "attack": 1704,
-      "defense": 1073,
-      "magic_defense": 1068,
-      "intelligence": 553,
-      "speed": 555,
-      "target_level": 140,
-      "xp_reward": 30100,
-      "gold_reward": 1950
+      "xp_reward": 30100
     },
     {
       "playthrough": 3,
       "id": 67,
-      "hp": 3502,
-      "attack": 1627,
-      "defense": 963,
-      "magic_defense": 366,
-      "intelligence": 481,
-      "speed": 603,
-      "target_level": 150,
-      "xp_reward": 30600,
-      "gold_reward": 1700
+      "xp_reward": 30600
     },
     {
       "playthrough": 3,
       "id": 68,
-      "hp": 3418,
-      "attack": 1874,
-      "defense": 978,
-      "magic_defense": 733,
-      "intelligence": 457,
-      "speed": 603,
-      "target_level": 150,
-      "xp_reward": 32000,
-      "gold_reward": 1950
+      "xp_reward": 32000
     },
     {
       "playthrough": 3,
       "id": 69,
-      "hp": 3491,
-      "attack": 1892,
-      "defense": 1106,
-      "magic_defense": 334,
-      "intelligence": 0,
-      "speed": 555,
-      "target_level": 140,
-      "xp_reward": 31500,
-      "gold_reward": 2100
+      "xp_reward": 31500
     },
     {
       "playthrough": 3,
       "id": 70,
-      "hp": 3502,
-      "attack": 1830,
-      "defense": 963,
-      "magic_defense": 366,
-      "intelligence": 0,
-      "speed": 603,
-      "target_level": 150,
-      "xp_reward": 31000,
-      "gold_reward": 1750
+      "xp_reward": 31000
     },
     {
       "playthrough": 3,
       "id": 71,
-      "hp": 3652,
-      "attack": 1986,
-      "defense": 1135,
-      "magic_defense": 733,
-      "intelligence": 0,
-      "speed": 603,
-      "target_level": 150,
-      "xp_reward": 33900,
-      "gold_reward": 2100
+      "xp_reward": 33900
     },
     {
       "playthrough": 3,
       "id": 72,
-      "hp": 3564,
-      "attack": 1892,
-      "defense": 1171,
-      "magic_defense": 668,
-      "intelligence": 449,
-      "speed": 555,
-      "target_level": 140,
-      "xp_reward": 32500,
-      "gold_reward": 2300
+      "xp_reward": 32500
     },
     {
       "playthrough": 3,
       "id": 73,
-      "hp": 3500,
-      "attack": 1854,
-      "defense": 1002,
-      "magic_defense": 733,
-      "intelligence": 0,
-      "speed": 603,
-      "target_level": 150,
-      "xp_reward": 32300,
-      "gold_reward": 1950
+      "xp_reward": 32300
     },
     {
       "playthrough": 3,
       "id": 74,
-      "hp": 3641,
-      "attack": 2003,
-      "defense": 1173,
-      "magic_defense": 1172,
-      "intelligence": 457,
-      "speed": 603,
-      "target_level": 150,
-      "xp_reward": 33700,
-      "gold_reward": 2400
+      "xp_reward": 33700
     },
     {
       "playthrough": 3,
       "id": 75,
-      "hp": 3485,
-      "attack": 1896,
-      "defense": 1082,
-      "magic_defense": 1172,
-      "intelligence": 446,
-      "speed": 603,
-      "target_level": 150,
-      "xp_reward": 33000,
-      "gold_reward": 2100
+      "xp_reward": 33000
     },
     {
       "playthrough": 3,
       "id": 76,
-      "hp": 3715,
-      "attack": 2027,
-      "defense": 1238,
-      "magic_defense": 366,
-      "intelligence": 0,
-      "speed": 603,
-      "target_level": 150,
-      "xp_reward": 33900,
-      "gold_reward": 2600
+      "xp_reward": 33900
     },
     {
       "playthrough": 3,
       "id": 77,
-      "hp": 56829,
-      "attack": 1916,
-      "defense": 1304,
-      "magic_defense": 1172,
-      "intelligence": 1744,
-      "speed": 994,
-      "target_level": 150,
-      "xp_reward": 279700,
-      "gold_reward": 20000
+      "xp_reward": 279700
     },
     {
       "playthrough": 3,
       "id": 78,
-      "hp": 36658,
-      "attack": 1622,
-      "defense": 1216,
-      "magic_defense": 1172,
-      "intelligence": 1623,
-      "speed": 994,
-      "target_level": 150,
-      "xp_reward": 185300,
-      "gold_reward": 10000
+      "xp_reward": 185300
     },
     {
       "playthrough": 3,
       "id": 79,
-      "hp": 53265,
-      "attack": 1920,
-      "defense": 1469,
-      "magic_defense": 733,
-      "intelligence": 1874,
-      "speed": 994,
-      "target_level": 150,
-      "xp_reward": 246400,
-      "gold_reward": 30000
+      "xp_reward": 246400
     },
     {
       "playthrough": 3,
       "id": 80,
-      "hp": 68483,
-      "attack": 2251,
-      "defense": 1536,
-      "magic_defense": 733,
-      "intelligence": 1874,
-      "speed": 994,
-      "target_level": 150,
-      "xp_reward": 325300,
-      "gold_reward": 40000
+      "xp_reward": 325300
     },
     {
       "playthrough": 3,
       "id": 81,
-      "hp": 62820,
-      "attack": 1965,
-      "defense": 1085,
-      "magic_defense": 1612,
-      "intelligence": 1518,
-      "speed": 994,
-      "target_level": 150,
-      "xp_reward": 306900,
-      "gold_reward": 50000
+      "xp_reward": 306900
     },
     {
       "playthrough": 3,
       "id": 82,
-      "hp": 63900,
-      "attack": 1863,
-      "defense": 1145,
-      "magic_defense": 733,
-      "intelligence": 1390,
-      "speed": 994,
-      "target_level": 150,
-      "xp_reward": 300200,
-      "gold_reward": 60000
+      "xp_reward": 300200
     },
     {
       "playthrough": 3,
       "id": 83,
-      "hp": 4087,
-      "attack": 2003,
-      "defense": 1206,
-      "magic_defense": 366,
-      "intelligence": 0,
-      "speed": 603,
-      "target_level": 150,
-      "xp_reward": 36700,
-      "gold_reward": 2800
+      "xp_reward": 36700
     },
     {
       "playthrough": 3,
       "id": 84,
-      "hp": 3775,
-      "attack": 1896,
-      "defense": 1082,
-      "magic_defense": 366,
-      "intelligence": 0,
-      "speed": 781,
-      "target_level": 150,
-      "xp_reward": 34700,
-      "gold_reward": 2600
+      "xp_reward": 34700
     },
     {
       "playthrough": 3,
       "id": 85,
-      "hp": 3552,
-      "attack": 1854,
-      "defense": 994,
-      "magic_defense": 366,
-      "intelligence": 0,
-      "speed": 603,
-      "target_level": 150,
-      "xp_reward": 33400,
-      "gold_reward": 2300
+      "xp_reward": 33400
     },
     {
       "playthrough": 3,
       "id": 86,
-      "hp": 4034,
-      "attack": 1895,
-      "defense": 1218,
-      "magic_defense": 1172,
-      "intelligence": 233,
-      "speed": 603,
-      "target_level": 150,
-      "xp_reward": 36400,
-      "gold_reward": 3000
+      "xp_reward": 36400
     },
     {
       "playthrough": 3,
       "id": 87,
-      "hp": 3999,
-      "attack": 1900,
-      "defense": 1158,
-      "magic_defense": 366,
-      "intelligence": 0,
-      "speed": 603,
-      "target_level": 150,
-      "xp_reward": 36700,
-      "gold_reward": 2850
+      "xp_reward": 36700
     },
     {
       "playthrough": 3,
       "id": 88,
-      "hp": 3951,
-      "attack": 1835,
-      "defense": 1128,
-      "magic_defense": 733,
-      "intelligence": 250,
-      "speed": 781,
-      "target_level": 150,
-      "xp_reward": 37800,
-      "gold_reward": 2700
+      "xp_reward": 37800
     },
     {
       "playthrough": 3,
       "id": 89,
-      "hp": 3917,
-      "attack": 1877,
-      "defense": 1133,
-      "magic_defense": 733,
-      "intelligence": 238,
-      "speed": 603,
-      "target_level": 150,
-      "xp_reward": 36900,
-      "gold_reward": 3100
+      "xp_reward": 36900
     },
     {
       "playthrough": 3,
       "id": 90,
-      "hp": 3650,
-      "attack": 1784,
-      "defense": 996,
-      "magic_defense": 733,
-      "intelligence": 0,
-      "speed": 603,
-      "target_level": 150,
-      "xp_reward": 34400,
-      "gold_reward": 2900
+      "xp_reward": 34400
     },
     {
       "playthrough": 3,
       "id": 91,
-      "hp": 3590,
-      "attack": 1706,
-      "defense": 906,
-      "magic_defense": 733,
-      "intelligence": 0,
-      "speed": 603,
-      "target_level": 150,
-      "xp_reward": 34500,
-      "gold_reward": 2700
+      "xp_reward": 34500
     },
     {
       "playthrough": 3,
       "id": 92,
-      "hp": 4083,
-      "attack": 1883,
-      "defense": 1139,
-      "magic_defense": 733,
-      "intelligence": 228,
-      "speed": 603,
-      "target_level": 150,
-      "xp_reward": 37000,
-      "gold_reward": 2950
+      "xp_reward": 37000
     },
     {
       "playthrough": 3,
       "id": 93,
-      "hp": 4226,
-      "attack": 1994,
-      "defense": 1246,
-      "magic_defense": 733,
-      "intelligence": 0,
-      "speed": 781,
-      "target_level": 150,
-      "xp_reward": 39800,
-      "gold_reward": 3400
+      "xp_reward": 39800
     },
     {
       "playthrough": 3,
       "id": 94,
-      "hp": 4067,
-      "attack": 1766,
-      "defense": 1167,
-      "magic_defense": 366,
-      "intelligence": 0,
-      "speed": 603,
-      "target_level": 150,
-      "xp_reward": 36000,
-      "gold_reward": 3100
+      "xp_reward": 36000
     },
     {
       "playthrough": 3,
       "id": 95,
-      "hp": 4443,
-      "attack": 1955,
-      "defense": 1234,
-      "magic_defense": 399,
-      "intelligence": 217,
-      "speed": 651,
-      "target_level": 160,
-      "xp_reward": 39300,
-      "gold_reward": 3400
+      "xp_reward": 39300
     },
     {
       "playthrough": 3,
       "id": 96,
-      "hp": 4343,
-      "attack": 2128,
-      "defense": 1103,
-      "magic_defense": 399,
-      "intelligence": 222,
-      "speed": 651,
-      "target_level": 160,
-      "xp_reward": 38800,
-      "gold_reward": 3200
+      "xp_reward": 38800
     },
     {
       "playthrough": 3,
       "id": 97,
-      "hp": 4008,
-      "attack": 1913,
-      "defense": 1095,
-      "magic_defense": 366,
-      "intelligence": 0,
-      "speed": 603,
-      "target_level": 150,
-      "xp_reward": 36400,
-      "gold_reward": 3100
+      "xp_reward": 36400
     },
     {
       "playthrough": 3,
       "id": 98,
-      "hp": 3651,
-      "attack": 1772,
-      "defense": 1182,
-      "magic_defense": 399,
-      "intelligence": 0,
-      "speed": 651,
-      "target_level": 160,
-      "xp_reward": 36500,
-      "gold_reward": 3000
+      "xp_reward": 36500
     },
     {
       "playthrough": 3,
       "id": 99,
-      "hp": 3822,
-      "attack": 2121,
-      "defense": 1209,
-      "magic_defense": 798,
-      "intelligence": 212,
-      "speed": 651,
-      "target_level": 160,
-      "xp_reward": 39600,
-      "gold_reward": 3200
+      "xp_reward": 39600
     },
     {
       "playthrough": 3,
       "id": 100,
-      "hp": 3983,
-      "attack": 1982,
-      "defense": 1236,
-      "magic_defense": 1276,
-      "intelligence": 208,
-      "speed": 651,
-      "target_level": 160,
-      "xp_reward": 39000,
-      "gold_reward": 3500
+      "xp_reward": 39000
     },
     {
       "playthrough": 3,
       "id": 101,
-      "hp": 4313,
-      "attack": 2014,
-      "defense": 1260,
-      "magic_defense": 798,
-      "intelligence": 237,
-      "speed": 651,
-      "target_level": 160,
-      "xp_reward": 41500,
-      "gold_reward": 3500
+      "xp_reward": 41500
     },
     {
       "playthrough": 3,
       "id": 102,
-      "hp": 4241,
-      "attack": 2038,
-      "defense": 1232,
-      "magic_defense": 798,
-      "intelligence": 189,
-      "speed": 651,
-      "target_level": 160,
-      "xp_reward": 41100,
-      "gold_reward": 3600
+      "xp_reward": 41100
     },
     {
       "playthrough": 3,
       "id": 103,
-      "hp": 4276,
-      "attack": 2007,
-      "defense": 1236,
-      "magic_defense": 798,
-      "intelligence": 0,
-      "speed": 651,
-      "target_level": 160,
-      "xp_reward": 39900,
-      "gold_reward": 3200
+      "xp_reward": 39900
     },
     {
       "playthrough": 3,
       "id": 104,
-      "hp": 78971,
-      "attack": 1975,
-      "defense": 1282,
-      "magic_defense": 798,
-      "intelligence": 1322,
-      "speed": 1072,
-      "target_level": 160,
-      "xp_reward": 331900,
-      "gold_reward": 10000
+      "xp_reward": 331900
     },
     {
       "playthrough": 3,
       "id": 105,
-      "hp": 64034,
-      "attack": 1999,
-      "defense": 985,
-      "magic_defense": 1755,
-      "intelligence": 1359,
-      "speed": 1072,
-      "target_level": 160,
-      "xp_reward": 293400,
-      "gold_reward": 20000
+      "xp_reward": 293400
     },
     {
       "playthrough": 3,
       "id": 106,
-      "hp": 76114,
-      "attack": 2038,
-      "defense": 1004,
-      "magic_defense": 1276,
-      "intelligence": 1263,
-      "speed": 1072,
-      "target_level": 160,
-      "xp_reward": 320300,
-      "gold_reward": 30000
+      "xp_reward": 320300
     },
     {
       "playthrough": 3,
       "id": 107,
-      "hp": 86868,
-      "attack": 2448,
-      "defense": 1418,
-      "magic_defense": 798,
-      "intelligence": 1480,
-      "speed": 1072,
-      "target_level": 160,
-      "xp_reward": 370800,
-      "gold_reward": 40000
+      "xp_reward": 370800
     },
     {
       "playthrough": 3,
       "id": 108,
-      "hp": 52428,
-      "attack": 2007,
-      "defense": 1319,
-      "magic_defense": 399,
-      "intelligence": 725,
-      "speed": 1072,
-      "target_level": 160,
-      "xp_reward": 239100,
-      "gold_reward": 20000
+      "xp_reward": 239100
     },
     {
       "playthrough": 3,
       "id": 109,
-      "hp": 51513,
-      "attack": 1838,
-      "defense": 1294,
-      "magic_defense": 399,
-      "intelligence": 828,
-      "speed": 1072,
-      "target_level": 160,
-      "xp_reward": 239100,
-      "gold_reward": 21000
+      "xp_reward": 239100
     },
     {
       "playthrough": 3,
       "id": 110,
-      "hp": 80256,
-      "attack": 1934,
-      "defense": 1247,
-      "magic_defense": 1898,
-      "intelligence": 906,
-      "speed": 1152,
-      "target_level": 170,
-      "xp_reward": 370800,
-      "gold_reward": 50000
+      "xp_reward": 370800
     },
     {
       "playthrough": 3,
       "id": 111,
-      "hp": 86755,
-      "attack": 1967,
-      "defense": 1310,
-      "magic_defense": 1380,
-      "intelligence": 808,
-      "speed": 1152,
-      "target_level": 170,
-      "xp_reward": 394600,
-      "gold_reward": 60000
+      "xp_reward": 394600
     },
     {
       "playthrough": 3,
       "id": 112,
-      "hp": 87101,
-      "attack": 1737,
-      "defense": 1114,
-      "magic_defense": 1380,
-      "intelligence": 765,
-      "speed": 1152,
-      "target_level": 170,
-      "xp_reward": 635500,
-      "gold_reward": 60000
+      "xp_reward": 635500
     },
     {
       "playthrough": 3,
       "id": 113,
-      "hp": 3660,
-      "attack": 2027,
-      "defense": 1294,
-      "magic_defense": 366,
-      "intelligence": 139,
-      "speed": 603,
-      "target_level": 150,
-      "xp_reward": 36400,
-      "gold_reward": 3100
+      "xp_reward": 36400
     },
     {
       "playthrough": 3,
       "id": 114,
-      "hp": 3941,
-      "attack": 2162,
-      "defense": 1461,
-      "magic_defense": 399,
-      "intelligence": 0,
-      "speed": 651,
-      "target_level": 160,
-      "xp_reward": 41200,
-      "gold_reward": 3500
+      "xp_reward": 41200
     },
     {
       "playthrough": 3,
       "id": 115,
-      "hp": 3956,
-      "attack": 2162,
-      "defense": 1336,
-      "magic_defense": 399,
-      "intelligence": 217,
-      "speed": 651,
-      "target_level": 160,
-      "xp_reward": 40700,
-      "gold_reward": 3300
+      "xp_reward": 40700
     },
     {
       "playthrough": 3,
       "id": 116,
-      "hp": 4077,
-      "attack": 2162,
-      "defense": 1491,
-      "magic_defense": 399,
-      "intelligence": 0,
-      "speed": 651,
-      "target_level": 160,
-      "xp_reward": 41100,
-      "gold_reward": 3300
+      "xp_reward": 41100
     },
     {
       "playthrough": 3,
       "id": 117,
-      "hp": 3690,
-      "attack": 2162,
-      "defense": 1483,
-      "magic_defense": 399,
-      "intelligence": 0,
-      "speed": 651,
-      "target_level": 160,
-      "xp_reward": 38600,
-      "gold_reward": 3500
+      "xp_reward": 38600
     },
     {
       "playthrough": 3,
       "id": 118,
-      "hp": 3941,
-      "attack": 2162,
-      "defense": 1562,
-      "magic_defense": 798,
-      "intelligence": 71,
-      "speed": 843,
-      "target_level": 160,
-      "xp_reward": 43800,
-      "gold_reward": 3400
+      "xp_reward": 43800
     },
     {
       "playthrough": 3,
       "id": 119,
-      "hp": 3836,
-      "attack": 2072,
-      "defense": 1519,
-      "magic_defense": 1276,
-      "intelligence": 66,
-      "speed": 651,
-      "target_level": 160,
-      "xp_reward": 40300,
-      "gold_reward": 360
+      "xp_reward": 40300
     },
     {
       "playthrough": 3,
       "id": 120,
-      "hp": 3853,
-      "attack": 2162,
-      "defense": 1502,
-      "magic_defense": 399,
-      "intelligence": 0,
-      "speed": 651,
-      "target_level": 160,
-      "xp_reward": 41200,
-      "gold_reward": 3500
+      "xp_reward": 41200
     },
     {
       "playthrough": 3,
       "id": 121,
-      "hp": 3807,
-      "attack": 2162,
-      "defense": 1483,
-      "magic_defense": 1276,
-      "intelligence": 208,
-      "speed": 843,
-      "target_level": 160,
-      "xp_reward": 43800,
-      "gold_reward": 3400
+      "xp_reward": 43800
     },
     {
       "playthrough": 3,
       "id": 122,
-      "hp": 3767,
-      "attack": 2162,
-      "defense": 1538,
-      "magic_defense": 798,
-      "intelligence": 258,
-      "speed": 651,
-      "target_level": 160,
-      "xp_reward": 42500,
-      "gold_reward": 3700
+      "xp_reward": 42500
     },
     {
       "playthrough": 3,
       "id": 123,
-      "hp": 3866,
-      "attack": 2162,
-      "defense": 1434,
-      "magic_defense": 399,
-      "intelligence": 0,
-      "speed": 843,
-      "target_level": 160,
-      "xp_reward": 43800,
-      "gold_reward": 3500
+      "xp_reward": 43800
     },
     {
       "playthrough": 3,
       "id": 124,
-      "hp": 3836,
-      "attack": 2162,
-      "defense": 1519,
-      "magic_defense": 798,
-      "intelligence": 0,
-      "speed": 651,
-      "target_level": 160,
-      "xp_reward": 43000,
-      "gold_reward": 3400
+      "xp_reward": 43000
     },
     {
       "playthrough": 3,
       "id": 125,
-      "hp": 3779,
-      "attack": 2162,
-      "defense": 1472,
-      "magic_defense": 399,
-      "intelligence": 0,
-      "speed": 651,
-      "target_level": 160,
-      "xp_reward": 41200,
-      "gold_reward": 3400
+      "xp_reward": 41200
     },
     {
       "playthrough": 3,
       "id": 126,
-      "hp": 3767,
-      "attack": 2162,
-      "defense": 1538,
-      "magic_defense": 798,
-      "intelligence": 323,
-      "speed": 843,
-      "target_level": 160,
-      "xp_reward": 47000,
-      "gold_reward": 3700
+      "xp_reward": 47000
     },
     {
       "playthrough": 3,
       "id": 127,
-      "hp": 3836,
-      "attack": 2162,
-      "defense": 1519,
-      "magic_defense": 798,
-      "intelligence": 0,
-      "speed": 651,
-      "target_level": 160,
-      "xp_reward": 45500,
-      "gold_reward": 3400
+      "xp_reward": 45500
     },
     {
       "playthrough": 3,
       "id": 128,
-      "hp": 83885,
-      "attack": 2230,
-      "defense": 1319,
-      "magic_defense": 798,
-      "intelligence": 1208,
-      "speed": 1072,
-      "target_level": 160,
-      "xp_reward": 344900,
-      "gold_reward": 50000
+      "xp_reward": 344900
     },
     {
       "playthrough": 3,
       "id": 129,
-      "hp": 2000000000,
-      "attack": 200000,
-      "defense": 200000,
-      "magic_defense": 200000,
-      "intelligence": 200000,
-      "speed": 915,
-      "target_level": 140,
-      "xp_reward": 0,
-      "gold_reward": 0
+      "xp_reward": 0
     },
     {
       "playthrough": 3,
       "id": 130,
-      "hp": 2000000000,
-      "attack": 200000,
-      "defense": 200000,
-      "magic_defense": 200000,
-      "intelligence": 200000,
-      "speed": 915,
-      "target_level": 140,
-      "xp_reward": 0,
-      "gold_reward": 0
+      "xp_reward": 0
     },
     {
       "playthrough": 3,
       "id": 131,
-      "hp": 81615,
-      "attack": 2356,
-      "defense": 1364,
-      "magic_defense": 1276,
-      "intelligence": 1632,
-      "speed": 1072,
-      "target_level": 160,
-      "xp_reward": 357900,
-      "gold_reward": 40000
+      "xp_reward": 357900
     },
     {
       "playthrough": 3,
       "id": 132,
-      "hp": 94407,
-      "attack": 2526,
-      "defense": 1412,
-      "magic_defense": 399,
-      "intelligence": 1699,
-      "speed": 1072,
-      "target_level": 160,
-      "xp_reward": 383500,
-      "gold_reward": 50000
+      "xp_reward": 383500
     },
     {
       "playthrough": 3,
       "id": 133,
-      "hp": 88423,
-      "attack": 2317,
-      "defense": 1277,
-      "magic_defense": 1898,
-      "intelligence": 1460,
-      "speed": 1152,
-      "target_level": 170,
-      "xp_reward": 389900,
-      "gold_reward": 60000
+      "xp_reward": 389900
     },
     {
       "playthrough": 3,
       "id": 134,
-      "hp": 85981,
-      "attack": 2595,
-      "defense": 1384,
-      "magic_defense": 1898,
-      "intelligence": 1601,
-      "speed": 1152,
-      "target_level": 170,
-      "xp_reward": 394600,
-      "gold_reward": 50000
+      "xp_reward": 394600
     },
     {
       "playthrough": 3,
       "id": 135,
-      "hp": 106185,
-      "attack": 2703,
-      "defense": 1524,
-      "magic_defense": 798,
-      "intelligence": 1737,
-      "speed": 1072,
-      "target_level": 160,
-      "xp_reward": 419700,
-      "gold_reward": 60000
+      "xp_reward": 419700
     },
     {
       "playthrough": 3,
       "id": 136,
-      "hp": 74532,
-      "attack": 2695,
-      "defense": 1578,
-      "magic_defense": 798,
-      "intelligence": 0,
-      "speed": 1072,
-      "target_level": 160,
-      "xp_reward": 290000,
-      "gold_reward": 0
+      "xp_reward": 290000
     },
     {
       "playthrough": 3,
       "id": 137,
-      "hp": 74532,
-      "attack": 2695,
-      "defense": 1578,
-      "magic_defense": 1276,
-      "intelligence": 1699,
-      "speed": 1072,
-      "target_level": 160,
-      "xp_reward": 306900,
-      "gold_reward": 0
+      "xp_reward": 306900
     },
     {
       "playthrough": 3,
       "id": 138,
-      "hp": 144586,
-      "attack": 2101,
-      "defense": 1498,
-      "magic_defense": 1898,
-      "intelligence": 1233,
-      "speed": 1152,
-      "target_level": 170,
-      "xp_reward": 1059100,
-      "gold_reward": 0
+      "xp_reward": 1059100
     },
     {
       "playthrough": 3,
       "id": 139,
-      "hp": 6843,
-      "attack": 1343,
-      "defense": 806,
-      "magic_defense": 538,
-      "intelligence": 713,
-      "speed": 757,
-      "target_level": 120,
-      "xp_reward": 127800,
-      "gold_reward": 300
+      "xp_reward": 127800
     },
     {
       "playthrough": 3,
       "id": 140,
-      "hp": 8106,
-      "attack": 1382,
-      "defense": 827,
-      "magic_defense": 269,
-      "intelligence": 742,
-      "speed": 757,
-      "target_level": 120,
-      "xp_reward": 111800,
-      "gold_reward": 800
+      "xp_reward": 111800
     },
     {
       "playthrough": 3,
       "id": 141,
-      "hp": 9369,
-      "attack": 1422,
-      "defense": 847,
-      "magic_defense": 603,
-      "intelligence": 772,
-      "speed": 836,
-      "target_level": 130,
-      "xp_reward": 246400,
-      "gold_reward": 1200
+      "xp_reward": 246400
     },
     {
       "playthrough": 3,
       "id": 142,
-      "hp": 10632,
-      "attack": 1461,
-      "defense": 868,
-      "magic_defense": 603,
-      "intelligence": 801,
-      "speed": 836,
-      "target_level": 130,
-      "xp_reward": 298500,
-      "gold_reward": 1500
+      "xp_reward": 298500
     },
     {
       "playthrough": 4,
       "id": 1,
-      "hp": 3128,
-      "attack": 2295,
-      "defense": 927,
-      "magic_defense": 431,
-      "intelligence": 0,
-      "speed": 845,
-      "target_level": 170,
-      "xp_reward": 39200,
-      "gold_reward": 100
+      "xp_reward": 39200
     },
     {
       "playthrough": 4,
       "id": 2,
-      "hp": 2865,
-      "attack": 2012,
-      "defense": 786,
-      "magic_defense": 431,
-      "intelligence": 0,
-      "speed": 845,
-      "target_level": 170,
-      "xp_reward": 33800,
-      "gold_reward": 70
+      "xp_reward": 33800
     },
     {
       "playthrough": 4,
       "id": 3,
-      "hp": 1910,
-      "attack": 2012,
-      "defense": 786,
-      "magic_defense": 431,
-      "intelligence": 0,
-      "speed": 845,
-      "target_level": 170,
-      "xp_reward": 23700,
-      "gold_reward": 60
+      "xp_reward": 23700
     },
     {
       "playthrough": 4,
       "id": 4,
-      "hp": 6541,
-      "attack": 2363,
-      "defense": 1005,
-      "magic_defense": 1380,
-      "intelligence": 1408,
-      "speed": 1392,
-      "target_level": 170,
-      "xp_reward": 152200,
-      "gold_reward": 500
+      "xp_reward": 152200
     },
     {
       "playthrough": 4,
       "id": 5,
-      "hp": 6541,
-      "attack": 2363,
-      "defense": 1005,
-      "magic_defense": 863,
-      "intelligence": 1408,
-      "speed": 1392,
-      "target_level": 170,
-      "xp_reward": 152200,
-      "gold_reward": 500
+      "xp_reward": 152200
     },
     {
       "playthrough": 4,
       "id": 6,
-      "hp": 8869,
-      "attack": 1959,
-      "defense": 1181,
-      "magic_defense": 1898,
-      "intelligence": 1095,
-      "speed": 1392,
-      "target_level": 170,
-      "xp_reward": 304500,
-      "gold_reward": 1000
+      "xp_reward": 304500
     },
     {
       "playthrough": 4,
       "id": 7,
-      "hp": 4057,
-      "attack": 2384,
-      "defense": 1790,
-      "magic_defense": 431,
-      "intelligence": 663,
-      "speed": 845,
-      "target_level": 170,
-      "xp_reward": 45500,
-      "gold_reward": 300
+      "xp_reward": 45500
     },
     {
       "playthrough": 4,
       "id": 8,
-      "hp": 4057,
-      "attack": 2384,
-      "defense": 2238,
-      "magic_defense": 431,
-      "intelligence": 0,
-      "speed": 845,
-      "target_level": 170,
-      "xp_reward": 48200,
-      "gold_reward": 300
+      "xp_reward": 48200
     },
     {
       "playthrough": 4,
       "id": 9,
-      "hp": 3634,
-      "attack": 2384,
-      "defense": 1507,
-      "magic_defense": 431,
-      "intelligence": 0,
-      "speed": 845,
-      "target_level": 170,
-      "xp_reward": 46100,
-      "gold_reward": 200
+      "xp_reward": 46100
     },
     {
       "playthrough": 4,
       "id": 10,
-      "hp": 2907,
-      "attack": 2384,
-      "defense": 1507,
-      "magic_defense": 431,
-      "intelligence": 0,
-      "speed": 845,
-      "target_level": 170,
-      "xp_reward": 42000,
-      "gold_reward": 150
+      "xp_reward": 42000
     },
     {
       "playthrough": 4,
       "id": 11,
-      "hp": 4595,
-      "attack": 2384,
-      "defense": 2489,
-      "magic_defense": 431,
-      "intelligence": 0,
-      "speed": 845,
-      "target_level": 170,
-      "xp_reward": 49900,
-      "gold_reward": 300
+      "xp_reward": 49900
     },
     {
       "playthrough": 4,
       "id": 12,
-      "hp": 4355,
-      "attack": 2384,
-      "defense": 2440,
-      "magic_defense": 431,
-      "intelligence": 0,
-      "speed": 845,
-      "target_level": 170,
-      "xp_reward": 48200,
-      "gold_reward": 300
+      "xp_reward": 48200
     },
     {
       "playthrough": 4,
       "id": 13,
-      "hp": 4057,
-      "attack": 2384,
-      "defense": 1790,
-      "magic_defense": 431,
-      "intelligence": 663,
-      "speed": 845,
-      "target_level": 170,
-      "xp_reward": 48700,
-      "gold_reward": 200
+      "xp_reward": 48700
     },
     {
       "playthrough": 4,
       "id": 14,
-      "hp": 4020,
-      "attack": 2384,
-      "defense": 2489,
-      "magic_defense": 431,
-      "intelligence": 0,
-      "speed": 845,
-      "target_level": 170,
-      "xp_reward": 48900,
-      "gold_reward": 500
+      "xp_reward": 48900
     },
     {
       "playthrough": 4,
       "id": 15,
-      "hp": 4570,
-      "attack": 2384,
-      "defense": 2128,
-      "magic_defense": 431,
-      "intelligence": 0,
-      "speed": 845,
-      "target_level": 170,
-      "xp_reward": 48700,
-      "gold_reward": 600
+      "xp_reward": 48700
     },
     {
       "playthrough": 4,
       "id": 16,
-      "hp": 4435,
-      "attack": 2384,
-      "defense": 2067,
-      "magic_defense": 431,
-      "intelligence": 0,
-      "speed": 845,
-      "target_level": 170,
-      "xp_reward": 49000,
-      "gold_reward": 600
+      "xp_reward": 49000
     },
     {
       "playthrough": 4,
       "id": 17,
-      "hp": 4228,
-      "attack": 2384,
-      "defense": 2417,
-      "magic_defense": 431,
-      "intelligence": 0,
-      "speed": 845,
-      "target_level": 170,
-      "xp_reward": 50100,
-      "gold_reward": 700
+      "xp_reward": 50100
     },
     {
       "playthrough": 4,
       "id": 18,
-      "hp": 4720,
-      "attack": 2384,
-      "defense": 2653,
-      "magic_defense": 431,
-      "intelligence": 0,
-      "speed": 845,
-      "target_level": 170,
-      "xp_reward": 51300,
-      "gold_reward": 800
+      "xp_reward": 51300
     },
     {
       "playthrough": 4,
       "id": 19,
-      "hp": 4744,
-      "attack": 2384,
-      "defense": 2816,
-      "magic_defense": 863,
-      "intelligence": 852,
-      "speed": 845,
-      "target_level": 170,
-      "xp_reward": 52600,
-      "gold_reward": 900
+      "xp_reward": 52600
     },
     {
       "playthrough": 4,
       "id": 20,
-      "hp": 4269,
-      "attack": 2384,
-      "defense": 2257,
-      "magic_defense": 431,
-      "intelligence": 0,
-      "speed": 845,
-      "target_level": 170,
-      "xp_reward": 54000,
-      "gold_reward": 700
+      "xp_reward": 54000
     },
     {
       "playthrough": 4,
       "id": 21,
-      "hp": 4435,
-      "attack": 2384,
-      "defense": 2362,
-      "magic_defense": 1380,
-      "intelligence": 1095,
-      "speed": 845,
-      "target_level": 170,
-      "xp_reward": 53500,
-      "gold_reward": 800
+      "xp_reward": 53500
     },
     {
       "playthrough": 4,
       "id": 22,
-      "hp": 4720,
-      "attack": 2384,
-      "defense": 2211,
-      "magic_defense": 431,
-      "intelligence": 901,
-      "speed": 845,
-      "target_level": 170,
-      "xp_reward": 51800,
-      "gold_reward": 900
+      "xp_reward": 51800
     },
     {
       "playthrough": 4,
       "id": 23,
-      "hp": 18202,
-      "attack": 2189,
-      "defense": 1298,
-      "magic_defense": 928,
-      "intelligence": 1281,
-      "speed": 1488,
-      "target_level": 180,
-      "xp_reward": 514500,
-      "gold_reward": 2000
+      "xp_reward": 514500
     },
     {
       "playthrough": 4,
       "id": 24,
-      "hp": 17812,
-      "attack": 1842,
-      "defense": 941,
-      "magic_defense": 928,
-      "intelligence": 1000,
-      "speed": 1488,
-      "target_level": 180,
-      "xp_reward": 372200,
-      "gold_reward": 1000
+      "xp_reward": 372200
     },
     {
       "playthrough": 4,
       "id": 25,
-      "hp": 17318,
-      "attack": 1757,
-      "defense": 806,
-      "magic_defense": 928,
-      "intelligence": 219,
-      "speed": 1488,
-      "target_level": 180,
-      "xp_reward": 345100,
-      "gold_reward": 1000
+      "xp_reward": 345100
     },
     {
       "playthrough": 4,
       "id": 26,
-      "hp": 20731,
-      "attack": 1891,
-      "defense": 1022,
-      "magic_defense": 928,
-      "intelligence": 406,
-      "speed": 1488,
-      "target_level": 180,
-      "xp_reward": 420400,
-      "gold_reward": 3000
+      "xp_reward": 420400
     },
     {
       "playthrough": 4,
       "id": 27,
-      "hp": 25728,
-      "attack": 1803,
-      "defense": 1272,
-      "magic_defense": 993,
-      "intelligence": 1808,
-      "speed": 1584,
-      "target_level": 190,
-      "xp_reward": 466100,
-      "gold_reward": 4000
+      "xp_reward": 466100
     },
     {
       "playthrough": 4,
       "id": 28,
-      "hp": 2000000000,
-      "attack": 200000,
-      "defense": 200000,
-      "magic_defense": 200000,
-      "intelligence": 200000,
-      "speed": 1872,
-      "target_level": 220,
-      "xp_reward": 0,
-      "gold_reward": 0
+      "xp_reward": 0
     },
     {
       "playthrough": 4,
       "id": 29,
-      "hp": 2000000000,
-      "attack": 200000,
-      "defense": 200000,
-      "magic_defense": 200000,
-      "intelligence": 200000,
-      "speed": 1872,
-      "target_level": 220,
-      "xp_reward": 0,
-      "gold_reward": 0
+      "xp_reward": 0
     },
     {
       "playthrough": 4,
       "id": 30,
-      "hp": 2000000000,
-      "attack": 200000,
-      "defense": 200000,
-      "magic_defense": 200000,
-      "intelligence": 200000,
-      "speed": 1872,
-      "target_level": 220,
-      "xp_reward": 0,
-      "gold_reward": 0
+      "xp_reward": 0
     },
     {
       "playthrough": 4,
       "id": 31,
-      "hp": 7473,
-      "attack": 2384,
-      "defense": 2211,
-      "magic_defense": 863,
-      "intelligence": 901,
-      "speed": 845,
-      "target_level": 170,
-      "xp_reward": 58400,
-      "gold_reward": 800
+      "xp_reward": 58400
     },
     {
       "playthrough": 4,
       "id": 32,
-      "hp": 6802,
-      "attack": 2524,
-      "defense": 2142,
-      "magic_defense": 464,
-      "intelligence": 0,
-      "speed": 903,
-      "target_level": 180,
-      "xp_reward": 59000,
-      "gold_reward": 1000
+      "xp_reward": 59000
     },
     {
       "playthrough": 4,
       "id": 33,
-      "hp": 6129,
-      "attack": 2384,
-      "defense": 2215,
-      "magic_defense": 431,
-      "intelligence": 0,
-      "speed": 845,
-      "target_level": 170,
-      "xp_reward": 54800,
-      "gold_reward": 900
+      "xp_reward": 54800
     },
     {
       "playthrough": 4,
       "id": 34,
-      "hp": 8259,
-      "attack": 2384,
-      "defense": 2211,
-      "magic_defense": 863,
-      "intelligence": 1351,
-      "speed": 845,
-      "target_level": 170,
-      "xp_reward": 60000,
-      "gold_reward": 800
+      "xp_reward": 60000
     },
     {
       "playthrough": 4,
       "id": 35,
-      "hp": 6124,
-      "attack": 2524,
-      "defense": 1409,
-      "magic_defense": 464,
-      "intelligence": 0,
-      "speed": 903,
-      "target_level": 180,
-      "xp_reward": 54800,
-      "gold_reward": 1000
+      "xp_reward": 54800
     },
     {
       "playthrough": 4,
       "id": 36,
-      "hp": 5981,
-      "attack": 2524,
-      "defense": 1558,
-      "magic_defense": 464,
-      "intelligence": 0,
-      "speed": 903,
-      "target_level": 180,
-      "xp_reward": 55300,
-      "gold_reward": 1200
+      "xp_reward": 55300
     },
     {
       "playthrough": 4,
       "id": 37,
-      "hp": 6124,
-      "attack": 2524,
-      "defense": 1409,
-      "magic_defense": 464,
-      "intelligence": 0,
-      "speed": 903,
-      "target_level": 180,
-      "xp_reward": 57700,
-      "gold_reward": 1000
+      "xp_reward": 57700
     },
     {
       "playthrough": 4,
       "id": 38,
-      "hp": 5558,
-      "attack": 2524,
-      "defense": 1363,
-      "magic_defense": 1484,
-      "intelligence": 872,
-      "speed": 903,
-      "target_level": 180,
-      "xp_reward": 55100,
-      "gold_reward": 1300
+      "xp_reward": 55100
     },
     {
       "playthrough": 4,
       "id": 39,
-      "hp": 5696,
-      "attack": 2524,
-      "defense": 1492,
-      "magic_defense": 464,
-      "intelligence": 0,
-      "speed": 903,
-      "target_level": 180,
-      "xp_reward": 55600,
-      "gold_reward": 1450
+      "xp_reward": 55600
     },
     {
       "playthrough": 4,
       "id": 40,
-      "hp": 5607,
-      "attack": 2524,
-      "defense": 1597,
-      "magic_defense": 928,
-      "intelligence": 918,
-      "speed": 903,
-      "target_level": 180,
-      "xp_reward": 55300,
-      "gold_reward": 1500
+      "xp_reward": 55300
     },
     {
       "playthrough": 4,
       "id": 41,
-      "hp": 5542,
-      "attack": 2524,
-      "defense": 1694,
-      "magic_defense": 464,
-      "intelligence": 0,
-      "speed": 903,
-      "target_level": 180,
-      "xp_reward": 55300,
-      "gold_reward": 1600
+      "xp_reward": 55300
     },
     {
       "playthrough": 4,
       "id": 42,
-      "hp": 5607,
-      "attack": 2524,
-      "defense": 1597,
-      "magic_defense": 464,
-      "intelligence": 0,
-      "speed": 903,
-      "target_level": 180,
-      "xp_reward": 54000,
-      "gold_reward": 1500
+      "xp_reward": 54000
     },
     {
       "playthrough": 4,
       "id": 43,
-      "hp": 5696,
-      "attack": 2524,
-      "defense": 1471,
-      "magic_defense": 464,
-      "intelligence": 827,
-      "speed": 903,
-      "target_level": 180,
-      "xp_reward": 55100,
-      "gold_reward": 1500
+      "xp_reward": 55100
     },
     {
       "playthrough": 4,
       "id": 44,
-      "hp": 5479,
-      "attack": 2524,
-      "defense": 2143,
-      "magic_defense": 1484,
-      "intelligence": 718,
-      "speed": 903,
-      "target_level": 180,
-      "xp_reward": 56600,
-      "gold_reward": 1600
+      "xp_reward": 56600
     },
     {
       "playthrough": 4,
       "id": 45,
-      "hp": 5421,
-      "attack": 2524,
-      "defense": 2202,
-      "magic_defense": 1484,
-      "intelligence": 802,
-      "speed": 903,
-      "target_level": 180,
-      "xp_reward": 56600,
-      "gold_reward": 1700
+      "xp_reward": 56600
     },
     {
       "playthrough": 4,
       "id": 46,
-      "hp": 5542,
-      "attack": 2524,
-      "defense": 1883,
-      "magic_defense": 464,
-      "intelligence": 250,
-      "speed": 903,
-      "target_level": 180,
-      "xp_reward": 57900,
-      "gold_reward": 1100
+      "xp_reward": 57900
     },
     {
       "playthrough": 4,
       "id": 47,
-      "hp": 5094,
-      "attack": 2629,
-      "defense": 1940,
-      "magic_defense": 993,
-      "intelligence": 626,
-      "speed": 962,
-      "target_level": 190,
-      "xp_reward": 58200,
-      "gold_reward": 1600
+      "xp_reward": 58200
     },
     {
       "playthrough": 4,
       "id": 48,
-      "hp": 5229,
-      "attack": 2601,
-      "defense": 1998,
-      "magic_defense": 496,
-      "intelligence": 0,
-      "speed": 962,
-      "target_level": 190,
-      "xp_reward": 58400,
-      "gold_reward": 1800
+      "xp_reward": 58400
     },
     {
       "playthrough": 4,
       "id": 49,
-      "hp": 6219,
-      "attack": 2524,
-      "defense": 1606,
-      "magic_defense": 928,
-      "intelligence": 609,
-      "speed": 903,
-      "target_level": 180,
-      "xp_reward": 56600,
-      "gold_reward": 1500
+      "xp_reward": 56600
     },
     {
       "playthrough": 4,
       "id": 50,
-      "hp": 9155,
-      "attack": 2057,
-      "defense": 1652,
-      "magic_defense": 993,
-      "intelligence": 1552,
-      "speed": 1584,
-      "target_level": 190,
-      "xp_reward": 236800,
-      "gold_reward": 3000
+      "xp_reward": 236800
     },
     {
       "playthrough": 4,
       "id": 51,
-      "hp": 15231,
-      "attack": 1981,
-      "defense": 1654,
-      "magic_defense": 993,
-      "intelligence": 2101,
-      "speed": 1584,
-      "target_level": 190,
-      "xp_reward": 372200,
-      "gold_reward": 5000
+      "xp_reward": 372200
     },
     {
       "playthrough": 4,
       "id": 52,
-      "hp": 18582,
-      "attack": 2645,
-      "defense": 2098,
-      "magic_defense": 1588,
-      "intelligence": 2893,
-      "speed": 1584,
-      "target_level": 190,
-      "xp_reward": 420400,
-      "gold_reward": 4500
+      "xp_reward": 420400
     },
     {
       "playthrough": 4,
       "id": 53,
-      "hp": 28587,
-      "attack": 2885,
-      "defense": 1780,
-      "magic_defense": 1588,
-      "intelligence": 3616,
-      "speed": 1584,
-      "target_level": 190,
-      "xp_reward": 455000,
-      "gold_reward": 4500
+      "xp_reward": 455000
     },
     {
       "playthrough": 4,
       "id": 54,
-      "hp": 37534,
-      "attack": 2770,
-      "defense": 1715,
-      "magic_defense": 496,
-      "intelligence": 3384,
-      "speed": 1584,
-      "target_level": 190,
-      "xp_reward": 477100,
-      "gold_reward": 4500
+      "xp_reward": 477100
     },
     {
       "playthrough": 4,
       "id": 55,
-      "hp": 39355,
-      "attack": 2592,
-      "defense": 1714,
-      "magic_defense": 993,
-      "intelligence": 3402,
-      "speed": 1584,
-      "target_level": 190,
-      "xp_reward": 488100,
-      "gold_reward": 8000
+      "xp_reward": 488100
     },
     {
       "playthrough": 4,
       "id": 56,
-      "hp": 49194,
-      "attack": 2696,
-      "defense": 1607,
-      "magic_defense": 2184,
-      "intelligence": 3093,
-      "speed": 1584,
-      "target_level": 190,
-      "xp_reward": 517100,
-      "gold_reward": 9000
+      "xp_reward": 517100
     },
     {
       "playthrough": 4,
       "id": 57,
-      "hp": 29123,
-      "attack": 2454,
-      "defense": 1409,
-      "magic_defense": 496,
-      "intelligence": 29,
-      "speed": 1584,
-      "target_level": 190,
-      "xp_reward": 443700,
-      "gold_reward": 10000
+      "xp_reward": 443700
     },
     {
       "playthrough": 4,
       "id": 58,
-      "hp": 25438,
-      "attack": 2237,
-      "defense": 1144,
-      "magic_defense": 496,
-      "intelligence": 830,
-      "speed": 1584,
-      "target_level": 190,
-      "xp_reward": 345100,
-      "gold_reward": 20000
+      "xp_reward": 345100
     },
     {
       "playthrough": 4,
       "id": 59,
-      "hp": 28025,
-      "attack": 2355,
-      "defense": 1338,
-      "magic_defense": 529,
-      "intelligence": 28,
-      "speed": 1680,
-      "target_level": 200,
-      "xp_reward": 420400,
-      "gold_reward": 10000
+      "xp_reward": 420400
     },
     {
       "playthrough": 4,
       "id": 60,
-      "hp": 17152,
-      "attack": 1923,
-      "defense": 1399,
-      "magic_defense": 496,
-      "intelligence": 0,
-      "speed": 1584,
-      "target_level": 190,
-      "xp_reward": 263900,
-      "gold_reward": 3000
+      "xp_reward": 263900
     },
     {
       "playthrough": 4,
       "id": 61,
-      "hp": 5657,
-      "attack": 2592,
-      "defense": 1607,
-      "magic_defense": 496,
-      "intelligence": 0,
-      "speed": 962,
-      "target_level": 190,
-      "xp_reward": 60000,
-      "gold_reward": 1950
+      "xp_reward": 60000
     },
     {
       "playthrough": 4,
       "id": 62,
-      "hp": 5141,
-      "attack": 2319,
-      "defense": 1352,
-      "magic_defense": 496,
-      "intelligence": 0,
-      "speed": 962,
-      "target_level": 190,
-      "xp_reward": 55300,
-      "gold_reward": 1600
+      "xp_reward": 55300
     },
     {
       "playthrough": 4,
       "id": 63,
-      "hp": 4993,
-      "attack": 2295,
-      "defense": 1372,
-      "magic_defense": 1588,
-      "intelligence": 0,
-      "speed": 962,
-      "target_level": 190,
-      "xp_reward": 54800,
-      "gold_reward": 1800
+      "xp_reward": 54800
     },
     {
       "playthrough": 4,
       "id": 64,
-      "hp": 5065,
-      "attack": 2456,
-      "defense": 1481,
-      "magic_defense": 496,
-      "intelligence": 674,
-      "speed": 962,
-      "target_level": 190,
-      "xp_reward": 55600,
-      "gold_reward": 6000
+      "xp_reward": 55600
     },
     {
       "playthrough": 4,
       "id": 65,
-      "hp": 5157,
-      "attack": 2355,
-      "defense": 1434,
-      "magic_defense": 529,
-      "intelligence": 0,
-      "speed": 1020,
-      "target_level": 200,
-      "xp_reward": 59700,
-      "gold_reward": 1800
+      "xp_reward": 59700
     },
     {
       "playthrough": 4,
       "id": 66,
-      "hp": 5198,
-      "attack": 2423,
-      "defense": 1526,
-      "magic_defense": 1588,
-      "intelligence": 830,
-      "speed": 962,
-      "target_level": 190,
-      "xp_reward": 58200,
-      "gold_reward": 1950
+      "xp_reward": 58200
     },
     {
       "playthrough": 4,
       "id": 67,
-      "hp": 5045,
-      "attack": 2261,
-      "defense": 1338,
-      "magic_defense": 529,
-      "intelligence": 701,
-      "speed": 1020,
-      "target_level": 200,
-      "xp_reward": 59000,
-      "gold_reward": 1700
+      "xp_reward": 59000
     },
     {
       "playthrough": 4,
       "id": 68,
-      "hp": 4923,
-      "attack": 2605,
-      "defense": 1359,
-      "magic_defense": 1058,
-      "intelligence": 666,
-      "speed": 1020,
-      "target_level": 200,
-      "xp_reward": 61000,
-      "gold_reward": 1950
+      "xp_reward": 61000
     },
     {
       "playthrough": 4,
       "id": 69,
-      "hp": 5173,
-      "attack": 2665,
-      "defense": 1574,
-      "magic_defense": 496,
-      "intelligence": 0,
-      "speed": 962,
-      "target_level": 190,
-      "xp_reward": 60200,
-      "gold_reward": 2100
+      "xp_reward": 60200
     },
     {
       "playthrough": 4,
       "id": 70,
-      "hp": 5045,
-      "attack": 2544,
-      "defense": 1338,
-      "magic_defense": 529,
-      "intelligence": 0,
-      "speed": 1020,
-      "target_level": 200,
-      "xp_reward": 59500,
-      "gold_reward": 1750
+      "xp_reward": 59500
     },
     {
       "playthrough": 4,
       "id": 71,
-      "hp": 5261,
-      "attack": 2760,
-      "defense": 1578,
-      "magic_defense": 1058,
-      "intelligence": 0,
-      "speed": 1020,
-      "target_level": 200,
-      "xp_reward": 63700,
-      "gold_reward": 2100
+      "xp_reward": 63700
     },
     {
       "playthrough": 4,
       "id": 72,
-      "hp": 5280,
-      "attack": 2665,
-      "defense": 1666,
-      "magic_defense": 993,
-      "intelligence": 674,
-      "speed": 962,
-      "target_level": 190,
-      "xp_reward": 61700,
-      "gold_reward": 2300
+      "xp_reward": 61700
     },
     {
       "playthrough": 4,
       "id": 73,
-      "hp": 5042,
-      "attack": 2576,
-      "defense": 1392,
-      "magic_defense": 1058,
-      "intelligence": 0,
-      "speed": 1020,
-      "target_level": 200,
-      "xp_reward": 61500,
-      "gold_reward": 1950
+      "xp_reward": 61500
     },
     {
       "playthrough": 4,
       "id": 74,
-      "hp": 5244,
-      "attack": 2784,
-      "defense": 1631,
-      "magic_defense": 1692,
-      "intelligence": 666,
-      "speed": 1020,
-      "target_level": 200,
-      "xp_reward": 63400,
-      "gold_reward": 2400
+      "xp_reward": 63400
     },
     {
       "playthrough": 4,
       "id": 75,
-      "hp": 5019,
-      "attack": 2636,
-      "defense": 1505,
-      "magic_defense": 1692,
-      "intelligence": 650,
-      "speed": 1020,
-      "target_level": 200,
-      "xp_reward": 62500,
-      "gold_reward": 2100
+      "xp_reward": 62500
     },
     {
       "playthrough": 4,
       "id": 76,
-      "hp": 5351,
-      "attack": 2805,
-      "defense": 1721,
-      "magic_defense": 529,
-      "intelligence": 0,
-      "speed": 1020,
-      "target_level": 200,
-      "xp_reward": 63700,
-      "gold_reward": 2600
+      "xp_reward": 63700
     },
     {
       "playthrough": 4,
       "id": 77,
-      "hp": 81851,
-      "attack": 2663,
-      "defense": 1813,
-      "magic_defense": 1692,
-      "intelligence": 2542,
-      "speed": 1680,
-      "target_level": 200,
-      "xp_reward": 537700,
-      "gold_reward": 20000
+      "xp_reward": 537700
     },
     {
       "playthrough": 4,
       "id": 78,
-      "hp": 52799,
-      "attack": 2255,
-      "defense": 1691,
-      "magic_defense": 1692,
-      "intelligence": 2367,
-      "speed": 1680,
-      "target_level": 200,
-      "xp_reward": 392500,
-      "gold_reward": 10000
+      "xp_reward": 392500
     },
     {
       "playthrough": 4,
       "id": 79,
-      "hp": 76719,
-      "attack": 2668,
-      "defense": 2042,
-      "magic_defense": 1058,
-      "intelligence": 2732,
-      "speed": 1680,
-      "target_level": 200,
-      "xp_reward": 488100,
-      "gold_reward": 30000
+      "xp_reward": 488100
     },
     {
       "playthrough": 4,
       "id": 80,
-      "hp": 98638,
-      "attack": 3128,
-      "defense": 2135,
-      "magic_defense": 1058,
-      "intelligence": 2732,
-      "speed": 1680,
-      "target_level": 200,
-      "xp_reward": 604100,
-      "gold_reward": 40000
+      "xp_reward": 604100
     },
     {
       "playthrough": 4,
       "id": 81,
-      "hp": 90481,
-      "attack": 2731,
-      "defense": 1508,
-      "magic_defense": 2327,
-      "intelligence": 2214,
-      "speed": 1680,
-      "target_level": 200,
-      "xp_reward": 577500,
-      "gold_reward": 50000
+      "xp_reward": 577500
     },
     {
       "playthrough": 4,
       "id": 82,
-      "hp": 92037,
-      "attack": 2589,
-      "defense": 1591,
-      "magic_defense": 1058,
-      "intelligence": 2027,
-      "speed": 1680,
-      "target_level": 200,
-      "xp_reward": 567600,
-      "gold_reward": 60000
+      "xp_reward": 567600
     },
     {
       "playthrough": 4,
       "id": 83,
-      "hp": 5886,
-      "attack": 2784,
-      "defense": 1676,
-      "magic_defense": 529,
-      "intelligence": 0,
-      "speed": 1020,
-      "target_level": 200,
-      "xp_reward": 67800,
-      "gold_reward": 2800
+      "xp_reward": 67800
     },
     {
       "playthrough": 4,
       "id": 84,
-      "hp": 5437,
-      "attack": 2636,
-      "defense": 1505,
-      "magic_defense": 529,
-      "intelligence": 0,
-      "speed": 1320,
-      "target_level": 200,
-      "xp_reward": 64900,
-      "gold_reward": 2600
+      "xp_reward": 64900
     },
     {
       "playthrough": 4,
       "id": 85,
-      "hp": 5116,
-      "attack": 2577,
-      "defense": 1381,
-      "magic_defense": 529,
-      "intelligence": 0,
-      "speed": 1020,
-      "target_level": 200,
-      "xp_reward": 63000,
-      "gold_reward": 2300
+      "xp_reward": 63000
     },
     {
       "playthrough": 4,
       "id": 86,
-      "hp": 5811,
-      "attack": 2634,
-      "defense": 1693,
-      "magic_defense": 1692,
-      "intelligence": 339,
-      "speed": 1020,
-      "target_level": 200,
-      "xp_reward": 67300,
-      "gold_reward": 3000
+      "xp_reward": 67300
     },
     {
       "playthrough": 4,
       "id": 87,
-      "hp": 5760,
-      "attack": 2641,
-      "defense": 1610,
-      "magic_defense": 529,
-      "intelligence": 0,
-      "speed": 1020,
-      "target_level": 200,
-      "xp_reward": 67800,
-      "gold_reward": 2850
+      "xp_reward": 67800
     },
     {
       "playthrough": 4,
       "id": 88,
-      "hp": 5690,
-      "attack": 2551,
-      "defense": 1568,
-      "magic_defense": 1058,
-      "intelligence": 364,
-      "speed": 1320,
-      "target_level": 200,
-      "xp_reward": 69400,
-      "gold_reward": 2700
+      "xp_reward": 69400
     },
     {
       "playthrough": 4,
       "id": 89,
-      "hp": 5642,
-      "attack": 2609,
-      "defense": 1575,
-      "magic_defense": 1058,
-      "intelligence": 347,
-      "speed": 1020,
-      "target_level": 200,
-      "xp_reward": 68000,
-      "gold_reward": 3100
+      "xp_reward": 68000
     },
     {
       "playthrough": 4,
       "id": 90,
-      "hp": 5257,
-      "attack": 2479,
-      "defense": 1385,
-      "magic_defense": 1058,
-      "intelligence": 0,
-      "speed": 1020,
-      "target_level": 200,
-      "xp_reward": 64400,
-      "gold_reward": 2900
+      "xp_reward": 64400
     },
     {
       "playthrough": 4,
       "id": 91,
-      "hp": 5171,
-      "attack": 2372,
-      "defense": 1260,
-      "magic_defense": 1058,
-      "intelligence": 0,
-      "speed": 1020,
-      "target_level": 200,
-      "xp_reward": 64700,
-      "gold_reward": 2700
+      "xp_reward": 64700
     },
     {
       "playthrough": 4,
       "id": 92,
-      "hp": 5881,
-      "attack": 2617,
-      "defense": 1583,
-      "magic_defense": 1058,
-      "intelligence": 332,
-      "speed": 1020,
-      "target_level": 200,
-      "xp_reward": 68300,
-      "gold_reward": 2950
+      "xp_reward": 68300
     },
     {
       "playthrough": 4,
       "id": 93,
-      "hp": 6087,
-      "attack": 2771,
-      "defense": 1732,
-      "magic_defense": 1058,
-      "intelligence": 0,
-      "speed": 1320,
-      "target_level": 200,
-      "xp_reward": 72200,
-      "gold_reward": 3400
+      "xp_reward": 72200
     },
     {
       "playthrough": 4,
       "id": 94,
-      "hp": 5858,
-      "attack": 2454,
-      "defense": 1622,
-      "magic_defense": 529,
-      "intelligence": 0,
-      "speed": 1020,
-      "target_level": 200,
-      "xp_reward": 66800,
-      "gold_reward": 3100
+      "xp_reward": 66800
     },
     {
       "playthrough": 4,
       "id": 95,
-      "hp": 6243,
-      "attack": 2663,
-      "defense": 1681,
-      "magic_defense": 561,
-      "intelligence": 309,
-      "speed": 1078,
-      "target_level": 210,
-      "xp_reward": 71500,
-      "gold_reward": 3400
+      "xp_reward": 71500
     },
     {
       "playthrough": 4,
       "id": 96,
-      "hp": 6104,
-      "attack": 2899,
-      "defense": 1502,
-      "magic_defense": 561,
-      "intelligence": 315,
-      "speed": 1078,
-      "target_level": 210,
-      "xp_reward": 70800,
-      "gold_reward": 3200
+      "xp_reward": 70800
     },
     {
       "playthrough": 4,
       "id": 97,
-      "hp": 5773,
-      "attack": 2659,
-      "defense": 1522,
-      "magic_defense": 529,
-      "intelligence": 0,
-      "speed": 1020,
-      "target_level": 200,
-      "xp_reward": 67300,
-      "gold_reward": 3100
+      "xp_reward": 67300
     },
     {
       "playthrough": 4,
       "id": 98,
-      "hp": 5132,
-      "attack": 2414,
-      "defense": 1610,
-      "magic_defense": 561,
-      "intelligence": 0,
-      "speed": 1078,
-      "target_level": 210,
-      "xp_reward": 67500,
-      "gold_reward": 3000
+      "xp_reward": 67500
     },
     {
       "playthrough": 4,
       "id": 99,
-      "hp": 5371,
-      "attack": 2889,
-      "defense": 1648,
-      "magic_defense": 1123,
-      "intelligence": 301,
-      "speed": 1078,
-      "target_level": 210,
-      "xp_reward": 72000,
-      "gold_reward": 3200
+      "xp_reward": 72000
     },
     {
       "playthrough": 4,
       "id": 100,
-      "hp": 5598,
-      "attack": 2700,
-      "defense": 1684,
-      "magic_defense": 1796,
-      "intelligence": 295,
-      "speed": 1078,
-      "target_level": 210,
-      "xp_reward": 71000,
-      "gold_reward": 3500
+      "xp_reward": 71000
     },
     {
       "playthrough": 4,
       "id": 101,
-      "hp": 6061,
-      "attack": 2743,
-      "defense": 1716,
-      "magic_defense": 1123,
-      "intelligence": 336,
-      "speed": 1078,
-      "target_level": 210,
-      "xp_reward": 74700,
-      "gold_reward": 3500
+      "xp_reward": 74700
     },
     {
       "playthrough": 4,
       "id": 102,
-      "hp": 5960,
-      "attack": 2776,
-      "defense": 1678,
-      "magic_defense": 1123,
-      "intelligence": 269,
-      "speed": 1078,
-      "target_level": 210,
-      "xp_reward": 74000,
-      "gold_reward": 3600
+      "xp_reward": 74000
     },
     {
       "playthrough": 4,
       "id": 103,
-      "hp": 6009,
-      "attack": 2734,
-      "defense": 1684,
-      "magic_defense": 1123,
-      "intelligence": 0,
-      "speed": 1078,
-      "target_level": 210,
-      "xp_reward": 72400,
-      "gold_reward": 3200
+      "xp_reward": 72400
     },
     {
       "playthrough": 4,
       "id": 104,
-      "hp": 110984,
-      "attack": 2691,
-      "defense": 1746,
-      "magic_defense": 1123,
-      "intelligence": 1878,
-      "speed": 1776,
-      "target_level": 210,
-      "xp_reward": 613600,
-      "gold_reward": 10000
+      "xp_reward": 613600
     },
     {
       "playthrough": 4,
       "id": 105,
-      "hp": 89994,
-      "attack": 2723,
-      "defense": 1342,
-      "magic_defense": 2470,
-      "intelligence": 1932,
-      "speed": 1776,
-      "target_level": 210,
-      "xp_reward": 557800,
-      "gold_reward": 20000
+      "xp_reward": 557800
     },
     {
       "playthrough": 4,
       "id": 106,
-      "hp": 106970,
-      "attack": 2776,
-      "defense": 1368,
-      "magic_defense": 1796,
-      "intelligence": 1795,
-      "speed": 1776,
-      "target_level": 210,
-      "xp_reward": 596900,
-      "gold_reward": 30000
+      "xp_reward": 596900
     },
     {
       "playthrough": 4,
       "id": 107,
-      "hp": 122080,
-      "attack": 3334,
-      "defense": 1931,
-      "magic_defense": 1123,
-      "intelligence": 2103,
-      "speed": 1776,
-      "target_level": 210,
-      "xp_reward": 669100,
-      "gold_reward": 40000
+      "xp_reward": 669100
     },
     {
       "playthrough": 4,
       "id": 108,
-      "hp": 73683,
-      "attack": 2733,
-      "defense": 1796,
-      "magic_defense": 561,
-      "intelligence": 1030,
-      "speed": 1776,
-      "target_level": 210,
-      "xp_reward": 477100,
-      "gold_reward": 20000
+      "xp_reward": 477100
     },
     {
       "playthrough": 4,
       "id": 109,
-      "hp": 72398,
-      "attack": 2504,
-      "defense": 1763,
-      "magic_defense": 561,
-      "intelligence": 1177,
-      "speed": 1776,
-      "target_level": 210,
-      "xp_reward": 477100,
-      "gold_reward": 21000
+      "xp_reward": 477100
     },
     {
       "playthrough": 4,
       "id": 110,
-      "hp": 110424,
-      "attack": 2587,
-      "defense": 1668,
-      "magic_defense": 2613,
-      "intelligence": 1259,
-      "speed": 1872,
-      "target_level": 220,
-      "xp_reward": 669100,
-      "gold_reward": 50000
+      "xp_reward": 669100
     },
     {
       "playthrough": 4,
       "id": 111,
-      "hp": 119366,
-      "attack": 2632,
-      "defense": 1753,
-      "magic_defense": 1900,
-      "intelligence": 1123,
-      "speed": 1872,
-      "target_level": 220,
-      "xp_reward": 702700,
-      "gold_reward": 60000
+      "xp_reward": 702700
     },
     {
       "playthrough": 4,
       "id": 112,
-      "hp": 119854,
-      "attack": 2323,
-      "defense": 1490,
-      "magic_defense": 1900,
-      "intelligence": 1063,
-      "speed": 1872,
-      "target_level": 220,
-      "xp_reward": 1107600,
-      "gold_reward": 60000
+      "xp_reward": 1107600
     },
     {
       "playthrough": 4,
       "id": 113,
-      "hp": 5271,
-      "attack": 2805,
-      "defense": 1799,
-      "magic_defense": 529,
-      "intelligence": 203,
-      "speed": 1020,
-      "target_level": 200,
-      "xp_reward": 67300,
-      "gold_reward": 3100
+      "xp_reward": 67300
     },
     {
       "playthrough": 4,
       "id": 114,
-      "hp": 5539,
-      "attack": 2945,
-      "defense": 1991,
-      "magic_defense": 561,
-      "intelligence": 0,
-      "speed": 1078,
-      "target_level": 210,
-      "xp_reward": 74200,
-      "gold_reward": 3500
+      "xp_reward": 74200
     },
     {
       "playthrough": 4,
       "id": 115,
-      "hp": 5559,
-      "attack": 2945,
-      "defense": 1821,
-      "magic_defense": 561,
-      "intelligence": 309,
-      "speed": 1078,
-      "target_level": 210,
-      "xp_reward": 73600,
-      "gold_reward": 3300
+      "xp_reward": 73600
     },
     {
       "playthrough": 4,
       "id": 116,
-      "hp": 5730,
-      "attack": 2945,
-      "defense": 2031,
-      "magic_defense": 561,
-      "intelligence": 0,
-      "speed": 1078,
-      "target_level": 210,
-      "xp_reward": 74000,
-      "gold_reward": 3300
+      "xp_reward": 74000
     },
     {
       "playthrough": 4,
       "id": 117,
-      "hp": 5186,
-      "attack": 2945,
-      "defense": 2021,
-      "magic_defense": 561,
-      "intelligence": 0,
-      "speed": 1078,
-      "target_level": 210,
-      "xp_reward": 70600,
-      "gold_reward": 3500
+      "xp_reward": 70600
     },
     {
       "playthrough": 4,
       "id": 118,
-      "hp": 5539,
-      "attack": 2945,
-      "defense": 2128,
-      "magic_defense": 1123,
-      "intelligence": 100,
-      "speed": 1395,
-      "target_level": 210,
-      "xp_reward": 77800,
-      "gold_reward": 3400
+      "xp_reward": 77800
     },
     {
       "playthrough": 4,
       "id": 119,
-      "hp": 5391,
-      "attack": 2822,
-      "defense": 2069,
-      "magic_defense": 1796,
-      "intelligence": 94,
-      "speed": 1078,
-      "target_level": 210,
-      "xp_reward": 72900,
-      "gold_reward": 360
+      "xp_reward": 72900
     },
     {
       "playthrough": 4,
       "id": 120,
-      "hp": 5415,
-      "attack": 2945,
-      "defense": 2046,
-      "magic_defense": 561,
-      "intelligence": 0,
-      "speed": 1078,
-      "target_level": 210,
-      "xp_reward": 74200,
-      "gold_reward": 3500
+      "xp_reward": 74200
     },
     {
       "playthrough": 4,
       "id": 121,
-      "hp": 5351,
-      "attack": 2945,
-      "defense": 2021,
-      "magic_defense": 1796,
-      "intelligence": 295,
-      "speed": 1395,
-      "target_level": 210,
-      "xp_reward": 77800,
-      "gold_reward": 3400
+      "xp_reward": 77800
     },
     {
       "playthrough": 4,
       "id": 122,
-      "hp": 5295,
-      "attack": 2945,
-      "defense": 2095,
-      "magic_defense": 1123,
-      "intelligence": 367,
-      "speed": 1078,
-      "target_level": 210,
-      "xp_reward": 76000,
-      "gold_reward": 3700
+      "xp_reward": 76000
     },
     {
       "playthrough": 4,
       "id": 123,
-      "hp": 5433,
-      "attack": 2945,
-      "defense": 1953,
-      "magic_defense": 561,
-      "intelligence": 0,
-      "speed": 1395,
-      "target_level": 210,
-      "xp_reward": 77800,
-      "gold_reward": 3500
+      "xp_reward": 77800
     },
     {
       "playthrough": 4,
       "id": 124,
-      "hp": 5391,
-      "attack": 2945,
-      "defense": 2069,
-      "magic_defense": 1123,
-      "intelligence": 0,
-      "speed": 1078,
-      "target_level": 210,
-      "xp_reward": 76700,
-      "gold_reward": 3400
+      "xp_reward": 76700
     },
     {
       "playthrough": 4,
       "id": 125,
-      "hp": 5311,
-      "attack": 2945,
-      "defense": 2005,
-      "magic_defense": 561,
-      "intelligence": 0,
-      "speed": 1078,
-      "target_level": 210,
-      "xp_reward": 74200,
-      "gold_reward": 3400
+      "xp_reward": 74200
     },
     {
       "playthrough": 4,
       "id": 126,
-      "hp": 5295,
-      "attack": 2945,
-      "defense": 2095,
-      "magic_defense": 1123,
-      "intelligence": 459,
-      "speed": 1395,
-      "target_level": 210,
-      "xp_reward": 83200,
-      "gold_reward": 3700
+      "xp_reward": 83200
     },
     {
       "playthrough": 4,
       "id": 127,
-      "hp": 5391,
-      "attack": 2945,
-      "defense": 2069,
-      "magic_defense": 1123,
-      "intelligence": 0,
-      "speed": 1078,
-      "target_level": 210,
-      "xp_reward": 80500,
-      "gold_reward": 3400
+      "xp_reward": 80500
     },
     {
       "playthrough": 4,
       "id": 128,
-      "hp": 117893,
-      "attack": 3037,
-      "defense": 1796,
-      "magic_defense": 1123,
-      "intelligence": 1716,
-      "speed": 1776,
-      "target_level": 210,
-      "xp_reward": 632300,
-      "gold_reward": 50000
+      "xp_reward": 632300
     },
     {
       "playthrough": 4,
       "id": 129,
-      "hp": 2000000000,
-      "attack": 200000,
-      "defense": 200000,
-      "magic_defense": 200000,
-      "intelligence": 200000,
-      "speed": 1584,
-      "target_level": 190,
-      "xp_reward": 0,
-      "gold_reward": 0
+      "xp_reward": 0
     },
     {
       "playthrough": 4,
       "id": 130,
-      "hp": 2000000000,
-      "attack": 200000,
-      "defense": 200000,
-      "magic_defense": 200000,
-      "intelligence": 200000,
-      "speed": 1584,
-      "target_level": 190,
-      "xp_reward": 0,
-      "gold_reward": 0
+      "xp_reward": 0
     },
     {
       "playthrough": 4,
       "id": 131,
-      "hp": 114709,
-      "attack": 3210,
-      "defense": 1857,
-      "magic_defense": 1796,
-      "intelligence": 2320,
-      "speed": 1776,
-      "target_level": 210,
-      "xp_reward": 650800,
-      "gold_reward": 40000
+      "xp_reward": 650800
     },
     {
       "playthrough": 4,
       "id": 132,
-      "hp": 132687,
-      "attack": 3441,
-      "defense": 1923,
-      "magic_defense": 561,
-      "intelligence": 2415,
-      "speed": 1776,
-      "target_level": 210,
-      "xp_reward": 687100,
-      "gold_reward": 50000
+      "xp_reward": 687100
     },
     {
       "playthrough": 4,
       "id": 133,
-      "hp": 121671,
-      "attack": 3099,
-      "defense": 1709,
-      "magic_defense": 2613,
-      "intelligence": 2029,
-      "speed": 1872,
-      "target_level": 220,
-      "xp_reward": 696100,
-      "gold_reward": 60000
+      "xp_reward": 696100
     },
     {
       "playthrough": 4,
       "id": 134,
-      "hp": 118305,
-      "attack": 3472,
-      "defense": 1851,
-      "magic_defense": 2613,
-      "intelligence": 2225,
-      "speed": 1872,
-      "target_level": 220,
-      "xp_reward": 702700,
-      "gold_reward": 50000
+      "xp_reward": 702700
     },
     {
       "playthrough": 4,
       "id": 135,
-      "hp": 149238,
-      "attack": 3682,
-      "defense": 2076,
-      "magic_defense": 1123,
-      "intelligence": 2469,
-      "speed": 1776,
-      "target_level": 210,
-      "xp_reward": 737800,
-      "gold_reward": 60000
+      "xp_reward": 737800
     },
     {
       "playthrough": 4,
       "id": 136,
-      "hp": 104753,
-      "attack": 3671,
-      "defense": 2149,
-      "magic_defense": 1123,
-      "intelligence": 0,
-      "speed": 1776,
-      "target_level": 210,
-      "xp_reward": 552800,
-      "gold_reward": 0
+      "xp_reward": 552800
     },
     {
       "playthrough": 4,
       "id": 137,
-      "hp": 104753,
-      "attack": 3671,
-      "defense": 2149,
-      "magic_defense": 1796,
-      "intelligence": 2415,
-      "speed": 1776,
-      "target_level": 210,
-      "xp_reward": 577500,
-      "gold_reward": 0
+      "xp_reward": 577500
     },
     {
       "playthrough": 4,
       "id": 138,
-      "hp": 198955,
-      "attack": 2811,
-      "defense": 2004,
-      "magic_defense": 2613,
-      "intelligence": 1713,
-      "speed": 1872,
-      "target_level": 220,
-      "xp_reward": 1846000,
-      "gold_reward": 0
+      "xp_reward": 1846000
     },
     {
       "playthrough": 4,
       "id": 139,
-      "hp": 10736,
-      "attack": 2005,
-      "defense": 1204,
-      "magic_defense": 863,
-      "intelligence": 1132,
-      "speed": 1392,
-      "target_level": 170,
-      "xp_reward": 270700,
-      "gold_reward": 300
+      "xp_reward": 270700
     },
     {
       "playthrough": 4,
       "id": 140,
-      "hp": 12602,
-      "attack": 2051,
-      "defense": 1228,
-      "magic_defense": 431,
-      "intelligence": 1169,
-      "speed": 1392,
-      "target_level": 170,
-      "xp_reward": 236800,
-      "gold_reward": 800
+      "xp_reward": 236800
     },
     {
       "playthrough": 4,
       "id": 141,
-      "hp": 14469,
-      "attack": 2097,
-      "defense": 1251,
-      "magic_defense": 928,
-      "intelligence": 1207,
-      "speed": 1488,
-      "target_level": 180,
-      "xp_reward": 488100,
-      "gold_reward": 1200
+      "xp_reward": 488100
     },
     {
       "playthrough": 4,
       "id": 142,
-      "hp": 16335,
-      "attack": 2143,
-      "defense": 1275,
-      "magic_defense": 928,
-      "intelligence": 1244,
-      "speed": 1488,
-      "target_level": 180,
-      "xp_reward": 565200,
-      "gold_reward": 1500
+      "xp_reward": 565200
     },
     {
       "playthrough": 5,
       "id": 1,
-      "hp": 4304,
-      "attack": 2876,
-      "defense": 1238,
-      "magic_defense": 594,
-      "intelligence": 0,
-      "speed": 1372,
-      "target_level": 220,
-      "xp_reward": 68400,
-      "gold_reward": 100
+      "xp_reward": 68400
     },
     {
       "playthrough": 5,
       "id": 2,
-      "hp": 3941,
-      "attack": 2689,
-      "defense": 1051,
-      "magic_defense": 594,
-      "intelligence": 0,
-      "speed": 1372,
-      "target_level": 220,
-      "xp_reward": 59000,
-      "gold_reward": 70
+      "xp_reward": 59000
     },
     {
       "playthrough": 5,
       "id": 3,
-      "hp": 2627,
-      "attack": 2689,
-      "defense": 1051,
-      "magic_defense": 594,
-      "intelligence": 0,
-      "speed": 1372,
-      "target_level": 220,
-      "xp_reward": 41300,
-      "gold_reward": 60
+      "xp_reward": 41300
     },
     {
       "playthrough": 5,
       "id": 4,
-      "hp": 8995,
-      "attack": 3156,
-      "defense": 1342,
-      "magic_defense": 1900,
-      "intelligence": 1945,
-      "speed": 2259,
-      "target_level": 220,
-      "xp_reward": 265400,
-      "gold_reward": 500
+      "xp_reward": 265400
     },
     {
       "playthrough": 5,
       "id": 5,
-      "hp": 8995,
-      "attack": 3156,
-      "defense": 1342,
-      "magic_defense": 1188,
-      "intelligence": 1945,
-      "speed": 2259,
-      "target_level": 220,
-      "xp_reward": 265400,
-      "gold_reward": 500
+      "xp_reward": 265400
     },
     {
       "playthrough": 5,
       "id": 6,
-      "hp": 12197,
-      "attack": 2617,
-      "defense": 1578,
-      "magic_defense": 2613,
-      "intelligence": 1511,
-      "speed": 2259,
-      "target_level": 220,
-      "xp_reward": 530700,
-      "gold_reward": 1000
+      "xp_reward": 530700
     },
     {
       "playthrough": 5,
       "id": 7,
-      "hp": 5579,
-      "attack": 2876,
-      "defense": 2392,
-      "magic_defense": 594,
-      "intelligence": 916,
-      "speed": 1372,
-      "target_level": 220,
-      "xp_reward": 78800,
-      "gold_reward": 300
+      "xp_reward": 78800
     },
     {
       "playthrough": 5,
       "id": 8,
-      "hp": 5579,
-      "attack": 2876,
-      "defense": 2989,
-      "magic_defense": 594,
-      "intelligence": 0,
-      "speed": 1372,
-      "target_level": 220,
-      "xp_reward": 82500,
-      "gold_reward": 300
+      "xp_reward": 82500
     },
     {
       "playthrough": 5,
       "id": 9,
-      "hp": 4997,
-      "attack": 2876,
-      "defense": 2013,
-      "magic_defense": 594,
-      "intelligence": 0,
-      "speed": 1372,
-      "target_level": 220,
-      "xp_reward": 79600,
-      "gold_reward": 200
+      "xp_reward": 79600
     },
     {
       "playthrough": 5,
       "id": 10,
-      "hp": 3998,
-      "attack": 2876,
-      "defense": 2013,
-      "magic_defense": 594,
-      "intelligence": 0,
-      "speed": 1372,
-      "target_level": 220,
-      "xp_reward": 73100,
-      "gold_reward": 150
+      "xp_reward": 73100
     },
     {
       "playthrough": 5,
       "id": 11,
-      "hp": 6319,
-      "attack": 2876,
-      "defense": 3326,
-      "magic_defense": 594,
-      "intelligence": 0,
-      "speed": 1372,
-      "target_level": 220,
-      "xp_reward": 84900,
-      "gold_reward": 300
+      "xp_reward": 84900
     },
     {
       "playthrough": 5,
       "id": 12,
-      "hp": 5988,
-      "attack": 2876,
-      "defense": 3261,
-      "magic_defense": 594,
-      "intelligence": 0,
-      "speed": 1372,
-      "target_level": 220,
-      "xp_reward": 82500,
-      "gold_reward": 300
+      "xp_reward": 82500
     },
     {
       "playthrough": 5,
       "id": 13,
-      "hp": 5579,
-      "attack": 2876,
-      "defense": 2392,
-      "magic_defense": 594,
-      "intelligence": 916,
-      "speed": 1372,
-      "target_level": 220,
-      "xp_reward": 83300,
-      "gold_reward": 200
+      "xp_reward": 83300
     },
     {
       "playthrough": 5,
       "id": 14,
-      "hp": 5529,
-      "attack": 2876,
-      "defense": 3326,
-      "magic_defense": 594,
-      "intelligence": 0,
-      "speed": 1372,
-      "target_level": 220,
-      "xp_reward": 83500,
-      "gold_reward": 500
+      "xp_reward": 83500
     },
     {
       "playthrough": 5,
       "id": 15,
-      "hp": 6284,
-      "attack": 2876,
-      "defense": 2844,
-      "magic_defense": 594,
-      "intelligence": 0,
-      "speed": 1372,
-      "target_level": 220,
-      "xp_reward": 83300,
-      "gold_reward": 600
+      "xp_reward": 83300
     },
     {
       "playthrough": 5,
       "id": 16,
-      "hp": 6098,
-      "attack": 2876,
-      "defense": 2762,
-      "magic_defense": 594,
-      "intelligence": 0,
-      "speed": 1372,
-      "target_level": 220,
-      "xp_reward": 83700,
-      "gold_reward": 600
+      "xp_reward": 83700
     },
     {
       "playthrough": 5,
       "id": 17,
-      "hp": 5814,
-      "attack": 2876,
-      "defense": 3229,
-      "magic_defense": 594,
-      "intelligence": 0,
-      "speed": 1372,
-      "target_level": 220,
-      "xp_reward": 85300,
-      "gold_reward": 700
+      "xp_reward": 85300
     },
     {
       "playthrough": 5,
       "id": 18,
-      "hp": 6490,
-      "attack": 2876,
-      "defense": 3545,
-      "magic_defense": 594,
-      "intelligence": 0,
-      "speed": 1372,
-      "target_level": 220,
-      "xp_reward": 86800,
-      "gold_reward": 800
+      "xp_reward": 86800
     },
     {
       "playthrough": 5,
       "id": 19,
-      "hp": 6524,
-      "attack": 2876,
-      "defense": 3763,
-      "magic_defense": 1188,
-      "intelligence": 1177,
-      "speed": 1372,
-      "target_level": 220,
-      "xp_reward": 88700,
-      "gold_reward": 900
+      "xp_reward": 88700
     },
     {
       "playthrough": 5,
       "id": 20,
-      "hp": 5871,
-      "attack": 2876,
-      "defense": 3016,
-      "magic_defense": 594,
-      "intelligence": 0,
-      "speed": 1372,
-      "target_level": 220,
-      "xp_reward": 90600,
-      "gold_reward": 700
+      "xp_reward": 90600
     },
     {
       "playthrough": 5,
       "id": 21,
-      "hp": 6098,
-      "attack": 2876,
-      "defense": 3157,
-      "magic_defense": 1900,
-      "intelligence": 1511,
-      "speed": 1372,
-      "target_level": 220,
-      "xp_reward": 89800,
-      "gold_reward": 800
+      "xp_reward": 89800
     },
     {
       "playthrough": 5,
       "id": 22,
-      "hp": 6490,
-      "attack": 2876,
-      "defense": 2954,
-      "magic_defense": 594,
-      "intelligence": 1244,
-      "speed": 1372,
-      "target_level": 220,
-      "xp_reward": 87600,
-      "gold_reward": 900
+      "xp_reward": 87600
     },
     {
       "playthrough": 5,
       "id": 23,
-      "hp": 24565,
-      "attack": 2880,
-      "defense": 1708,
-      "magic_defense": 1253,
-      "intelligence": 1738,
-      "speed": 2376,
-      "target_level": 230,
-      "xp_reward": 855600,
-      "gold_reward": 2000
+      "xp_reward": 855600
     },
     {
       "playthrough": 5,
       "id": 24,
-      "hp": 24041,
-      "attack": 2425,
-      "defense": 1239,
-      "magic_defense": 1253,
-      "intelligence": 1358,
-      "speed": 2376,
-      "target_level": 230,
-      "xp_reward": 648700,
-      "gold_reward": 1000
+      "xp_reward": 648700
     },
     {
       "playthrough": 5,
       "id": 25,
-      "hp": 23375,
-      "attack": 2313,
-      "defense": 1061,
-      "magic_defense": 1253,
-      "intelligence": 297,
-      "speed": 2376,
-      "target_level": 230,
-      "xp_reward": 601500,
-      "gold_reward": 1000
+      "xp_reward": 601500
     },
     {
       "playthrough": 5,
       "id": 26,
-      "hp": 27981,
-      "attack": 2490,
-      "defense": 1345,
-      "magic_defense": 1253,
-      "intelligence": 552,
-      "speed": 2376,
-      "target_level": 230,
-      "xp_reward": 725500,
-      "gold_reward": 3000
+      "xp_reward": 725500
     },
     {
       "playthrough": 5,
       "id": 27,
-      "hp": 34148,
-      "attack": 2340,
-      "defense": 1650,
-      "magic_defense": 1318,
-      "intelligence": 2418,
-      "speed": 2492,
-      "target_level": 240,
-      "xp_reward": 789200,
-      "gold_reward": 4000
+      "xp_reward": 789200
     },
     {
       "playthrough": 5,
       "id": 28,
-      "hp": 2000000000,
-      "attack": 200000,
-      "defense": 200000,
-      "magic_defense": 200000,
-      "intelligence": 200000,
-      "speed": 2841,
-      "target_level": 270,
-      "xp_reward": 0,
-      "gold_reward": 0
+      "xp_reward": 0
     },
     {
       "playthrough": 5,
       "id": 29,
-      "hp": 2000000000,
-      "attack": 200000,
-      "defense": 200000,
-      "magic_defense": 200000,
-      "intelligence": 200000,
-      "speed": 2841,
-      "target_level": 270,
-      "xp_reward": 0,
-      "gold_reward": 0
+      "xp_reward": 0
     },
     {
       "playthrough": 5,
       "id": 30,
-      "hp": 2000000000,
-      "attack": 200000,
-      "defense": 200000,
-      "magic_defense": 200000,
-      "intelligence": 200000,
-      "speed": 2841,
-      "target_level": 270,
-      "xp_reward": 0,
-      "gold_reward": 0
+      "xp_reward": 0
     },
     {
       "playthrough": 5,
       "id": 31,
-      "hp": 10276,
-      "attack": 2876,
-      "defense": 2954,
-      "magic_defense": 1188,
-      "intelligence": 1244,
-      "speed": 1372,
-      "target_level": 220,
-      "xp_reward": 96700,
-      "gold_reward": 800
+      "xp_reward": 96700
     },
     {
       "playthrough": 5,
       "id": 32,
-      "hp": 9179,
-      "attack": 3007,
-      "defense": 2818,
-      "magic_defense": 626,
-      "intelligence": 0,
-      "speed": 1442,
-      "target_level": 230,
-      "xp_reward": 97400,
-      "gold_reward": 1000
+      "xp_reward": 97400
     },
     {
       "playthrough": 5,
       "id": 33,
-      "hp": 8428,
-      "attack": 2876,
-      "defense": 2960,
-      "magic_defense": 594,
-      "intelligence": 0,
-      "speed": 1372,
-      "target_level": 220,
-      "xp_reward": 91700,
-      "gold_reward": 900
+      "xp_reward": 91700
     },
     {
       "playthrough": 5,
       "id": 34,
-      "hp": 11358,
-      "attack": 2876,
-      "defense": 2954,
-      "magic_defense": 1188,
-      "intelligence": 1866,
-      "speed": 1372,
-      "target_level": 220,
-      "xp_reward": 98700,
-      "gold_reward": 800
+      "xp_reward": 98700
     },
     {
       "playthrough": 5,
       "id": 35,
-      "hp": 8264,
-      "attack": 3007,
-      "defense": 1854,
-      "magic_defense": 626,
-      "intelligence": 0,
-      "speed": 1442,
-      "target_level": 230,
-      "xp_reward": 91700,
-      "gold_reward": 1000
+      "xp_reward": 91700
     },
     {
       "playthrough": 5,
       "id": 36,
-      "hp": 8071,
-      "attack": 3007,
-      "defense": 2049,
-      "magic_defense": 626,
-      "intelligence": 0,
-      "speed": 1442,
-      "target_level": 230,
-      "xp_reward": 92400,
-      "gold_reward": 1200
+      "xp_reward": 92400
     },
     {
       "playthrough": 5,
       "id": 37,
-      "hp": 8264,
-      "attack": 3007,
-      "defense": 1854,
-      "magic_defense": 626,
-      "intelligence": 0,
-      "speed": 1442,
-      "target_level": 230,
-      "xp_reward": 95600,
-      "gold_reward": 1000
+      "xp_reward": 95600
     },
     {
       "playthrough": 5,
       "id": 38,
-      "hp": 7501,
-      "attack": 3007,
-      "defense": 1793,
-      "magic_defense": 2004,
-      "intelligence": 1183,
-      "speed": 1442,
-      "target_level": 230,
-      "xp_reward": 92000,
-      "gold_reward": 1300
+      "xp_reward": 92000
     },
     {
       "playthrough": 5,
       "id": 39,
-      "hp": 7687,
-      "attack": 3007,
-      "defense": 1963,
-      "magic_defense": 626,
-      "intelligence": 0,
-      "speed": 1442,
-      "target_level": 230,
-      "xp_reward": 92800,
-      "gold_reward": 1450
+      "xp_reward": 92800
     },
     {
       "playthrough": 5,
       "id": 40,
-      "hp": 7567,
-      "attack": 3007,
-      "defense": 2101,
-      "magic_defense": 1253,
-      "intelligence": 1247,
-      "speed": 1442,
-      "target_level": 230,
-      "xp_reward": 92400,
-      "gold_reward": 1500
+      "xp_reward": 92400
     },
     {
       "playthrough": 5,
       "id": 41,
-      "hp": 7479,
-      "attack": 3007,
-      "defense": 2230,
-      "magic_defense": 626,
-      "intelligence": 0,
-      "speed": 1442,
-      "target_level": 230,
-      "xp_reward": 92400,
-      "gold_reward": 1600
+      "xp_reward": 92400
     },
     {
       "playthrough": 5,
       "id": 42,
-      "hp": 7567,
-      "attack": 3007,
-      "defense": 2101,
-      "magic_defense": 626,
-      "intelligence": 0,
-      "speed": 1442,
-      "target_level": 230,
-      "xp_reward": 90600,
-      "gold_reward": 1500
+      "xp_reward": 90600
     },
     {
       "playthrough": 5,
       "id": 43,
-      "hp": 7687,
-      "attack": 3007,
-      "defense": 1935,
-      "magic_defense": 626,
-      "intelligence": 1122,
-      "speed": 1442,
-      "target_level": 230,
-      "xp_reward": 92000,
-      "gold_reward": 1500
+      "xp_reward": 92000
     },
     {
       "playthrough": 5,
       "id": 44,
-      "hp": 7394,
-      "attack": 3007,
-      "defense": 2820,
-      "magic_defense": 2004,
-      "intelligence": 975,
-      "speed": 1442,
-      "target_level": 230,
-      "xp_reward": 94200,
-      "gold_reward": 1600
+      "xp_reward": 94200
     },
     {
       "playthrough": 5,
       "id": 45,
-      "hp": 7317,
-      "attack": 3007,
-      "defense": 2898,
-      "magic_defense": 2004,
-      "intelligence": 1089,
-      "speed": 1442,
-      "target_level": 230,
-      "xp_reward": 94200,
-      "gold_reward": 1700
+      "xp_reward": 94200
     },
     {
       "playthrough": 5,
       "id": 46,
-      "hp": 7479,
-      "attack": 3007,
-      "defense": 2477,
-      "magic_defense": 626,
-      "intelligence": 339,
-      "speed": 1442,
-      "target_level": 230,
-      "xp_reward": 96000,
-      "gold_reward": 1100
+      "xp_reward": 96000
     },
     {
       "playthrough": 5,
       "id": 47,
-      "hp": 6760,
-      "attack": 3138,
-      "defense": 2517,
-      "magic_defense": 1318,
-      "intelligence": 836,
-      "speed": 1513,
-      "target_level": 240,
-      "xp_reward": 96300,
-      "gold_reward": 1600
+      "xp_reward": 96300
     },
     {
       "playthrough": 5,
       "id": 48,
-      "hp": 6941,
-      "attack": 3138,
-      "defense": 2593,
-      "magic_defense": 659,
-      "intelligence": 0,
-      "speed": 1513,
-      "target_level": 240,
-      "xp_reward": 96700,
-      "gold_reward": 1800
+      "xp_reward": 96700
     },
     {
       "playthrough": 5,
       "id": 49,
-      "hp": 8394,
-      "attack": 3007,
-      "defense": 2114,
-      "magic_defense": 1253,
-      "intelligence": 827,
-      "speed": 1442,
-      "target_level": 230,
-      "xp_reward": 94200,
-      "gold_reward": 1500
+      "xp_reward": 94200
     },
     {
       "playthrough": 5,
       "id": 50,
-      "hp": 12151,
-      "attack": 2670,
-      "defense": 2144,
-      "magic_defense": 1318,
-      "intelligence": 2075,
-      "speed": 2492,
-      "target_level": 240,
-      "xp_reward": 412800,
-      "gold_reward": 3000
+      "xp_reward": 412800
     },
     {
       "playthrough": 5,
       "id": 51,
-      "hp": 20215,
-      "attack": 2571,
-      "defense": 2146,
-      "magic_defense": 1318,
-      "intelligence": 2810,
-      "speed": 2492,
-      "target_level": 240,
-      "xp_reward": 648700,
-      "gold_reward": 5000
+      "xp_reward": 648700
     },
     {
       "playthrough": 5,
       "id": 52,
-      "hp": 24663,
-      "attack": 3432,
-      "defense": 2723,
-      "magic_defense": 2108,
-      "intelligence": 3868,
-      "speed": 2492,
-      "target_level": 240,
-      "xp_reward": 725500,
-      "gold_reward": 4500
+      "xp_reward": 725500
     },
     {
       "playthrough": 5,
       "id": 53,
-      "hp": 37943,
-      "attack": 3744,
-      "defense": 2310,
-      "magic_defense": 2108,
-      "intelligence": 4835,
-      "speed": 2492,
-      "target_level": 240,
-      "xp_reward": 773700,
-      "gold_reward": 4500
+      "xp_reward": 773700
     },
     {
       "playthrough": 5,
       "id": 54,
-      "hp": 49818,
-      "attack": 3594,
-      "defense": 2225,
-      "magic_defense": 659,
-      "intelligence": 4526,
-      "speed": 2492,
-      "target_level": 240,
-      "xp_reward": 804300,
-      "gold_reward": 4500
+      "xp_reward": 804300
     },
     {
       "playthrough": 5,
       "id": 55,
-      "hp": 52235,
-      "attack": 3365,
-      "defense": 2225,
-      "magic_defense": 1318,
-      "intelligence": 4553,
-      "speed": 2492,
-      "target_level": 240,
-      "xp_reward": 819400,
-      "gold_reward": 8000
+      "xp_reward": 819400
     },
     {
       "playthrough": 5,
       "id": 56,
-      "hp": 65294,
-      "attack": 3499,
-      "defense": 2086,
-      "magic_defense": 2899,
-      "intelligence": 4139,
-      "speed": 2492,
-      "target_level": 240,
-      "xp_reward": 859200,
-      "gold_reward": 9000
+      "xp_reward": 859200
     },
     {
       "playthrough": 5,
       "id": 57,
-      "hp": 38654,
-      "attack": 3185,
-      "defense": 1829,
-      "magic_defense": 659,
-      "intelligence": 39,
-      "speed": 2492,
-      "target_level": 240,
-      "xp_reward": 758100,
-      "gold_reward": 10000
+      "xp_reward": 758100
     },
     {
       "playthrough": 5,
       "id": 58,
-      "hp": 33764,
-      "attack": 2903,
-      "defense": 1486,
-      "magic_defense": 659,
-      "intelligence": 1111,
-      "speed": 2492,
-      "target_level": 240,
-      "xp_reward": 601500,
-      "gold_reward": 20000
+      "xp_reward": 601500
     },
     {
       "playthrough": 5,
       "id": 59,
-      "hp": 36644,
-      "attack": 3018,
-      "defense": 1715,
-      "magic_defense": 691,
-      "intelligence": 37,
-      "speed": 2608,
-      "target_level": 250,
-      "xp_reward": 725500,
-      "gold_reward": 10000
+      "xp_reward": 725500
     },
     {
       "playthrough": 5,
       "id": 60,
-      "hp": 22766,
-      "attack": 2496,
-      "defense": 1815,
-      "magic_defense": 659,
-      "intelligence": 0,
-      "speed": 2492,
-      "target_level": 240,
-      "xp_reward": 460000,
-      "gold_reward": 3000
+      "xp_reward": 460000
     },
     {
       "playthrough": 5,
       "id": 61,
-      "hp": 7509,
-      "attack": 3138,
-      "defense": 2086,
-      "magic_defense": 659,
-      "intelligence": 0,
-      "speed": 1513,
-      "target_level": 240,
-      "xp_reward": 98700,
-      "gold_reward": 1950
+      "xp_reward": 98700
     },
     {
       "playthrough": 5,
       "id": 62,
-      "hp": 6824,
-      "attack": 3010,
-      "defense": 1755,
-      "magic_defense": 659,
-      "intelligence": 0,
-      "speed": 1513,
-      "target_level": 240,
-      "xp_reward": 92400,
-      "gold_reward": 1600
+      "xp_reward": 92400
     },
     {
       "playthrough": 5,
       "id": 63,
-      "hp": 6627,
-      "attack": 2978,
-      "defense": 1781,
-      "magic_defense": 2108,
-      "intelligence": 0,
-      "speed": 1513,
-      "target_level": 240,
-      "xp_reward": 91700,
-      "gold_reward": 1800
+      "xp_reward": 91700
     },
     {
       "playthrough": 5,
       "id": 64,
-      "hp": 6722,
-      "attack": 3138,
-      "defense": 1923,
-      "magic_defense": 659,
-      "intelligence": 903,
-      "speed": 1513,
-      "target_level": 240,
-      "xp_reward": 92800,
-      "gold_reward": 6000
+      "xp_reward": 92800
     },
     {
       "playthrough": 5,
       "id": 65,
-      "hp": 6742,
-      "attack": 3018,
-      "defense": 1838,
-      "magic_defense": 691,
-      "intelligence": 0,
-      "speed": 1584,
-      "target_level": 250,
-      "xp_reward": 98400,
-      "gold_reward": 1800
+      "xp_reward": 98400
     },
     {
       "playthrough": 5,
       "id": 66,
-      "hp": 6900,
-      "attack": 3138,
-      "defense": 1981,
-      "magic_defense": 2108,
-      "intelligence": 1111,
-      "speed": 1513,
-      "target_level": 240,
-      "xp_reward": 96300,
-      "gold_reward": 1950
+      "xp_reward": 96300
     },
     {
       "playthrough": 5,
       "id": 67,
-      "hp": 6596,
-      "attack": 2897,
-      "defense": 1715,
-      "magic_defense": 691,
-      "intelligence": 924,
-      "speed": 1584,
-      "target_level": 250,
-      "xp_reward": 97400,
-      "gold_reward": 1700
+      "xp_reward": 97400
     },
     {
       "playthrough": 5,
       "id": 68,
-      "hp": 6437,
-      "attack": 3269,
-      "defense": 1742,
-      "magic_defense": 1383,
-      "intelligence": 878,
-      "speed": 1584,
-      "target_level": 250,
-      "xp_reward": 100100,
-      "gold_reward": 1950
+      "xp_reward": 100100
     },
     {
       "playthrough": 5,
       "id": 69,
-      "hp": 6865,
-      "attack": 3138,
-      "defense": 2043,
-      "magic_defense": 659,
-      "intelligence": 0,
-      "speed": 1513,
-      "target_level": 240,
-      "xp_reward": 99100,
-      "gold_reward": 2100
+      "xp_reward": 99100
     },
     {
       "playthrough": 5,
       "id": 70,
-      "hp": 6596,
-      "attack": 3260,
-      "defense": 1715,
-      "magic_defense": 691,
-      "intelligence": 0,
-      "speed": 1584,
-      "target_level": 250,
-      "xp_reward": 98000,
-      "gold_reward": 1750
+      "xp_reward": 98000
     },
     {
       "playthrough": 5,
       "id": 71,
-      "hp": 6879,
-      "attack": 3269,
-      "defense": 2022,
-      "magic_defense": 1383,
-      "intelligence": 0,
-      "speed": 1584,
-      "target_level": 250,
-      "xp_reward": 103700,
-      "gold_reward": 2100
+      "xp_reward": 103700
     },
     {
       "playthrough": 5,
       "id": 72,
-      "hp": 7008,
-      "attack": 3138,
-      "defense": 2163,
-      "magic_defense": 1318,
-      "intelligence": 903,
-      "speed": 1513,
-      "target_level": 240,
-      "xp_reward": 101100,
-      "gold_reward": 2300
+      "xp_reward": 101100
     },
     {
       "playthrough": 5,
       "id": 73,
-      "hp": 6592,
-      "attack": 3269,
-      "defense": 1784,
-      "magic_defense": 1383,
-      "intelligence": 0,
-      "speed": 1584,
-      "target_level": 250,
-      "xp_reward": 100800,
-      "gold_reward": 1950
+      "xp_reward": 100800
     },
     {
       "playthrough": 5,
       "id": 74,
-      "hp": 6857,
-      "attack": 3269,
-      "defense": 2090,
-      "magic_defense": 2212,
-      "intelligence": 878,
-      "speed": 1584,
-      "target_level": 250,
-      "xp_reward": 103400,
-      "gold_reward": 2400
+      "xp_reward": 103400
     },
     {
       "playthrough": 5,
       "id": 75,
-      "hp": 6562,
-      "attack": 3269,
-      "defense": 1929,
-      "magic_defense": 2212,
-      "intelligence": 857,
-      "speed": 1584,
-      "target_level": 250,
-      "xp_reward": 102100,
-      "gold_reward": 2100
+      "xp_reward": 102100
     },
     {
       "playthrough": 5,
       "id": 76,
-      "hp": 6997,
-      "attack": 3269,
-      "defense": 2206,
-      "magic_defense": 691,
-      "intelligence": 0,
-      "speed": 1584,
-      "target_level": 250,
-      "xp_reward": 103700,
-      "gold_reward": 2600
+      "xp_reward": 103700
     },
     {
       "playthrough": 5,
       "id": 77,
-      "hp": 107023,
-      "attack": 3413,
-      "defense": 2324,
-      "magic_defense": 2212,
-      "intelligence": 3352,
-      "speed": 2608,
-      "target_level": 250,
-      "xp_reward": 887100,
-      "gold_reward": 20000
+      "xp_reward": 887100
     },
     {
       "playthrough": 5,
       "id": 78,
-      "hp": 69037,
-      "attack": 2889,
-      "defense": 2167,
-      "magic_defense": 2212,
-      "intelligence": 3121,
-      "speed": 2608,
-      "target_level": 250,
-      "xp_reward": 684000,
-      "gold_reward": 10000
+      "xp_reward": 684000
     },
     {
       "playthrough": 5,
       "id": 79,
-      "hp": 100313,
-      "attack": 3419,
-      "defense": 2617,
-      "magic_defense": 1383,
-      "intelligence": 3602,
-      "speed": 2608,
-      "target_level": 250,
-      "xp_reward": 819400,
-      "gold_reward": 30000
+      "xp_reward": 819400
     },
     {
       "playthrough": 5,
       "id": 80,
-      "hp": 128974,
-      "attack": 4009,
-      "defense": 2736,
-      "magic_defense": 1383,
-      "intelligence": 3602,
-      "speed": 2608,
-      "target_level": 250,
-      "xp_reward": 976500,
-      "gold_reward": 40000
+      "xp_reward": 976500
     },
     {
       "playthrough": 5,
       "id": 81,
-      "hp": 118306,
-      "attack": 3500,
-      "defense": 1933,
-      "magic_defense": 3042,
-      "intelligence": 2919,
-      "speed": 2608,
-      "target_level": 250,
-      "xp_reward": 940800,
-      "gold_reward": 50000
+      "xp_reward": 940800
     },
     {
       "playthrough": 5,
       "id": 82,
-      "hp": 120341,
-      "attack": 3318,
-      "defense": 2040,
-      "magic_defense": 1383,
-      "intelligence": 2671,
-      "speed": 2608,
-      "target_level": 250,
-      "xp_reward": 927600,
-      "gold_reward": 60000
+      "xp_reward": 927600
     },
     {
       "playthrough": 5,
       "id": 83,
-      "hp": 7696,
-      "attack": 3269,
-      "defense": 2148,
-      "magic_defense": 691,
-      "intelligence": 0,
-      "speed": 1584,
-      "target_level": 250,
-      "xp_reward": 109200,
-      "gold_reward": 2800
+      "xp_reward": 109200
     },
     {
       "playthrough": 5,
       "id": 84,
-      "hp": 7109,
-      "attack": 3269,
-      "defense": 1929,
-      "magic_defense": 691,
-      "intelligence": 0,
-      "speed": 2049,
-      "target_level": 250,
-      "xp_reward": 105400,
-      "gold_reward": 2600
+      "xp_reward": 105400
     },
     {
       "playthrough": 5,
       "id": 85,
-      "hp": 6689,
-      "attack": 3269,
-      "defense": 1770,
-      "magic_defense": 691,
-      "intelligence": 0,
-      "speed": 1584,
-      "target_level": 250,
-      "xp_reward": 102800,
-      "gold_reward": 2300
+      "xp_reward": 102800
     },
     {
       "playthrough": 5,
       "id": 86,
-      "hp": 7598,
-      "attack": 3269,
-      "defense": 2170,
-      "magic_defense": 2212,
-      "intelligence": 448,
-      "speed": 1584,
-      "target_level": 250,
-      "xp_reward": 108600,
-      "gold_reward": 3000
+      "xp_reward": 108600
     },
     {
       "playthrough": 5,
       "id": 87,
-      "hp": 7531,
-      "attack": 3269,
-      "defense": 2064,
-      "magic_defense": 691,
-      "intelligence": 0,
-      "speed": 1584,
-      "target_level": 250,
-      "xp_reward": 109200,
-      "gold_reward": 2850
+      "xp_reward": 109200
     },
     {
       "playthrough": 5,
       "id": 88,
-      "hp": 7440,
-      "attack": 3269,
-      "defense": 2010,
-      "magic_defense": 1383,
-      "intelligence": 480,
-      "speed": 2049,
-      "target_level": 250,
-      "xp_reward": 111400,
-      "gold_reward": 2700
+      "xp_reward": 111400
     },
     {
       "playthrough": 5,
       "id": 89,
-      "hp": 7377,
-      "attack": 3269,
-      "defense": 2019,
-      "magic_defense": 1383,
-      "intelligence": 458,
-      "speed": 1584,
-      "target_level": 250,
-      "xp_reward": 109500,
-      "gold_reward": 3100
+      "xp_reward": 109500
     },
     {
       "playthrough": 5,
       "id": 90,
-      "hp": 6874,
-      "attack": 3177,
-      "defense": 1775,
-      "magic_defense": 1383,
-      "intelligence": 0,
-      "speed": 1584,
-      "target_level": 250,
-      "xp_reward": 104700,
-      "gold_reward": 2900
+      "xp_reward": 104700
     },
     {
       "playthrough": 5,
       "id": 91,
-      "hp": 6762,
-      "attack": 3039,
-      "defense": 1615,
-      "magic_defense": 1383,
-      "intelligence": 0,
-      "speed": 1584,
-      "target_level": 250,
-      "xp_reward": 105100,
-      "gold_reward": 2700
+      "xp_reward": 105100
     },
     {
       "playthrough": 5,
       "id": 92,
-      "hp": 7690,
-      "attack": 3269,
-      "defense": 2029,
-      "magic_defense": 1383,
-      "intelligence": 438,
-      "speed": 1584,
-      "target_level": 250,
-      "xp_reward": 109900,
-      "gold_reward": 2950
+      "xp_reward": 109900
     },
     {
       "playthrough": 5,
       "id": 93,
-      "hp": 7959,
-      "attack": 3269,
-      "defense": 2220,
-      "magic_defense": 1383,
-      "intelligence": 0,
-      "speed": 2049,
-      "target_level": 250,
-      "xp_reward": 115100,
-      "gold_reward": 3400
+      "xp_reward": 115100
     },
     {
       "playthrough": 5,
       "id": 94,
-      "hp": 7659,
-      "attack": 3145,
-      "defense": 2079,
-      "magic_defense": 691,
-      "intelligence": 0,
-      "speed": 1584,
-      "target_level": 250,
-      "xp_reward": 107900,
-      "gold_reward": 3100
+      "xp_reward": 107900
     },
     {
       "playthrough": 5,
       "id": 95,
-      "hp": 8055,
-      "attack": 3372,
-      "defense": 2129,
-      "magic_defense": 724,
-      "intelligence": 401,
-      "speed": 1654,
-      "target_level": 260,
-      "xp_reward": 114200,
-      "gold_reward": 3400
+      "xp_reward": 114200
     },
     {
       "playthrough": 5,
       "id": 96,
-      "hp": 7875,
-      "attack": 3400,
-      "defense": 1903,
-      "magic_defense": 724,
-      "intelligence": 410,
-      "speed": 1654,
-      "target_level": 260,
-      "xp_reward": 113300,
-      "gold_reward": 3200
+      "xp_reward": 113300
     },
     {
       "playthrough": 5,
       "id": 97,
-      "hp": 7549,
-      "attack": 3269,
-      "defense": 1951,
-      "magic_defense": 691,
-      "intelligence": 0,
-      "speed": 1584,
-      "target_level": 250,
-      "xp_reward": 108600,
-      "gold_reward": 3100
+      "xp_reward": 108600
     },
     {
       "playthrough": 5,
       "id": 98,
-      "hp": 6621,
-      "attack": 3058,
-      "defense": 2040,
-      "magic_defense": 724,
-      "intelligence": 0,
-      "speed": 1654,
-      "target_level": 260,
-      "xp_reward": 108900,
-      "gold_reward": 3000
+      "xp_reward": 108900
     },
     {
       "playthrough": 5,
       "id": 99,
-      "hp": 6929,
-      "attack": 3400,
-      "defense": 2087,
-      "magic_defense": 1448,
-      "intelligence": 392,
-      "speed": 1654,
-      "target_level": 260,
-      "xp_reward": 114800,
-      "gold_reward": 3200
+      "xp_reward": 114800
     },
     {
       "playthrough": 5,
       "id": 100,
-      "hp": 7222,
-      "attack": 3400,
-      "defense": 2133,
-      "magic_defense": 2316,
-      "intelligence": 383,
-      "speed": 1654,
-      "target_level": 260,
-      "xp_reward": 113600,
-      "gold_reward": 3500
+      "xp_reward": 113600
     },
     {
       "playthrough": 5,
       "id": 101,
-      "hp": 7820,
-      "attack": 3400,
-      "defense": 2174,
-      "magic_defense": 1448,
-      "intelligence": 437,
-      "speed": 1654,
-      "target_level": 260,
-      "xp_reward": 118400,
-      "gold_reward": 3500
+      "xp_reward": 118400
     },
     {
       "playthrough": 5,
       "id": 102,
-      "hp": 7689,
-      "attack": 3400,
-      "defense": 2126,
-      "magic_defense": 1448,
-      "intelligence": 350,
-      "speed": 1654,
-      "target_level": 260,
-      "xp_reward": 117500,
-      "gold_reward": 3600
+      "xp_reward": 117500
     },
     {
       "playthrough": 5,
       "id": 103,
-      "hp": 7753,
-      "attack": 3400,
-      "defense": 2133,
-      "magic_defense": 1448,
-      "intelligence": 0,
-      "speed": 1654,
-      "target_level": 260,
-      "xp_reward": 115400,
-      "gold_reward": 3200
+      "xp_reward": 115400
     },
     {
       "playthrough": 5,
       "id": 104,
-      "hp": 143188,
-      "attack": 3408,
-      "defense": 2212,
-      "magic_defense": 1448,
-      "intelligence": 2441,
-      "speed": 2725,
-      "target_level": 260,
-      "xp_reward": 989200,
-      "gold_reward": 10000
+      "xp_reward": 989200
     },
     {
       "playthrough": 5,
       "id": 105,
-      "hp": 116108,
-      "attack": 3448,
-      "defense": 1700,
-      "magic_defense": 3185,
-      "intelligence": 2511,
-      "speed": 2725,
-      "target_level": 260,
-      "xp_reward": 914300,
-      "gold_reward": 20000
+      "xp_reward": 914300
     },
     {
       "playthrough": 5,
       "id": 106,
-      "hp": 138010,
-      "attack": 3516,
-      "defense": 1732,
-      "magic_defense": 2316,
-      "intelligence": 2333,
-      "speed": 2725,
-      "target_level": 260,
-      "xp_reward": 966900,
-      "gold_reward": 30000
+      "xp_reward": 966900
     },
     {
       "playthrough": 5,
       "id": 107,
-      "hp": 157500,
-      "attack": 4223,
-      "defense": 2447,
-      "magic_defense": 1448,
-      "intelligence": 2733,
-      "speed": 2725,
-      "target_level": 260,
-      "xp_reward": 1063000,
-      "gold_reward": 40000
+      "xp_reward": 1063000
     },
     {
       "playthrough": 5,
       "id": 108,
-      "hp": 95064,
-      "attack": 3462,
-      "defense": 2275,
-      "magic_defense": 724,
-      "intelligence": 1339,
-      "speed": 2725,
-      "target_level": 260,
-      "xp_reward": 804300,
-      "gold_reward": 20000
+      "xp_reward": 804300
     },
     {
       "playthrough": 5,
       "id": 109,
-      "hp": 93407,
-      "attack": 3171,
-      "defense": 2234,
-      "magic_defense": 724,
-      "intelligence": 1529,
-      "speed": 2725,
-      "target_level": 260,
-      "xp_reward": 804300,
-      "gold_reward": 21000
+      "xp_reward": 804300
     },
     {
       "playthrough": 5,
       "id": 110,
-      "hp": 140724,
-      "attack": 3242,
-      "defense": 2091,
-      "magic_defense": 3328,
-      "intelligence": 1616,
-      "speed": 2841,
-      "target_level": 270,
-      "xp_reward": 1063000,
-      "gold_reward": 50000
+      "xp_reward": 1063000
     },
     {
       "playthrough": 5,
       "id": 111,
-      "hp": 152119,
-      "attack": 3297,
-      "defense": 2197,
-      "magic_defense": 2420,
-      "intelligence": 1441,
-      "speed": 2841,
-      "target_level": 270,
-      "xp_reward": 1107300,
-      "gold_reward": 60000
+      "xp_reward": 1107300
     },
     {
       "playthrough": 5,
       "id": 112,
-      "hp": 152751,
-      "attack": 2910,
-      "defense": 1868,
-      "magic_defense": 2420,
-      "intelligence": 1364,
-      "speed": 2841,
-      "target_level": 270,
-      "xp_reward": 1722000,
-      "gold_reward": 60000
+      "xp_reward": 1722000
     },
     {
       "playthrough": 5,
       "id": 113,
-      "hp": 6892,
-      "attack": 3269,
-      "defense": 2306,
-      "magic_defense": 691,
-      "intelligence": 267,
-      "speed": 1584,
-      "target_level": 250,
-      "xp_reward": 108600,
-      "gold_reward": 3100
+      "xp_reward": 108600
     },
     {
       "playthrough": 5,
       "id": 114,
-      "hp": 7146,
-      "attack": 3400,
-      "defense": 2522,
-      "magic_defense": 724,
-      "intelligence": 0,
-      "speed": 1654,
-      "target_level": 260,
-      "xp_reward": 117800,
-      "gold_reward": 3500
+      "xp_reward": 117800
     },
     {
       "playthrough": 5,
       "id": 115,
-      "hp": 7172,
-      "attack": 3400,
-      "defense": 2306,
-      "magic_defense": 724,
-      "intelligence": 401,
-      "speed": 1654,
-      "target_level": 260,
-      "xp_reward": 116900,
-      "gold_reward": 3300
+      "xp_reward": 116900
     },
     {
       "playthrough": 5,
       "id": 116,
-      "hp": 7393,
-      "attack": 3400,
-      "defense": 2572,
-      "magic_defense": 724,
-      "intelligence": 0,
-      "speed": 1654,
-      "target_level": 260,
-      "xp_reward": 117500,
-      "gold_reward": 3300
+      "xp_reward": 117500
     },
     {
       "playthrough": 5,
       "id": 117,
-      "hp": 6691,
-      "attack": 3400,
-      "defense": 2560,
-      "magic_defense": 724,
-      "intelligence": 0,
-      "speed": 1654,
-      "target_level": 260,
-      "xp_reward": 113000,
-      "gold_reward": 3500
+      "xp_reward": 113000
     },
     {
       "playthrough": 5,
       "id": 118,
-      "hp": 7146,
-      "attack": 3400,
-      "defense": 2696,
-      "magic_defense": 1448,
-      "intelligence": 131,
-      "speed": 2141,
-      "target_level": 260,
-      "xp_reward": 122500,
-      "gold_reward": 3400
+      "xp_reward": 122500
     },
     {
       "playthrough": 5,
       "id": 119,
-      "hp": 6955,
-      "attack": 3400,
-      "defense": 2622,
-      "magic_defense": 2316,
-      "intelligence": 122,
-      "speed": 1654,
-      "target_level": 260,
-      "xp_reward": 116000,
-      "gold_reward": 360
+      "xp_reward": 116000
     },
     {
       "playthrough": 5,
       "id": 120,
-      "hp": 6986,
-      "attack": 3400,
-      "defense": 2592,
-      "magic_defense": 724,
-      "intelligence": 0,
-      "speed": 1654,
-      "target_level": 260,
-      "xp_reward": 117800,
-      "gold_reward": 3500
+      "xp_reward": 117800
     },
     {
       "playthrough": 5,
       "id": 121,
-      "hp": 6903,
-      "attack": 3400,
-      "defense": 2560,
-      "magic_defense": 2316,
-      "intelligence": 383,
-      "speed": 2141,
-      "target_level": 260,
-      "xp_reward": 122500,
-      "gold_reward": 3400
+      "xp_reward": 122500
     },
     {
       "playthrough": 5,
       "id": 122,
-      "hp": 6831,
-      "attack": 3400,
-      "defense": 2654,
-      "magic_defense": 1448,
-      "intelligence": 477,
-      "speed": 1654,
-      "target_level": 260,
-      "xp_reward": 120200,
-      "gold_reward": 3700
+      "xp_reward": 120200
     },
     {
       "playthrough": 5,
       "id": 123,
-      "hp": 7009,
-      "attack": 3400,
-      "defense": 2474,
-      "magic_defense": 724,
-      "intelligence": 0,
-      "speed": 2141,
-      "target_level": 260,
-      "xp_reward": 122500,
-      "gold_reward": 3500
+      "xp_reward": 122500
     },
     {
       "playthrough": 5,
       "id": 124,
-      "hp": 6955,
-      "attack": 3400,
-      "defense": 2622,
-      "magic_defense": 1448,
-      "intelligence": 0,
-      "speed": 1654,
-      "target_level": 260,
-      "xp_reward": 121100,
-      "gold_reward": 3400
+      "xp_reward": 121100
     },
     {
       "playthrough": 5,
       "id": 125,
-      "hp": 6853,
-      "attack": 3400,
-      "defense": 2540,
-      "magic_defense": 724,
-      "intelligence": 0,
-      "speed": 1654,
-      "target_level": 260,
-      "xp_reward": 117800,
-      "gold_reward": 3400
+      "xp_reward": 117800
     },
     {
       "playthrough": 5,
       "id": 126,
-      "hp": 6831,
-      "attack": 3400,
-      "defense": 2654,
-      "magic_defense": 1448,
-      "intelligence": 596,
-      "speed": 2141,
-      "target_level": 260,
-      "xp_reward": 130500,
-      "gold_reward": 3700
+      "xp_reward": 130500
     },
     {
       "playthrough": 5,
       "id": 127,
-      "hp": 6955,
-      "attack": 3400,
-      "defense": 2622,
-      "magic_defense": 1448,
-      "intelligence": 0,
-      "speed": 1654,
-      "target_level": 260,
-      "xp_reward": 126300,
-      "gold_reward": 3400
+      "xp_reward": 126300
     },
     {
       "playthrough": 5,
       "id": 128,
-      "hp": 152103,
-      "attack": 3846,
-      "defense": 2275,
-      "magic_defense": 1448,
-      "intelligence": 2231,
-      "speed": 2725,
-      "target_level": 260,
-      "xp_reward": 1014200,
-      "gold_reward": 50000
+      "xp_reward": 1014200
     },
     {
       "playthrough": 5,
       "id": 129,
-      "hp": 2000000000,
-      "attack": 200000,
-      "defense": 200000,
-      "magic_defense": 200000,
-      "intelligence": 200000,
-      "speed": 2492,
-      "target_level": 240,
-      "xp_reward": 0,
-      "gold_reward": 0
+      "xp_reward": 0
     },
     {
       "playthrough": 5,
       "id": 130,
-      "hp": 2000000000,
-      "attack": 200000,
-      "defense": 200000,
-      "magic_defense": 200000,
-      "intelligence": 200000,
-      "speed": 2492,
-      "target_level": 240,
-      "xp_reward": 0,
-      "gold_reward": 0
+      "xp_reward": 0
     },
     {
       "playthrough": 5,
       "id": 131,
-      "hp": 148001,
-      "attack": 4065,
-      "defense": 2353,
-      "magic_defense": 2316,
-      "intelligence": 3015,
-      "speed": 2725,
-      "target_level": 260,
-      "xp_reward": 1038800,
-      "gold_reward": 40000
+      "xp_reward": 1038800
     },
     {
       "playthrough": 5,
       "id": 132,
-      "hp": 171195,
-      "attack": 4358,
-      "defense": 2436,
-      "magic_defense": 724,
-      "intelligence": 3139,
-      "speed": 2725,
-      "target_level": 260,
-      "xp_reward": 1086800,
-      "gold_reward": 50000
+      "xp_reward": 1086800
     },
     {
       "playthrough": 5,
       "id": 133,
-      "hp": 155066,
-      "attack": 3883,
-      "defense": 2142,
-      "magic_defense": 3328,
-      "intelligence": 2604,
-      "speed": 2841,
-      "target_level": 270,
-      "xp_reward": 1098700,
-      "gold_reward": 60000
+      "xp_reward": 1098700
     },
     {
       "playthrough": 5,
       "id": 134,
-      "hp": 150771,
-      "attack": 4349,
-      "defense": 2320,
-      "magic_defense": 3328,
-      "intelligence": 2855,
-      "speed": 2841,
-      "target_level": 270,
-      "xp_reward": 1107300,
-      "gold_reward": 50000
+      "xp_reward": 1107300
     },
     {
       "playthrough": 5,
       "id": 135,
-      "hp": 192547,
-      "attack": 4250,
-      "defense": 2630,
-      "magic_defense": 1448,
-      "intelligence": 3209,
-      "speed": 2725,
-      "target_level": 260,
-      "xp_reward": 1153300,
-      "gold_reward": 60000
+      "xp_reward": 1153300
     },
     {
       "playthrough": 5,
       "id": 136,
-      "hp": 135154,
-      "attack": 4200,
-      "defense": 2723,
-      "magic_defense": 1448,
-      "intelligence": 0,
-      "speed": 2725,
-      "target_level": 260,
-      "xp_reward": 907500,
-      "gold_reward": 0
+      "xp_reward": 907500
     },
     {
       "playthrough": 5,
       "id": 137,
-      "hp": 135154,
-      "attack": 4200,
-      "defense": 2723,
-      "magic_defense": 2316,
-      "intelligence": 3139,
-      "speed": 2725,
-      "target_level": 260,
-      "xp_reward": 940800,
-      "gold_reward": 0
+      "xp_reward": 940800
     },
     {
       "playthrough": 5,
       "id": 138,
-      "hp": 253568,
-      "attack": 3521,
-      "defense": 2512,
-      "magic_defense": 3328,
-      "intelligence": 2197,
-      "speed": 2841,
-      "target_level": 270,
-      "xp_reward": 2870000,
-      "gold_reward": 0
+      "xp_reward": 2870000
     },
     {
       "playthrough": 5,
       "id": 139,
-      "hp": 14671,
-      "attack": 2670,
-      "defense": 1604,
-      "magic_defense": 1188,
-      "intelligence": 1556,
-      "speed": 2259,
-      "target_level": 220,
-      "xp_reward": 471800,
-      "gold_reward": 300
+      "xp_reward": 471800
     },
     {
       "playthrough": 5,
       "id": 140,
-      "hp": 17144,
-      "attack": 2722,
-      "defense": 1630,
-      "magic_defense": 594,
-      "intelligence": 1602,
-      "speed": 2259,
-      "target_level": 220,
-      "xp_reward": 412800,
-      "gold_reward": 800
+      "xp_reward": 412800
     },
     {
       "playthrough": 5,
       "id": 141,
-      "hp": 19618,
-      "attack": 2775,
-      "defense": 1656,
-      "magic_defense": 1253,
-      "intelligence": 1647,
-      "speed": 2376,
-      "target_level": 230,
-      "xp_reward": 819400,
-      "gold_reward": 1200
+      "xp_reward": 819400
     },
     {
       "playthrough": 5,
       "id": 142,
-      "hp": 22091,
-      "attack": 2827,
-      "defense": 1682,
-      "magic_defense": 1253,
-      "intelligence": 1693,
-      "speed": 2376,
-      "target_level": 230,
-      "xp_reward": 924300,
-      "gold_reward": 1500
+      "xp_reward": 924300
     }
   ]
 }

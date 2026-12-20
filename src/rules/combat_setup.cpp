@@ -69,11 +69,11 @@ CombatSetup CombatRules::prepareBattle(uint16_t map, BattleSelection selection,
         const auto& member=members[i];
         auto& unit=result.units[i+4];const auto& definition=enemy(member.enemy);
         unit.active=true;unit.enemyId=uint16_t(member.enemy);unit.type=uint8_t(definition.element);
-        const bool hardBoss = difficulty == BattleDifficulty::Hard && definition.category == EnemyCategory::Boss;
+        const bool hardBoss = difficulty == BattleDifficulty::Hard && definition.role == rules::EnemyRole::Boss;
         unit.hp = hardBoss ? combat_arithmetic::percent(definition.hp, definition.hardHpPercent) : definition.hp;
         unit.maxHp=unit.hp;
         unit.mp=definition.maxMp;
-        if(definition.category==EnemyCategory::Boss)result.traitsFor(i+4).useBossEffects();
+        if(definition.role == rules::EnemyRole::Boss) result.traitsFor(i + 4).useBossEffects();
         result.y[i + 4] = member.y;
         result.x[i + 4] = member.x;
         result.clock.rates[i + 4] = atbRate(nullptr, unit);

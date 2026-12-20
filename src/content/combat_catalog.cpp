@@ -66,9 +66,44 @@ SkillDefinition readSkill(const Json& row){
     skill.special = row.at("category").get_ref<const std::string&>() == "special";
     return skill;
 }
+EnemySpeedRoles readSpeedRoles(const Json& doc) {
+    if(!doc.is_object()) throw std::runtime_error("Invalid enemy speed_roles table");
+    const auto positiveDouble = [](const Json& value, const char* name) {
+        if(!value.is_number()) throw std::runtime_error(std::string("Invalid speed_roles field: ") + name);
+        const double parsed = value.get<double>();
+        if(!std::isfinite(parsed) || parsed <= 0.0)
+            throw std::runtime_error(std::string("Non-positive speed_roles field: ") + name);
+        return parsed;
+    };
+    EnemySpeedRoles out;
+    out.minMultiplier = positiveDouble(doc.at("min_multiplier"), "min_multiplier");
+    out.maxMultiplier = positiveDouble(doc.at("max_multiplier"), "max_multiplier");
+    if(out.minMultiplier > out.maxMultiplier) throw std::runtime_error("speed_roles multiplier bounds must be ordered");
+    const auto& roles = doc.at("roles");
+    out.mobMultiplier = positiveDouble(roles.at("mob"), "roles.mob");
+    out.eliteMultiplier = positiveDouble(roles.at("elite"), "roles.elite");
+    out.bossMultiplier = positiveDouble(roles.at("boss"), "roles.boss");
+    const auto& playthroughs = doc.at("playthrough_multipliers");
+    for(unsigned cycle = 2; cycle <= 5; ++cycle)
+        out.playthroughMultipliers[cycle - 2] =
+            positiveDouble(playthroughs.at(std::to_string(cycle)), "playthrough_multipliers");
+    return out;
+}
 EnemyDefinition readEnemy(const Json& row){
     static const std::map<std::string,unsigned> elements{
         {"none",0},{"ice",1},{"earth",2},{"thunder",3},{"wind",4},{"fire",5}
+    };
+    static const std::map<std::string, rules::EnemyRole> roles{
+        { "mob", rules::EnemyRole::Mob },
+        { "elite", rules::EnemyRole::Elite },
+        { "boss", rules::EnemyRole::Boss },
+        { "story_special", rules::EnemyRole::StorySpecial },
+    };
+    static const std::map<std::string, rules::MagicDefenseTier> mdefTiers{
+        { "C", rules::MagicDefenseTier::C },
+        { "B", rules::MagicDefenseTier::B },
+        { "A", rules::MagicDefenseTier::A },
+        { "S", rules::MagicDefenseTier::S },
     };
     const auto& ai=row.at("ai");
     EnemyAiWeights weights{ai.at("attack"),ai.at("wait"),ai.at("escape"),ai.at("cast")};
@@ -90,19 +125,49 @@ EnemyDefinition readEnemy(const Json& row){
             immune = true;
         }
     }
-    definition.hp = row.at("hp");
-    definition.maxMp = row.at("mp");
-    definition.attack = row.at("attack");
-    definition.defense = row.at("defense");
-    definition.magicDefense = unsigned(json_checks::bounded(row.at("magic_defense"), UINT32_MAX));
-    definition.intelligence = row.at("intelligence");
-    definition.speed = row.at("speed");
-    definition.level = unsigned(json_checks::bounded(row.at("level"), UINT32_MAX));
+    definition.maxMp = unsigned(json_checks::bounded(row.at("mp"), UINT32_MAX));
+    definition.speedTier = unsigned(json_checks::bounded(row.at("speed_tier"), UINT32_MAX));
+    definition.level = unsigned(json_checks::positive(row.at("level"), UINT32_MAX));
+    const auto& targets = row.at("target_levels");
+    if(!targets.is_array() || targets.size() != 4)
+        throw std::runtime_error("Enemy target_levels must contain 4 playthrough levels");
+    for(size_t i = 0; i < 4; ++i) {
+        definition.targetLevels[i] = unsigned(json_checks::positive(targets[i], UINT32_MAX));
+        if(i > 0 && definition.targetLevels[i] <= definition.targetLevels[i - 1])
+            throw std::runtime_error("Enemy target_levels must strictly increase");
+    }
+    definition.role = namedValue(row.at("role"), roles);
+    definition.mdefTier = namedValue(row.at("mdef_tier"), mdefTiers);
+    if(row.contains("archetype")) {
+        const auto& arch = row.at("archetype");
+        if(!arch.is_object()) throw std::runtime_error("Invalid enemy archetype");
+        const auto readWeight = [&](const char* key) {
+            const auto value = json_checks::positive(arch.at(key), 2000);
+            if(value < 500) throw std::runtime_error("Enemy archetype weight below 500");
+            return uint16_t(value);
+        };
+        definition.archetype = { readWeight("hp"), readWeight("attack"), readWeight("defense"),
+                                 readWeight("intelligence") };
+    }
+    if(row.contains("stat_overrides")) {
+        const auto& ov = row.at("stat_overrides");
+        if(!ov.is_object()) throw std::runtime_error("Invalid enemy stat_overrides");
+        if(ov.contains("max_hp")) definition.statOverrides.maxHp = json_checks::positive(ov.at("max_hp"), UINT64_MAX);
+        if(ov.contains("attack")) definition.statOverrides.attack = json_checks::positive(ov.at("attack"), UINT64_MAX);
+        if(ov.contains("defense"))
+            definition.statOverrides.defense = json_checks::positive(ov.at("defense"), UINT64_MAX);
+        if(ov.contains("magic_defense"))
+            definition.statOverrides.magicDefense = json_checks::bounded(ov.at("magic_defense"), UINT64_MAX);
+        if(ov.contains("intelligence"))
+            definition.statOverrides.intelligence = json_checks::bounded(ov.at("intelligence"), UINT64_MAX);
+    }
     definition.element=namedValue(row.at("element"),elements);
     definition.hitRate=row.at("hit_rate");definition.criticalRate=row.at("critical_rate");
     definition.goldReward = json_checks::bounded(row.at("gold_reward"), UINT64_MAX);
     definition.xpReward = unsigned(json_checks::bounded(row.at("xp_reward"), UINT32_MAX));
     definition.hardHpPercent = unsigned(json_checks::positive(row.value("hard_hp_percent", 100u), 10000));
+    if(row.contains("hard_hp_percent") && definition.role != rules::EnemyRole::Boss)
+        throw std::runtime_error("Only boss enemies can declare hard_hp_percent");
     definition.ai = weights;
     const auto& enemySkills = row.at("skills");
     if(!enemySkills.is_array()) throw std::runtime_error("Invalid enemy skill list");
@@ -111,10 +176,6 @@ EnemyDefinition readEnemy(const Json& row){
     if(definition.ai.cast && definition.maxMp && definition.skills.empty())
         throw std::runtime_error("Enemy " + std::to_string(definition.id) +
                                  "/skills: a positive cast weight with positive MP requires at least one skill");
-    const auto& category=row.at("category").get_ref<const std::string&>();
-    if(category=="boss")definition.category=EnemyCategory::Boss;
-    else if(category=="story_special")definition.category=EnemyCategory::StorySpecial;
-    else if(category!="normal")throw std::runtime_error("Unknown enemy category");
     const auto traits = row.value("traits", Json::array());
     if(!traits.is_array() || traits.size() > enemyTraitCapacity)
         throw std::runtime_error("Enemy trait capacity exceeded");
@@ -250,7 +311,8 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
         for(const auto skill : character.excludedSkills) checkCharacterSkill(skill);
     }
     const auto& enemiesDoc = resources.json("enemies.json");
-    if(enemiesDoc.at("schema")!=1)throw std::runtime_error("Invalid compiled enemies schema");
+    if(enemiesDoc.at("schema") != 2) throw std::runtime_error("Invalid compiled enemies schema");
+    speedRoles = readSpeedRoles(enemiesDoc.at("speed_roles"));
     const auto& enemyRows = enemiesDoc.at("enemies");
     if(!enemyRows.is_array() || enemyRows.empty()) throw std::runtime_error("Invalid compiled enemies list");
     enemies.reserve(enemyRows.size());
@@ -260,6 +322,15 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
             if(!hasSkill(skill)) throw std::runtime_error("Unknown enemy skill");
         if(!enemyIndex.emplace(definition.id, enemies.size()).second) throw std::runtime_error("Duplicate enemy ID");
         enemies.push_back(std::move(definition));
+    }
+    for(auto& definition : enemies) {
+        const auto stats = resolveEnemyStats(uint16_t(definition.id), definition.level, 1);
+        definition.hp = stats.maxHp;
+        definition.attack = stats.attack;
+        definition.defense = stats.defense;
+        definition.magicDefense = stats.magicDefense;
+        definition.intelligence = stats.intelligence;
+        definition.speed = stats.speed;
     }
     const auto& itemsDoc = resources.json("items.json");
     if(itemsDoc.at("schema")!=1)throw std::runtime_error("Invalid compiled items schema");
@@ -844,16 +915,51 @@ CombatCatalog::CombatCatalog(const Content& content):characters(CharacterCatalog
             characterTraits[id].push_back({binding.id,binding.minLevel});
         }
     for(const auto& definition:enemies){
-        if(definition.category==EnemyCategory::StorySpecial){
+        if(definition.role == rules::EnemyRole::StorySpecial) {
             storySpecialEnemies.insert(definition.id);
             if(!definition.traits.empty())throw std::runtime_error("Story special enemy cannot have battle traits");
         }
         if(definition.traits.empty())continue;
         for(const auto id:definition.traits)
-            if(boundTrait(id)->effectsFor(definition.category==EnemyCategory::Boss).empty())
-                throw std::runtime_error("Enemy trait has no effects for the assigned category");
+            if(boundTrait(id)->effectsFor(definition.role == rules::EnemyRole::Boss).empty())
+                throw std::runtime_error("Enemy trait has no effects for the assigned role");
         enemyTraits.emplace(definition.id,definition.traits);
     }
+}
+rules::EnemyCombatStats CombatCatalog::resolveEnemyStats(uint16_t enemyId, uint64_t effectiveLevel,
+                                                         unsigned playthrough,
+                                                         std::optional<rules::EnemyRole> roleOverride) const {
+    const auto& def = enemy(enemyId);
+    const uint64_t level = std::max<uint64_t>(1ULL, effectiveLevel);
+    const auto role = roleOverride.value_or(def.role);
+    const auto derived =
+        rules::evaluateEnemyStats(level, role, def.mdefTier, def.archetype, playthrough, def.statOverrides);
+
+    double speedSum = 0.0;
+    const auto& roster = characters.entries();
+    for(const auto& [id, character] : roster) speedSum += static_cast<double>(character.growth.at(level).speed);
+    const double partyAvgSpeed = roster.empty() ? 1.0 : speedSum / static_cast<double>(roster.size());
+
+    double multiplier = 1.0;
+    if(playthrough <= 1 && !roleOverride.has_value()) {
+        multiplier = std::clamp(static_cast<double>(def.speedTier) / 120.0, 0.5, 2.5);
+    } else {
+        double roleMult = speedRoles.mobMultiplier;
+        switch(role) {
+        case rules::EnemyRole::Mob: roleMult = speedRoles.mobMultiplier; break;
+        case rules::EnemyRole::Elite: roleMult = speedRoles.eliteMultiplier; break;
+        case rules::EnemyRole::Boss:
+        case rules::EnemyRole::StorySpecial: roleMult = speedRoles.bossMultiplier; break;
+        }
+        const double ptMult =
+            playthrough <= 1 ? 1.0 : speedRoles.playthroughMultipliers[std::min<unsigned>(playthrough, 5u) - 2u];
+        multiplier = std::clamp(roleMult * ptMult, speedRoles.minMultiplier, speedRoles.maxMultiplier);
+    }
+    const uint64_t speed =
+        std::max<uint64_t>(1ULL, static_cast<uint64_t>(std::floor(partyAvgSpeed * multiplier + 0.5)));
+    return rules::EnemyCombatStats{
+        level, derived.maxHp, derived.attack, derived.defense, derived.magicDefense, derived.intelligence, speed
+    };
 }
 // The catalog is static content, so its lookups live with the decoder and
 // the rule layer only consumes the decoded definitions.

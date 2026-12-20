@@ -1321,7 +1321,7 @@ void rendingAttack(const tt::Content& content){
     auto thresholdFixture = story.battle.state;
     auto bossCatalog = *story.catalog;
     bossCatalog.storySpecialEnemies.clear();
-    bossCatalog.enemy(thresholdFixture.units[4].enemyId).category = tt::EnemyCategory::Boss;
+    bossCatalog.enemy(thresholdFixture.units[4].enemyId).role = tt::rules::EnemyRole::Boss;
     thresholdFixture.units[4].hp = tt::combat_arithmetic::percent(woundedHp, 5);
     const auto minimumStrength = (thresholdFixture.units[4].hp + 3) / 4;
     tt::CombatRandom random;
@@ -1890,7 +1890,7 @@ void productionTraits(const tt::Content& content){
         auto story=rules.prepareBattle(512,tt::FormationBattle{uint16_t(kind)},participants(),random);
         for(unsigned target=4;target<4u+story.clock.enemyCount;++target){
             const auto& enemy=catalog->enemy(story.units[target].enemyId);
-            check(enemy.category==tt::EnemyCategory::StorySpecial&&story.traitsFor(target).bindings().empty(),
+            check(enemy.role == tt::rules::EnemyRole::StorySpecial && story.traitsFor(target).bindings().empty(),
                   "Scripted fight classified an enemy as a trait holder");
             const auto before=samples.snapshot();
             tt::combat_traits::sealOnNormalHit(story,*catalog,samples,0,target,0,1);

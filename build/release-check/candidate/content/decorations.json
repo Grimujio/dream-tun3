@@ -96,6 +96,53 @@
       "count": 5
     }
   },
+  "palette_cycles": {
+    "2304": {
+      "bank": 1,
+      "slots": [
+        1,
+        2,
+        3
+      ],
+      "interval": 2
+    },
+    "2305": {
+      "bank": 1,
+      "slots": [
+        1,
+        2,
+        3
+      ],
+      "interval": 2
+    },
+    "2306": {
+      "bank": 1,
+      "slots": [
+        1,
+        2,
+        3
+      ],
+      "interval": 2
+    },
+    "2307": {
+      "bank": 1,
+      "slots": [
+        1,
+        2,
+        3
+      ],
+      "interval": 2
+    },
+    "10753": {
+      "bank": 1,
+      "slots": [
+        1,
+        2,
+        3
+      ],
+      "interval": 2
+    }
+  },
   "objects": [
     {
       "name": "map-2308-object-224-136-frame-57",

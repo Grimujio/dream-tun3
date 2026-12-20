@@ -79,6 +79,33 @@
         "14": "#B02828",
         "15": "#FFFFFF"
       }
+    },
+    {
+      "id": 53,
+      "hex_id": "35",
+      "name": "马岱",
+      "file": "35/world.png",
+      "layout": "standard",
+      "source_actor": "actors/2B.png",
+      "source_graphic_id": 43,
+      "output_sha256": "7a7e20e23bd327b5ae3c77ad27c56c0c037b2707cf4eeedb0b1c1507453a35df",
+      "palette": {
+        "1": "#000000",
+        "2": "#FFDBB6",
+        "3": "#FF9224",
+        "4": "#B64900",
+        "5": "#DCE6EE",
+        "6": "#A0B2C2",
+        "7": "#5F7082",
+        "8": "#5B6576",
+        "9": "#383F4C",
+        "10": "#20242E",
+        "11": "#E2B44B",
+        "12": "#9E7224",
+        "13": "#2E7A74",
+        "14": "#49A69E",
+        "15": "#FFFFFF"
+      }
     }
   ]
 }

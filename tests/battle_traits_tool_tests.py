@@ -25,10 +25,10 @@ def traits():
 
 
 def enemy(identity, **extra):
-    return {'id': identity, 'effect_band': 0, 'category': 'normal', 'level': 1, 'hp': 10, 'mp': 0, 'attack': 10, 'defense': 0,
-            'magic_defense': 0, 'intelligence': 0, 'speed': 60, 'element': 'wind', 'hit_rate': 100, 'critical_rate': 0,
-            'ai': {'attack': 100, 'wait': 0, 'escape': 0, 'cast': 0}, 'skills': [], 'gold_reward': 0,
-            'xp_reward': 0, **extra}
+    return {'id': identity, 'effect_band': 0, 'role': 'mob', 'mdef_tier': 'C', 'level': 1,
+            'target_levels': [70, 120, 170, 220], 'mp': 0, 'speed_tier': 60, 'element': 'wind',
+            'hit_rate': 100, 'critical_rate': 0, 'ai': {'attack': 100, 'wait': 0, 'escape': 0, 'cast': 0},
+            'skills': [], 'gold_reward': 0, 'xp_reward': 0, **extra}
 
 
 def documents(count=3):
@@ -36,7 +36,7 @@ def documents(count=3):
         'battle_traits.json': traits(),
         'skills.json': {'schema': 1, 'skills': [{'id': 1, 'operation': 'heal_hp'}]},
         'items.json': {'schema': 1, 'items': [{'id': 177}, {'id': 2}]},
-        'enemies.json': {'schema': 1, 'enemies': [enemy(identity) for identity in range(1, count + 1)]},
+        'enemies.json': {'schema': 2, 'enemies': [enemy(identity) for identity in range(1, count + 1)]},
     }
 
 
@@ -59,22 +59,22 @@ def production():
 
 
 class BattleTraitDocumentTests(unittest.TestCase):
-    def test_enemy_category_decides_which_effects_a_trait_needs(self):
+    def test_enemy_role_decides_which_effects_a_trait_needs(self):
         docs = documents()
         docs['battle_traits.json']['traits'].append(
             {'id': 3, 'effects': [], 'boss_effects': [{'event': 'opening_atb', 'effect': 'initial_atb', 'primary': 8}]})
-        docs['enemies.json']['enemies'][2].update(category='boss', traits=[3])
+        docs['enemies.json']['enemies'][2].update(role='boss', traits=[3])
         validate_enemies(docs, validate_traits(docs))
-        for category, accepted in (('boss', True), ('normal', False), ('story_special', False), ('unknown', False)):
-            with self.subTest(category=category):
-                docs['enemies.json']['enemies'][2]['category'] = category
+        for role, accepted in (('boss', True), ('mob', False), ('elite', False), ('story_special', False), ('unknown', False)):
+            with self.subTest(role=role):
+                docs['enemies.json']['enemies'][2]['role'] = role
                 defined = validate_traits(docs)
                 if accepted:
                     validate_enemies(docs, defined)
                 else:
                     with self.assertRaises(ValueError):
                         validate_enemies(docs, defined)
-        docs['enemies.json']['enemies'][2].update(category='story_special', traits=[])
+        docs['enemies.json']['enemies'][2].update(role='story_special', traits=[])
         validate_enemies(docs, validate_traits(docs))
 
     def test_valid_document_passes(self):
@@ -388,14 +388,14 @@ class EnemyRowTests(unittest.TestCase):
     def test_hard_hp_percent_is_boss_only_and_bounded(self):
         docs = documents(1)
         row = docs['enemies.json']['enemies'][0]
-        row.update(category='boss', hard_hp_percent=200)
+        row.update(role='boss', hard_hp_percent=200)
         validate_enemies(docs, validate_traits(docs))
         for value in (0, 10001, True, '200'):
             row['hard_hp_percent'] = value
             with self.subTest(value=value), self.assertRaises(ValueError):
                 validate_enemies(docs, validate_traits(docs))
         row['hard_hp_percent'] = 200
-        row['category'] = 'normal'
+        row['role'] = 'mob'
         with self.assertRaisesRegex(ValueError, 'only bosses'):
             validate_enemies(docs, validate_traits(docs))
 
@@ -430,10 +430,11 @@ class EnemyRowTests(unittest.TestCase):
                 validate_enemies(docs, validate_traits(docs))
             del row[field]
 
-    def test_category_and_weights(self):
+    def test_role_and_weights(self):
         docs = documents(1)
         row = docs['enemies.json']['enemies'][0]
-        for field, value in (('category', 'BOSS'), ('element', 'water'), ('ai', {'attack': 90, 'wait': 0, 'escape': 0, 'cast': 0}),
+        for field, value in (('role', 'BOSS'), ('mdef_tier', 'Z'), ('target_levels', [70, 70, 170, 220]),
+                             ('element', 'water'), ('ai', {'attack': 90, 'wait': 0, 'escape': 0, 'cast': 0}),
                              ('ai', {'attack': 90, 'wait': 0, 'escape': 0}), ('hit_rate', 101), ('level', 1 << 32)):
             previous = row[field]
             with self.subTest(field=field, value=value), self.assertRaises(ValueError):

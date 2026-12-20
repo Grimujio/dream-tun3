@@ -252,9 +252,14 @@ void BattleRuntime::queueQimouFollowUp(unsigned actor, std::optional<unsigned> s
         // Continue the current action before playing queued reactions.
         std::rotate(derivedActions.begin(), derivedActions.begin() + alreadyQueued, derivedActions.end());
     }
-    if(cost) view.hpCostPopup(state, actor, cost);
+    if(cost) {
+        diagnose("qimou-cost " + slotName(actor) + " hp-" + std::to_string(cost) +
+                 " hp=" + std::to_string(state.units[actor].hp));
+        view.hpCostPopup(state, actor, cost);
+    }
 }
-void BattleRuntime::change(const SpellEvent& event, RecoverySource source, unsigned sourceUnit, bool showPopup) {
+void BattleRuntime::change(const SpellEvent& event, RecoverySource source, unsigned sourceUnit, bool showPopup,
+                           const char* cause) {
     SpellEvent applied = event;
     auto& unit = state.units.at(event.target);
     const auto beforeHp = unit.hp;
@@ -278,6 +283,20 @@ void BattleRuntime::change(const SpellEvent& event, RecoverySource source, unsig
     if(applied.kind == CombatChange::DamageHp) view.hurt(state, applied.target, true);
     bool wasDead = unit.down();
     bool dead = rules.settle(unit, unit.ally ? &state.party[applied.target] : nullptr, applied.amount, applied.kind);
+    {
+        static constexpr const char* kinds[] = { "heal-hp", "damage-hp", "heal-mp", "damage-mp" };
+        std::string line = slotName(applied.target) + ' ' + kinds[unsigned(applied.kind)] + ' ' +
+                           std::to_string(applied.amount) + " hp=" + std::to_string(unit.hp) +
+                           " mp=" + std::to_string(unit.mp);
+        if(sourceUnit < state.units.size()) line += " from=" + slotName(sourceUnit);
+        // Damage that a unit takes from its own side is a confused self-attack.
+        if(applied.kind == CombatChange::DamageHp && sourceUnit < state.units.size() &&
+           state.units[sourceUnit].ally == unit.ally)
+            line += " (self-side)";
+        if(cause && *cause) line += std::string(" cause=") + cause;
+        if(dead) line += " KO";
+        diagnose(std::move(line));
+    }
     if(recovery && applied.kind == CombatChange::HealHp) {
         const uint64_t actualRestored = unit.hp > beforeHp ? unit.hp - beforeHp : 0;
         const uint64_t baseAfterWound =

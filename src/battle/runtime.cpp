@@ -36,6 +36,15 @@ void BattleRuntime::beginPrepared(CombatSetup candidate, CombatRandom clock) {
     switchedInDirectAttack = {};
     pendingGuardCounter.reset();
     settlementEventLog.clear();
+    diagnostic.clear();
+    std::string roster = "battle start";
+    for(unsigned slot = 0; slot < state.units.size(); ++slot) {
+        const auto& unit = state.units[slot];
+        if(!unit.active) continue;
+        roster += ' ' + slotName(slot) + '=' + std::to_string(unit.hp) + '/' + std::to_string(unit.maxHp) + " mp" +
+                  std::to_string(unit.mp);
+    }
+    diagnostic.push_back(roster);
     derivedActions.clear();
     performing.reset();
     actionSerial = actingSerial = 0;
@@ -305,11 +314,11 @@ void BattleRuntime::step(InputActions pressed) {
                     requestAudio(view.attackSound(state, counter.guardSlot));
                     view.attackImpact(state, counter.guardSlot, counter.targetSlot);
                     change({ counter.targetSlot, counter.amount, CombatChange::DamageHp }, RecoverySource::None,
-                           counter.guardSlot);
+                           counter.guardSlot, true, "trait-reflect");
                 } else if(fallback && !state.units[counter.guardSlot].outOfFight() &&
                           state.units[counter.targetSlot].hp && !state.units[counter.targetSlot].outOfFight()) {
                     change({ counter.targetSlot, counter.amount, CombatChange::DamageHp }, RecoverySource::None,
-                           counter.guardSlot);
+                           counter.guardSlot, true, "trait-reflect");
                 }
             }
         }

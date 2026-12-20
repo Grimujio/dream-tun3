@@ -65,19 +65,19 @@ class BalanceCsvToolTests(unittest.TestCase):
         items = self.read_rows('items.csv')
         enemies = self.read_rows('enemies.csv')
         items[0]['price'] = '1234'
-        enemies[0]['hp'] = '4321'
+        enemies[0]['xp_reward'] = '4321'
         self.write_rows('items.csv', items)
         self.write_rows('enemies.csv', enemies)
         balance_csv.import_tables(self.source, self.tables)
         after_items = json.loads(self.items_path.read_text(encoding='utf-8'))
         after_enemies = json.loads(self.enemies_path.read_text(encoding='utf-8'))
         self.assertEqual(1234, after_items['items'][0]['price'])
-        self.assertEqual(4321, after_enemies['enemies'][0]['hp'])
+        self.assertEqual(4321, after_enemies['enemies'][0]['xp_reward'])
         expected_item = dict(before_items['items'][0])
         expected_item['price'] = 1234
         self.assertEqual(expected_item, after_items['items'][0])
         expected_enemy = dict(before_enemies['enemies'][0])
-        expected_enemy['hp'] = 4321
+        expected_enemy['xp_reward'] = 4321
         self.assertEqual(expected_enemy, after_enemies['enemies'][0])
         self.assertEqual(before_items['items'][1:], after_items['items'][1:])
         self.assertEqual(before_enemies['enemies'][1:], after_enemies['enemies'][1:])
@@ -131,7 +131,7 @@ class BalanceCsvToolTests(unittest.TestCase):
     def test_illegal_numbers_are_rejected(self):
         before = self.enemies_path.read_bytes()
         self.export()
-        for column, value in (('hp', '4294967296'), ('level', '100'), ('attack', 'not a number')):
+        for column, value in (('xp_reward', '4294967296'), ('level', '0'), ('mp', 'not a number')):
             enemies = self.read_rows('enemies.csv')
             enemies[0][column] = value
             self.write_rows('enemies.csv', enemies)

@@ -3,6 +3,7 @@
 #include "tt/characters/catalog.hpp"
 #include "tt/rules/combat_targets.hpp"
 #include "tt/rules/combat_traits.hpp"
+#include "tt/rules/enemy_growth.hpp"
 #include "tt/rules/random.hpp"
 #include <array>
 #include <algorithm>
@@ -56,7 +57,6 @@ enum class EquipmentPassive {
     ImmuneSleepConfusion
 };
 enum class EnemyDecision { Attack, Wait, Escape, Cast };
-enum class EnemyCategory { Normal, Boss, StorySpecial };
 enum class BattleItemOperation { Unavailable, HealHealth, HealMana, HealBoth, ReviveFull, Skill };
 struct SkillDefinition {
     unsigned id = 0, mpCost = 0, healingPower = 0, offensivePower = 0, element = 0, visual = 0;
@@ -87,9 +87,19 @@ struct EnemyReward {
 struct EnemyDrop : EnemyReward {
     unsigned chance = 0;
 };
+struct EnemySpeedRoles {
+    double minMultiplier = 0.8;
+    double maxMultiplier = 2.5;
+    double mobMultiplier = 0.85;
+    double eliteMultiplier = 1.1;
+    double bossMultiplier = 1.4;
+    std::array<double, 4> playthroughMultipliers{ 1.0, 1.2, 1.45, 1.75 };
+};
 struct EnemyDefinition {
-    unsigned id = 0, hp = 0, maxMp = 0, attack = 0, defense = 0, magicDefense = 0, intelligence = 0, speed = 0,
-             level = 0, element = 0;
+    unsigned id = 0;
+    uint64_t hp = 0, attack = 0, defense = 0, magicDefense = 0, intelligence = 0, speed = 0;
+    unsigned maxMp = 0, speedTier = 0, level = 0, element = 0;
+    std::array<unsigned, 4> targetLevels{ 1, 2, 3, 4 };
     unsigned effectBand = 0;
     EnemyEffectImmunities effectImmunities;
     unsigned hitRate = 0, criticalRate = 0, xpReward = 0;
@@ -101,7 +111,10 @@ struct EnemyDefinition {
     unsigned actionResetLevel() const { return targetLevel ? targetLevel : level; }
     EnemyAiWeights ai;
     std::vector<unsigned> skills;
-    EnemyCategory category = EnemyCategory::Normal;
+    rules::EnemyRole role = rules::EnemyRole::Mob;
+    rules::MagicDefenseTier mdefTier = rules::MagicDefenseTier::C;
+    rules::EnemyArchetypeWeights archetype;
+    rules::EnemyStatOverrides statOverrides;
     std::vector<uint16_t> traits;
     std::vector<EnemyDrop> drops;
     std::optional<EnemyReward> firstWin;
@@ -170,9 +183,12 @@ struct CombatCatalog {
     const EnemyFormation& formation(unsigned kind, unsigned choice) const;
     const EncounterDefinition& encounter(unsigned id) const;
     const TraitDefinition* trait(unsigned id) const;
+    rules::EnemyCombatStats resolveEnemyStats(uint16_t enemyId, uint64_t effectiveLevel, unsigned playthrough,
+                                              std::optional<rules::EnemyRole> roleOverride = std::nullopt) const;
 
     std::string resourceIdentity;
     CharacterCatalog characters;
+    EnemySpeedRoles speedRoles;
     std::vector<EnemyDefinition> enemies;
     std::map<unsigned, SkillDefinition> skills;
     std::map<unsigned, EquipmentBattleDefinition> equipment;

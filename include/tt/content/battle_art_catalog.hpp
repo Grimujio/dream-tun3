@@ -107,9 +107,9 @@ struct BattleTraitArt {
     };
 
     bool silent = false;
-    std::optional<BattleClip> comboClip, openingClip, retryClip, itemCast;
-    unsigned itemCastTintFrames = 0;
-    uint32_t itemCastTintColor = 0;
+    std::optional<BattleClip> comboClip, openingClip, retryClip, itemCast, followUpCast;
+    unsigned itemCastTintFrames = 0, followUpCastTintFrames = 0;
+    uint32_t itemCastTintColor = 0, followUpCastTintColor = 0;
     std::optional<DualPopup> dualPopup;
     std::optional<Dash> dash;
     std::optional<GuardLeap> guardLeap;

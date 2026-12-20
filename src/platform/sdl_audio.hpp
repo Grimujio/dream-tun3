@@ -21,7 +21,7 @@ class SdlAudioDevice {
     static constexpr unsigned kFrameSamples = tt::AudioEngine::sampleRate / 60;
     static constexpr unsigned kFrameValues = kFrameSamples * 2;
     static constexpr int kFrameBytes = int(kFrameValues * sizeof(int16_t));
-    static constexpr unsigned kBufferBlocks = 8;
+    static constexpr unsigned kBufferBlocks = 3;
     static constexpr int kMaxQueuedBytes = int(kBufferBlocks) * kFrameBytes;
 
     SDL_AudioStream* stream = nullptr;
@@ -113,6 +113,7 @@ public:
             requests.clear();
             return;
         }
+        bool hasNewSfx = false;
         for(const auto& request : requests) {
             if(const auto music = std::get_if<tt::MusicId>(&request)) {
                 // Changing the music keeps the queued audio: a sound effect
@@ -121,6 +122,7 @@ public:
             } else {
                 synth.play(std::get<tt::SoundCommand>(request));
                 ++effectsSubmitted;
+                hasNewSfx = true;
             }
         }
         requests.clear();
@@ -128,9 +130,10 @@ public:
             SDL_ResumeAudioStreamDevice(stream);
             paused = false;
         }
-        // A stalled UI may produce several catch-up ticks at once. Retain the
-        // current audio timeline rather than accumulating unbounded latency.
-        if(SDL_GetAudioStreamQueued(stream) >= kMaxQueuedBytes) {
+        // Keep queued audio tightly bounded so menu and battle SFX play promptly
+        // without waiting behind catch-up or clock-drift backlog.
+        const int queued = SDL_GetAudioStreamQueued(stream);
+        if(queued >= kMaxQueuedBytes || (hasNewSfx && queued > kFrameBytes * 2)) {
             clearStream();
             ++backpressureResets;
         }

@@ -26,7 +26,10 @@ void BattleView::EffectInstance::startHeroesEffect(const CombatSetup& setup, con
     (void)bottom;
     (void)caster;
     if(family == Family::HeroDive) {
-        if(caster >= setup.clock.allyCount) throw std::runtime_error("Hero dive requires an explicit party caster");
+        if(caster >= setup.clock.allyCount) {
+            skillEffectRunning = false;
+            return;
+        }
         effectCaster = caster;
         effectCasterId = setup.units[caster].ally ? setup.party.at(caster).id : 0;
         effectAnchorX = int(setup.x[caster]) + view.offsetX[caster] + view.recoil[caster];
@@ -39,7 +42,10 @@ void BattleView::EffectInstance::startHeroesEffect(const CombatSetup& setup, con
         return;
     }
     if(family == Family::SevenOrbs) {
-        if(caster >= setup.clock.allyCount) throw std::runtime_error("Seven orbs requires an explicit party caster");
+        if(caster >= setup.clock.allyCount) {
+            skillEffectRunning = false;
+            return;
+        }
         auto b = view.bounds(setup, caster);
         effectAnchorX = x;
         effectAnchorY = middle;
@@ -61,7 +67,10 @@ void BattleView::EffectInstance::startHeroesEffect(const CombatSetup& setup, con
         return;
     }
     if(family == Family::HeroFlare) {
-        if(caster >= setup.clock.allyCount) throw std::runtime_error("Hero flare requires an explicit party caster");
+        if(caster >= setup.clock.allyCount) {
+            skillEffectRunning = false;
+            return;
+        }
         effectCaster = caster;
         effectCasterId = setup.units[caster].ally ? setup.party.at(caster).id : 0;
         effectCasterHidden = false;
@@ -74,7 +83,10 @@ void BattleView::EffectInstance::startHeroesEffect(const CombatSetup& setup, con
         return;
     }
     if(family == Family::RisingShower) {
-        if(caster >= setup.clock.allyCount) throw std::runtime_error("Shower requires an explicit party caster");
+        if(caster >= setup.clock.allyCount) {
+            skillEffectRunning = false;
+            return;
+        }
         auto b = view.bounds(setup, caster);
         effectAnchorX = int(setup.x[caster]) + view.offsetX[caster] + view.recoil[caster] + b[2] / 2;
         effectAnchorY = int(setup.y[caster]) + view.offsetY[caster] + (b[3] + 2);
@@ -83,7 +95,10 @@ void BattleView::EffectInstance::startHeroesEffect(const CombatSetup& setup, con
         return;
     }
     if(family == Family::SweepingRider) {
-        if(caster >= setup.clock.allyCount) throw std::runtime_error("Rider requires an explicit party caster");
+        if(caster >= setup.clock.allyCount) {
+            skillEffectRunning = false;
+            return;
+        }
         auto b = view.bounds(setup, caster);
         auto& p = particles[0];
         p.x = int(setup.x[caster]) + view.offsetX[caster] + view.recoil[caster];

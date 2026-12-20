@@ -2,113 +2,292 @@
   "events": {
     "左慈洞府-洞府·从（15,24、16,24）前往大地图-左慈洞府": {
       "tiles": [
-        {"map": "左慈洞府/洞府", "on": "step", "at": [15, 24]},
-        {"map": "左慈洞府/洞府", "on": "step", "at": [16, 24]}
+        {
+          "map": "左慈洞府/洞府",
+          "on": "step",
+          "at": [
+            15,
+            24
+          ]
+        },
+        {
+          "map": "左慈洞府/洞府",
+          "on": "step",
+          "at": [
+            16,
+            24
+          ]
+        }
       ],
       "steps": [
-        {"use": "切换场景并播放地图音乐", "with": {"入口": "大地图/左慈洞府"}},
-        {"op": "end"}
+        {
+          "use": "切换场景并播放地图音乐",
+          "with": {
+            "入口": "大地图/左慈洞府"
+          }
+        },
+        {
+          "op": "end"
+        }
       ]
     },
     "左慈洞府-洞府·前往左慈洞府-内府": {
       "tiles": [
-        {"map": "左慈洞府/洞府", "on": "step", "at": [7, 1]}
+        {
+          "map": "左慈洞府/洞府",
+          "on": "step",
+          "at": [
+            7,
+            1
+          ]
+        }
       ],
       "steps": [
-        {"use": "切换场景", "with": {"入口": "左慈洞府/内府/洞府来路·场内落点（160，160）"}},
-        {"op": "end"}
+        {
+          "use": "切换场景",
+          "with": {
+            "入口": "左慈洞府/内府/洞府来路·场内落点（160，160）"
+          }
+        },
+        {
+          "op": "end"
+        }
       ]
     },
     "左慈洞府-内府·前往左慈洞府-石门": {
       "tiles": [
-        {"map": "左慈洞府/内府", "on": "step", "at": [3, 1]}
+        {
+          "map": "左慈洞府/内府",
+          "on": "step",
+          "at": [
+            3,
+            1
+          ]
+        }
       ],
       "steps": [
-        {"use": "切换场景", "with": {"入口": "左慈洞府/石门/内府来路·场内落点（512，96）"}},
-        {"op": "end"}
+        {
+          "use": "切换场景",
+          "with": {
+            "入口": "左慈洞府/石门/内府来路·场内落点（512，96）"
+          }
+        },
+        {
+          "op": "end"
+        }
       ]
     },
     "左慈洞府-洞府·从（15,1）前往左慈洞府-内府": {
       "tiles": [
-        {"map": "左慈洞府/洞府", "on": "step", "at": [15, 1]}
+        {
+          "map": "左慈洞府/洞府",
+          "on": "step",
+          "at": [
+            15,
+            1
+          ]
+        }
       ],
       "steps": [
-        {"use": "切换场景", "with": {"入口": "左慈洞府/内府/洞府来路·场内落点（96，672）"}},
-        {"op": "end"}
+        {
+          "use": "切换场景",
+          "with": {
+            "入口": "左慈洞府/内府/洞府来路·场内落点（96，672）"
+          }
+        },
+        {
+          "op": "end"
+        }
       ]
     },
     "左慈洞府-洞府·从（23,1）前往左慈洞府-内府": {
       "tiles": [
-        {"map": "左慈洞府/洞府", "on": "step", "at": [23, 1]}
+        {
+          "map": "左慈洞府/洞府",
+          "on": "step",
+          "at": [
+            23,
+            1
+          ]
+        }
       ],
       "steps": [
-        {"use": "切换场景", "with": {"入口": "左慈洞府/内府/洞府来路·场内落点（896，160）"}},
-        {"op": "end"}
+        {
+          "use": "切换场景",
+          "with": {
+            "入口": "左慈洞府/内府/洞府来路·场内落点（896，160）"
+          }
+        },
+        {
+          "op": "end"
+        }
       ]
     },
     "左慈洞府-内府·从（12,1）前往左慈洞府-石门": {
       "tiles": [
-        {"map": "左慈洞府/内府", "on": "step", "at": [12, 1]}
+        {
+          "map": "左慈洞府/内府",
+          "on": "step",
+          "at": [
+            12,
+            1
+          ]
+        }
       ],
       "steps": [
-        {"use": "切换场景", "with": {"入口": "左慈洞府/石门/内府来路·场内落点（864，672）"}},
-        {"op": "end"}
+        {
+          "use": "切换场景",
+          "with": {
+            "入口": "左慈洞府/石门/内府来路·场内落点（864，672）"
+          }
+        },
+        {
+          "op": "end"
+        }
       ]
     },
     "左慈洞府-内府·前往左慈洞府-丹房": {
       "tiles": [
-        {"map": "左慈洞府/内府", "on": "step", "at": [29, 9]}
+        {
+          "map": "左慈洞府/内府",
+          "on": "step",
+          "at": [
+            29,
+            9
+          ]
+        }
       ],
       "steps": [
-        {"use": "切换场景", "with": {"入口": "左慈洞府/丹房/内府来路"}},
-        {"op": "end"}
+        {
+          "use": "切换场景",
+          "with": {
+            "入口": "左慈洞府/丹房/内府来路"
+          }
+        },
+        {
+          "op": "end"
+        }
       ]
     },
     "左慈洞府-石门·操作机关（27,16）": {
       "tiles": [
-        {"map": "左慈洞府/石门", "on": "step", "at": [27, 16]}
+        {
+          "map": "左慈洞府/石门",
+          "on": "step",
+          "at": [
+            27,
+            16
+          ]
+        }
       ],
       "steps": [
-        {"op": "sound", "sound": "progress"},
-        {"op": "set_progress", "flag": "左慈洞府石门已开启"},
-        {"op": "building_command", "part": "左慈洞府外洞·石门", "action": "toggle", "await": false},
-        {"op": "building_command", "part": "左慈洞府石门室·开门机关", "action": "toggle", "await": false},
-        {"op": "end"}
+        {
+          "op": "sound",
+          "sound": "progress"
+        },
+        {
+          "op": "set_progress",
+          "flag": "左慈洞府石门已开启"
+        },
+        {
+          "op": "building_command",
+          "part": "左慈洞府外洞·石门",
+          "action": "toggle",
+          "await": false
+        },
+        {
+          "op": "building_command",
+          "part": "左慈洞府石门室·开门机关",
+          "action": "toggle",
+          "await": false
+        },
+        {
+          "op": "end"
+        }
       ]
     },
     "左慈洞府-内府·操作机关（7,22）": {
       "tiles": [
-        {"map": "左慈洞府/内府", "on": "step", "at": [7, 22]}
+        {
+          "map": "左慈洞府/内府",
+          "on": "step",
+          "at": [
+            7,
+            22
+          ]
+        }
       ],
       "steps": [
-        {"op": "sound", "sound": "progress"},
-        {"op": "set_progress", "flag": "左慈内府西侧机关已开启"},
-        {"op": "building_command", "part": "左慈内府·西侧通路石门", "action": "toggle", "await": false},
-        {"op": "building_command", "part": "左慈内府·西侧开门机关", "action": "toggle", "await": false},
-        {"op": "end"}
+        {
+          "op": "sound",
+          "sound": "progress"
+        },
+        {
+          "op": "set_progress",
+          "flag": "左慈内府西侧机关已开启"
+        },
+        {
+          "op": "building_command",
+          "part": "左慈内府·西侧通路石门",
+          "action": "toggle",
+          "await": false
+        },
+        {
+          "op": "building_command",
+          "part": "左慈内府·西侧开门机关",
+          "action": "toggle",
+          "await": false
+        },
+        {
+          "op": "end"
+        }
       ]
     },
     "左慈洞府-内府·按朝向进入左慈洞府-洞府·触发格（5,6）": {
       "tiles": [
-        {"map": "左慈洞府/内府", "on": "bump", "at": [5, 6]}
+        {
+          "map": "左慈洞府/内府",
+          "on": "bump",
+          "at": [
+            5,
+            6
+          ]
+        }
       ],
       "steps": [
         {
           "op": "branch_facing",
           "targets": {
             "north": [
-              {"op": "end"}
+              {
+                "op": "end"
+              }
             ],
             "south": [
-              {"op": "step_actor", "direction": "south", "actor": "领队"},
-              {"use": "切换场景", "with": {"入口": "左慈洞府/洞府/内府来路·场内落点（224，96）"}},
-              {"op": "end"}
+              {
+                "op": "step_actor",
+                "direction": "south",
+                "actor": "领队"
+              },
+              {
+                "use": "切换场景",
+                "with": {
+                  "入口": "左慈洞府/洞府/内府来路·场内落点（224，96）"
+                }
+              },
+              {
+                "op": "end"
+              }
             ],
             "west": [
-              {"op": "end"}
+              {
+                "op": "end"
+              }
             ],
             "east": [
-              {"op": "end"}
+              {
+                "op": "end"
+              }
             ]
           }
         }
@@ -116,25 +295,49 @@
     },
     "左慈洞府-石门·按朝向进入左慈洞府-内府·触发格（16,4）": {
       "tiles": [
-        {"map": "左慈洞府/石门", "on": "bump", "at": [16, 4]}
+        {
+          "map": "左慈洞府/石门",
+          "on": "bump",
+          "at": [
+            16,
+            4
+          ]
+        }
       ],
       "steps": [
         {
           "op": "branch_facing",
           "targets": {
             "north": [
-              {"op": "end"}
+              {
+                "op": "end"
+              }
             ],
             "south": [
-              {"op": "step_actor", "direction": "south", "actor": "领队"},
-              {"use": "切换场景", "with": {"入口": "左慈洞府/内府/石门来路·场内落点（96，96）"}},
-              {"op": "end"}
+              {
+                "op": "step_actor",
+                "direction": "south",
+                "actor": "领队"
+              },
+              {
+                "use": "切换场景",
+                "with": {
+                  "入口": "左慈洞府/内府/石门来路·场内落点（96，96）"
+                }
+              },
+              {
+                "op": "end"
+              }
             ],
             "west": [
-              {"op": "end"}
+              {
+                "op": "end"
+              }
             ],
             "east": [
-              {"op": "end"}
+              {
+                "op": "end"
+              }
             ]
           }
         }
@@ -142,25 +345,49 @@
     },
     "左慈洞府-内府·按朝向进入左慈洞府-洞府·触发格（3,22）": {
       "tiles": [
-        {"map": "左慈洞府/内府", "on": "bump", "at": [3, 22]}
+        {
+          "map": "左慈洞府/内府",
+          "on": "bump",
+          "at": [
+            3,
+            22
+          ]
+        }
       ],
       "steps": [
         {
           "op": "branch_facing",
           "targets": {
             "north": [
-              {"op": "end"}
+              {
+                "op": "end"
+              }
             ],
             "south": [
-              {"op": "step_actor", "direction": "south", "actor": "领队"},
-              {"use": "切换场景", "with": {"入口": "左慈洞府/洞府/内府来路·场内落点（480，96）"}},
-              {"op": "end"}
+              {
+                "op": "step_actor",
+                "direction": "south",
+                "actor": "领队"
+              },
+              {
+                "use": "切换场景",
+                "with": {
+                  "入口": "左慈洞府/洞府/内府来路·场内落点（480，96）"
+                }
+              },
+              {
+                "op": "end"
+              }
             ],
             "west": [
-              {"op": "end"}
+              {
+                "op": "end"
+              }
             ],
             "east": [
-              {"op": "end"}
+              {
+                "op": "end"
+              }
             ]
           }
         }
@@ -168,25 +395,49 @@
     },
     "左慈洞府-内府·按朝向进入左慈洞府-洞府·触发格（28,6）": {
       "tiles": [
-        {"map": "左慈洞府/内府", "on": "bump", "at": [28, 6]}
+        {
+          "map": "左慈洞府/内府",
+          "on": "bump",
+          "at": [
+            28,
+            6
+          ]
+        }
       ],
       "steps": [
         {
           "op": "branch_facing",
           "targets": {
             "north": [
-              {"op": "end"}
+              {
+                "op": "end"
+              }
             ],
             "south": [
-              {"op": "step_actor", "direction": "south", "actor": "领队"},
-              {"use": "切换场景", "with": {"入口": "左慈洞府/洞府/内府来路·场内落点（736，96）"}},
-              {"op": "end"}
+              {
+                "op": "step_actor",
+                "direction": "south",
+                "actor": "领队"
+              },
+              {
+                "use": "切换场景",
+                "with": {
+                  "入口": "左慈洞府/洞府/内府来路·场内落点（736，96）"
+                }
+              },
+              {
+                "op": "end"
+              }
             ],
             "west": [
-              {"op": "end"}
+              {
+                "op": "end"
+              }
             ],
             "east": [
-              {"op": "end"}
+              {
+                "op": "end"
+              }
             ]
           }
         }
@@ -194,25 +445,49 @@
     },
     "左慈洞府-石门·按朝向进入左慈洞府-内府·触发格（27,22）": {
       "tiles": [
-        {"map": "左慈洞府/石门", "on": "bump", "at": [27, 22]}
+        {
+          "map": "左慈洞府/石门",
+          "on": "bump",
+          "at": [
+            27,
+            22
+          ]
+        }
       ],
       "steps": [
         {
           "op": "branch_facing",
           "targets": {
             "north": [
-              {"op": "end"}
+              {
+                "op": "end"
+              }
             ],
             "south": [
-              {"op": "step_actor", "direction": "south", "actor": "领队"},
-              {"use": "切换场景", "with": {"入口": "左慈洞府/内府/石门来路·场内落点（384，96）"}},
-              {"op": "end"}
+              {
+                "op": "step_actor",
+                "direction": "south",
+                "actor": "领队"
+              },
+              {
+                "use": "切换场景",
+                "with": {
+                  "入口": "左慈洞府/内府/石门来路·场内落点（384，96）"
+                }
+              },
+              {
+                "op": "end"
+              }
             ],
             "west": [
-              {"op": "end"}
+              {
+                "op": "end"
+              }
             ],
             "east": [
-              {"op": "end"}
+              {
+                "op": "end"
+              }
             ]
           }
         }
@@ -220,25 +495,49 @@
     },
     "左慈洞府-丹房·按朝向进入左慈洞府-内府": {
       "tiles": [
-        {"map": "左慈洞府/丹房", "on": "bump", "at": [5, 7]}
+        {
+          "map": "左慈洞府/丹房",
+          "on": "bump",
+          "at": [
+            5,
+            7
+          ]
+        }
       ],
       "steps": [
         {
           "op": "branch_facing",
           "targets": {
             "north": [
-              {"op": "end"}
+              {
+                "op": "end"
+              }
             ],
             "south": [
-              {"op": "step_actor", "direction": "south", "actor": "领队"},
-              {"use": "切换场景", "with": {"入口": "左慈洞府/内府/丹房来路"}},
-              {"op": "end"}
+              {
+                "op": "step_actor",
+                "direction": "south",
+                "actor": "领队"
+              },
+              {
+                "use": "切换场景",
+                "with": {
+                  "入口": "左慈洞府/内府/丹房来路"
+                }
+              },
+              {
+                "op": "end"
+              }
             ],
             "west": [
-              {"op": "end"}
+              {
+                "op": "end"
+              }
             ],
             "east": [
-              {"op": "end"}
+              {
+                "op": "end"
+              }
             ]
           }
         }
@@ -246,109 +545,277 @@
     },
     "左慈洞府-内府·操作机关（19,2）": {
       "tiles": [
-        {"map": "左慈洞府/内府", "on": "interact", "at": [19, 2]}
+        {
+          "map": "左慈洞府/内府",
+          "on": "interact",
+          "at": [
+            19,
+            2
+          ]
+        }
       ],
       "steps": [
-        {"op": "sound", "sound": "progress"},
-        {"op": "toggle_progress", "flag": "左慈内府中间机关已切换"},
-        {"op": "building_command", "part": "左慈内府中间机关·北侧通路地刺", "action": "toggle", "await": false},
-        {"op": "building_command", "part": "左慈内府中间机关·南侧通路地刺", "action": "toggle", "await": false},
-        {"op": "building_command", "part": "左慈内府·中间换路机关", "action": "toggle", "await": false},
-        {"op": "end"}
+        {
+          "op": "sound",
+          "sound": "progress"
+        },
+        {
+          "op": "toggle_progress",
+          "flag": "左慈内府中间机关已切换"
+        },
+        {
+          "op": "building_command",
+          "part": "左慈内府中间机关·北侧通路地刺",
+          "action": "toggle",
+          "await": false
+        },
+        {
+          "op": "building_command",
+          "part": "左慈内府中间机关·南侧通路地刺",
+          "action": "toggle",
+          "await": false
+        },
+        {
+          "op": "building_command",
+          "part": "左慈内府·中间换路机关",
+          "action": "toggle",
+          "await": false
+        },
+        {
+          "op": "end"
+        }
       ]
     },
     "左慈洞府-内府·操作机关（28,2）": {
       "tiles": [
-        {"map": "左慈洞府/内府", "on": "interact", "at": [28, 2]}
+        {
+          "map": "左慈洞府/内府",
+          "on": "interact",
+          "at": [
+            28,
+            2
+          ]
+        }
       ],
       "steps": [
-        {"op": "sound", "sound": "progress"},
-        {"op": "toggle_progress", "flag": "左慈内府东侧机关已切换"},
-        {"op": "building_command", "part": "左慈内府东侧机关·北侧通路地刺", "action": "toggle", "await": false},
-        {"op": "building_command", "part": "左慈内府东侧机关·南侧通路地刺", "action": "toggle", "await": false},
-        {"op": "building_command", "part": "左慈内府·东侧换路机关", "action": "toggle", "await": false},
-        {"op": "end"}
+        {
+          "op": "sound",
+          "sound": "progress"
+        },
+        {
+          "op": "toggle_progress",
+          "flag": "左慈内府东侧机关已切换"
+        },
+        {
+          "op": "building_command",
+          "part": "左慈内府东侧机关·北侧通路地刺",
+          "action": "toggle",
+          "await": false
+        },
+        {
+          "op": "building_command",
+          "part": "左慈内府东侧机关·南侧通路地刺",
+          "action": "toggle",
+          "await": false
+        },
+        {
+          "op": "building_command",
+          "part": "左慈内府·东侧换路机关",
+          "action": "toggle",
+          "await": false
+        },
+        {
+          "op": "end"
+        }
       ]
     },
     "左慈洞府-洞府·宝箱·双龙枪": {
       "tiles": [
-        {"map": "左慈洞府/洞府", "on": "interact", "at": [14, 4]}
+        {
+          "map": "左慈洞府/洞府",
+          "on": "interact",
+          "at": [
+            14,
+            4
+          ]
+        }
       ],
       "steps": [
-        {"op": "treasure", "reward": "战利品·双龙枪"},
-        {"op": "end"}
+        {
+          "op": "treasure",
+          "reward": "战利品·双龙枪"
+        },
+        {
+          "op": "end"
+        }
       ]
     },
     "左慈洞府-洞府·宝箱·2000金": {
       "tiles": [
-        {"map": "左慈洞府/洞府", "on": "interact", "at": [16, 4]}
+        {
+          "map": "左慈洞府/洞府",
+          "on": "interact",
+          "at": [
+            16,
+            4
+          ]
+        }
       ],
       "steps": [
-        {"op": "treasure", "reward": "战利品·2000金"},
-        {"op": "end"}
+        {
+          "op": "treasure",
+          "reward": "战利品·2000金"
+        },
+        {
+          "op": "end"
+        }
       ]
     },
     "左慈洞府-内府·宝箱·冥鬼": {
       "tiles": [
-        {"map": "左慈洞府/内府", "on": "interact", "at": [16, 20]}
+        {
+          "map": "左慈洞府/内府",
+          "on": "interact",
+          "at": [
+            16,
+            20
+          ]
+        }
       ],
       "steps": [
-        {"op": "treasure", "reward": "战利品·冥鬼"},
-        {"op": "end"}
+        {
+          "op": "treasure",
+          "reward": "战利品·冥鬼"
+        },
+        {
+          "op": "end"
+        }
       ]
     },
     "左慈洞府-内府·宝箱·九转丹": {
       "tiles": [
-        {"map": "左慈洞府/内府", "on": "interact", "at": [18, 20]}
+        {
+          "map": "左慈洞府/内府",
+          "on": "interact",
+          "at": [
+            18,
+            20
+          ]
+        }
       ],
       "steps": [
-        {"op": "treasure", "reward": "战利品·九转丹"},
-        {"op": "end"}
+        {
+          "op": "treasure",
+          "reward": "战利品·九转丹"
+        },
+        {
+          "op": "end"
+        }
       ]
     },
     "左慈洞府-内府·宝箱·叶杀计": {
       "tiles": [
-        {"map": "左慈洞府/内府", "on": "interact", "at": [17, 22]}
+        {
+          "map": "左慈洞府/内府",
+          "on": "interact",
+          "at": [
+            17,
+            22
+          ]
+        }
       ],
       "steps": [
-        {"op": "treasure", "reward": "战利品·叶杀计"},
-        {"op": "end"}
+        {
+          "op": "treasure",
+          "reward": "战利品·叶杀计"
+        },
+        {
+          "op": "end"
+        }
       ]
     },
     "左慈洞府-内府·宝箱·影舞手环": {
       "tiles": [
-        {"map": "左慈洞府/内府", "on": "interact", "at": [26, 21]}
+        {
+          "map": "左慈洞府/内府",
+          "on": "interact",
+          "at": [
+            26,
+            21
+          ]
+        }
       ],
       "steps": [
-        {"op": "treasure", "reward": "战利品·影舞手环"},
-        {"op": "end"}
+        {
+          "op": "treasure",
+          "reward": "战利品·影舞手环"
+        },
+        {
+          "op": "end"
+        }
       ]
     },
     "左慈洞府-内府·宝箱·龙鳞盔": {
       "tiles": [
-        {"map": "左慈洞府/内府", "on": "interact", "at": [28, 21]}
+        {
+          "map": "左慈洞府/内府",
+          "on": "interact",
+          "at": [
+            28,
+            21
+          ]
+        }
       ],
       "steps": [
-        {"op": "treasure", "reward": "战利品·龙鳞盔"},
-        {"op": "end"}
+        {
+          "op": "treasure",
+          "reward": "战利品·龙鳞盔"
+        },
+        {
+          "op": "end"
+        }
       ]
     },
     "左慈洞府-石门·宝箱·玄武甲鳞": {
       "tiles": [
-        {"map": "左慈洞府/石门", "on": "interact", "at": [7, 13]}
+        {
+          "map": "左慈洞府/石门",
+          "on": "interact",
+          "at": [
+            7,
+            13
+          ]
+        }
       ],
       "steps": [
-        {"op": "treasure", "reward": "战利品·玄武甲鳞"},
-        {"op": "end"}
+        {
+          "op": "treasure",
+          "reward": "战利品·玄武甲鳞"
+        },
+        {
+          "op": "end"
+        }
       ]
     },
     "左慈洞府-石门·宝箱·撼威神驹": {
       "tiles": [
-        {"map": "左慈洞府/石门", "on": "interact", "at": [7, 15]}
+        {
+          "map": "左慈洞府/石门",
+          "on": "interact",
+          "at": [
+            7,
+            15
+          ]
+        }
       ],
       "steps": [
-        {"op": "treasure", "reward": "战利品·撼威神驹"},
-        {"op": "end"}
+        {
+          "op": "treasure",
+          "reward": "战利品·撼威神驹"
+        },
+        {
+          "op": "end"
+        }
       ]
     }
   }

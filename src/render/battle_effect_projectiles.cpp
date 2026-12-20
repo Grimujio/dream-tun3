@@ -46,8 +46,10 @@ void BattleView::EffectInstance::startProjectileEffect(const CombatSetup& setup,
         return;
     }
     if(family == Family::DrainStreams) {
-        if(caster >= 8 || !setup.units[caster].active)
-            throw std::runtime_error("Drain requires an explicit active caster");
+        if(caster >= 8 || !setup.units[caster].active) {
+            skillEffectRunning = false;
+            return;
+        }
         effectCaster = caster;
         auto b = view.bounds(setup, caster);
         effectAnchorX = int(setup.x[caster]) + view.offsetX[caster] + view.recoil[caster] + b[2] / 2;
@@ -65,8 +67,10 @@ void BattleView::EffectInstance::startProjectileEffect(const CombatSetup& setup,
         return;
     }
     if(family == Family::ChargedProjectile || family == Family::ChargedGroup) {
-        if(caster >= setup.clock.allyCount || !setup.units[caster].ally)
-            throw std::runtime_error("Charged move requires an explicit party caster");
+        if(caster >= setup.clock.allyCount || !setup.units[caster].ally) {
+            skillEffectRunning = false;
+            return;
+        }
         effectCaster = caster;
         effectCasterId = setup.units[caster].ally ? setup.party.at(caster).id : 0;
         effectCasterHidden = false;

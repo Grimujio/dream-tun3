@@ -1,4 +1,4 @@
-#include "../src/app/display_mode_button.hpp"
+#include "../src/app/settings_button.hpp"
 #include "../src/platform/sdl_client_surface.hpp"
 #include "../src/render/interface_ending_overlay.hpp"
 #include "../src/render/interface_plane.hpp"
@@ -283,14 +283,14 @@ void checkWindowPresentation(unsigned& pixelChecks) {
 
     {
         SdlTarget target(400, 300);
-        DisplayModeButton button;
-        button.layout(400.0f, 300.0f, SDL_Rect{ 0, 0, 400, 300 });
-        require(button.hitTest(373.0f, 27.0f), "Display button did not cover its centre");
-        require(!button.hitTest(200.0f, 150.0f), "Display button claimed the screen centre");
-        button.render(target.renderer, 400, 300, false);
-        require(SDL_FlushRenderer(target.renderer), "Cannot flush the display button");
-        require(target.at(10, 10) == 0, "Display button painted outside its corner");
-        require(target.at(373, 27) != 0, "Display button did not paint its centre");
+        SettingsButton gear;
+        gear.layout(400.0f, 300.0f, SDL_Rect{ 0, 0, 400, 300 });
+        require(gear.hitTest(380.0f, 19.0f), "Settings gear did not cover its centre");
+        require(!gear.hitTest(200.0f, 150.0f), "Settings gear claimed the screen centre");
+        gear.render(target.renderer, 400, 300);
+        require(SDL_FlushRenderer(target.renderer), "Cannot flush the settings gear");
+        require(target.at(10, 10) == 0, "Settings gear painted outside its corner");
+        require(target.at(380, 12) != 0, "Settings gear did not paint its teeth");
     }
 
     SdlTarget first(15, 10), second(17, 11);

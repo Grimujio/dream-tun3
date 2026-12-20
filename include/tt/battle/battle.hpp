@@ -91,6 +91,8 @@ struct BattleCommandOptions {
 struct BattleMenuMemory {
     uint8_t command = 0;
     uint32_t skill = 0;
+    uint32_t special = 0;
+    unsigned skillIndex = 0;
     unsigned item = 0;
     InventoryEntryReference itemEntry;
     std::optional<unsigned> targetSlot;
@@ -132,6 +134,12 @@ public:
     std::vector<unsigned> readyAllies() const;
     std::vector<uint32_t> render() const {return view.render(state);}
     const std::vector<BattleSettlementEvent>& settlementEvents() const {return settlementEventLog;}
+    // Plain-text battle trail (roster, actions, every HP/MP change) for the game log;
+    // the app layer drains it read-only.
+    std::vector<std::string> diagnostic;
+    std::string slotName(unsigned slot) const;
+    void diagnose(std::string line);
+
 private:
     BattlePresentationDriver* presentationOverride;
     BattlePresentationDriver& playback(){return presentationOverride?*presentationOverride:view;}
@@ -237,7 +245,8 @@ private:
     bool tryEscape(unsigned actor);
     void requestAudio(PlaybackRequest request);
     void execute(unsigned actor);
-    void change(const SpellEvent& event,RecoverySource source=RecoverySource::None,unsigned sourceUnit=8,bool showPopup=true);
+    void change(const SpellEvent& event, RecoverySource source = RecoverySource::None, unsigned sourceUnit = 8,
+                bool showPopup = true, const char* cause = nullptr);
     void applyAtbRewards();
     void finishAction(unsigned actor);
     void checkOutcome();

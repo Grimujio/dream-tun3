@@ -72,6 +72,7 @@ public:
     bool hasComboClip(const CombatSetup& setup, unsigned slot) const;
     bool hasRetryClip(const CombatSetup& setup, unsigned slot) const;
     bool beginItemCast(const CombatSetup& setup, unsigned slot);
+    bool beginFollowUpCast(const CombatSetup& setup, unsigned slot);
     bool isAtAttackPosition(unsigned slot) const { return offsetX.at(slot) != 0; }
     void beginTraitAttack(const CombatSetup& setup, unsigned actor, bool bonusTriggered);
     void beginAttackLeap(const CombatSetup& setup, unsigned actor, bool openingStrike, unsigned targetSlot,
@@ -193,7 +194,8 @@ private:
     std::map<unsigned, std::string> characterLibraries, hitLibraries;
     std::map<unsigned, unsigned> characterHitKinds;
     std::map<unsigned, bool> attackClipCompletion;
-    std::map<unsigned, uint16_t> comboClipTraits, openingClipTraits, retryClipTraits, itemCastTraits;
+    std::map<unsigned, uint16_t> comboClipTraits, openingClipTraits, retryClipTraits, itemCastTraits,
+        followUpCastTraits;
     std::map<unsigned, std::vector<BattleGlyph>> characterLevelNames;
     std::array<std::string, 8> frameLibraries;
     std::vector<uint8_t> atlas = std::vector<uint8_t>(interfaceAtlasBytes, 0);

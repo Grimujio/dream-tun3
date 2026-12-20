@@ -167,8 +167,11 @@ void BattleView::step(const CombatSetup& setup, uint8_t raster) {
 bool BattleView::summonedSkillEffect(const CombatSetup& setup, unsigned skill, const std::vector<unsigned>& selected,
                                      unsigned caster) {
     if(!art->summonForm(skill) || selected.empty() || caster >= 8 || !setup.units[caster].active) return false;
-    if(busy() || (setup.units[caster].ally && caster >= setup.clock.allyCount))
-        throw std::runtime_error("Invalid summon caster or overlapping effect");
+    if(setup.units[caster].ally && caster >= setup.clock.allyCount) return false;
+    if(skillPlayback && skillPlayback->active()) {
+        skillPlayback->cancel();
+        skillPlayback.reset();
+    }
     auto candidate = std::make_unique<EffectInstance>(*this);
     try {
         candidate->startSummon(setup, skill, selected, caster);
@@ -193,7 +196,10 @@ bool BattleView::startEffect(const CombatSetup& setup, unsigned skill, const std
                              unsigned caster) {
     const auto* effect = item ? art->itemEffect(skill) : art->skillEffect(skill);
     if(targets.empty() || !effect) return false;
-    if(skillPlayback && skillPlayback->active()) throw std::runtime_error("Overlapping skill presentations");
+    if(skillPlayback && skillPlayback->active()) {
+        skillPlayback->cancel();
+        skillPlayback.reset();
+    }
     auto candidate = std::make_unique<EffectInstance>(*this);
     try {
         candidate->startEffect(setup, *effect, skill, targets, item, caster);

@@ -738,2333 +738,7 @@
     },
     {
       "numeric_id": 9,
-      "id": "表现物件·冀州-主街·11_7",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_door",
-          "kind": "door",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "door",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 10,
-      "id": "表现物件·冀州-主街·19_8",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_door",
-          "kind": "door",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "door",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 11,
-      "id": "表现物件·冀州-主街·27_4",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_door",
-          "kind": "door",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "door",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 12,
-      "id": "表现物件·冀州-主街·28_10",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_door",
-          "kind": "door",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "door",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 13,
-      "id": "表现物件·冀州-主街·3_10",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_door",
-          "kind": "door",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "door",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 14,
-      "id": "表现物件·冀州-主街·3_4",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_door",
-          "kind": "door",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "door",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 15,
-      "id": "表现物件·四机关迷宫-中枢·4_4",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "object_90",
-          "kind": "gate",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "scenery_frame",
-            "frame": 90,
-            "offset": [
-              0,
-              0
-            ],
-            "visible_when": "open",
-            "presentation_only": true,
-            "replaces_object": "map-10244-object-128-128-frame-90"
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 16,
-      "id": "表现物件·四机关迷宫-中枢·4_5",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "object_90",
-          "kind": "gate",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "scenery_frame",
-            "frame": 90,
-            "offset": [
-              0,
-              0
-            ],
-            "visible_when": "open",
-            "presentation_only": true,
-            "replaces_object": "map-10244-object-128-160-frame-90"
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 17,
-      "id": "表现物件·四机关迷宫-中枢·4_6",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "object_90",
-          "kind": "gate",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "scenery_frame",
-            "frame": 90,
-            "offset": [
-              0,
-              0
-            ],
-            "visible_when": "open",
-            "presentation_only": true,
-            "replaces_object": "map-10244-object-128-192-frame-90"
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 18,
-      "id": "表现物件·四机关迷宫-中枢·4_7",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "object_90",
-          "kind": "gate",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "scenery_frame",
-            "frame": 90,
-            "offset": [
-              0,
-              0
-            ],
-            "visible_when": "open",
-            "presentation_only": true,
-            "replaces_object": "map-10244-object-128-224-frame-90"
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 19,
-      "id": "表现物件·四机关迷宫-机关室一·6_8",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "object_89",
-          "kind": "gate",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "scenery_frame",
-            "frame": 89,
-            "offset": [
-              0,
-              0
-            ],
-            "visible_when": "open",
-            "presentation_only": true,
-            "replaces_object": "map-10241-object-192-256-frame-89"
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 20,
-      "id": "表现物件·四机关迷宫-机关室三·4_3",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "object_91",
-          "kind": "gate",
-          "default_state": "open",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "scenery_frame",
-            "frame": 91,
-            "offset": [
-              0,
-              0
-            ],
-            "visible_when": "open",
-            "presentation_only": true,
-            "replaces_object": "map-10243-object-128-96-frame-91"
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 21,
-      "id": "表现物件·四机关迷宫-机关室三·4_4",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "object_92",
-          "kind": "gate",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "scenery_frame",
-            "frame": 92,
-            "offset": [
-              0,
-              0
-            ],
-            "visible_when": "open",
-            "presentation_only": true,
-            "replaces_object": "map-10243-object-128-128-frame-92"
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 22,
-      "id": "表现物件·四机关迷宫-机关室二·6_3",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "object_89",
-          "kind": "gate",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "scenery_frame",
-            "frame": 89,
-            "offset": [
-              0,
-              0
-            ],
-            "visible_when": "open",
-            "presentation_only": true,
-            "replaces_object": "map-10242-object-192-96-frame-89"
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 23,
-      "id": "表现物件·四机关迷宫-机关室五·6_7",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "object_89",
-          "kind": "gate",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "scenery_frame",
-            "frame": 89,
-            "offset": [
-              0,
-              0
-            ],
-            "visible_when": "open",
-            "presentation_only": true,
-            "replaces_object": "map-10248-object-192-224-frame-89"
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 24,
-      "id": "表现物件·四机关迷宫-机关室四·6_7",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "object_89",
-          "kind": "gate",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "scenery_frame",
-            "frame": 89,
-            "offset": [
-              0,
-              0
-            ],
-            "visible_when": "open",
-            "presentation_only": true,
-            "replaces_object": "map-10245-object-192-224-frame-89"
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 25,
-      "id": "表现物件·困龙谷-谷底·7_4",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "object_57",
-          "kind": "gate",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "scenery_frame",
-            "frame": 57,
-            "offset": [
-              0,
-              8
-            ],
-            "visible_when": "open",
-            "presentation_only": true,
-            "replaces_object": "map-2308-object-224-136-frame-57"
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 26,
-      "id": "表现物件·大地图·28_49",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "object_73",
-          "kind": "gate",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "scenery_frame",
-            "frame": 73,
-            "offset": [
-              0,
-              8
-            ],
-            "visible_when": "open",
-            "presentation_only": true,
-            "replaces_object": "map-0-object-896-1256-frame-73"
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 27,
-      "id": "表现物件·大地图·51_47",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "object_74",
-          "kind": "gate",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "scenery_frame",
-            "frame": 74,
-            "offset": [
-              0,
-              24
-            ],
-            "visible_when": "open",
-            "presentation_only": true,
-            "replaces_object": "map-0-object-1632-1208-frame-74"
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 28,
-      "id": "表现物件·天水-主街·12_13",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_door",
-          "kind": "door",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "door",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 29,
-      "id": "表现物件·天水-主街·12_20",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_door",
-          "kind": "door",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "door",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 30,
-      "id": "表现物件·天水-主街·3_14",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_door",
-          "kind": "door",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "door",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 31,
-      "id": "表现物件·天水-主街·4_20",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_door",
-          "kind": "door",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "door",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 32,
-      "id": "表现物件·天水-主街·8_8",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_door",
-          "kind": "door",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "door",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 33,
-      "id": "表现物件·天水山道-山道9·5_2",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "object_88",
-          "kind": "gate",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "scenery_frame",
-            "frame": 88,
-            "offset": [
-              0,
-              0
-            ],
-            "visible_when": "open",
-            "presentation_only": true,
-            "replaces_object": "map-8456-object-160-64-frame-88"
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 34,
-      "id": "表现物件·夷陵村-主街·13_5",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_exit",
-          "kind": "exit",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "exit",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 35,
-      "id": "表现物件·夷陵村-主街·19_10",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_exit",
-          "kind": "exit",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "exit",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 36,
-      "id": "表现物件·夷陵村-主街·19_3",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_exit",
-          "kind": "exit",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "exit",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 37,
-      "id": "表现物件·夷陵村-主街·5_3",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_exit",
-          "kind": "exit",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "exit",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 38,
-      "id": "表现物件·夷陵村-主街·7_10",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_exit",
-          "kind": "exit",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "exit",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 39,
-      "id": "表现物件·夷陵洞窟-洞窟四·5_5",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "object_57",
-          "kind": "gate",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "scenery_frame",
-            "frame": 57,
-            "offset": [
-              0,
-              0
-            ],
-            "visible_when": "open",
-            "presentation_only": true,
-            "replaces_object": "map-5891-object-160-160-frame-57"
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 40,
-      "id": "表现物件·安定-主街·10_10",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_door",
-          "kind": "door",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "door",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 41,
-      "id": "表现物件·安定-主街·18_5",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_door",
-          "kind": "door",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "door",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 42,
-      "id": "表现物件·安定-主街·20_11",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_door",
-          "kind": "door",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "door",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 43,
-      "id": "表现物件·安定-主街·3_11",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_door",
-          "kind": "door",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "door",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 44,
-      "id": "表现物件·安定-主街·7_4",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_door",
-          "kind": "door",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "door",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 45,
-      "id": "表现物件·居阳村-主街·12_13",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_exit",
-          "kind": "exit",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "exit",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 46,
-      "id": "表现物件·居阳村-主街·12_6",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_exit",
-          "kind": "exit",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "exit",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 47,
-      "id": "表现物件·居阳村-主街·3_10",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_exit",
-          "kind": "exit",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "exit",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 48,
-      "id": "表现物件·居阳村-主街·5_4",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_exit",
-          "kind": "exit",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "exit",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 49,
-      "id": "表现物件·居阳村-主街·6_15",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_exit",
-          "kind": "exit",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "exit",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 50,
-      "id": "表现物件·左慈洞府-内府·12_9",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "object_71",
-          "kind": "gate",
-          "default_state": "open",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "scenery_frame",
-            "frame": 71,
-            "offset": [
-              0,
-              0
-            ],
-            "visible_when": "open",
-            "presentation_only": true,
-            "replaces_object": "map-5633-object-384-288-frame-71"
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 51,
-      "id": "表现物件·左慈洞府-内府·15_12",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "object_71",
-          "kind": "gate",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "scenery_frame",
-            "frame": 71,
-            "offset": [
-              0,
-              0
-            ],
-            "visible_when": "open",
-            "presentation_only": true,
-            "replaces_object": "map-5633-object-480-384-frame-71"
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 52,
-      "id": "表现物件·左慈洞府-内府·19_2",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "object_72",
-          "kind": "gate",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "scenery_frame",
-            "frame": 72,
-            "offset": [
-              0,
-              8
-            ],
-            "visible_when": "open",
-            "presentation_only": true,
-            "replaces_object": "map-5633-object-608-72-frame-72"
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 53,
-      "id": "表现物件·左慈洞府-内府·24_9",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "object_71",
-          "kind": "gate",
-          "default_state": "open",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "scenery_frame",
-            "frame": 71,
-            "offset": [
-              0,
-              0
-            ],
-            "visible_when": "open",
-            "presentation_only": true,
-            "replaces_object": "map-5633-object-768-288-frame-71"
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 54,
-      "id": "表现物件·左慈洞府-内府·27_12",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "object_71",
-          "kind": "gate",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "scenery_frame",
-            "frame": 71,
-            "offset": [
-              0,
-              0
-            ],
-            "visible_when": "open",
-            "presentation_only": true,
-            "replaces_object": "map-5633-object-864-384-frame-71"
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 55,
-      "id": "表现物件·左慈洞府-内府·28_2",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "object_72",
-          "kind": "gate",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "scenery_frame",
-            "frame": 72,
-            "offset": [
-              0,
-              8
-            ],
-            "visible_when": "open",
-            "presentation_only": true,
-            "replaces_object": "map-5633-object-896-72-frame-72"
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 56,
-      "id": "表现物件·左慈洞府-内府·3_15",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "object_67",
-          "kind": "gate",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "scenery_frame",
-            "frame": 67,
-            "offset": [
-              0,
-              0
-            ],
-            "visible_when": "open",
-            "presentation_only": true,
-            "replaces_object": "map-5633-object-96-480-frame-67"
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 57,
-      "id": "表现物件·左慈洞府-内府·7_22",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "object_68",
-          "kind": "gate",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "scenery_frame",
-            "frame": 68,
-            "offset": [
-              0,
-              0
-            ],
-            "visible_when": "open",
-            "presentation_only": true,
-            "replaces_object": "map-5633-object-224-704-frame-68"
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 58,
-      "id": "表现物件·左慈洞府-洞府·14_6",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "object_67",
-          "kind": "gate",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "scenery_frame",
-            "frame": 67,
-            "offset": [
-              0,
-              0
-            ],
-            "visible_when": "open",
-            "presentation_only": true,
-            "replaces_object": "map-5632-object-448-192-frame-67"
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 59,
-      "id": "表现物件·左慈洞府-石门·27_16",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "object_68",
-          "kind": "gate",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "scenery_frame",
-            "frame": 68,
-            "offset": [
-              0,
-              0
-            ],
-            "visible_when": "open",
-            "presentation_only": true,
-            "replaces_object": "map-5635-object-864-512-frame-68"
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 60,
-      "id": "表现物件·徐州-主街·12_18",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_door",
-          "kind": "door",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "door",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 61,
-      "id": "表现物件·徐州-主街·12_7",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_door",
-          "kind": "door",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "door",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 62,
-      "id": "表现物件·徐州-主街·3_19",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_door",
-          "kind": "door",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "door",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 63,
-      "id": "表现物件·徐州-主街·3_8",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_door",
-          "kind": "door",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "door",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 64,
-      "id": "表现物件·徐州-主街·5_13",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_door",
-          "kind": "door",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "door",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 65,
-      "id": "表现物件·意识世界-境界3·4_2",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "object_88",
-          "kind": "gate",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "scenery_frame",
-            "frame": 88,
-            "offset": [
-              0,
-              0
-            ],
-            "visible_when": "open",
-            "presentation_only": true,
-            "replaces_object": "map-8194-object-128-64-frame-88"
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 66,
-      "id": "表现物件·新野-主街·16_15",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_door",
-          "kind": "door",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "door",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 67,
-      "id": "表现物件·新野-主街·16_9",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_door",
-          "kind": "door",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "door",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 68,
-      "id": "表现物件·新野-主街·3_7",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_door",
-          "kind": "door",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "door",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 69,
-      "id": "表现物件·新野-主街·5_16",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_door",
-          "kind": "door",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "door",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 70,
-      "id": "表现物件·新野-主街·7_11",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "overlay_door",
-          "kind": "door",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "overlay",
-            "overlay": "door",
-            "presentation_only": true
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 71,
-      "id": "表现物件·曹袁交界-关隘一·5_6",
+      "id": "表现物件·关隘-关隘一·5_6",
       "size": [
         1,
         1
@@ -3130,8 +804,8 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 72,
-      "id": "表现物件·曹袁交界-关隘六·4_5",
+      "numeric_id": 10,
+      "id": "表现物件·关隘-关隘六·4_5",
       "size": [
         1,
         1
@@ -3171,7 +845,1882 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 73,
+      "numeric_id": 11,
+      "id": "表现物件·冀州-主街·11_7",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "door",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 12,
+      "id": "表现物件·冀州-主街·19_8",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "door",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 13,
+      "id": "表现物件·冀州-主街·27_4",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "door",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 14,
+      "id": "表现物件·冀州-主街·28_10",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "door",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 15,
+      "id": "表现物件·冀州-主街·3_10",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "door",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 16,
+      "id": "表现物件·冀州-主街·3_4",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "door",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 17,
+      "id": "表现物件·千魂冢-墓道二·4_4",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_86",
+          "kind": "gate",
+          "default_state": "open",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "scenery_frame",
+            "frame": 86,
+            "offset": [
+              16,
+              0
+            ],
+            "visible_when": "open",
+            "presentation_only": true,
+            "replaces_object": "map-7425-object-144-128-frame-86"
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 18,
+      "id": "表现物件·困龙谷-谷底·7_4",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_57",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "scenery_frame",
+            "frame": 57,
+            "offset": [
+              0,
+              8
+            ],
+            "visible_when": "open",
+            "presentation_only": true,
+            "replaces_object": "map-2308-object-224-136-frame-57"
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 19,
+      "id": "表现物件·大地图·28_49",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_73",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "scenery_frame",
+            "frame": 73,
+            "offset": [
+              0,
+              8
+            ],
+            "visible_when": "open",
+            "presentation_only": true,
+            "replaces_object": "map-0-object-896-1256-frame-73"
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 20,
+      "id": "表现物件·大地图·51_47",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_74",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "scenery_frame",
+            "frame": 74,
+            "offset": [
+              0,
+              24
+            ],
+            "visible_when": "open",
+            "presentation_only": true,
+            "replaces_object": "map-0-object-1632-1208-frame-74"
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 21,
+      "id": "表现物件·天水-主街·12_13",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "door",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 22,
+      "id": "表现物件·天水-主街·12_20",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "door",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 23,
+      "id": "表现物件·天水-主街·3_14",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "door",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 24,
+      "id": "表现物件·天水-主街·4_20",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "door",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 25,
+      "id": "表现物件·天水-主街·8_8",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "door",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 26,
+      "id": "表现物件·夷陵村-主街·13_5",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "exit",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 27,
+      "id": "表现物件·夷陵村-主街·19_10",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "exit",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 28,
+      "id": "表现物件·夷陵村-主街·19_3",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "exit",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 29,
+      "id": "表现物件·夷陵村-主街·5_3",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "exit",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 30,
+      "id": "表现物件·夷陵村-主街·7_10",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "exit",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 31,
+      "id": "表现物件·安定-主街·10_10",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "door",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 32,
+      "id": "表现物件·安定-主街·18_5",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "door",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 33,
+      "id": "表现物件·安定-主街·20_11",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "door",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 34,
+      "id": "表现物件·安定-主街·3_11",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "door",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 35,
+      "id": "表现物件·安定-主街·7_4",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "door",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 36,
+      "id": "表现物件·居阳村-主街·12_13",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "exit",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 37,
+      "id": "表现物件·居阳村-主街·12_6",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "exit",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 38,
+      "id": "表现物件·居阳村-主街·3_10",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "exit",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 39,
+      "id": "表现物件·居阳村-主街·5_4",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "exit",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 40,
+      "id": "表现物件·居阳村-主街·6_15",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_exit",
+          "kind": "exit",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "exit",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 41,
+      "id": "表现物件·左慈洞府-内府·12_9",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_71",
+          "kind": "gate",
+          "default_state": "open",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "scenery_frame",
+            "frame": 71,
+            "offset": [
+              0,
+              0
+            ],
+            "visible_when": "open",
+            "presentation_only": true,
+            "replaces_object": "map-5633-object-384-288-frame-71"
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 42,
+      "id": "表现物件·左慈洞府-内府·15_12",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_71",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "scenery_frame",
+            "frame": 71,
+            "offset": [
+              0,
+              0
+            ],
+            "visible_when": "open",
+            "presentation_only": true,
+            "replaces_object": "map-5633-object-480-384-frame-71"
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 43,
+      "id": "表现物件·左慈洞府-内府·19_2",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_72",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "scenery_frame",
+            "frame": 72,
+            "offset": [
+              0,
+              8
+            ],
+            "visible_when": "open",
+            "presentation_only": true,
+            "replaces_object": "map-5633-object-608-72-frame-72"
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 44,
+      "id": "表现物件·左慈洞府-内府·24_9",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_71",
+          "kind": "gate",
+          "default_state": "open",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "scenery_frame",
+            "frame": 71,
+            "offset": [
+              0,
+              0
+            ],
+            "visible_when": "open",
+            "presentation_only": true,
+            "replaces_object": "map-5633-object-768-288-frame-71"
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 45,
+      "id": "表现物件·左慈洞府-内府·27_12",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_71",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "scenery_frame",
+            "frame": 71,
+            "offset": [
+              0,
+              0
+            ],
+            "visible_when": "open",
+            "presentation_only": true,
+            "replaces_object": "map-5633-object-864-384-frame-71"
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 46,
+      "id": "表现物件·左慈洞府-内府·28_2",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_72",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "scenery_frame",
+            "frame": 72,
+            "offset": [
+              0,
+              8
+            ],
+            "visible_when": "open",
+            "presentation_only": true,
+            "replaces_object": "map-5633-object-896-72-frame-72"
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 47,
+      "id": "表现物件·左慈洞府-内府·3_15",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_67",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "scenery_frame",
+            "frame": 67,
+            "offset": [
+              0,
+              0
+            ],
+            "visible_when": "open",
+            "presentation_only": true,
+            "replaces_object": "map-5633-object-96-480-frame-67"
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 48,
+      "id": "表现物件·左慈洞府-内府·7_22",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_68",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "scenery_frame",
+            "frame": 68,
+            "offset": [
+              0,
+              0
+            ],
+            "visible_when": "open",
+            "presentation_only": true,
+            "replaces_object": "map-5633-object-224-704-frame-68"
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 49,
+      "id": "表现物件·左慈洞府-洞府·14_6",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_67",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "scenery_frame",
+            "frame": 67,
+            "offset": [
+              0,
+              0
+            ],
+            "visible_when": "open",
+            "presentation_only": true,
+            "replaces_object": "map-5632-object-448-192-frame-67"
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 50,
+      "id": "表现物件·左慈洞府-石门·27_16",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_68",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "scenery_frame",
+            "frame": 68,
+            "offset": [
+              0,
+              0
+            ],
+            "visible_when": "open",
+            "presentation_only": true,
+            "replaces_object": "map-5635-object-864-512-frame-68"
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 51,
+      "id": "表现物件·徐州-主街·12_18",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "door",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 52,
+      "id": "表现物件·徐州-主街·12_7",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "door",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 53,
+      "id": "表现物件·徐州-主街·3_19",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "door",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 54,
+      "id": "表现物件·徐州-主街·3_8",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "door",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 55,
+      "id": "表现物件·徐州-主街·5_13",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "door",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 56,
+      "id": "表现物件·意识世界-境界3·4_2",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_88",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "scenery_frame",
+            "frame": 88,
+            "offset": [
+              0,
+              0
+            ],
+            "visible_when": "open",
+            "presentation_only": true,
+            "replaces_object": "map-8194-object-128-64-frame-88"
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 57,
+      "id": "表现物件·新野-主街·16_15",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "door",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 58,
+      "id": "表现物件·新野-主街·16_9",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "door",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 59,
+      "id": "表现物件·新野-主街·3_7",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "door",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 60,
+      "id": "表现物件·新野-主街·5_16",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "door",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 61,
+      "id": "表现物件·新野-主街·7_11",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "overlay_door",
+          "kind": "door",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "overlay",
+            "overlay": "door",
+            "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 62,
       "id": "表现物件·柴桑-主街·12_15",
       "size": [
         1,
@@ -3206,7 +2755,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 74,
+      "numeric_id": 63,
       "id": "表现物件·柴桑-主街·12_8",
       "size": [
         1,
@@ -3241,7 +2790,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 75,
+      "numeric_id": 64,
       "id": "表现物件·柴桑-主街·19_13",
       "size": [
         1,
@@ -3276,7 +2825,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 76,
+      "numeric_id": 65,
       "id": "表现物件·柴桑-主街·20_6",
       "size": [
         1,
@@ -3311,7 +2860,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 77,
+      "numeric_id": 66,
       "id": "表现物件·柴桑-主街·3_7",
       "size": [
         1,
@@ -3346,7 +2895,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 78,
+      "numeric_id": 67,
       "id": "表现物件·柴桑-主街·4_14",
       "size": [
         1,
@@ -3381,7 +2930,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 79,
+      "numeric_id": 68,
       "id": "表现物件·梦幻花谷-谷道四·4_3",
       "size": [
         1,
@@ -3422,7 +2971,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 80,
+      "numeric_id": 69,
       "id": "表现物件·楼桑村-主街·14_8",
       "size": [
         1,
@@ -3457,7 +3006,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 81,
+      "numeric_id": 70,
       "id": "表现物件·楼桑村-主街·16_3",
       "size": [
         1,
@@ -3492,7 +3041,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 82,
+      "numeric_id": 71,
       "id": "表现物件·楼桑村-主街·19_14",
       "size": [
         1,
@@ -3527,7 +3076,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 83,
+      "numeric_id": 72,
       "id": "表现物件·楼桑村-主街·3_3",
       "size": [
         1,
@@ -3562,7 +3111,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 84,
+      "numeric_id": 73,
       "id": "表现物件·楼桑村-主街·4_15",
       "size": [
         1,
@@ -3597,7 +3146,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 85,
+      "numeric_id": 74,
       "id": "表现物件·楼桑村-主街·6_9",
       "size": [
         1,
@@ -3632,7 +3181,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 86,
+      "numeric_id": 75,
       "id": "表现物件·汉中-主街·10_15",
       "size": [
         1,
@@ -3667,7 +3216,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 87,
+      "numeric_id": 76,
       "id": "表现物件·汉中-主街·11_8",
       "size": [
         1,
@@ -3702,7 +3251,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 88,
+      "numeric_id": 77,
       "id": "表现物件·汉中-主街·18_14",
       "size": [
         1,
@@ -3737,7 +3286,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 89,
+      "numeric_id": 78,
       "id": "表现物件·汉中-主街·19_4",
       "size": [
         1,
@@ -3772,7 +3321,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 90,
+      "numeric_id": 79,
       "id": "表现物件·汉中-主街·3_4",
       "size": [
         1,
@@ -3807,7 +3356,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 91,
+      "numeric_id": 80,
       "id": "表现物件·汉中-主街·4_11",
       "size": [
         1,
@@ -3842,7 +3391,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 92,
+      "numeric_id": 81,
       "id": "表现物件·汉中-华佗医馆·7_2",
       "size": [
         1,
@@ -3883,48 +3432,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 93,
-      "id": "表现物件·汉中关-关道三·3_5",
-      "size": [
-        1,
-        1
-      ],
-      "collision": [],
-      "foreground": [],
-      "anchors": {},
-      "npc_slots": {},
-      "parts": [
-        {
-          "name": "object_75",
-          "kind": "gate",
-          "default_state": "closed",
-          "cells": [
-            [
-              0,
-              0
-            ]
-          ],
-          "closed_passage": "open",
-          "open_passage": "open",
-          "transition_ticks": 0,
-          "trigger": null,
-          "visual": {
-            "render_mode": "scenery_frame",
-            "frame": 75,
-            "offset": [
-              24,
-              0
-            ],
-            "visible_when": "open",
-            "presentation_only": true,
-            "replaces_object": "map-6146-object-120-160-frame-75"
-          }
-        }
-      ],
-      "tile_patches": null
-    },
-    {
-      "numeric_id": 94,
+      "numeric_id": 82,
       "id": "表现物件·涪水-主街·10_19",
       "size": [
         1,
@@ -3959,7 +3467,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 95,
+      "numeric_id": 83,
       "id": "表现物件·涪水-主街·12_14",
       "size": [
         1,
@@ -3994,7 +3502,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 96,
+      "numeric_id": 84,
       "id": "表现物件·涪水-主街·3_18",
       "size": [
         1,
@@ -4029,7 +3537,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 97,
+      "numeric_id": 85,
       "id": "表现物件·涪水-主街·4_13",
       "size": [
         1,
@@ -4064,7 +3572,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 98,
+      "numeric_id": 86,
       "id": "表现物件·涪水-主街·8_7",
       "size": [
         1,
@@ -4099,7 +3607,417 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 99,
+      "numeric_id": 87,
+      "id": "表现物件·结晶洞窟-中枢·4_4",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_90",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "scenery_frame",
+            "frame": 90,
+            "offset": [
+              0,
+              0
+            ],
+            "visible_when": "open",
+            "presentation_only": true,
+            "replaces_object": "map-10244-object-128-128-frame-90"
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 88,
+      "id": "表现物件·结晶洞窟-中枢·4_5",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_90",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "scenery_frame",
+            "frame": 90,
+            "offset": [
+              0,
+              0
+            ],
+            "visible_when": "open",
+            "presentation_only": true,
+            "replaces_object": "map-10244-object-128-160-frame-90"
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 89,
+      "id": "表现物件·结晶洞窟-中枢·4_6",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_90",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "scenery_frame",
+            "frame": 90,
+            "offset": [
+              0,
+              0
+            ],
+            "visible_when": "open",
+            "presentation_only": true,
+            "replaces_object": "map-10244-object-128-192-frame-90"
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 90,
+      "id": "表现物件·结晶洞窟-中枢·4_7",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_90",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "scenery_frame",
+            "frame": 90,
+            "offset": [
+              0,
+              0
+            ],
+            "visible_when": "open",
+            "presentation_only": true,
+            "replaces_object": "map-10244-object-128-224-frame-90"
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 91,
+      "id": "表现物件·结晶洞窟-机关室一·6_8",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_89",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "scenery_frame",
+            "frame": 89,
+            "offset": [
+              0,
+              0
+            ],
+            "visible_when": "open",
+            "presentation_only": true,
+            "replaces_object": "map-10241-object-192-256-frame-89"
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 92,
+      "id": "表现物件·结晶洞窟-机关室三·4_3",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_91",
+          "kind": "gate",
+          "default_state": "open",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "scenery_frame",
+            "frame": 91,
+            "offset": [
+              0,
+              0
+            ],
+            "visible_when": "open",
+            "presentation_only": true,
+            "replaces_object": "map-10243-object-128-96-frame-91"
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 93,
+      "id": "表现物件·结晶洞窟-机关室三·4_4",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_92",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "scenery_frame",
+            "frame": 92,
+            "offset": [
+              0,
+              0
+            ],
+            "visible_when": "open",
+            "presentation_only": true,
+            "replaces_object": "map-10243-object-128-128-frame-92"
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 94,
+      "id": "表现物件·结晶洞窟-机关室二·6_3",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_89",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "scenery_frame",
+            "frame": 89,
+            "offset": [
+              0,
+              0
+            ],
+            "visible_when": "open",
+            "presentation_only": true,
+            "replaces_object": "map-10242-object-192-96-frame-89"
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 95,
+      "id": "表现物件·结晶洞窟-机关室五·6_7",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_89",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "scenery_frame",
+            "frame": 89,
+            "offset": [
+              0,
+              0
+            ],
+            "visible_when": "open",
+            "presentation_only": true,
+            "replaces_object": "map-10248-object-192-224-frame-89"
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 96,
+      "id": "表现物件·结晶洞窟-机关室四·6_7",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_89",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "scenery_frame",
+            "frame": 89,
+            "offset": [
+              0,
+              0
+            ],
+            "visible_when": "open",
+            "presentation_only": true,
+            "replaces_object": "map-10245-object-192-224-frame-89"
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 97,
       "id": "表现物件·继安村-村落·10_10",
       "size": [
         1,
@@ -4134,7 +4052,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 100,
+      "numeric_id": 98,
       "id": "表现物件·继安村-村落·12_5",
       "size": [
         1,
@@ -4169,7 +4087,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 101,
+      "numeric_id": 99,
       "id": "表现物件·继安村-村落·3_9",
       "size": [
         1,
@@ -4204,7 +4122,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 102,
+      "numeric_id": 100,
       "id": "表现物件·继安村-村落·5_3",
       "size": [
         1,
@@ -4239,7 +4157,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 103,
+      "numeric_id": 101,
       "id": "表现物件·绵竹关-关下村·13_3",
       "size": [
         1,
@@ -4274,7 +4192,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 104,
+      "numeric_id": 102,
       "id": "表现物件·绵竹关-关下村·19_4",
       "size": [
         1,
@@ -4309,7 +4227,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 105,
+      "numeric_id": 103,
       "id": "表现物件·绵竹关-关下村·26_5",
       "size": [
         1,
@@ -4344,7 +4262,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 106,
+      "numeric_id": 104,
       "id": "表现物件·绵竹关-关下村·6_5",
       "size": [
         1,
@@ -4379,7 +4297,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 107,
+      "numeric_id": 105,
       "id": "表现物件·荆州-主街·12_10",
       "size": [
         1,
@@ -4414,7 +4332,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 108,
+      "numeric_id": 106,
       "id": "表现物件·荆州-主街·18_14",
       "size": [
         1,
@@ -4449,7 +4367,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 109,
+      "numeric_id": 107,
       "id": "表现物件·荆州-主街·19_8",
       "size": [
         1,
@@ -4484,7 +4402,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 110,
+      "numeric_id": 108,
       "id": "表现物件·荆州-主街·4_13",
       "size": [
         1,
@@ -4519,7 +4437,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 111,
+      "numeric_id": 109,
       "id": "表现物件·荆州-主街·5_7",
       "size": [
         1,
@@ -4554,7 +4472,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 112,
+      "numeric_id": 110,
       "id": "表现物件·荆州大殿-大殿·12_11",
       "size": [
         1,
@@ -4595,7 +4513,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 113,
+      "numeric_id": 111,
       "id": "表现物件·荆州大殿-大殿·26_22",
       "size": [
         1,
@@ -4636,7 +4554,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 114,
+      "numeric_id": 112,
       "id": "表现物件·荆州大殿-大殿·42_11",
       "size": [
         1,
@@ -4677,7 +4595,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 115,
+      "numeric_id": 113,
       "id": "表现物件·荆州大殿-大殿·49_25",
       "size": [
         1,
@@ -4718,7 +4636,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 116,
+      "numeric_id": 114,
       "id": "表现物件·荆州大殿-大殿·6_25",
       "size": [
         1,
@@ -4759,7 +4677,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 117,
+      "numeric_id": 115,
       "id": "表现物件·街亭-村落·11_9",
       "size": [
         1,
@@ -4794,7 +4712,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 118,
+      "numeric_id": 116,
       "id": "表现物件·街亭-村落·12_3",
       "size": [
         1,
@@ -4829,7 +4747,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 119,
+      "numeric_id": 117,
       "id": "表现物件·街亭-村落·3_10",
       "size": [
         1,
@@ -4864,7 +4782,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 120,
+      "numeric_id": 118,
       "id": "表现物件·街亭-村落·6_5",
       "size": [
         1,
@@ -4899,7 +4817,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 121,
+      "numeric_id": 119,
       "id": "表现物件·襄阳-主街·10_9",
       "size": [
         1,
@@ -4934,7 +4852,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 122,
+      "numeric_id": 120,
       "id": "表现物件·襄阳-主街·11_4",
       "size": [
         1,
@@ -4969,7 +4887,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 123,
+      "numeric_id": 121,
       "id": "表现物件·襄阳-主街·4_10",
       "size": [
         1,
@@ -5004,7 +4922,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 124,
+      "numeric_id": 122,
       "id": "表现物件·襄阳-主街·5_5",
       "size": [
         1,
@@ -5039,7 +4957,48 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 125,
+      "numeric_id": 123,
+      "id": "表现物件·赤壁-关道三·3_5",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_75",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "scenery_frame",
+            "frame": 75,
+            "offset": [
+              24,
+              0
+            ],
+            "visible_when": "open",
+            "presentation_only": true,
+            "replaces_object": "map-6146-object-120-160-frame-75"
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 124,
       "id": "表现物件·迷幻穴-风姬祭坛·4_4",
       "size": [
         1,
@@ -5080,7 +5039,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 126,
+      "numeric_id": 125,
       "id": "表现物件·长安-主街·11_8",
       "size": [
         1,
@@ -5115,7 +5074,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 127,
+      "numeric_id": 126,
       "id": "表现物件·长安-主街·20_11",
       "size": [
         1,
@@ -5150,7 +5109,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 128,
+      "numeric_id": 127,
       "id": "表现物件·长安-主街·20_5",
       "size": [
         1,
@@ -5185,7 +5144,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 129,
+      "numeric_id": 128,
       "id": "表现物件·长安-主街·3_11",
       "size": [
         1,
@@ -5220,7 +5179,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 130,
+      "numeric_id": 129,
       "id": "表现物件·长安-主街·3_5",
       "size": [
         1,
@@ -5255,7 +5214,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 131,
+      "numeric_id": 130,
       "id": "表现物件·长沙-主街·13_8",
       "size": [
         1,
@@ -5290,7 +5249,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 132,
+      "numeric_id": 131,
       "id": "表现物件·长沙-主街·18_5",
       "size": [
         1,
@@ -5325,7 +5284,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 133,
+      "numeric_id": 132,
       "id": "表现物件·长沙-主街·19_10",
       "size": [
         1,
@@ -5360,7 +5319,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 134,
+      "numeric_id": 133,
       "id": "表现物件·长沙-主街·4_4",
       "size": [
         1,
@@ -5395,7 +5354,7 @@
       "tile_patches": null
     },
     {
-      "numeric_id": 135,
+      "numeric_id": 134,
       "id": "表现物件·长沙-主街·6_10",
       "size": [
         1,
@@ -5424,6 +5383,47 @@
             "render_mode": "overlay",
             "overlay": "door",
             "presentation_only": true
+          }
+        }
+      ],
+      "tile_patches": null
+    },
+    {
+      "numeric_id": 135,
+      "id": "表现物件·长沙矿穴-洞窟四·5_5",
+      "size": [
+        1,
+        1
+      ],
+      "collision": [],
+      "foreground": [],
+      "anchors": {},
+      "npc_slots": {},
+      "parts": [
+        {
+          "name": "object_57",
+          "kind": "gate",
+          "default_state": "closed",
+          "cells": [
+            [
+              0,
+              0
+            ]
+          ],
+          "closed_passage": "open",
+          "open_passage": "open",
+          "transition_ticks": 0,
+          "trigger": null,
+          "visual": {
+            "render_mode": "scenery_frame",
+            "frame": 57,
+            "offset": [
+              0,
+              0
+            ],
+            "visible_when": "open",
+            "presentation_only": true,
+            "replaces_object": "map-5891-object-160-160-frame-57"
           }
         }
       ],
@@ -5501,7 +5501,7 @@
     },
     {
       "numeric_id": 138,
-      "id": "表现物件·马腾墓-墓道二·4_4",
+      "id": "表现物件·飞燕林-山道9·5_2",
       "size": [
         1,
         1
@@ -5512,9 +5512,9 @@
       "npc_slots": {},
       "parts": [
         {
-          "name": "object_86",
+          "name": "object_88",
           "kind": "gate",
-          "default_state": "open",
+          "default_state": "closed",
           "cells": [
             [
               0,
@@ -5527,14 +5527,14 @@
           "trigger": null,
           "visual": {
             "render_mode": "scenery_frame",
-            "frame": 86,
+            "frame": 88,
             "offset": [
-              16,
+              0,
               0
             ],
             "visible_when": "open",
             "presentation_only": true,
-            "replaces_object": "map-7425-object-144-128-frame-86"
+            "replaces_object": "map-8456-object-160-64-frame-88"
           }
         }
       ],
@@ -7435,7 +7435,7 @@
       "numeric_id": 22,
       "id": "表现物件·大地图·28_49",
       "prototype": "表现物件·大地图·28_49",
-      "prototype_id": 26,
+      "prototype_id": 19,
       "map": 0,
       "visuals": [
         0,
@@ -7566,7 +7566,7 @@
       "numeric_id": 23,
       "id": "表现物件·大地图·51_47",
       "prototype": "表现物件·大地图·51_47",
-      "prototype_id": 27,
+      "prototype_id": 20,
       "map": 0,
       "visuals": [
         0,
@@ -7697,7 +7697,7 @@
       "numeric_id": 24,
       "id": "表现物件·楼桑村-主街·3_3",
       "prototype": "表现物件·楼桑村-主街·3_3",
-      "prototype_id": 83,
+      "prototype_id": 72,
       "map": 256,
       "visuals": [
         256,
@@ -7750,7 +7750,7 @@
       "numeric_id": 25,
       "id": "表现物件·楼桑村-主街·4_15",
       "prototype": "表现物件·楼桑村-主街·4_15",
-      "prototype_id": 84,
+      "prototype_id": 73,
       "map": 256,
       "visuals": [
         256,
@@ -7803,7 +7803,7 @@
       "numeric_id": 26,
       "id": "表现物件·楼桑村-主街·6_9",
       "prototype": "表现物件·楼桑村-主街·6_9",
-      "prototype_id": 85,
+      "prototype_id": 74,
       "map": 256,
       "visuals": [
         256,
@@ -7856,7 +7856,7 @@
       "numeric_id": 27,
       "id": "表现物件·楼桑村-主街·14_8",
       "prototype": "表现物件·楼桑村-主街·14_8",
-      "prototype_id": 80,
+      "prototype_id": 69,
       "map": 256,
       "visuals": [
         256,
@@ -7909,7 +7909,7 @@
       "numeric_id": 28,
       "id": "表现物件·楼桑村-主街·16_3",
       "prototype": "表现物件·楼桑村-主街·16_3",
-      "prototype_id": 81,
+      "prototype_id": 70,
       "map": 256,
       "visuals": [
         256,
@@ -7962,7 +7962,7 @@
       "numeric_id": 29,
       "id": "表现物件·楼桑村-主街·19_14",
       "prototype": "表现物件·楼桑村-主街·19_14",
-      "prototype_id": 82,
+      "prototype_id": 71,
       "map": 256,
       "visuals": [
         256,
@@ -8015,7 +8015,7 @@
       "numeric_id": 30,
       "id": "表现物件·徐州-主街·3_8",
       "prototype": "表现物件·徐州-主街·3_8",
-      "prototype_id": 63,
+      "prototype_id": 54,
       "map": 768,
       "visuals": [
         768,
@@ -8067,7 +8067,7 @@
       "numeric_id": 31,
       "id": "表现物件·徐州-主街·3_19",
       "prototype": "表现物件·徐州-主街·3_19",
-      "prototype_id": 62,
+      "prototype_id": 53,
       "map": 768,
       "visuals": [
         768,
@@ -8119,7 +8119,7 @@
       "numeric_id": 32,
       "id": "表现物件·徐州-主街·5_13",
       "prototype": "表现物件·徐州-主街·5_13",
-      "prototype_id": 64,
+      "prototype_id": 55,
       "map": 768,
       "visuals": [
         768,
@@ -8171,7 +8171,7 @@
       "numeric_id": 33,
       "id": "表现物件·徐州-主街·12_7",
       "prototype": "表现物件·徐州-主街·12_7",
-      "prototype_id": 61,
+      "prototype_id": 52,
       "map": 768,
       "visuals": [
         768,
@@ -8223,7 +8223,7 @@
       "numeric_id": 34,
       "id": "表现物件·徐州-主街·12_18",
       "prototype": "表现物件·徐州-主街·12_18",
-      "prototype_id": 60,
+      "prototype_id": 51,
       "map": 768,
       "visuals": [
         768,
@@ -8275,7 +8275,7 @@
       "numeric_id": 35,
       "id": "表现物件·荆州-主街·4_13",
       "prototype": "表现物件·荆州-主街·4_13",
-      "prototype_id": 110,
+      "prototype_id": 108,
       "map": 1280,
       "visuals": [
         1280,
@@ -8328,7 +8328,7 @@
       "numeric_id": 36,
       "id": "表现物件·荆州-主街·5_7",
       "prototype": "表现物件·荆州-主街·5_7",
-      "prototype_id": 111,
+      "prototype_id": 109,
       "map": 1280,
       "visuals": [
         1280,
@@ -8381,7 +8381,7 @@
       "numeric_id": 37,
       "id": "表现物件·荆州-主街·12_10",
       "prototype": "表现物件·荆州-主街·12_10",
-      "prototype_id": 107,
+      "prototype_id": 105,
       "map": 1280,
       "visuals": [
         1280,
@@ -8434,7 +8434,7 @@
       "numeric_id": 38,
       "id": "表现物件·荆州-主街·18_14",
       "prototype": "表现物件·荆州-主街·18_14",
-      "prototype_id": 108,
+      "prototype_id": 106,
       "map": 1280,
       "visuals": [
         1280,
@@ -8487,7 +8487,7 @@
       "numeric_id": 39,
       "id": "表现物件·荆州-主街·19_8",
       "prototype": "表现物件·荆州-主街·19_8",
-      "prototype_id": 109,
+      "prototype_id": 107,
       "map": 1280,
       "visuals": [
         1280,
@@ -8540,7 +8540,7 @@
       "numeric_id": 40,
       "id": "表现物件·冀州-主街·3_4",
       "prototype": "表现物件·冀州-主街·3_4",
-      "prototype_id": 14,
+      "prototype_id": 16,
       "map": 1536,
       "visuals": [
         1536,
@@ -8593,7 +8593,7 @@
       "numeric_id": 41,
       "id": "表现物件·冀州-主街·3_10",
       "prototype": "表现物件·冀州-主街·3_10",
-      "prototype_id": 13,
+      "prototype_id": 15,
       "map": 1536,
       "visuals": [
         1536,
@@ -8646,7 +8646,7 @@
       "numeric_id": 42,
       "id": "表现物件·冀州-主街·11_7",
       "prototype": "表现物件·冀州-主街·11_7",
-      "prototype_id": 9,
+      "prototype_id": 11,
       "map": 1536,
       "visuals": [
         1536,
@@ -8699,7 +8699,7 @@
       "numeric_id": 43,
       "id": "表现物件·冀州-主街·19_8",
       "prototype": "表现物件·冀州-主街·19_8",
-      "prototype_id": 10,
+      "prototype_id": 12,
       "map": 1536,
       "visuals": [
         1536,
@@ -8752,7 +8752,7 @@
       "numeric_id": 44,
       "id": "表现物件·冀州-主街·27_4",
       "prototype": "表现物件·冀州-主街·27_4",
-      "prototype_id": 11,
+      "prototype_id": 13,
       "map": 1536,
       "visuals": [
         1536,
@@ -8805,7 +8805,7 @@
       "numeric_id": 45,
       "id": "表现物件·冀州-主街·28_10",
       "prototype": "表现物件·冀州-主街·28_10",
-      "prototype_id": 12,
+      "prototype_id": 14,
       "map": 1536,
       "visuals": [
         1536,
@@ -8856,9 +8856,9 @@
     },
     {
       "numeric_id": 46,
-      "id": "表现物件·曹袁交界-关隘一·5_6",
-      "prototype": "表现物件·曹袁交界-关隘一·5_6",
-      "prototype_id": 71,
+      "id": "表现物件·关隘-关隘一·5_6",
+      "prototype": "表现物件·关隘-关隘一·5_6",
+      "prototype_id": 9,
       "map": 1792,
       "visuals": [
         1792
@@ -8937,9 +8937,9 @@
     },
     {
       "numeric_id": 47,
-      "id": "表现物件·曹袁交界-关隘六·4_5",
-      "prototype": "表现物件·曹袁交界-关隘六·4_5",
-      "prototype_id": 72,
+      "id": "表现物件·关隘-关隘六·4_5",
+      "prototype": "表现物件·关隘-关隘六·4_5",
+      "prototype_id": 10,
       "map": 1799,
       "visuals": [
         1792
@@ -8991,7 +8991,7 @@
       "numeric_id": 48,
       "id": "表现物件·夷陵村-主街·5_3",
       "prototype": "表现物件·夷陵村-主街·5_3",
-      "prototype_id": 37,
+      "prototype_id": 29,
       "map": 2048,
       "visuals": [
         2048,
@@ -9043,7 +9043,7 @@
       "numeric_id": 49,
       "id": "表现物件·夷陵村-主街·7_10",
       "prototype": "表现物件·夷陵村-主街·7_10",
-      "prototype_id": 38,
+      "prototype_id": 30,
       "map": 2048,
       "visuals": [
         2048,
@@ -9095,7 +9095,7 @@
       "numeric_id": 50,
       "id": "表现物件·夷陵村-主街·13_5",
       "prototype": "表现物件·夷陵村-主街·13_5",
-      "prototype_id": 34,
+      "prototype_id": 26,
       "map": 2048,
       "visuals": [
         2048,
@@ -9147,7 +9147,7 @@
       "numeric_id": 51,
       "id": "表现物件·夷陵村-主街·19_3",
       "prototype": "表现物件·夷陵村-主街·19_3",
-      "prototype_id": 36,
+      "prototype_id": 28,
       "map": 2048,
       "visuals": [
         2048,
@@ -9199,7 +9199,7 @@
       "numeric_id": 52,
       "id": "表现物件·夷陵村-主街·19_10",
       "prototype": "表现物件·夷陵村-主街·19_10",
-      "prototype_id": 35,
+      "prototype_id": 27,
       "map": 2048,
       "visuals": [
         2048,
@@ -9251,7 +9251,7 @@
       "numeric_id": 53,
       "id": "表现物件·困龙谷-谷底·7_4",
       "prototype": "表现物件·困龙谷-谷底·7_4",
-      "prototype_id": 25,
+      "prototype_id": 18,
       "map": 2308,
       "visuals": [
         2318
@@ -9401,7 +9401,7 @@
       "numeric_id": 56,
       "id": "表现物件·新野-主街·3_7",
       "prototype": "表现物件·新野-主街·3_7",
-      "prototype_id": 68,
+      "prototype_id": 59,
       "map": 2816,
       "visuals": [
         2816,
@@ -9453,7 +9453,7 @@
       "numeric_id": 57,
       "id": "表现物件·新野-主街·5_16",
       "prototype": "表现物件·新野-主街·5_16",
-      "prototype_id": 69,
+      "prototype_id": 60,
       "map": 2816,
       "visuals": [
         2816,
@@ -9505,7 +9505,7 @@
       "numeric_id": 58,
       "id": "表现物件·新野-主街·7_11",
       "prototype": "表现物件·新野-主街·7_11",
-      "prototype_id": 70,
+      "prototype_id": 61,
       "map": 2816,
       "visuals": [
         2816,
@@ -9557,7 +9557,7 @@
       "numeric_id": 59,
       "id": "表现物件·新野-主街·16_9",
       "prototype": "表现物件·新野-主街·16_9",
-      "prototype_id": 67,
+      "prototype_id": 58,
       "map": 2816,
       "visuals": [
         2816,
@@ -9609,7 +9609,7 @@
       "numeric_id": 60,
       "id": "表现物件·新野-主街·16_15",
       "prototype": "表现物件·新野-主街·16_15",
-      "prototype_id": 66,
+      "prototype_id": 57,
       "map": 2816,
       "visuals": [
         2816,
@@ -9661,7 +9661,7 @@
       "numeric_id": 61,
       "id": "表现物件·居阳村-主街·3_10",
       "prototype": "表现物件·居阳村-主街·3_10",
-      "prototype_id": 47,
+      "prototype_id": 38,
       "map": 3072,
       "visuals": [
         3072,
@@ -9712,7 +9712,7 @@
       "numeric_id": 62,
       "id": "表现物件·居阳村-主街·5_4",
       "prototype": "表现物件·居阳村-主街·5_4",
-      "prototype_id": 48,
+      "prototype_id": 39,
       "map": 3072,
       "visuals": [
         3072,
@@ -9763,7 +9763,7 @@
       "numeric_id": 63,
       "id": "表现物件·居阳村-主街·6_15",
       "prototype": "表现物件·居阳村-主街·6_15",
-      "prototype_id": 49,
+      "prototype_id": 40,
       "map": 3072,
       "visuals": [
         3072,
@@ -9814,7 +9814,7 @@
       "numeric_id": 64,
       "id": "表现物件·居阳村-主街·12_6",
       "prototype": "表现物件·居阳村-主街·12_6",
-      "prototype_id": 46,
+      "prototype_id": 37,
       "map": 3072,
       "visuals": [
         3072,
@@ -9865,7 +9865,7 @@
       "numeric_id": 65,
       "id": "表现物件·居阳村-主街·12_13",
       "prototype": "表现物件·居阳村-主街·12_13",
-      "prototype_id": 45,
+      "prototype_id": 36,
       "map": 3072,
       "visuals": [
         3072,
@@ -9916,7 +9916,7 @@
       "numeric_id": 66,
       "id": "表现物件·荆州大殿-大殿·6_25",
       "prototype": "表现物件·荆州大殿-大殿·6_25",
-      "prototype_id": 116,
+      "prototype_id": 114,
       "map": 3584,
       "visuals": [
         3584
@@ -9968,7 +9968,7 @@
       "numeric_id": 67,
       "id": "表现物件·荆州大殿-大殿·12_11",
       "prototype": "表现物件·荆州大殿-大殿·12_11",
-      "prototype_id": 112,
+      "prototype_id": 110,
       "map": 3584,
       "visuals": [
         3584
@@ -10020,7 +10020,7 @@
       "numeric_id": 68,
       "id": "表现物件·荆州大殿-大殿·26_22",
       "prototype": "表现物件·荆州大殿-大殿·26_22",
-      "prototype_id": 113,
+      "prototype_id": 111,
       "map": 3584,
       "visuals": [
         3584
@@ -10072,7 +10072,7 @@
       "numeric_id": 69,
       "id": "表现物件·荆州大殿-大殿·42_11",
       "prototype": "表现物件·荆州大殿-大殿·42_11",
-      "prototype_id": 114,
+      "prototype_id": 112,
       "map": 3584,
       "visuals": [
         3584
@@ -10124,7 +10124,7 @@
       "numeric_id": 70,
       "id": "表现物件·荆州大殿-大殿·49_25",
       "prototype": "表现物件·荆州大殿-大殿·49_25",
-      "prototype_id": 115,
+      "prototype_id": 113,
       "map": 3584,
       "visuals": [
         3584
@@ -10176,7 +10176,7 @@
       "numeric_id": 71,
       "id": "表现物件·迷幻穴-风姬祭坛·4_4",
       "prototype": "表现物件·迷幻穴-风姬祭坛·4_4",
-      "prototype_id": 125,
+      "prototype_id": 124,
       "map": 3844,
       "visuals": [
         3848
@@ -10228,7 +10228,7 @@
       "numeric_id": 72,
       "id": "表现物件·柴桑-主街·3_7",
       "prototype": "表现物件·柴桑-主街·3_7",
-      "prototype_id": 77,
+      "prototype_id": 66,
       "map": 4608,
       "visuals": [
         4608,
@@ -10281,7 +10281,7 @@
       "numeric_id": 73,
       "id": "表现物件·柴桑-主街·4_14",
       "prototype": "表现物件·柴桑-主街·4_14",
-      "prototype_id": 78,
+      "prototype_id": 67,
       "map": 4608,
       "visuals": [
         4608,
@@ -10334,7 +10334,7 @@
       "numeric_id": 74,
       "id": "表现物件·柴桑-主街·12_8",
       "prototype": "表现物件·柴桑-主街·12_8",
-      "prototype_id": 74,
+      "prototype_id": 63,
       "map": 4608,
       "visuals": [
         4608,
@@ -10387,7 +10387,7 @@
       "numeric_id": 75,
       "id": "表现物件·柴桑-主街·12_15",
       "prototype": "表现物件·柴桑-主街·12_15",
-      "prototype_id": 73,
+      "prototype_id": 62,
       "map": 4608,
       "visuals": [
         4608,
@@ -10440,7 +10440,7 @@
       "numeric_id": 76,
       "id": "表现物件·柴桑-主街·19_13",
       "prototype": "表现物件·柴桑-主街·19_13",
-      "prototype_id": 75,
+      "prototype_id": 64,
       "map": 4608,
       "visuals": [
         4608,
@@ -10493,7 +10493,7 @@
       "numeric_id": 77,
       "id": "表现物件·柴桑-主街·20_6",
       "prototype": "表现物件·柴桑-主街·20_6",
-      "prototype_id": 76,
+      "prototype_id": 65,
       "map": 4608,
       "visuals": [
         4608,
@@ -10546,7 +10546,7 @@
       "numeric_id": 78,
       "id": "表现物件·长沙-主街·4_4",
       "prototype": "表现物件·长沙-主街·4_4",
-      "prototype_id": 134,
+      "prototype_id": 133,
       "map": 4864,
       "visuals": [
         4864,
@@ -10598,7 +10598,7 @@
       "numeric_id": 79,
       "id": "表现物件·长沙-主街·6_10",
       "prototype": "表现物件·长沙-主街·6_10",
-      "prototype_id": 135,
+      "prototype_id": 134,
       "map": 4864,
       "visuals": [
         4864,
@@ -10650,7 +10650,7 @@
       "numeric_id": 80,
       "id": "表现物件·长沙-主街·13_8",
       "prototype": "表现物件·长沙-主街·13_8",
-      "prototype_id": 131,
+      "prototype_id": 130,
       "map": 4864,
       "visuals": [
         4864,
@@ -10702,7 +10702,7 @@
       "numeric_id": 81,
       "id": "表现物件·长沙-主街·18_5",
       "prototype": "表现物件·长沙-主街·18_5",
-      "prototype_id": 132,
+      "prototype_id": 131,
       "map": 4864,
       "visuals": [
         4864,
@@ -10754,7 +10754,7 @@
       "numeric_id": 82,
       "id": "表现物件·长沙-主街·19_10",
       "prototype": "表现物件·长沙-主街·19_10",
-      "prototype_id": 133,
+      "prototype_id": 132,
       "map": 4864,
       "visuals": [
         4864,
@@ -10806,7 +10806,7 @@
       "numeric_id": 83,
       "id": "表现物件·襄阳-主街·4_10",
       "prototype": "表现物件·襄阳-主街·4_10",
-      "prototype_id": 123,
+      "prototype_id": 121,
       "map": 5120,
       "visuals": [
         5120,
@@ -10857,7 +10857,7 @@
       "numeric_id": 84,
       "id": "表现物件·襄阳-主街·5_5",
       "prototype": "表现物件·襄阳-主街·5_5",
-      "prototype_id": 124,
+      "prototype_id": 122,
       "map": 5120,
       "visuals": [
         5120,
@@ -10908,7 +10908,7 @@
       "numeric_id": 85,
       "id": "表现物件·襄阳-主街·10_9",
       "prototype": "表现物件·襄阳-主街·10_9",
-      "prototype_id": 121,
+      "prototype_id": 119,
       "map": 5120,
       "visuals": [
         5120,
@@ -10959,7 +10959,7 @@
       "numeric_id": 86,
       "id": "表现物件·襄阳-主街·11_4",
       "prototype": "表现物件·襄阳-主街·11_4",
-      "prototype_id": 122,
+      "prototype_id": 120,
       "map": 5120,
       "visuals": [
         5120,
@@ -11010,7 +11010,7 @@
       "numeric_id": 87,
       "id": "表现物件·左慈洞府-洞府·14_6",
       "prototype": "表现物件·左慈洞府-洞府·14_6",
-      "prototype_id": 58,
+      "prototype_id": 49,
       "map": 5632,
       "visuals": [
         5632,
@@ -11065,7 +11065,7 @@
       "numeric_id": 88,
       "id": "表现物件·左慈洞府-内府·3_15",
       "prototype": "表现物件·左慈洞府-内府·3_15",
-      "prototype_id": 56,
+      "prototype_id": 47,
       "map": 5633,
       "visuals": [
         5636,
@@ -11122,7 +11122,7 @@
       "numeric_id": 89,
       "id": "表现物件·左慈洞府-内府·7_22",
       "prototype": "表现物件·左慈洞府-内府·7_22",
-      "prototype_id": 57,
+      "prototype_id": 48,
       "map": 5633,
       "visuals": [
         5636,
@@ -11179,7 +11179,7 @@
       "numeric_id": 90,
       "id": "表现物件·左慈洞府-内府·12_9",
       "prototype": "表现物件·左慈洞府-内府·12_9",
-      "prototype_id": 50,
+      "prototype_id": 41,
       "map": 5633,
       "visuals": [
         5636,
@@ -11236,7 +11236,7 @@
       "numeric_id": 91,
       "id": "表现物件·左慈洞府-内府·15_12",
       "prototype": "表现物件·左慈洞府-内府·15_12",
-      "prototype_id": 51,
+      "prototype_id": 42,
       "map": 5633,
       "visuals": [
         5636,
@@ -11293,7 +11293,7 @@
       "numeric_id": 92,
       "id": "表现物件·左慈洞府-内府·19_2",
       "prototype": "表现物件·左慈洞府-内府·19_2",
-      "prototype_id": 52,
+      "prototype_id": 43,
       "map": 5633,
       "visuals": [
         5636,
@@ -11350,7 +11350,7 @@
       "numeric_id": 93,
       "id": "表现物件·左慈洞府-内府·24_9",
       "prototype": "表现物件·左慈洞府-内府·24_9",
-      "prototype_id": 53,
+      "prototype_id": 44,
       "map": 5633,
       "visuals": [
         5636,
@@ -11407,7 +11407,7 @@
       "numeric_id": 94,
       "id": "表现物件·左慈洞府-内府·27_12",
       "prototype": "表现物件·左慈洞府-内府·27_12",
-      "prototype_id": 54,
+      "prototype_id": 45,
       "map": 5633,
       "visuals": [
         5636,
@@ -11464,7 +11464,7 @@
       "numeric_id": 95,
       "id": "表现物件·左慈洞府-内府·28_2",
       "prototype": "表现物件·左慈洞府-内府·28_2",
-      "prototype_id": 55,
+      "prototype_id": 46,
       "map": 5633,
       "visuals": [
         5636,
@@ -11521,7 +11521,7 @@
       "numeric_id": 96,
       "id": "表现物件·左慈洞府-石门·27_16",
       "prototype": "表现物件·左慈洞府-石门·27_16",
-      "prototype_id": 59,
+      "prototype_id": 50,
       "map": 5635,
       "visuals": [
         5643,
@@ -11572,9 +11572,9 @@
     },
     {
       "numeric_id": 97,
-      "id": "表现物件·夷陵洞窟-洞窟四·5_5",
-      "prototype": "表现物件·夷陵洞窟-洞窟四·5_5",
-      "prototype_id": 39,
+      "id": "表现物件·长沙矿穴-洞窟四·5_5",
+      "prototype": "表现物件·长沙矿穴-洞窟四·5_5",
+      "prototype_id": 135,
       "map": 5891,
       "visuals": [
         5898
@@ -11624,9 +11624,9 @@
     },
     {
       "numeric_id": 98,
-      "id": "表现物件·汉中关-关道三·3_5",
-      "prototype": "表现物件·汉中关-关道三·3_5",
-      "prototype_id": 93,
+      "id": "表现物件·赤壁-关道三·3_5",
+      "prototype": "表现物件·赤壁-关道三·3_5",
+      "prototype_id": 123,
       "map": 6146,
       "visuals": [
         6145
@@ -11678,7 +11678,7 @@
       "numeric_id": 99,
       "id": "表现物件·绵竹关-关下村·6_5",
       "prototype": "表现物件·绵竹关-关下村·6_5",
-      "prototype_id": 106,
+      "prototype_id": 104,
       "map": 6400,
       "visuals": [
         6400,
@@ -11729,7 +11729,7 @@
       "numeric_id": 100,
       "id": "表现物件·绵竹关-关下村·13_3",
       "prototype": "表现物件·绵竹关-关下村·13_3",
-      "prototype_id": 103,
+      "prototype_id": 101,
       "map": 6400,
       "visuals": [
         6400,
@@ -11780,7 +11780,7 @@
       "numeric_id": 101,
       "id": "表现物件·绵竹关-关下村·19_4",
       "prototype": "表现物件·绵竹关-关下村·19_4",
-      "prototype_id": 104,
+      "prototype_id": 102,
       "map": 6400,
       "visuals": [
         6400,
@@ -11831,7 +11831,7 @@
       "numeric_id": 102,
       "id": "表现物件·绵竹关-关下村·26_5",
       "prototype": "表现物件·绵竹关-关下村·26_5",
-      "prototype_id": 105,
+      "prototype_id": 103,
       "map": 6400,
       "visuals": [
         6400,
@@ -11882,7 +11882,7 @@
       "numeric_id": 103,
       "id": "表现物件·涪水-主街·3_18",
       "prototype": "表现物件·涪水-主街·3_18",
-      "prototype_id": 96,
+      "prototype_id": 84,
       "map": 6656,
       "visuals": [
         6656,
@@ -11934,7 +11934,7 @@
       "numeric_id": 104,
       "id": "表现物件·涪水-主街·4_13",
       "prototype": "表现物件·涪水-主街·4_13",
-      "prototype_id": 97,
+      "prototype_id": 85,
       "map": 6656,
       "visuals": [
         6656,
@@ -11986,7 +11986,7 @@
       "numeric_id": 105,
       "id": "表现物件·涪水-主街·8_7",
       "prototype": "表现物件·涪水-主街·8_7",
-      "prototype_id": 98,
+      "prototype_id": 86,
       "map": 6656,
       "visuals": [
         6656,
@@ -12038,7 +12038,7 @@
       "numeric_id": 106,
       "id": "表现物件·涪水-主街·10_19",
       "prototype": "表现物件·涪水-主街·10_19",
-      "prototype_id": 94,
+      "prototype_id": 82,
       "map": 6656,
       "visuals": [
         6656,
@@ -12090,7 +12090,7 @@
       "numeric_id": 107,
       "id": "表现物件·涪水-主街·12_14",
       "prototype": "表现物件·涪水-主街·12_14",
-      "prototype_id": 95,
+      "prototype_id": 83,
       "map": 6656,
       "visuals": [
         6656,
@@ -12142,7 +12142,7 @@
       "numeric_id": 108,
       "id": "表现物件·汉中-主街·3_4",
       "prototype": "表现物件·汉中-主街·3_4",
-      "prototype_id": 90,
+      "prototype_id": 79,
       "map": 6912,
       "visuals": [
         6912,
@@ -12195,7 +12195,7 @@
       "numeric_id": 109,
       "id": "表现物件·汉中-主街·4_11",
       "prototype": "表现物件·汉中-主街·4_11",
-      "prototype_id": 91,
+      "prototype_id": 80,
       "map": 6912,
       "visuals": [
         6912,
@@ -12248,7 +12248,7 @@
       "numeric_id": 110,
       "id": "表现物件·汉中-主街·10_15",
       "prototype": "表现物件·汉中-主街·10_15",
-      "prototype_id": 86,
+      "prototype_id": 75,
       "map": 6912,
       "visuals": [
         6912,
@@ -12301,7 +12301,7 @@
       "numeric_id": 111,
       "id": "表现物件·汉中-主街·11_8",
       "prototype": "表现物件·汉中-主街·11_8",
-      "prototype_id": 87,
+      "prototype_id": 76,
       "map": 6912,
       "visuals": [
         6912,
@@ -12354,7 +12354,7 @@
       "numeric_id": 112,
       "id": "表现物件·汉中-主街·18_14",
       "prototype": "表现物件·汉中-主街·18_14",
-      "prototype_id": 88,
+      "prototype_id": 77,
       "map": 6912,
       "visuals": [
         6912,
@@ -12407,7 +12407,7 @@
       "numeric_id": 113,
       "id": "表现物件·汉中-主街·19_4",
       "prototype": "表现物件·汉中-主街·19_4",
-      "prototype_id": 89,
+      "prototype_id": 78,
       "map": 6912,
       "visuals": [
         6912,
@@ -12460,7 +12460,7 @@
       "numeric_id": 114,
       "id": "表现物件·汉中-华佗医馆·7_2",
       "prototype": "表现物件·汉中-华佗医馆·7_2",
-      "prototype_id": 92,
+      "prototype_id": 81,
       "map": 6913,
       "visuals": [
         6920,
@@ -12513,7 +12513,7 @@
       "numeric_id": 115,
       "id": "表现物件·继安村-村落·3_9",
       "prototype": "表现物件·继安村-村落·3_9",
-      "prototype_id": 101,
+      "prototype_id": 99,
       "map": 7168,
       "visuals": [
         7168,
@@ -12564,7 +12564,7 @@
       "numeric_id": 116,
       "id": "表现物件·继安村-村落·5_3",
       "prototype": "表现物件·继安村-村落·5_3",
-      "prototype_id": 102,
+      "prototype_id": 100,
       "map": 7168,
       "visuals": [
         7168,
@@ -12615,7 +12615,7 @@
       "numeric_id": 117,
       "id": "表现物件·继安村-村落·10_10",
       "prototype": "表现物件·继安村-村落·10_10",
-      "prototype_id": 99,
+      "prototype_id": 97,
       "map": 7168,
       "visuals": [
         7168,
@@ -12666,7 +12666,7 @@
       "numeric_id": 118,
       "id": "表现物件·继安村-村落·12_5",
       "prototype": "表现物件·继安村-村落·12_5",
-      "prototype_id": 100,
+      "prototype_id": 98,
       "map": 7168,
       "visuals": [
         7168,
@@ -12715,9 +12715,9 @@
     },
     {
       "numeric_id": 119,
-      "id": "表现物件·马腾墓-墓道二·4_4",
-      "prototype": "表现物件·马腾墓-墓道二·4_4",
-      "prototype_id": 138,
+      "id": "表现物件·千魂冢-墓道二·4_4",
+      "prototype": "表现物件·千魂冢-墓道二·4_4",
+      "prototype_id": 17,
       "map": 7425,
       "visuals": [
         7428,
@@ -12770,7 +12770,7 @@
       "numeric_id": 120,
       "id": "表现物件·梦幻花谷-谷道四·4_3",
       "prototype": "表现物件·梦幻花谷-谷道四·4_3",
-      "prototype_id": 79,
+      "prototype_id": 68,
       "map": 7939,
       "visuals": [
         7944
@@ -12822,7 +12822,7 @@
       "numeric_id": 121,
       "id": "表现物件·意识世界-境界3·4_2",
       "prototype": "表现物件·意识世界-境界3·4_2",
-      "prototype_id": 65,
+      "prototype_id": 56,
       "map": 8194,
       "visuals": [
         8210
@@ -12872,9 +12872,9 @@
     },
     {
       "numeric_id": 122,
-      "id": "表现物件·天水山道-山道9·5_2",
-      "prototype": "表现物件·天水山道-山道9·5_2",
-      "prototype_id": 33,
+      "id": "表现物件·飞燕林-山道9·5_2",
+      "prototype": "表现物件·飞燕林-山道9·5_2",
+      "prototype_id": 138,
       "map": 8456,
       "visuals": [
         8454
@@ -12926,7 +12926,7 @@
       "numeric_id": 123,
       "id": "表现物件·天水-主街·3_14",
       "prototype": "表现物件·天水-主街·3_14",
-      "prototype_id": 30,
+      "prototype_id": 23,
       "map": 8960,
       "visuals": [
         8960,
@@ -12979,7 +12979,7 @@
       "numeric_id": 124,
       "id": "表现物件·天水-主街·4_20",
       "prototype": "表现物件·天水-主街·4_20",
-      "prototype_id": 31,
+      "prototype_id": 24,
       "map": 8960,
       "visuals": [
         8960,
@@ -13032,7 +13032,7 @@
       "numeric_id": 125,
       "id": "表现物件·天水-主街·8_8",
       "prototype": "表现物件·天水-主街·8_8",
-      "prototype_id": 32,
+      "prototype_id": 25,
       "map": 8960,
       "visuals": [
         8960,
@@ -13085,7 +13085,7 @@
       "numeric_id": 126,
       "id": "表现物件·天水-主街·12_13",
       "prototype": "表现物件·天水-主街·12_13",
-      "prototype_id": 28,
+      "prototype_id": 21,
       "map": 8960,
       "visuals": [
         8960,
@@ -13138,7 +13138,7 @@
       "numeric_id": 127,
       "id": "表现物件·天水-主街·12_20",
       "prototype": "表现物件·天水-主街·12_20",
-      "prototype_id": 29,
+      "prototype_id": 22,
       "map": 8960,
       "visuals": [
         8960,
@@ -13191,7 +13191,7 @@
       "numeric_id": 128,
       "id": "表现物件·安定-主街·3_11",
       "prototype": "表现物件·安定-主街·3_11",
-      "prototype_id": 43,
+      "prototype_id": 34,
       "map": 9216,
       "visuals": [
         9216,
@@ -13242,7 +13242,7 @@
       "numeric_id": 129,
       "id": "表现物件·安定-主街·7_4",
       "prototype": "表现物件·安定-主街·7_4",
-      "prototype_id": 44,
+      "prototype_id": 35,
       "map": 9216,
       "visuals": [
         9216,
@@ -13293,7 +13293,7 @@
       "numeric_id": 130,
       "id": "表现物件·安定-主街·10_10",
       "prototype": "表现物件·安定-主街·10_10",
-      "prototype_id": 40,
+      "prototype_id": 31,
       "map": 9216,
       "visuals": [
         9216,
@@ -13344,7 +13344,7 @@
       "numeric_id": 131,
       "id": "表现物件·安定-主街·18_5",
       "prototype": "表现物件·安定-主街·18_5",
-      "prototype_id": 41,
+      "prototype_id": 32,
       "map": 9216,
       "visuals": [
         9216,
@@ -13395,7 +13395,7 @@
       "numeric_id": 132,
       "id": "表现物件·安定-主街·20_11",
       "prototype": "表现物件·安定-主街·20_11",
-      "prototype_id": 42,
+      "prototype_id": 33,
       "map": 9216,
       "visuals": [
         9216,
@@ -13446,7 +13446,7 @@
       "numeric_id": 133,
       "id": "表现物件·街亭-村落·3_10",
       "prototype": "表现物件·街亭-村落·3_10",
-      "prototype_id": 119,
+      "prototype_id": 117,
       "map": 9472,
       "visuals": [
         9472,
@@ -13497,7 +13497,7 @@
       "numeric_id": 134,
       "id": "表现物件·街亭-村落·6_5",
       "prototype": "表现物件·街亭-村落·6_5",
-      "prototype_id": 120,
+      "prototype_id": 118,
       "map": 9472,
       "visuals": [
         9472,
@@ -13548,7 +13548,7 @@
       "numeric_id": 135,
       "id": "表现物件·街亭-村落·11_9",
       "prototype": "表现物件·街亭-村落·11_9",
-      "prototype_id": 117,
+      "prototype_id": 115,
       "map": 9472,
       "visuals": [
         9472,
@@ -13599,7 +13599,7 @@
       "numeric_id": 136,
       "id": "表现物件·街亭-村落·12_3",
       "prototype": "表现物件·街亭-村落·12_3",
-      "prototype_id": 118,
+      "prototype_id": 116,
       "map": 9472,
       "visuals": [
         9472,
@@ -13650,7 +13650,7 @@
       "numeric_id": 137,
       "id": "表现物件·长安-主街·3_5",
       "prototype": "表现物件·长安-主街·3_5",
-      "prototype_id": 130,
+      "prototype_id": 129,
       "map": 9728,
       "visuals": [
         9728,
@@ -13702,7 +13702,7 @@
       "numeric_id": 138,
       "id": "表现物件·长安-主街·3_11",
       "prototype": "表现物件·长安-主街·3_11",
-      "prototype_id": 129,
+      "prototype_id": 128,
       "map": 9728,
       "visuals": [
         9728,
@@ -13754,7 +13754,7 @@
       "numeric_id": 139,
       "id": "表现物件·长安-主街·11_8",
       "prototype": "表现物件·长安-主街·11_8",
-      "prototype_id": 126,
+      "prototype_id": 125,
       "map": 9728,
       "visuals": [
         9728,
@@ -13806,7 +13806,7 @@
       "numeric_id": 140,
       "id": "表现物件·长安-主街·20_5",
       "prototype": "表现物件·长安-主街·20_5",
-      "prototype_id": 128,
+      "prototype_id": 127,
       "map": 9728,
       "visuals": [
         9728,
@@ -13858,7 +13858,7 @@
       "numeric_id": 141,
       "id": "表现物件·长安-主街·20_11",
       "prototype": "表现物件·长安-主街·20_11",
-      "prototype_id": 127,
+      "prototype_id": 126,
       "map": 9728,
       "visuals": [
         9728,
@@ -13908,9 +13908,9 @@
     },
     {
       "numeric_id": 142,
-      "id": "表现物件·四机关迷宫-机关室一·6_8",
-      "prototype": "表现物件·四机关迷宫-机关室一·6_8",
-      "prototype_id": 19,
+      "id": "表现物件·结晶洞窟-机关室一·6_8",
+      "prototype": "表现物件·结晶洞窟-机关室一·6_8",
+      "prototype_id": 91,
       "map": 10241,
       "visuals": [
         10254
@@ -13960,9 +13960,9 @@
     },
     {
       "numeric_id": 143,
-      "id": "表现物件·四机关迷宫-机关室二·6_3",
-      "prototype": "表现物件·四机关迷宫-机关室二·6_3",
-      "prototype_id": 22,
+      "id": "表现物件·结晶洞窟-机关室二·6_3",
+      "prototype": "表现物件·结晶洞窟-机关室二·6_3",
+      "prototype_id": 94,
       "map": 10242,
       "visuals": [
         10255
@@ -14012,9 +14012,9 @@
     },
     {
       "numeric_id": 144,
-      "id": "表现物件·四机关迷宫-机关室三·4_3",
-      "prototype": "表现物件·四机关迷宫-机关室三·4_3",
-      "prototype_id": 20,
+      "id": "表现物件·结晶洞窟-机关室三·4_3",
+      "prototype": "表现物件·结晶洞窟-机关室三·4_3",
+      "prototype_id": 92,
       "map": 10243,
       "visuals": [
         10256
@@ -14064,9 +14064,9 @@
     },
     {
       "numeric_id": 145,
-      "id": "表现物件·四机关迷宫-机关室三·4_4",
-      "prototype": "表现物件·四机关迷宫-机关室三·4_4",
-      "prototype_id": 21,
+      "id": "表现物件·结晶洞窟-机关室三·4_4",
+      "prototype": "表现物件·结晶洞窟-机关室三·4_4",
+      "prototype_id": 93,
       "map": 10243,
       "visuals": [
         10256
@@ -14116,9 +14116,9 @@
     },
     {
       "numeric_id": 146,
-      "id": "表现物件·四机关迷宫-中枢·4_4",
-      "prototype": "表现物件·四机关迷宫-中枢·4_4",
-      "prototype_id": 15,
+      "id": "表现物件·结晶洞窟-中枢·4_4",
+      "prototype": "表现物件·结晶洞窟-中枢·4_4",
+      "prototype_id": 87,
       "map": 10244,
       "visuals": [
         10257,
@@ -14169,9 +14169,9 @@
     },
     {
       "numeric_id": 147,
-      "id": "表现物件·四机关迷宫-中枢·4_5",
-      "prototype": "表现物件·四机关迷宫-中枢·4_5",
-      "prototype_id": 16,
+      "id": "表现物件·结晶洞窟-中枢·4_5",
+      "prototype": "表现物件·结晶洞窟-中枢·4_5",
+      "prototype_id": 88,
       "map": 10244,
       "visuals": [
         10257,
@@ -14222,9 +14222,9 @@
     },
     {
       "numeric_id": 148,
-      "id": "表现物件·四机关迷宫-中枢·4_6",
-      "prototype": "表现物件·四机关迷宫-中枢·4_6",
-      "prototype_id": 17,
+      "id": "表现物件·结晶洞窟-中枢·4_6",
+      "prototype": "表现物件·结晶洞窟-中枢·4_6",
+      "prototype_id": 89,
       "map": 10244,
       "visuals": [
         10257,
@@ -14275,9 +14275,9 @@
     },
     {
       "numeric_id": 149,
-      "id": "表现物件·四机关迷宫-中枢·4_7",
-      "prototype": "表现物件·四机关迷宫-中枢·4_7",
-      "prototype_id": 18,
+      "id": "表现物件·结晶洞窟-中枢·4_7",
+      "prototype": "表现物件·结晶洞窟-中枢·4_7",
+      "prototype_id": 90,
       "map": 10244,
       "visuals": [
         10257,
@@ -14328,9 +14328,9 @@
     },
     {
       "numeric_id": 150,
-      "id": "表现物件·四机关迷宫-机关室四·6_7",
-      "prototype": "表现物件·四机关迷宫-机关室四·6_7",
-      "prototype_id": 24,
+      "id": "表现物件·结晶洞窟-机关室四·6_7",
+      "prototype": "表现物件·结晶洞窟-机关室四·6_7",
+      "prototype_id": 96,
       "map": 10245,
       "visuals": [
         10259
@@ -14380,9 +14380,9 @@
     },
     {
       "numeric_id": 151,
-      "id": "表现物件·四机关迷宫-机关室五·6_7",
-      "prototype": "表现物件·四机关迷宫-机关室五·6_7",
-      "prototype_id": 23,
+      "id": "表现物件·结晶洞窟-机关室五·6_7",
+      "prototype": "表现物件·结晶洞窟-机关室五·6_7",
+      "prototype_id": 95,
       "map": 10248,
       "visuals": [
         10264

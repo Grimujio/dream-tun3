@@ -419,6 +419,15 @@ BattleArtCatalog::BattleArtCatalog(const Content& content) {
                     trait.itemCastTintColor = source.at("item_cast").value("tint_color", 0u);
                     party.clips["item_cast"] = *trait.itemCast;
                 }
+                if(source.contains("followup_cast")) {
+                    trait.followUpCast = decodeClip(source.at("followup_cast"));
+                    trait.followUpCast->loop = true;
+                    trait.followUpCast->signals.clear();
+                    validateClip(*trait.followUpCast);
+                    trait.followUpCastTintFrames = source.at("followup_cast").value("tint_frames", 0u);
+                    trait.followUpCastTintColor = source.at("followup_cast").value("tint_color", 0u);
+                    party.clips["followup_cast"] = *trait.followUpCast;
+                }
                 if(source.contains("dual_popup")) {
                     const auto& dual = source.at("dual_popup");
                     trait.dualPopup = BattleTraitArt::DualPopup{dual.at("delay_frames").get<unsigned>(),

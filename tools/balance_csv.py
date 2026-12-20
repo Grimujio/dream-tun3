@@ -20,8 +20,8 @@ INTERFACE_FILE = Path('documents/json/interface.json')
 ITEM_COLUMNS = ('id', 'name', 'type', 'price', 'sellable', 'sell_price',
                  'attack', 'defense', 'magic_defense', 'intelligence', 'speed', 'hit_rate',
                  'critical_rate', 'atb_rate_percent', 'max_hp', 'use_hp', 'use_mp', 'use_max_hp', 'use_max_mp')
-ENEMY_COLUMNS = ('id', 'name', 'category', 'element', 'level', 'hp', 'mp',
-                 'attack', 'defense', 'magic_defense', 'intelligence', 'speed', 'hit_rate',
+ENEMY_COLUMNS = ('id', 'name', 'role', 'mdef_tier', 'element', 'level', 'mp',
+                 'speed', 'hit_rate',
                  'critical_rate', 'gold_reward', 'xp_reward', 'hard_hp_percent', 'effect_band')
 
 # The editable numbers of one item: the column, the field in the JSON entry
@@ -45,13 +45,8 @@ ITEM_USE_NUMBERS = (
     ('use_max_mp', 'max_mp', 0, 0xFFFF_FFFF_FFFF_FFFF),
 )
 ENEMY_NUMBERS = (
-    ('level', 'level', 0, 0xFFFF_FFFF),
-    ('hp', 'hp', 0, 0xFFFFFFFF),
+    ('level', 'level', 1, 0xFFFF_FFFF),
     ('mp', 'mp', 0, 0xFFFFFFFF),
-    ('attack', 'attack', 0, 0xFFFFFFFF),
-    ('defense', 'defense', 0, 0xFFFFFFFF),
-    ('magic_defense', 'magic_defense', 0, 0xFFFFFFFF),
-    ('intelligence', 'intelligence', 0, 0xFFFFFFFF),
     ('speed', 'speed_tier', 0, 0xFFFFFFFF),
     ('hit_rate', 'hit_rate', 0, 100),
     ('critical_rate', 'critical_rate', 0, 100),
@@ -113,7 +108,8 @@ def enemy_row(entry, names):
     row = {
         'id': entry['id'],
         'name': names.get(entry['id'], ''),
-        'category': entry.get('category', ''),
+        'role': entry.get('role', ''),
+        'mdef_tier': entry.get('mdef_tier', ''),
         'element': entry.get('element', ''),
     }
     for column, field, _, _ in ENEMY_NUMBERS:

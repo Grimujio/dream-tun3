@@ -564,7 +564,7 @@ void explicitEncounterRewards(const Content& production, const tt::fs::path& out
     for(const auto id : { 256u, 255u }) {
         auto enemy = baseEnemy;
         enemy["id"] = id;
-        enemy["hp"] = 1;
+        enemy["stat_overrides"] = { { "max_hp", 1 } };
         enemy["drops"] = Json::array(
             { { { "item", id == 255 ? 177 : 179 }, { "quantity", id == 255 ? 2 : 1 }, { "chance", 10000 } } });
         enemy["first_win"] = { { "item", id == 255 ? 2 : 1 }, { "quantity", 1 } };
@@ -577,7 +577,6 @@ void explicitEncounterRewards(const Content& production, const tt::fs::path& out
         for(auto row : baseOverrides) {
             if(row.at("id") != 1) continue;
             row["id"] = id;
-            row["hp"] = 1;
             ngplus["enemies"].push_back(std::move(row));
         }
         auto members = Json::array({ { { "enemy", id }, { "x", 0 }, { "y", 16 } } });
@@ -729,7 +728,6 @@ void wideEnemyGold(const Content& original, const tt::fs::path& output) {
     constexpr uint64_t largeReward = UINT64_MAX / 2;
     const auto rewardFor = [](unsigned id) { return id == 1 ? largeReward : uint64_t(id == 3); };
     for(auto& row : enemies.at("enemies")) row["gold_reward"] = rewardFor(row.at("id"));
-    for(auto& row : playthroughs.at("enemies")) row["gold_reward"] = rewardFor(row.at("id"));
     const auto bundle = [&](const tt::fs::path& target) {
         return tt::test::sourceFixtureBundle(
             original.root, target,

@@ -57,6 +57,11 @@ StoryCatalog::StoryCatalog(const Content& content) {
         if(std::to_string(map) != row.key() || map > 65535) invalid("map_music", "noncanonical map identity");
         music.emplace(uint16_t(map), number(row.value(), "map_music"));
     }
+    if(events->contains("palette_pulse_maps")) {
+        const auto& pulseRows = events->at("palette_pulse_maps");
+        if(!pulseRows.is_array()) invalid("events.json/palette_pulse_maps", "expected an array");
+        for(const auto& row : pulseRows) palettePulseMaps.insert(uint16_t(number(row, "palette_pulse_maps", 65535)));
+    }
 
     const auto& nodeValue = events->at("nodes");
     if(!nodeValue.is_object() || nodeValue.empty()) invalid("events.json/nodes", "expected an object");

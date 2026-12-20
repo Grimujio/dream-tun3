@@ -2,7 +2,12 @@
   "events": {
     "楼桑村主街·告示板募兵檄文": {
       "steps": [
-        {"op": "condition", "when": "讨董·楼桑待读檄文", "yes": "改读讨董檄文", "no": "查看村中告示"},
+        {
+          "op": "condition",
+          "when": "讨董·楼桑待读檄文",
+          "yes": "改读讨董檄文",
+          "no": "查看村中告示"
+        },
         {
           "name": "查看村中告示",
           "op": "branch_facing",
@@ -17,20 +22,36 @@
                   }
                 ]
               },
-              {"op": "label", "next": "结束读榜"}
+              {
+                "op": "label",
+                "next": "结束读榜"
+              }
             ],
             "south": [
-              {"name": "结束读榜", "op": "end"}
+              {
+                "name": "结束读榜",
+                "op": "end"
+              }
             ],
             "west": [
-              {"op": "end"}
+              {
+                "op": "end"
+              }
             ],
             "east": [
-              {"op": "end"}
+              {
+                "op": "end"
+              }
             ]
           }
         },
-        {"name": "改读讨董檄文", "op": "jump", "target": {"event": "讨董·读檄文受令"}}
+        {
+          "name": "改读讨董檄文",
+          "op": "jump",
+          "target": {
+            "event": "讨董·读檄文受令"
+          }
+        }
       ]
     }
   }

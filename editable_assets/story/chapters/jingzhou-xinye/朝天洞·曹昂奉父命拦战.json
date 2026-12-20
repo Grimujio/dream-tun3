@@ -1,0 +1,363 @@
+{
+  "events": {
+    "朝天洞·曹昂奉父命拦战": {
+      "steps": [
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "prepare_scene",
+          "map": "朝天洞/山道9/山道3来路"
+        },
+        {
+          "op": "commit_scene"
+        },
+        {
+          "op": "remember_formation"
+        },
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "同伴5",
+              "reference": {
+                "npc": "轻甲武将立绘"
+              },
+              "at": [
+                128,
+                128
+              ],
+              "facing": "south",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {
+                "npc": "曹昂立绘"
+              },
+              "at": [
+                96,
+                96
+              ],
+              "facing": "south",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴7",
+              "reference": {
+                "npc": "曹昂立绘"
+              },
+              "at": [
+                160,
+                96
+              ],
+              "facing": "south",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "music",
+          "track": "剧情会面"
+        },
+        {
+          "op": "fade_in"
+        },
+        {
+          "op": "walk_leader",
+          "position": [
+            4,
+            6
+          ],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {
+          "op": "pan_camera",
+          "speed": 2,
+          "position": [
+            0,
+            2
+          ],
+          "asynchronous": false,
+          "policy": "retarget"
+        },
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                128,
+                192
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                128,
+                192
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                128,
+                192
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "赵云"
+              },
+              "at": [
+                128,
+                192
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "at": [
+                128,
+                192
+              ],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                3,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                5,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                6,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                7,
+                6
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "曹昂",
+              "text": "曹昂：玄德公，你们终于还是来了。\n我本无意与将军交战，只是奉了父亲之命，不得不上阵。\n还请将军出手，昂当尽力而为！"
+            }
+          ]
+        },
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "remove_actor",
+          "actor": "同伴6"
+        },
+        {
+          "op": "remove_actor",
+          "actor": "同伴7"
+        },
+        {
+          "op": "set_hidden_party",
+          "hidden_roles": [
+            "同伴5"
+          ]
+        },
+        {
+          "op": "wait",
+          "ticks": 1
+        },
+        {
+          "op": "battle",
+          "party_source": "backup",
+          "battle": "战斗·曹昂"
+        },
+        {
+          "op": "fade_in"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "曹昂",
+              "text": "曹昂：可··可叹···\n我奉父命而来，明知此举欠妥，却无法违抗···\n今日落败，昂···并无怨言···"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：··！！"
+            },
+            {
+              "speaker": "曹昂",
+              "text": "曹昂：刘将军···请善待荆州百姓···"
+            }
+          ]
+        },
+        {
+          "op": "remove_actor",
+          "actor": "同伴5"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "south"
+            }
+          ]
+        },
+        {
+          "op": "remove_actor",
+          "actor": "同伴2"
+        },
+        {
+          "op": "remove_actor",
+          "actor": "同伴3"
+        },
+        {
+          "op": "remove_actor",
+          "actor": "同伴4"
+        },
+        {
+          "op": "remove_actor",
+          "actor": "同伴9"
+        },
+        {
+          "op": "restore_party"
+        },
+        {
+          "op": "set_hidden_party",
+          "hidden_roles": []
+        },
+        {
+          "op": "increment_conversation",
+          "group": "交谈_刘表那吕布如今攻_b4b31f22fc"
+        },
+        {
+          "op": "increment_conversation",
+          "group": "交谈_蔡瑁哼_eb5a0bf03c"
+        },
+        {
+          "op": "clear_progress",
+          "flag": "荆州集结后待触发曹昂拦路"
+        },
+        {
+          "op": "set_progress",
+          "flag": "曹昂战后待触发新野会合"
+        },
+        {
+          "op": "end"
+        }
+      ]
+    }
+  }
+}

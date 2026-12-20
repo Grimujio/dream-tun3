@@ -2,5 +2,9 @@
   "schema": 3,
   "chapter": "bowang-chaishang",
   "package": "主线",
-  "scripts": ["博望坡山道·曹仁败退后孔明提议借船.json", "柴桑议事厅·周瑜与孔明商议向左慈借东风.json", "柴桑码头·孙权部署赤壁火攻.json"]
+  "scripts": [
+    "博望坡山道·曹仁败退后孔明提议借船.json",
+    "柴桑议事厅·周瑜与孔明商议向左慈借东风.json",
+    "柴桑码头·孙权部署赤壁火攻.json"
+  ]
 }

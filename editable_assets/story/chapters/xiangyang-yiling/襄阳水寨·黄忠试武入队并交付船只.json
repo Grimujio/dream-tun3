@@ -2,81 +2,163 @@
   "events": {
     "襄阳水寨·黄忠试武入队并交付船只": {
       "tiles": [
-        {"map": "襄阳水寨/水寨三", "on": "step", "at": [26, 0]},
-        {"map": "襄阳水寨/水寨三", "on": "step", "at": [27, 0]},
-        {"map": "襄阳水寨/水寨三", "on": "step", "at": [28, 0]}
+        {
+          "map": "襄阳水寨/水寨三",
+          "on": "step",
+          "at": [
+            26,
+            0
+          ]
+        },
+        {
+          "map": "襄阳水寨/水寨三",
+          "on": "step",
+          "at": [
+            27,
+            0
+          ]
+        },
+        {
+          "map": "襄阳水寨/水寨三",
+          "on": "step",
+          "at": [
+            28,
+            0
+          ]
+        }
       ],
       "steps": [
-        {"op": "fade_out"},
-        {"op": "prepare_scene", "map": "襄阳水寨/水寨四/水寨三、襄阳主街来路"},
-        {"op": "commit_scene"},
-        {"op": "remember_formation"},
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "prepare_scene",
+          "map": "襄阳水寨/水寨四/水寨三、襄阳主街来路"
+        },
+        {
+          "op": "commit_scene"
+        },
+        {
+          "op": "remember_formation"
+        },
         {
           "op": "cast",
           "lifetime": "scene",
           "actors": [
             {
               "actor": "同伴6",
-              "reference": {"character": "黄忠"},
-              "at": [128, 64],
+              "reference": {
+                "character": "黄忠"
+              },
+              "at": [
+                128,
+                64
+              ],
               "facing": "south",
               "conversation": ""
             }
           ]
         },
-        {"op": "music", "track": "剧情会面"},
-        {"op": "fade_in"},
+        {
+          "op": "music",
+          "track": "剧情会面"
+        },
+        {
+          "op": "fade_in"
+        },
         {
           "op": "walk_leader",
-          "position": [4, 4],
+          "position": [
+            4,
+            4
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
         },
-        {"op": "pan_camera", "speed": 2, "position": [0, 0], "asynchronous": true, "policy": "retarget"},
+        {
+          "op": "pan_camera",
+          "speed": 2,
+          "position": [
+            0,
+            0
+          ],
+          "asynchronous": true,
+          "policy": "retarget"
+        },
         {
           "op": "cast",
           "lifetime": "scene",
           "actors": [
             {
               "actor": "领队",
-              "reference": {"character": "刘备"},
-              "at": [128, 128],
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                128,
+                128
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴2",
-              "reference": {"character": "孔明"},
-              "at": [128, 128],
+              "reference": {
+                "character": "孔明"
+              },
+              "at": [
+                128,
+                128
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴3",
-              "reference": {"character": "关羽"},
-              "at": [128, 128],
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                128,
+                128
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴4",
-              "reference": {"character": "张飞"},
-              "at": [128, 128],
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                128,
+                128
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴5",
-              "reference": {"character": "赵云"},
-              "at": [128, 128],
+              "reference": {
+                "character": "赵云"
+              },
+              "at": [
+                128,
+                128
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴9",
-              "reference": {"character": "魏延"},
-              "at": [160, 128],
+              "reference": {
+                "character": "魏延"
+              },
+              "at": [
+                160,
+                128
+              ],
               "facing": "north",
               "conversation": ""
             }
@@ -87,47 +169,150 @@
           "space": "grid",
           "follow_formation": true,
           "paths": [
-            {"actor": "领队", "at": [4, 4], "facing": "north"},
-            {"actor": "同伴2", "at": [5, 4], "facing": "north"},
-            {"actor": "同伴3", "at": [3, 5], "facing": "north"},
-            {"actor": "同伴4", "at": [4, 5], "facing": "north"},
-            {"actor": "同伴5", "at": [5, 5], "facing": "north"},
-            {"actor": "同伴9", "at": [6, 5], "facing": "north"}
+            {
+              "actor": "领队",
+              "at": [
+                4,
+                4
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                5,
+                4
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                3,
+                5
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                4,
+                5
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                5,
+                5
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                6,
+                5
+              ],
+              "facing": "north"
+            }
           ]
         },
-        {"op": "wait", "ticks": 32},
+        {
+          "op": "wait",
+          "ticks": 32
+        },
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "黄忠", "text": "黄忠：刘大人···\n您要的船只··我已都准备好了。\n但是，在那之前，先让我知道你们的实力！"}
+            {
+              "speaker": "黄忠",
+              "text": "黄忠：刘大人···\n您要的船只··我已都准备好了。\n但是，在那之前，先让我知道你们的实力！"
+            }
           ]
         },
-        {"op": "fade_out"},
-        {"op": "wait", "ticks": 1},
-        {"op": "battle", "party_source": "backup", "battle": "战斗·襄阳水寨黄忠试武"},
-        {"op": "music", "track": "战役过场"},
-        {"op": "fade_in"},
-        {"op": "wait", "ticks": 32},
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "wait",
+          "ticks": 1
+        },
+        {
+          "op": "battle",
+          "party_source": "backup",
+          "battle": "战斗·襄阳水寨黄忠试武"
+        },
+        {
+          "op": "music",
+          "track": "战役过场"
+        },
+        {
+          "op": "fade_in"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "黄忠", "text": "黄忠：果然···我的眼光没有错！"},
-            {"speaker": "刘备", "text": "刘备：汉升···"},
-            {"speaker": "黄忠", "text": "黄忠：这样做虽然违背了蔡瑁大人的遗言，但是···\n与其和曹操同流合污、苟且偷生，倒不如轰轰烈烈地与曹军决一死战。"},
-            {"speaker": "孔明", "text": "孔明：黄将军～你可真是愚忠！\n明知蔡瑁的做法，只会让自己更深陷泥沼，而你却还一直帮他～"},
-            {"speaker": "黄忠", "text": "黄忠：···人要懂得报恩···\n而现在，见了刘大人后，我不再迷惘了。\n刘大人，是否可让我加入对抗曹军的行列，尽我一己绵薄之力。"},
-            {"speaker": "刘备", "text": "刘备：有了将军相助，想必便多了一分战胜曹操的希望。"}
+            {
+              "speaker": "黄忠",
+              "text": "黄忠：果然···我的眼光没有错！"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：汉升···"
+            },
+            {
+              "speaker": "黄忠",
+              "text": "黄忠：这样做虽然违背了蔡瑁大人的遗言，但是···\n与其和曹操同流合污、苟且偷生，倒不如轰轰烈烈地与曹军决一死战。"
+            },
+            {
+              "speaker": "孔明",
+              "text": "孔明：黄将军～你可真是愚忠！\n明知蔡瑁的做法，只会让自己更深陷泥沼，而你却还一直帮他～"
+            },
+            {
+              "speaker": "黄忠",
+              "text": "黄忠：···人要懂得报恩···\n而现在，见了刘大人后，我不再迷惘了。\n刘大人，是否可让我加入对抗曹军的行列，尽我一己绵薄之力。"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：有了将军相助，想必便多了一分战胜曹操的希望。"
+            }
           ]
         },
-        {"op": "set_pose", "actor": "同伴2", "facing": "west"},
-        {"op": "wait", "ticks": 32},
-        {"op": "set_pose", "actor": "领队", "facing": "east"},
-        {"op": "wait", "ticks": 32},
+        {
+          "op": "set_pose",
+          "actor": "同伴2",
+          "facing": "west"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "set_pose",
+          "actor": "领队",
+          "facing": "east"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "孔明", "text": "孔明：如今船只已到手，必须回柴桑覆命了。"},
-            {"speaker": "刘备", "text": "刘备：先生说得甚是。"}
+            {
+              "speaker": "孔明",
+              "text": "孔明：如今船只已到手，必须回柴桑覆命了。"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：先生说得甚是。"
+            }
           ]
         },
         {
@@ -135,26 +320,106 @@
           "space": "grid",
           "follow_formation": true,
           "paths": [
-            {"actor": "领队", "at": [4, 8], "facing": "north"},
-            {"actor": "同伴2", "at": [5, 8], "facing": "north"},
-            {"actor": "同伴3", "at": [3, 8], "facing": "north"},
-            {"actor": "同伴4", "at": [4, 8], "facing": "north"},
-            {"actor": "同伴5", "at": [5, 8], "facing": "north"},
-            {"actor": "同伴6", "at": [4, 8], "facing": "north"},
-            {"actor": "同伴9", "at": [5, 8], "facing": "north"}
+            {
+              "actor": "领队",
+              "at": [
+                4,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                3,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                4,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                4,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            }
           ]
         },
-        {"op": "fade_settings", "interval": 8, "scope": "all"},
-        {"op": "fade_out"},
-        {"op": "restore_party"},
-        {"op": "recruit_character", "character": "黄忠", "inherit_leader": false},
-        {"op": "prepare_scene", "map": "大地图/曹袁交界·十"},
-        {"op": "commit_scene"},
-        {"op": "fade_in"},
-        {"op": "fade_settings", "interval": 2, "scope": "all"},
-        {"op": "set_progress", "flag": "黄忠加入后襄阳北口直达水寨四"},
-        {"op": "set_progress", "flag": "黄忠加入后待会见柴桑孙权"},
-        {"op": "end"}
+        {
+          "op": "fade_settings",
+          "interval": 8,
+          "scope": "all"
+        },
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "restore_party"
+        },
+        {
+          "op": "recruit_character",
+          "character": "黄忠",
+          "inherit_leader": false
+        },
+        {
+          "op": "prepare_scene",
+          "map": "大地图/襄阳"
+        },
+        {
+          "op": "commit_scene"
+        },
+        {
+          "op": "fade_in"
+        },
+        {
+          "op": "fade_settings",
+          "interval": 2,
+          "scope": "all"
+        },
+        {
+          "op": "set_progress",
+          "flag": "黄忠加入后襄阳北口直达水寨四"
+        },
+        {
+          "op": "set_progress",
+          "flag": "黄忠加入后待会见柴桑孙权"
+        },
+        {
+          "op": "end"
+        }
       ]
     }
   }

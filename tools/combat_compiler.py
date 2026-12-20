@@ -110,12 +110,13 @@ ELEMENT_NAMES = ("none", "ice", "earth", "thunder", "wind", "fire")
 NON_NONE_ELEMENTS = ELEMENT_NAMES[1:]
 STATUS_NAMES = ("sleep", "blind", "poison", "confusion", "silence")
 ELEMENT_OUTCOMES = ("resisted", "weak")
-ENEMY_CATEGORIES = ("normal", "boss", "story_special")
+ENEMY_ROLES = ("mob", "elite", "boss", "story_special")
+MDEF_TIERS = ("C", "B", "A", "S")
+ARCHETYPE_STATS = ("hp", "attack", "defense", "intelligence")
+STAT_OVERRIDE_KEYS = ("max_hp", "attack", "defense", "magic_defense", "intelligence")
 ENEMY_EFFECTS = ("drain_hp", "drain_mp", "assassinate", "assassinate_item")
 MAX_EFFECT_BAND = 65_535
-NGPLUS_FIELDS = ("周目", "敌人ID", "HP", "攻击", "防御", "仙防", "智力", "速度定位", "目标等级", "经验", "金币")
-# Enemies without spellcasting legitimately use intelligence 0.
-NGPLUS_STAT_MINIMUMS = {"HP": 1, "攻击": 1, "防御": 1, "仙防": 0, "智力": 0}
+NGPLUS_FIELDS = ("周目", "敌人ID", "经验")
 characterTraitCapacity = 2
 AI_ACTIONS = ("attack", "wait", "escape", "cast")
 MAX_RECOVERY_DIVISOR = 65_535
@@ -248,19 +249,16 @@ def compile_skills(source, documents):
 
 def compile_combat_tables(source, documents):
     import json
-    from enemy_speed_anchor import SpeedAnchor
     compile_skills(source, documents)
-    documents["enemies.json"] = json.loads((source / "enemies" / "enemies.json").read_text(encoding="utf-8"))
-    anchor = SpeedAnchor(source)
-    for index, row in enumerate(documents["enemies.json"]["enemies"], 1):
-        tier = number(row["speed_tier"], 0xFFFF_FFFF, f"enemies.json/enemies/{index}/speed_tier")
-        compiled = {}
-        for key, value in row.items():
-            if key == "speed_tier":
-                compiled["speed"] = anchor.derived_speed(tier, row["level"])
-            else:
-                compiled[key] = value
-        documents["enemies.json"]["enemies"][index - 1] = compiled
+    roles = read_speed_roles(source)
+    enemies_doc = json.loads((source / "enemies" / "enemies.json").read_text(encoding="utf-8"))
+    enemies_doc["speed_roles"] = {
+        "min_multiplier": roles["min_multiplier"],
+        "max_multiplier": roles["max_multiplier"],
+        "roles": roles["roles"],
+        "playthrough_multipliers": roles["playthrough_multipliers"],
+    }
+    documents["enemies.json"] = enemies_doc
     from map_catalog import find as find_map_catalog
     catalog = find_map_catalog(source)
     encounters = json.loads((source / "encounters" / "encounters.json").read_text(encoding="utf-8"))
@@ -269,7 +267,7 @@ def compile_combat_tables(source, documents):
     encounters["schema"] = 2
     documents["encounters.json"] = encounters
     documents["combat_rules.json"] = json.loads((source / "combat" / "rules.json").read_text(encoding="utf-8"))
-    documents["ngplus.json"] = compile_ngplus(source, documents, anchor)
+    documents["ngplus.json"] = compile_ngplus(source, documents)
 
 
 def csv_number(value, minimum, maximum, location):
@@ -283,17 +281,17 @@ def csv_number(value, minimum, maximum, location):
     return result
 
 
-def ngplus_enemy_categories(enemies_doc):
+def ngplus_enemy_roles(enemies_doc):
     expected = {}
     for identity, row in enemy_rows_by_id(enemies_doc).items():
-        category = named(row.get("category"), ENEMY_CATEGORIES, f"enemies.json/{identity}/category")
-        if category != "story_special":
-            expected[identity] = category
+        role = named(row.get("role"), ENEMY_ROLES, f"enemies.json/{identity}/role")
+        if role != "story_special":
+            expected[identity] = role
     return expected
 
 
 def ngplus_story_specials(enemies_doc):
-    return {row["id"] for row in enemies_doc["enemies"] if row["category"] == "story_special"}
+    return {row["id"] for row in enemies_doc["enemies"] if row["role"] == "story_special"}
 
 
 def rows_by_id(document, rows_key, schema, minimum):
@@ -313,18 +311,37 @@ def rows_by_id(document, rows_key, schema, minimum):
 
 
 def enemy_rows_by_id(document):
-    return rows_by_id(document, "enemies", 1, 1)
+    return rows_by_id(document, "enemies", 2, 1)
 
 
 def encounter_rows_by_id(document):
     return rows_by_id(document, "encounters", 2, 0)
 
 
-def compile_ngplus(source, documents, anchor):
-    roles = read_speed_roles(source)
+def compile_ngplus(source, documents):
     path = source / "enemies" / "ngplus.csv"
     return parse_ngplus(path.read_text(encoding="utf-8-sig"), "enemies/ngplus.csv",
-                        documents["enemies.json"], anchor, roles)
+                        documents["enemies.json"])
+
+
+def validate_speed_roles_table(document, location):
+    if not isinstance(document, dict) or set(document) != {
+            "min_multiplier", "max_multiplier", "roles", "playthrough_multipliers"}:
+        raise ValueError(f"{location}: expected min_multiplier, max_multiplier, roles, and playthrough_multipliers")
+    def positive(value):
+        return type(value) in (int, float) and value > 0
+    if not positive(document["min_multiplier"]) or not positive(document["max_multiplier"]) or \
+            document["min_multiplier"] > document["max_multiplier"]:
+        raise ValueError(f"{location}: multiplier bounds must be positive and ordered")
+    roles = document["roles"]
+    if not isinstance(roles, dict) or not {"mob", "elite", "boss"} <= set(roles) or \
+            not all(isinstance(name, str) and positive(value) for name, value in roles.items()):
+        raise ValueError(f"{location}: roles must map mob, elite, boss to positive multipliers")
+    playthroughs = document["playthrough_multipliers"]
+    if not isinstance(playthroughs, dict) or sorted(playthroughs) != ["2", "3", "4", "5"] or \
+            not all(positive(value) for value in playthroughs.values()):
+        raise ValueError(f"{location}: playthrough_multipliers must cover playthroughs 2..5")
+    return document
 
 
 def read_speed_roles(source):
@@ -335,25 +352,13 @@ def read_speed_roles(source):
     if not isinstance(document, dict) or document.get("schema") != 1 or set(document) != {
             "schema", "min_multiplier", "max_multiplier", "roles", "playthrough_multipliers"}:
         raise ValueError("enemies/speed_roles.json: expected schema 1 with the role and playthrough tables")
-    def positive(value):
-        return type(value) in (int, float) and value > 0
-    if not positive(document["min_multiplier"]) or not positive(document["max_multiplier"]) or \
-            document["min_multiplier"] > document["max_multiplier"]:
-        raise ValueError("enemies/speed_roles.json: multiplier bounds must be positive and ordered")
-    roles = document["roles"]
-    if not isinstance(roles, dict) or not roles or not all(isinstance(name, str) and positive(value)
-                                                           for name, value in roles.items()):
-        raise ValueError("enemies/speed_roles.json: roles must map names to positive multipliers")
-    playthroughs = document["playthrough_multipliers"]
-    if not isinstance(playthroughs, dict) or sorted(playthroughs) != ["2", "3", "4", "5"] or \
-            not all(positive(value) for value in playthroughs.values()):
-        raise ValueError("enemies/speed_roles.json: playthrough_multipliers must cover playthroughs 2..5")
+    validate_speed_roles_table({k: v for k, v in document.items() if k != "schema"}, "enemies/speed_roles.json")
     return document
 
 
-def parse_ngplus(text, location, enemies_doc, anchor, roles):
+def parse_ngplus(text, location, enemies_doc):
     import csv, io
-    expected = ngplus_enemy_categories(enemies_doc)
+    expected = ngplus_enemy_roles(enemies_doc)
     special = ngplus_story_specials(enemies_doc)
     if text.startswith("\ufeff"):
         text = text[1:]
@@ -365,7 +370,6 @@ def parse_ngplus(text, location, enemies_doc, anchor, roles):
         raise ValueError(f"{location}: expected exactly the columns {list(NGPLUS_FIELDS)}")
     rows = []
     seen = set()
-    target_by_enemy = {}
     for line, raw in enumerate(reader, 2):
         at = f"{location}/{line}"
         if None in raw:
@@ -381,49 +385,29 @@ def parse_ngplus(text, location, enemies_doc, anchor, roles):
         if key in seen:
             raise ValueError(f"{at}: duplicate playthrough/enemy row")
         seen.add(key)
-        row = {"playthrough": playthrough, "id": identity}
-        for csv_field, json_field in (("HP", "hp"), ("攻击", "attack"), ("防御", "defense"),
-                                      ("仙防", "magic_defense"), ("智力", "intelligence")):
-            row[json_field] = csv_number(raw[csv_field], NGPLUS_STAT_MINIMUMS[csv_field], 0xFFFF_FFFF,
-                                         f"{at}/{csv_field}")
-        target_level = csv_number(raw["目标等级"], 1, 0xFFFF_FFFF, f"{at}/目标等级")
-        role = raw["速度定位"].strip()
-        if role not in roles["roles"]:
-            raise ValueError(f"{at}/速度定位: unknown role {role!r}")
-        multiplier = roles["roles"][role] * roles["playthrough_multipliers"][str(playthrough)]
-        multiplier = min(roles["max_multiplier"], max(roles["min_multiplier"], multiplier))
-        row["speed"] = anchor.multiplier_speed(multiplier, target_level)
-        row["target_level"] = target_level
-        row["xp_reward"] = csv_number(raw["经验"], 0 if story_special else 1, 0xFFFF_FFFF, f"{at}/经验")
-        row["gold_reward"] = csv_number(raw["金币"], 0, 0xFFFF_FFFF_FFFF_FFFF, f"{at}/金币")
-        target_by_enemy.setdefault(identity, {})[playthrough] = target_level
+        row = {
+            "playthrough": playthrough,
+            "id": identity,
+            "xp_reward": csv_number(raw["经验"], 0 if story_special else 1, 0xFFFF_FFFF, f"{at}/经验"),
+        }
         rows.append(row)
-    for identity, levels in target_by_enemy.items():
-        if sorted(levels) != [2, 3, 4, 5]:
-            raise ValueError(f"{location}/{identity}: target levels do not cover playthroughs 2..5")
-        for playthrough in range(3, 6):
-            if levels[playthrough] <= levels[playthrough - 1]:
-                raise ValueError(f"{location}/{identity}: target level must increase each playthrough")
-    document = {"schema": 3, "enemies": sorted(rows, key=lambda row: (row["playthrough"], row["id"]))}
+    document = {"schema": 4, "enemies": sorted(rows, key=lambda row: (row["playthrough"], row["id"]))}
     validate_ngplus(document, enemies_doc)
     return document
 
 
 def validate_ngplus(document, enemies_doc):
-    expected = ngplus_enemy_categories(enemies_doc)
+    expected = ngplus_enemy_roles(enemies_doc)
     special = ngplus_story_specials(enemies_doc)
-    if not isinstance(document, dict) or set(document) != {"schema", "enemies"} or document.get("schema") != 3:
-        raise ValueError("ngplus.json: expected schema 3 with enemies rows")
-    base_gold = {row["id"]: row["gold_reward"] for row in enemies_doc["enemies"]}
+    if not isinstance(document, dict) or set(document) != {"schema", "enemies"} or document.get("schema") != 4:
+        raise ValueError("ngplus.json: expected schema 4 with enemies rows")
     rows = document["enemies"]
     if not isinstance(rows, list) or not rows:
         raise ValueError("ngplus.json/enemies: expected a non-empty list")
     seen = set()
-    target_by_enemy = {}
     for index, row in enumerate(rows):
         path = f"ngplus.json/enemies/{index}"
-        section(row, {"playthrough", "id", "hp", "attack", "defense", "magic_defense", "intelligence", "speed",
-                      "target_level", "xp_reward", "gold_reward"}, path)
+        section(row, {"playthrough", "id", "xp_reward"}, path)
         playthrough = number(row["playthrough"], 5, f"{path}/playthrough", 1)
         if playthrough == 1:
             raise ValueError(f"{path}/playthrough: playthrough 1 must use enemies.json")
@@ -431,17 +415,9 @@ def validate_ngplus(document, enemies_doc):
         if identity not in expected and identity not in special:
             raise ValueError(f"{path}/id: unknown enemy")
         story_special = identity in special
-        for name, minimum in (("hp", 1), ("attack", 1), ("defense", 1), ("magic_defense", 0), ("intelligence", 0), ("speed", 1)):
-            number(row[name], 0xFFFF_FFFF, f"{path}/{name}", minimum)
-        target_level = number(row["target_level"], 0xFFFF_FFFF, f"{path}/target_level", 1)
         xp_reward = number(row["xp_reward"], 0xFFFF_FFFF, f"{path}/xp_reward", 0 if story_special else 1)
-        gold_reward = number(row["gold_reward"], 0xFFFF_FFFF_FFFF_FFFF, f"{path}/gold_reward")
-        if story_special:
-            if xp_reward or gold_reward:
-                raise ValueError(f"{path}: story special enemies must keep zero reward overrides")
-        elif gold_reward != base_gold[identity]:
-            raise ValueError(f"{path}/gold_reward: expected {base_gold[identity]} from the playthrough-one gold")
-        target_by_enemy.setdefault(identity, {})[playthrough] = target_level
+        if story_special and xp_reward:
+            raise ValueError(f"{path}: story special enemies must keep zero reward overrides")
         key = (playthrough, identity)
         if key in seen:
             raise ValueError(f"{path}: duplicate playthrough/enemy row")
@@ -453,12 +429,6 @@ def validate_ngplus(document, enemies_doc):
         extra = sorted(present - required)
         if missing or extra:
             raise ValueError(f"ngplus.json: playthrough {playthrough} missing {missing} extra {extra}")
-    for identity, levels in target_by_enemy.items():
-        if sorted(levels) != [2, 3, 4, 5]:
-            raise ValueError(f"ngplus.json: enemy {identity} target levels do not cover playthroughs 2..5")
-        for playthrough in range(3, 6):
-            if levels[playthrough] <= levels[playthrough - 1]:
-                raise ValueError(f"ngplus.json: enemy {identity} target level must increase each playthrough")
 
 
 def section(document, keys, location):
@@ -595,13 +565,16 @@ def validate_enemy_rewards(enemy, path, items):
 
 
 def validate_enemies(documents, defined, items=None):
-    enemies = enemy_rows_by_id(documents["enemies.json"])
+    enemies_doc = documents["enemies.json"]
+    if "speed_roles" in enemies_doc:
+        validate_speed_roles_table(enemies_doc["speed_roles"], "enemies.json/speed_roles")
+    enemies = enemy_rows_by_id(enemies_doc)
     skills = skill_map(documents["skills.json"])
     for identity, enemy in enemies.items():
         path = f"enemies.json/enemies/{identity}"
-        required = {"id", "level", "hp", "mp", "attack", "defense", "magic_defense", "intelligence", "speed", "element", "hit_rate",
-                    "critical_rate", "ai", "skills", "gold_reward", "xp_reward", "category", "effect_band"}
-        optional = {"traits", "drops", "first_win", "hard_hp_percent", "effect_immunities"}
+        required = {"id", "level", "target_levels", "mp", "speed_tier", "element", "hit_rate",
+                    "critical_rate", "ai", "skills", "gold_reward", "xp_reward", "role", "mdef_tier", "effect_band"}
+        optional = {"archetype", "stat_overrides", "traits", "drops", "first_win", "hard_hp_percent", "effect_immunities"}
         if not required <= enemy.keys() or not enemy.keys() <= required | optional:
             raise ValueError(f"{path}: invalid enemy fields {sorted(enemy.keys() ^ required)}")
         number(enemy["effect_band"], MAX_EFFECT_BAND, f"{path}/effect_band")
@@ -612,14 +585,35 @@ def validate_enemies(documents, defined, items=None):
             named(immunity, ENEMY_EFFECTS, f"{path}/effect_immunities/{index}")
         if len(set(immunities)) != len(immunities):
             raise ValueError(f"{path}/effect_immunities: duplicate effect")
-        for name in ("hp", "mp", "attack", "defense", "magic_defense", "intelligence", "speed"):
+        for name in ("mp", "speed_tier"):
             number(enemy[name], 0xFFFF_FFFF, f"{path}/{name}")
         number(enemy["gold_reward"], 0xFFFF_FFFF_FFFF_FFFF, f"{path}/gold_reward")
         for name in ("hit_rate", "critical_rate"):
             number(enemy[name], 100, f"{path}/{name}")
         number(enemy["xp_reward"], 0xFFFF_FFFF, f"{path}/xp_reward")
-        number(enemy["level"], 0xFFFF_FFFF, f"{path}/level")
+        number(enemy["level"], 0xFFFF_FFFF, f"{path}/level", 1)
+        target_levels = enemy["target_levels"]
+        if not isinstance(target_levels, list) or len(target_levels) != 4:
+            raise ValueError(f"{path}/target_levels: expected 4 playthrough target levels")
+        parsed_targets = [number(lv, 0xFFFF_FFFF, f"{path}/target_levels/{i}", 1)
+                          for i, lv in enumerate(target_levels)]
+        for i in range(1, 4):
+            if parsed_targets[i] <= parsed_targets[i - 1]:
+                raise ValueError(f"{path}/target_levels: target levels must strictly increase")
         named(enemy["element"], ELEMENT_NAMES, f"{path}/element")
+        role = named(enemy["role"], ENEMY_ROLES, f"{path}/role")
+        named(enemy["mdef_tier"], MDEF_TIERS, f"{path}/mdef_tier")
+        if "archetype" in enemy:
+            arch = section(enemy["archetype"], ARCHETYPE_STATS, f"{path}/archetype")
+            for stat in ARCHETYPE_STATS:
+                number(arch[stat], 2000, f"{path}/archetype/{stat}", 500)
+        if "stat_overrides" in enemy:
+            overrides = enemy["stat_overrides"]
+            if not isinstance(overrides, dict) or not overrides or not set(overrides) <= set(STAT_OVERRIDE_KEYS):
+                raise ValueError(f"{path}/stat_overrides: invalid override keys")
+            for key, value in overrides.items():
+                minimum = 1 if key in ("max_hp", "attack", "defense") else 0
+                number(value, 0xFFFF_FFFF_FFFF_FFFF, f"{path}/stat_overrides/{key}", minimum)
         ai = section(enemy["ai"], AI_ACTIONS, f"{path}/ai")
         total_ai = sum(number(ai[k], 100, f"{path}/ai/{k}") for k in AI_ACTIONS)
         if total_ai != 100:
@@ -630,23 +624,22 @@ def validate_enemies(documents, defined, items=None):
             raise ValueError(f"{path}/skills: a positive cast weight with positive MP requires at least one skill")
         for index, skill in enumerate(enemy["skills"]):
             skill_reference(skills, skill, f"{path}/skills/{index}")
-        category = named(enemy["category"], ENEMY_CATEGORIES, f"{path}/category")
         if "hard_hp_percent" in enemy:
-            if category != "boss":
+            if role != "boss":
                 raise ValueError(f"{path}/hard_hp_percent: only bosses can declare hard-mode HP")
             number(enemy["hard_hp_percent"], 10000, f"{path}/hard_hp_percent", 1)
         bound = enemy.get("traits", [])
         if not isinstance(bound, list) or len(bound) > 3:
             raise ValueError(f"{path}/traits: expected up to three trait ids")
-        if category == "story_special" and bound:
+        if role == "story_special" and bound:
             raise ValueError(f"{path}/traits: story special enemies cannot have traits")
         for index, trait in enumerate(bound):
             at = f"{path}/traits/{index}"
             if type(trait) is not int or trait not in defined:
                 raise ValueError(f"{at}: unknown battle trait {trait!r}")
             normal, boss = defined[trait]
-            if not (boss if category == "boss" and boss is not None else normal):
-                raise ValueError(f"{at}: trait has no effects for a {category} enemy")
+            if not (boss if role == "boss" and boss is not None else normal):
+                raise ValueError(f"{at}: trait has no effects for a {role} enemy")
         if len(set(bound)) != len(bound):
             raise ValueError(f"{path}/traits: duplicate trait binding")
         validate_enemy_rewards(enemy, path, items)

@@ -2,136 +2,256 @@
   "events": {
     "天水设饵·孔明诈死诱战司马懿": {
       "steps": [
-        {"op": "fade_out"},
-        {"op": "prepare_scene", "map": "新野/野外/交汇场内落点"},
-        {"op": "commit_scene"},
-        {"op": "remember_formation"},
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "prepare_scene",
+          "map": "新野/野外/交汇场内落点"
+        },
+        {
+          "op": "commit_scene"
+        },
+        {
+          "op": "remember_formation"
+        },
         {
           "op": "cast",
           "lifetime": "scene",
           "actors": [
             {
               "actor": "领队",
-              "reference": {"npc": "长戟武将立绘"},
-              "at": [224, 96],
+              "reference": {
+                "npc": "司马懿立绘"
+              },
+              "at": [
+                224,
+                96
+              ],
               "facing": "south",
               "conversation": ""
             },
             {
               "actor": "同伴2",
-              "reference": {"npc": "铠甲士兵立绘"},
-              "at": [192, 128],
+              "reference": {
+                "npc": "轻甲武将立绘"
+              },
+              "at": [
+                192,
+                128
+              ],
               "facing": "south",
               "conversation": ""
             },
             {
               "actor": "同伴3",
-              "reference": {"npc": "姜维立绘"},
-              "at": [224, 192],
+              "reference": {
+                "npc": "持刀士兵立绘"
+              },
+              "at": [
+                224,
+                192
+              ],
               "facing": "north",
               "conversation": ""
             }
           ]
         },
-        {"op": "fade_settings", "interval": 8, "scope": "all"},
-        {"op": "music", "track": "剧情会面"},
-        {"op": "fade_in"},
+        {
+          "op": "fade_settings",
+          "interval": 8,
+          "scope": "all"
+        },
+        {
+          "op": "music",
+          "track": "剧情会面"
+        },
+        {
+          "op": "fade_in"
+        },
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "司马懿", "text": "司马懿：什么！孔明死了！\n哈哈哈～这真的是太好了！\n这个时候，我若往天水攻去，想必刘备会吓得胆颤心惊吧！"}
+            {
+              "speaker": "司马懿",
+              "text": "司马懿：什么！孔明死了！\n哈哈哈～这真的是太好了！\n这个时候，我若往天水攻去，想必刘备会吓得胆颤心惊吧！"
+            }
           ]
         },
-        {"op": "set_pose", "actor": "同伴2", "facing": "east"},
-        {"op": "wait", "ticks": 32},
+        {
+          "op": "set_pose",
+          "actor": "同伴2",
+          "facing": "east"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "司马昭", "text": "司马昭：爹～这可能是孔明传开的假情报呀！"},
-            {"speaker": "司马懿", "text": "司马懿：不可能，孔明一定是伤在我的地雷阵之下。\n现在，是我们反攻的最佳时机！\n走吧，攻往天水，杀刘备个措手不及！"}
+            {
+              "speaker": "司马昭",
+              "text": "司马昭：爹～这可能是孔明传开的假情报呀！"
+            },
+            {
+              "speaker": "司马懿",
+              "text": "司马懿：不可能，孔明一定是伤在我的地雷阵之下。\n现在，是我们反攻的最佳时机！\n走吧，攻往天水，杀刘备个措手不及！"
+            }
           ]
         },
-        {"op": "fade_out"},
-        {"op": "prepare_scene", "map": "曹袁交界/关隘一/大地图来路"},
-        {"op": "commit_scene"},
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "prepare_scene",
+          "map": "关隘/关隘一/大地图来路"
+        },
+        {
+          "op": "commit_scene"
+        },
         {
           "op": "cast",
           "lifetime": "scene",
           "actors": [
             {
               "actor": "领队",
-              "reference": {"character": "刘备"},
-              "at": [160, 96],
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                160,
+                96
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴2",
-              "reference": {"character": "关羽"},
-              "at": [-32, 224],
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                -32,
+                224
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴3",
-              "reference": {"character": "张飞"},
-              "at": [-32, 256],
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                -32,
+                256
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴4",
-              "reference": {"character": "孔明"},
-              "at": [-32, 288],
+              "reference": {
+                "character": "孔明"
+              },
+              "at": [
+                -32,
+                288
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴5",
-              "reference": {"character": "赵云"},
-              "at": [352, 224],
+              "reference": {
+                "character": "赵云"
+              },
+              "at": [
+                352,
+                224
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴6",
-              "reference": {"character": "黄忠"},
-              "at": [352, 256],
+              "reference": {
+                "character": "黄忠"
+              },
+              "at": [
+                352,
+                256
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴7",
-              "reference": {"character": "马超"},
-              "at": [352, 288],
+              "reference": {
+                "character": "马超"
+              },
+              "at": [
+                352,
+                288
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴9",
-              "reference": {"character": "魏延"},
-              "at": [384, 288],
+              "reference": {
+                "character": "魏延"
+              },
+              "at": [
+                384,
+                288
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "客人",
-              "reference": {"npc": "长戟武将立绘"},
-              "at": [160, 352],
+              "reference": {
+                "npc": "司马懿立绘"
+              },
+              "at": [
+                160,
+                352
+              ],
               "facing": "north",
               "conversation": ""
             }
           ]
         },
-        {"op": "remove_actor", "actor": "场景人物1"},
-        {"op": "fade_in"},
+        {
+          "op": "remove_actor",
+          "actor": "场景人物1"
+        },
+        {
+          "op": "fade_in"
+        },
         {
           "op": "move",
           "space": "grid",
           "follow_formation": true,
           "paths": [
-            {"actor": "客人", "at": [5, 8], "facing": "north"},
-            {"actor": "同伴9", "at": [6, 8], "facing": "north"}
+            {
+              "actor": "客人",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                6,
+                8
+              ],
+              "facing": "north"
+            }
           ]
         },
         {
@@ -139,45 +259,166 @@
           "space": "grid",
           "follow_formation": true,
           "paths": [
-            {"actor": "领队", "at": [5, 6], "facing": "south"},
-            {"actor": "同伴2", "at": [3, 7], "facing": "east"},
-            {"actor": "同伴3", "at": [3, 8], "facing": "east"},
-            {"actor": "同伴4", "at": [3, 9], "facing": "east"},
-            {"actor": "同伴5", "at": [7, 7], "facing": "west"},
-            {"actor": "同伴6", "at": [7, 8], "facing": "west"},
-            {"actor": "同伴7", "at": [7, 9], "facing": "west"},
-            {"actor": "同伴9", "at": [8, 9], "facing": "west"}
+            {
+              "actor": "领队",
+              "at": [
+                5,
+                6
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                3,
+                7
+              ],
+              "facing": "east"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                3,
+                8
+              ],
+              "facing": "east"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                3,
+                9
+              ],
+              "facing": "east"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                7,
+                7
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                7,
+                8
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴7",
+              "at": [
+                7,
+                9
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                8,
+                9
+              ],
+              "facing": "west"
+            }
           ]
         },
-        {"op": "reaction", "actors": ["客人", "场景人物1"], "effect": "pulse"},
+        {
+          "op": "reaction",
+          "actors": [
+            "客人",
+            "场景人物1"
+          ],
+          "effect": "pulse"
+        },
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "孔明", "text": "孔明：哈哈哈～司马懿，等候多时了！\n如何～这个简单的饵，却能勾住你这只大鱼。"},
-            {"speaker": "司马懿", "text": "司马懿：啊！··中计了！\n可恶！看来只有全力一战了！"}
+            {
+              "speaker": "孔明",
+              "text": "孔明：哈哈哈～司马懿，等候多时了！\n如何～这个简单的饵，却能勾住你这只大鱼。"
+            },
+            {
+              "speaker": "司马懿",
+              "text": "司马懿：啊！··中计了！\n可恶！看来只有全力一战了！"
+            }
           ]
         },
-        {"op": "fade_settings", "interval": 2, "scope": "all"},
-        {"op": "fade_out"},
-        {"op": "wait", "ticks": 1},
-        {"op": "battle", "party_source": "backup", "battle": "战斗·天水异变后遭遇司马懿"},
-        {"op": "fade_in"},
-        {"op": "dialogue", "dialogue": [{"speaker": "司马懿", "text": "司马懿：可恶，不要以为，这样就结束了。"}]},
-        {"op": "set_pose", "actor": "客人", "facing": "east"},
-        {"op": "dialogue", "dialogue": [{"speaker": "司马懿", "text": "司马懿：全军，撤退！"}]},
+        {
+          "op": "fade_settings",
+          "interval": 2,
+          "scope": "all"
+        },
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "wait",
+          "ticks": 1
+        },
+        {
+          "op": "battle",
+          "party_source": "backup",
+          "battle": "战斗·天水异变后遭遇司马懿"
+        },
+        {
+          "op": "fade_in"
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "司马懿",
+              "text": "司马懿：可恶，不要以为，这样就结束了。"
+            }
+          ]
+        },
+        {
+          "op": "set_pose",
+          "actor": "客人",
+          "facing": "east"
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "司马懿",
+              "text": "司马懿：全军，撤退！"
+            }
+          ]
+        },
         {
           "op": "move",
           "space": "grid",
           "follow_formation": true,
           "paths": [
-            {"actor": "客人", "at": [5, 11], "facing": "north"},
-            {"actor": "同伴9", "at": [6, 11], "facing": "north"}
+            {
+              "actor": "客人",
+              "at": [
+                5,
+                11
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                6,
+                11
+              ],
+              "facing": "north"
+            }
           ]
         },
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "孔明", "text": "孔明：司马懿往北方逃去了。\n现在，是追杀司马懿的好时机！\n全力追杀司马懿！"}
+            {
+              "speaker": "孔明",
+              "text": "孔明：司马懿往北方逃去了。\n现在，是追杀司马懿的好时机！\n全力追杀司马懿！"
+            }
           ]
         },
         {
@@ -185,23 +426,95 @@
           "space": "grid",
           "follow_formation": true,
           "paths": [
-            {"actor": "领队", "at": [5, 11], "facing": "north"},
-            {"actor": "同伴2", "at": [3, 11], "facing": "north"},
-            {"actor": "同伴3", "at": [3, 11], "facing": "north"},
-            {"actor": "同伴4", "at": [3, 11], "facing": "north"},
-            {"actor": "同伴5", "at": [7, 11], "facing": "north"},
-            {"actor": "同伴6", "at": [7, 11], "facing": "north"},
-            {"actor": "同伴7", "at": [7, 11], "facing": "north"},
-            {"actor": "同伴9", "at": [8, 11], "facing": "north"}
+            {
+              "actor": "领队",
+              "at": [
+                5,
+                11
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                3,
+                11
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                3,
+                11
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                3,
+                11
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                7,
+                11
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                7,
+                11
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴7",
+              "at": [
+                7,
+                11
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                8,
+                11
+              ],
+              "facing": "north"
+            }
           ]
         },
-        {"op": "fade_out"},
-        {"op": "restore_party"},
-        {"op": "prepare_scene", "map": "大地图/曹袁交界·20"},
-        {"op": "commit_scene"},
-        {"op": "fade_in"},
-        {"op": "clear_progress", "flag": "天水异变后待触发司马懿拦截"},
-        {"op": "end"}
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "restore_party"
+        },
+        {
+          "op": "prepare_scene",
+          "map": "大地图/天水·西"
+        },
+        {
+          "op": "commit_scene"
+        },
+        {
+          "op": "fade_in"
+        },
+        {
+          "op": "clear_progress",
+          "flag": "天水异变后待触发司马懿拦截"
+        },
+        {
+          "op": "end"
+        }
       ]
     }
   }

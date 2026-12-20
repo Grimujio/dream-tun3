@@ -5,11 +5,20 @@
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "孔明", "text": "孔明：此刻，我们若再进犯天水，或许，就不能如此幸运逃脱了。\n在没有实际的对策前，不可贸然攻去。"}
+            {
+              "speaker": "孔明",
+              "text": "孔明：此刻，我们若再进犯天水，或许，就不能如此幸运逃脱了。\n在没有实际的对策前，不可贸然攻去。"
+            }
           ]
         },
-        {"op": "step_actor", "direction": "south", "actor": "领队"},
-        {"op": "end"}
+        {
+          "op": "step_actor",
+          "direction": "south",
+          "actor": "领队"
+        },
+        {
+          "op": "end"
+        }
       ]
     }
   }

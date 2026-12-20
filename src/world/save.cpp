@@ -256,6 +256,7 @@ void WorldSession::restoreField(const Json& value) {
     // Presentation is rebuilt from the restored map and story state, never read from the save.
     storyRuntime.reset();
     effects.reset();
+    if(story.mapPalettePulse(mapId)) effects.setPaletteEnabled(true);
     lastMessage.clear();
     transitions = 0;
     currentMusic = MusicId(uint16_t(story.mapMusic(mapId)));

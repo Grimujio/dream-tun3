@@ -1,0 +1,944 @@
+{
+  "events": {
+    "壶芦谷战场·刘备与曹操决战": {
+      "tiles": [
+        {
+          "map": "壶芦谷/战场5",
+          "on": "step",
+          "at": [
+            27,
+            19
+          ]
+        },
+        {
+          "map": "壶芦谷/战场5",
+          "on": "step",
+          "at": [
+            28,
+            19
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "prepare_scene",
+          "map": "壶芦谷/战场6/战场5来路"
+        },
+        {
+          "op": "commit_scene"
+        },
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "场景人物1",
+              "reference": {
+                "npc": "曹操立绘"
+              },
+              "at": [
+                192,
+                128
+              ],
+              "facing": "west",
+              "conversation": "交谈_曹操快至东北的洞_c70cd94d0e"
+            }
+          ]
+        },
+        {
+          "op": "music",
+          "track": "剧情会面"
+        },
+        {
+          "op": "fade_in"
+        },
+        {
+          "op": "walk_leader",
+          "position": [
+            4,
+            4
+          ],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {
+          "op": "remember_formation"
+        },
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                128,
+                128
+              ],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                128,
+                128
+              ],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                128,
+                128
+              ],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "孔明"
+              },
+              "at": [
+                128,
+                128
+              ],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "character": "赵云"
+              },
+              "at": [
+                128,
+                128
+              ],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {
+                "character": "黄忠"
+              },
+              "at": [
+                128,
+                128
+              ],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴7",
+              "reference": {
+                "character": "马超"
+              },
+              "at": [
+                128,
+                128
+              ],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "at": [
+                160,
+                128
+              ],
+              "facing": "east",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                4,
+                4
+              ],
+              "facing": "east"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                4,
+                3
+              ],
+              "facing": "east"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                4,
+                5
+              ],
+              "facing": "east"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                4,
+                2
+              ],
+              "facing": "east"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "east"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                3,
+                4
+              ],
+              "facing": "east"
+            },
+            {
+              "actor": "同伴7",
+              "at": [
+                3,
+                5
+              ],
+              "facing": "east"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                4,
+                5
+              ],
+              "facing": "east"
+            }
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "曹操",
+              "text": "曹操：玄德，今日你我终究要有个了断。我曹操起兵至今，所求不过是平定乱世。纵然今日败在你手，我也不认为自己走错了路。"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：孟德，论雄才大略，你确是当世英雄。\n你我都想结束这乱世，让百姓不再流离失所。\n可你以强兵、严法定天下，等到四海归一，百姓便能真正安居吗？"
+            },
+            {
+              "speaker": "曹操",
+              "text": "曹操：哈哈哈！玄德，到了今日，你问的仍是百姓。\n我岂会不知百姓疾苦？可乱世一日不平，百姓便一日不得安宁。天下不先归一，百姓又何来安居？我宁愿背负骂名，也要以铁腕平定乱世！"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：孟德，我从未怀疑你想结束乱世的心。\n可百姓若只是免于战火，却仍要活在恐惧之中，那便不是我想要的太平。"
+            },
+            {
+              "speaker": "曹操",
+              "text": "曹操：够了，玄德··你我各有自己的道，再说下去也不会有结果。\n成王败寇，我认。但胜负未定之前，我曹操绝不会束手就擒。\n这最后一程，我亲自送你。\n哈哈哈！\n动手！"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：·····"
+            }
+          ]
+        },
+        {
+          "op": "wait",
+          "ticks": 64
+        },
+        {
+          "op": "reaction",
+          "actors": [
+            "场景人物1"
+          ],
+          "effect": "drift"
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "曹操",
+              "text": "曹操：···？？"
+            }
+          ]
+        },
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "客人",
+              "reference": {
+                "npc": "持刀士兵立绘"
+              },
+              "at": [
+                192,
+                320
+              ],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "客人",
+              "at": [
+                6,
+                5
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                7,
+                5
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "op": "set_pose",
+          "actor": "场景人物1",
+          "facing": "south"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "士兵",
+              "text": "士兵：丞相，谷中的火药··已经··已经···"
+            },
+            {
+              "speaker": "曹操",
+              "text": "曹操：怎么回事？快说！"
+            },
+            {
+              "speaker": "士兵",
+              "text": "士兵：谷中湿气太重，火药全都受潮了，已经无法引燃···"
+            },
+            {
+              "speaker": "曹操",
+              "text": "曹操：这··怎么会这样····"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：孟德····"
+            }
+          ]
+        },
+        {
+          "op": "set_pose",
+          "actor": "场景人物1",
+          "facing": "west"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "曹操",
+              "text": "曹操：玄德··你说，这可不可笑？我算尽了人心，却没算到这谷中的湿气··哈哈哈！\n没想到，我曹操也会落到这般田地···\n既然最后一计已败，那便由我亲自与你一决高下！看看你我，谁才是真正能平定天下的英雄！"
+            }
+          ]
+        },
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "客人",
+              "reference": {
+                "npc": "曹操立绘"
+              },
+              "at": [
+                192,
+                128
+              ],
+              "facing": "west",
+              "conversation": "交谈_曹操快至东北的洞_c70cd94d0e"
+            }
+          ]
+        },
+        {
+          "op": "remove_actor",
+          "actor": "场景人物1"
+        },
+        {
+          "op": "set_hidden_party",
+          "hidden_roles": [
+            "同伴8"
+          ]
+        },
+        {
+          "op": "wait",
+          "ticks": 1
+        },
+        {
+          "op": "battle",
+          "party_source": "backup",
+          "battle": "战斗·曹操"
+        },
+        {
+          "op": "music",
+          "track": "战役过场"
+        },
+        {
+          "op": "fade_in"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "曹操",
+              "text": "曹操：哈哈哈！天命啊··你终究还是不肯选择我，是吗···\n哈··玄德··我败了，彻底败了···\n如果··还有来生，我还是··会··这么做····\n哈··哈哈哈··"
+            }
+          ]
+        },
+        {
+          "op": "remove_actor",
+          "actor": "客人"
+        },
+        {
+          "op": "set_hidden_party",
+          "hidden_roles": []
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "刘备",
+              "text": "刘备：······孟德，来世相见，再论英雄。"
+            }
+          ]
+        },
+        {
+          "op": "fade_settings",
+          "interval": 8,
+          "scope": "all"
+        },
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "wait",
+          "ticks": 64
+        },
+        {
+          "op": "prepare_scene",
+          "map": "新野/野外/交汇场内落点"
+        },
+        {
+          "op": "commit_scene"
+        },
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                224,
+                96
+              ],
+              "facing": "south",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "孔明"
+              },
+              "at": [
+                224,
+                160
+              ],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "remove_actor",
+          "actor": "同伴3"
+        },
+        {
+          "op": "remove_actor",
+          "actor": "同伴4"
+        },
+        {
+          "op": "remove_actor",
+          "actor": "同伴5"
+        },
+        {
+          "op": "remove_actor",
+          "actor": "同伴6"
+        },
+        {
+          "op": "remove_actor",
+          "actor": "同伴7"
+        },
+        {
+          "op": "request_map_music"
+        },
+        {
+          "op": "fade_in"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "刘备",
+              "text": "刘备：这天下··究竟要何时，才能回归平静···"
+            },
+            {
+              "speaker": "孔明",
+              "text": "孔明：曹操死后，北方原为曹操部下的司马懿代而起之。\n而就司马懿的才智而言，必是我们最大的敌患。"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：先生，难道～要让百姓远离无情的战火，只是一个遥不可及的梦想吗？"
+            },
+            {
+              "speaker": "孔明",
+              "text": "孔明：不！这不是梦想，而它就要实现了。\n司马懿在曹操死后，乘机占领了原来曹操所属的北方领地。\n更把原来曹操残余的家族，全都赶尽杀绝。\n看似司马懿占尽了地利，但他却尚未有足够的时间，建立最重要的～人和！"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：人和？如何说起？"
+            },
+            {
+              "speaker": "孔明",
+              "text": "孔明：许多曹操身边的猛将，要他们在短时间内，折服于一个未知实力的领导者··\n那是不可能的。\n司马懿纵有再多的才智，也无法一下子恢复到曹操全盛期的实力···\n现在，就正是我们讨伐的最佳时机！"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：先生一番话，让我的烦恼顿时烟消云散！\n而现在，务必讨伐羽翼未丰的司马懿！"
+            }
+          ]
+        },
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "prepare_scene",
+          "map": "关隘/关隘一/大地图来路"
+        },
+        {
+          "op": "commit_scene"
+        },
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                160,
+                352
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "孔明"
+              },
+              "at": [
+                128,
+                384
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                160,
+                384
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                192,
+                384
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "character": "赵云"
+              },
+              "at": [
+                128,
+                416
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {
+                "character": "黄忠"
+              },
+              "at": [
+                160,
+                416
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴7",
+              "reference": {
+                "character": "马超"
+              },
+              "at": [
+                192,
+                416
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "at": [
+                224,
+                416
+              ],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "remove_actor",
+          "actor": "场景人物1"
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                5,
+                7
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                4,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                6,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                4,
+                9
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                5,
+                9
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴7",
+              "at": [
+                6,
+                9
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                7,
+                9
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "op": "music",
+          "track": "战役过场"
+        },
+        {
+          "op": "fade_in"
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "马超",
+              "text": "马超：主公，再前面就是司马懿的阵地了！"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：嗯！"
+            }
+          ]
+        },
+        {
+          "op": "set_pose",
+          "actor": "领队",
+          "facing": "south"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "刘备",
+              "text": "刘备：大家！为了天下百姓的安乐、和平，请再次将你们的能力借与我吧！"
+            },
+            {
+              "speaker": "关羽",
+              "text": "关羽：大哥，我一定倾尽所能，助大哥一臂之力！"
+            },
+            {
+              "speaker": "张飞",
+              "text": "张飞：哈哈哈～大哥，你怎么说出那么见外的话。\n桃园之誓，言犹在耳！只要大哥一句话，就算刀山火海，俺老张也陪你闯到底！"
+            },
+            {
+              "speaker": "赵云",
+              "text": "赵云：能够为主公尽我这绵薄之力，是我最大的荣幸。"
+            },
+            {
+              "speaker": "黄忠",
+              "text": "黄忠：只要是主公的愿望，我黄忠一定誓死完成。"
+            },
+            {
+              "speaker": "马超",
+              "text": "马超：只要天下苍生能得太平，相信爹在天之灵，也会感到欣慰···"
+            },
+            {
+              "speaker": "孔明",
+              "text": "孔明：主公得天所助，一定能达成这个理想的！"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：嗯！"
+            },
+            {
+              "speaker": "魏延",
+              "text": "魏延：众将同心，此战必胜！"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴7",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                6,
+                8
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "op": "restore_party"
+        },
+        {
+          "op": "walk_leader",
+          "position": [
+            5,
+            4
+          ],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "prepare_scene",
+          "map": "大地图/司马懿边界"
+        },
+        {
+          "op": "commit_scene"
+        },
+        {
+          "op": "fade_settings",
+          "interval": 2,
+          "scope": "all"
+        },
+        {
+          "op": "fade_in"
+        },
+        {
+          "op": "set_progress",
+          "flag": "壶芦谷曹操战后开启讨伐司马懿"
+        },
+        {
+          "op": "end"
+        }
+      ]
+    }
+  }
+}

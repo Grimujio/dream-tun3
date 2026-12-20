@@ -1,0 +1,1937 @@
+{
+  "events": {
+    "赤壁·张辽阻挡追兵并开启关门": {
+      "tiles": [
+        {
+          "map": "赤壁/关道一",
+          "on": "step",
+          "at": [
+            2,
+            0
+          ]
+        },
+        {
+          "map": "赤壁/关道一",
+          "on": "step",
+          "at": [
+            3,
+            0
+          ]
+        },
+        {
+          "map": "赤壁/关道一",
+          "on": "step",
+          "at": [
+            4,
+            0
+          ]
+        },
+        {
+          "map": "赤壁/关道一",
+          "on": "step",
+          "at": [
+            5,
+            0
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "op": "palette_pulse",
+          "enabled": false
+        },
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "prepare_scene",
+          "map": "赤壁/关道二/关道一来路"
+        },
+        {
+          "op": "commit_scene"
+        },
+        {
+          "op": "remember_formation"
+        },
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                128,
+                288
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                96,
+                288
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "孔明"
+              },
+              "at": [
+                160,
+                288
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                96,
+                320
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "character": "赵云"
+              },
+              "at": [
+                128,
+                320
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {
+                "character": "黄忠"
+              },
+              "at": [
+                160,
+                320
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "at": [
+                192,
+                320
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴7",
+              "reference": {
+                "npc": "曹操立绘"
+              },
+              "at": [
+                128,
+                96
+              ],
+              "facing": "west",
+              "conversation": "交谈_曹操快至东北的洞_c70cd94d0e"
+            },
+            {
+              "actor": "客人",
+              "reference": {
+                "npc": "敌军主将立绘"
+              },
+              "at": [
+                96,
+                96
+              ],
+              "facing": "east",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "pan_camera",
+          "speed": 2,
+          "position": [
+            0,
+            1
+          ],
+          "asynchronous": false,
+          "policy": "retarget"
+        },
+        {
+          "op": "fade_in"
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "曹操",
+              "text": "曹操：可恶！没想到周瑜这水上的一把火，竟让我百万大军溃不成军。\n这笔仇，我一定会报的！"
+            },
+            {
+              "speaker": "张辽",
+              "text": "张辽：丞相，我们快走吧，孙权这老狐狸的追兵就要到了。"
+            },
+            {
+              "speaker": "曹操",
+              "text": "曹操：嗯···"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                3,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                5,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                3,
+                7
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                4,
+                7
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                5,
+                7
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                6,
+                7
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "op": "music",
+          "track": "剧情会面"
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "刘备",
+              "text": "刘备：已来不及了！"
+            }
+          ]
+        },
+        {
+          "op": "reaction",
+          "actors": [
+            "同伴7",
+            "客人"
+          ],
+          "effect": "pulse"
+        },
+        {
+          "op": "set_pose",
+          "actor": "同伴7",
+          "facing": "south"
+        },
+        {
+          "op": "set_pose",
+          "actor": "客人",
+          "facing": "south"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "刘备",
+              "text": "刘备：今日就是你曹操命丧黄泉之时了。"
+            },
+            {
+              "text": "！我明白了，孔明，这一切都是你搞的鬼吧！"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "客人",
+              "at": [
+                3,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                4,
+                4
+              ],
+              "facing": "south"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "客人",
+              "at": [
+                4,
+                4
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                5,
+                4
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "张辽",
+              "text": "张辽：丞相！你快走，这里一切有我，你快走！"
+            },
+            {
+              "speaker": "曹操",
+              "text": "曹操：文远····你···\n文远··千万别死！"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴7",
+              "at": [
+                4,
+                0
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                5,
+                0
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "张辽",
+              "text": "张辽：丞相，再会了。"
+            }
+          ]
+        },
+        {
+          "op": "set_pose",
+          "actor": "客人",
+          "facing": "south"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "张辽",
+              "text": "张辽：云长，我说过，再见面时，就是决战之时，今日就算我张辽命丧此处，\n也不会让你动丞相一根汗毛的！"
+            }
+          ]
+        },
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "wait",
+          "ticks": 1
+        },
+        {
+          "op": "battle",
+          "party_source": "backup",
+          "battle": "战斗·赤壁关道二张辽"
+        },
+        {
+          "op": "music",
+          "track": "战役过场"
+        },
+        {
+          "op": "fade_in"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "张辽",
+              "text": "张辽：呜··果然···败了吗？"
+            },
+            {
+              "speaker": "关羽",
+              "text": "关羽：文远···"
+            }
+          ]
+        },
+        {
+          "op": "set_pose",
+          "actor": "同伴2",
+          "facing": "east"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "关羽",
+              "text": "关羽：大哥··放走文远吧！\n当日我被曹操所捉，若不是文远力排众议，只怕我此刻已身在黄泉了。"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：····"
+            },
+            {
+              "speaker": "孔明",
+              "text": "孔明：算了，云长，就如你所愿吧！曹操已遁逃，就算杀了张辽，也是于事无补··"
+            },
+            {
+              "speaker": "张辽",
+              "text": "张辽：哼～看来，还不是我成仁的时机··\n这不杀之恩，这辈子我无法还了··下辈子再还吧！\n这一生，我注定与你们为敌，下次再见时，就是一决生死之时！"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "客人",
+              "at": [
+                4,
+                0
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                5,
+                0
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "op": "fade_settings",
+          "interval": 8,
+          "scope": "all"
+        },
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "prepare_scene",
+          "map": "柴桑/码头/新野野外、赤壁关道二来路"
+        },
+        {
+          "op": "commit_scene"
+        },
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                224,
+                192
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "孔明"
+              },
+              "at": [
+                256,
+                192
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "npc": "长枪兵立绘"
+              },
+              "at": [
+                160,
+                160
+              ],
+              "facing": "south",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "npc": "长枪兵立绘"
+              },
+              "at": [
+                288,
+                160
+              ],
+              "facing": "south",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "npc": "长枪兵立绘"
+              },
+              "at": [
+                192,
+                320
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {
+                "npc": "敌军武将乙立绘"
+              },
+              "at": [
+                224,
+                352
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴7",
+              "reference": {
+                "npc": "长枪兵立绘"
+              },
+              "at": [
+                256,
+                320
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "客人",
+              "reference": {
+                "npc": "周瑜立绘"
+              },
+              "at": [
+                256,
+                128
+              ],
+              "facing": "south",
+              "conversation": "交谈_周瑜孔明呀就麻烦_7595be70dc"
+            }
+          ]
+        },
+        {
+          "op": "wait",
+          "ticks": 64
+        },
+        {
+          "op": "request_map_music"
+        },
+        {
+          "op": "fade_in"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "孙权",
+              "text": "孙权：玄德公～如何，捉到了逃亡中的曹操吗？"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：很抱歉，被他逃走了。"
+            },
+            {
+              "speaker": "周瑜",
+              "text": "周瑜：这一切的计策，都是孔明先生所设。\n而误了计策的又是你们··而原本鼓舞欢欣的将士们，你该如何向他们交待？\n孔明呀，你应该知道，军纪如铁的法则吧。\n很抱歉，我不得不如此做，唯有如此，我才能在日后取信我的士兵。\n来呀～将刘备等捉起来！"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴3",
+              "at": [
+                6,
+                5
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                8,
+                5
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                6,
+                7
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                7,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴7",
+              "at": [
+                8,
+                7
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "孔明",
+              "text": "孔明：哼～好一个周瑜呀！"
+            },
+            {
+              "speaker": "周瑜",
+              "text": "周瑜：捉走！"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                7,
+                11
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                8,
+                11
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                6,
+                11
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                8,
+                11
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                6,
+                11
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                7,
+                11
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴7",
+              "at": [
+                8,
+                11
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "周瑜",
+              "text": "周瑜：哈哈哈～孔明呀孔明，任你再如何聪明，到最后还不是栽在我手中？\n哈哈哈～"
+            }
+          ]
+        },
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "prepare_scene",
+          "map": "赤壁/关道三/柴桑码头来路"
+        },
+        {
+          "op": "commit_scene"
+        },
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                128,
+                128
+              ],
+              "facing": "south",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                96,
+                128
+              ],
+              "facing": "south",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                160,
+                128
+              ],
+              "facing": "south",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "孔明"
+              },
+              "at": [
+                192,
+                128
+              ],
+              "facing": "south",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "character": "赵云"
+              },
+              "at": [
+                224,
+                128
+              ],
+              "facing": "south",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {
+                "character": "黄忠"
+              },
+              "at": [
+                256,
+                128
+              ],
+              "facing": "south",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "at": [
+                288,
+                128
+              ],
+              "facing": "south",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴7",
+              "reference": {
+                "npc": "文官立绘"
+              },
+              "at": [
+                -32,
+                224
+              ],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "remove_actor",
+          "actor": "客人"
+        },
+        {
+          "op": "wait",
+          "ticks": 64
+        },
+        {
+          "op": "fade_in"
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴7",
+              "at": [
+                4,
+                7
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                5,
+                7
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "鲁肃",
+              "text": "鲁肃：非常抱歉，事情变成了这个样子···"
+            },
+            {
+              "speaker": "孔明",
+              "text": "孔明：子敬，这就是你当初邀我们结盟的阴谋吗？\n而周瑜现在一定为了将死的我，大肆庆祝一番吧！\n子敬，你害得我好苦呀～"
+            },
+            {
+              "speaker": "鲁肃",
+              "text": "鲁肃：不是的····\n周瑜就快带人杀进来了，你们快逃吧！"
+            }
+          ]
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "sound",
+          "sound": "progress"
+        },
+        {
+          "op": "building_command",
+          "part": "赤壁关道三·撤离关门",
+          "action": "toggle",
+          "await": false
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "鲁肃",
+              "text": "鲁肃：时间不多了，你们快逃吧！"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：非常谢谢！"
+            },
+            {
+              "speaker": "鲁肃",
+              "text": "鲁肃：千万不要这么说，真正抱歉的应该是我。\n周瑜就快来了，你们快走吧！"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴7",
+              "at": [
+                5,
+                7
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                6,
+                7
+              ],
+              "facing": "west"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                4,
+                5
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                4,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                5,
+                4
+              ],
+              "facing": "south"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                4,
+                7
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                4,
+                5
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                4,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                5,
+                4
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                6,
+                4
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                7,
+                4
+              ],
+              "facing": "west"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                3,
+                7
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                4,
+                7
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                4,
+                5
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                4,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                5,
+                4
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                6,
+                4
+              ],
+              "facing": "west"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                2,
+                7
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                3,
+                7
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                4,
+                7
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                4,
+                5
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                4,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                5,
+                4
+              ],
+              "facing": "south"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                1,
+                7
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                2,
+                7
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                3,
+                7
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                4,
+                7
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                4,
+                5
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                5,
+                5
+              ],
+              "facing": "south"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                0,
+                7
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                1,
+                7
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                2,
+                7
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                3,
+                7
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                4,
+                7
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                5,
+                6
+              ],
+              "facing": "south"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                -1,
+                7
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                0,
+                7
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                1,
+                7
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                2,
+                7
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                3,
+                7
+              ],
+              "facing": "west"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                4,
+                7
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                5,
+                7
+              ],
+              "facing": "south"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴2",
+              "at": [
+                -1,
+                7
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                -1,
+                7
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                -1,
+                7
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                -1,
+                7
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                -1,
+                7
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                0,
+                7
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "prepare_scene",
+          "map": "新野/野外/交汇场内落点"
+        },
+        {
+          "op": "commit_scene"
+        },
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                224,
+                96
+              ],
+              "facing": "south",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                192,
+                128
+              ],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                256,
+                128
+              ],
+              "facing": "west",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "孔明"
+              },
+              "at": [
+                224,
+                192
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "character": "赵云"
+              },
+              "at": [
+                192,
+                160
+              ],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {
+                "character": "黄忠"
+              },
+              "at": [
+                256,
+                160
+              ],
+              "facing": "west",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "at": [
+                288,
+                160
+              ],
+              "facing": "west",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "remove_actor",
+          "actor": "同伴7"
+        },
+        {
+          "op": "wait",
+          "ticks": 64
+        },
+        {
+          "op": "fade_in"
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "张飞",
+              "text": "张飞：大哥，这次到江东去，还真是如军师所说的，有惊无险呢！"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：真多亏了军师，才能安然无恙的回到荆州。"
+            },
+            {
+              "speaker": "关羽",
+              "text": "关羽：此次能一举击退曹军，全靠军师的妙计。\n总算见识到军师的实力，让我佩服之至～"
+            },
+            {
+              "speaker": "孔明",
+              "text": "孔明：各位过奖了！\n曹军自赤壁一战，百万大军溃不成军，为躲避荆州追兵，\n已辗转西逃至汉中这块谷地了。"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：哈哈哈～先生真的是神机妙算，哈哈～\n连战败后，曹操的一举一动，都在先生的掌握之中呀！"
+            },
+            {
+              "speaker": "孔明",
+              "text": "孔明：主公，精彩的还在后头呢，这汉中是块密不透风的谷地。\n而主公如果此时随后追到，结果又会如何呢？"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：就如同··剿杀一头被困的野兽！！"
+            },
+            {
+              "speaker": "孔明",
+              "text": "孔明：没错！\n此时，该是我们让曹操胆破心寒的时刻了！"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：此刻就前往汉中，讨伐已被野心吞没的曹操吧！"
+            }
+          ]
+        },
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "prepare_scene",
+          "map": "关隘/关隘一/大地图来路"
+        },
+        {
+          "op": "commit_scene"
+        },
+        {
+          "op": "remove_actor",
+          "actor": "场景人物1"
+        },
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                160,
+                352
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "孔明"
+              },
+              "at": [
+                128,
+                384
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                192,
+                384
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                128,
+                416
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "character": "赵云"
+              },
+              "at": [
+                160,
+                416
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {
+                "character": "黄忠"
+              },
+              "at": [
+                192,
+                416
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "at": [
+                224,
+                416
+              ],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                5,
+                7
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                4,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                6,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                4,
+                9
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                5,
+                9
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                6,
+                9
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                7,
+                9
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "op": "music",
+          "track": "战役过场"
+        },
+        {
+          "op": "fade_in"
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "孔明",
+              "text": "孔明：这里，就是汉中关了。\n再过去，便是曹操所在的汉中了。"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：终于，与曹操决战的时刻到了！\n这乱世，终究要平定了吧！"
+            }
+          ]
+        },
+        {
+          "op": "set_pose",
+          "actor": "领队",
+          "facing": "south"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "刘备",
+              "text": "刘备：走吧！该是平定这乱世的时候了！"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴5",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴6",
+              "at": [
+                5,
+                8
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                6,
+                8
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "op": "restore_party"
+        },
+        {
+          "op": "walk_leader",
+          "position": [
+            5,
+            4
+          ],
+          "speed": "current",
+          "followers": "party",
+          "await_arrival": false
+        },
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "prepare_scene",
+          "map": "大地图/入蜀边界"
+        },
+        {
+          "op": "commit_scene"
+        },
+        {
+          "op": "fade_settings",
+          "interval": 2,
+          "scope": "all"
+        },
+        {
+          "op": "fade_in"
+        },
+        {
+          "op": "restore_party"
+        },
+        {
+          "op": "end"
+        }
+      ]
+    }
+  }
+}

@@ -78,9 +78,8 @@ class ContentContractTests(unittest.TestCase):
         enemy = enemies['enemies'][59]
         self.assertEqual(enemy['id'], 60)
         self.assertEqual((enemy['ai']['cast'], enemy['mp'], enemy['skills']), (25, 0, []))
-        enemy = {**enemy, 'id': 1, 'speed': 1, 'traits': []}
-        del enemy['speed_tier']
-        documents = {'enemies.json': {'schema': 1, 'enemies': [enemy]},
+        enemy = {**enemy, 'id': 1, 'traits': []}
+        documents = {'enemies.json': {'schema': 2, 'enemies': [enemy]},
                      'skills.json': {'skills': [{'id': 1}]}}
         validate_enemies(documents, {})
         enemy['mp'] = 1
@@ -109,9 +108,8 @@ class ContentContractTests(unittest.TestCase):
             validate_rules(rules)
 
         enemy = json.loads((root / 'editable_assets/enemies/enemies.json').read_text(encoding='utf-8'))['enemies'][0]
-        enemy['speed'] = enemy.pop('speed_tier')
         enemy.update(effect_band=14, effect_immunities=['drain_mp', 'assassinate_item'])
-        documents = {'enemies.json': {'schema': 1, 'enemies': [enemy]},
+        documents = {'enemies.json': {'schema': 2, 'enemies': [enemy]},
                      'skills.json': {'skills': [{'id': 1}]}}
         validate_enemies(documents, {})
         for immunities in (['assassinate', 'assassinate'], ['visible'], False):

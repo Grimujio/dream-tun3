@@ -156,7 +156,7 @@ class MainlineCompilerTests(unittest.TestCase):
         project = load_chapters(self.root)
         for chapter, event in (
             ('xuzhou-chezou', '徐州朝堂·陈登送信与车胄拦截'),
-            ('jiangwei', '曹袁交界酒馆·姜维拦战与典韦要挟'),
+            ('jiangwei', '关隘酒馆·姜维拦战与典韦要挟'),
         ):
             with self.subTest(chapter=chapter):
                 path = project.location('主线', 'events', event)

@@ -2,37 +2,66 @@
   "events": {
     "大地图·汉中边界暂缓进兵或劝伐曹操": {
       "tiles": [
-        {"map": "大地图", "on": "step", "at": [19, 43]}
+        {
+          "map": "大地图",
+          "on": "step",
+          "at": [
+            19,
+            43
+          ]
+        }
       ],
       "steps": [
         {
           "op": "branch_facing",
           "targets": {
             "north": [
-              {"op": "end"}
+              {
+                "op": "end"
+              }
             ],
             "south": [
-              {"op": "end"}
+              {
+                "op": "end"
+              }
             ],
             "west": [
               {
                 "op": "dialogue",
                 "dialogue": [
-                  {"speaker": "刘备", "text": "刘备：这里是与汉中的交界处。\n如今尚有其它的要事等着要办，还是离开吧。"}
+                  {
+                    "speaker": "刘备",
+                    "text": "刘备：这里是与汉中的交界处。\n如今尚有其它的要事等着要办，还是离开吧。"
+                  }
                 ]
               },
-              {"op": "step_actor", "direction": "east", "actor": "领队"},
-              {"op": "end"}
+              {
+                "op": "step_actor",
+                "direction": "east",
+                "actor": "领队"
+              },
+              {
+                "op": "end"
+              }
             ],
             "east": [
               {
                 "op": "dialogue",
                 "dialogue": [
-                  {"speaker": "孔明", "text": "孔明：曹操如今位在西方的汉中，正是势单力薄之时。\n如果不在此时讨伐，其东山再起之时，必定难以对付了。"}
+                  {
+                    "speaker": "孔明",
+                    "text": "孔明：曹操如今位在西方的汉中，正是势单力薄之时。\n如果不在此时讨伐，其东山再起之时，必定难以对付了。"
+                  }
                 ]
               },
-              {"op": "step_actor", "direction": "west", "actor": "领队"},
-              {"op": "end"}
+              {
+                "op": "step_actor",
+                "direction": "west",
+                "actor": "领队"
+              },
+              {
+                "op": "end"
+              }
             ]
           }
         }

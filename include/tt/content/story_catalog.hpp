@@ -5,6 +5,7 @@
 #include <map>
 #include <memory>
 #include <optional>
+#include <set>
 #include <string>
 #include <string_view>
 #include <variant>
@@ -312,6 +313,7 @@ public:
     std::string nextNode(const std::string& name) const;
     uint16_t mapRegion(uint16_t map) const;
     unsigned mapMusic(uint16_t map) const;
+    bool mapPalettePulse(uint16_t map) const { return palettePulseMaps.count(map) != 0; }
     const StoryStart& start() const { return startValue; }
     const std::string& systemBattleNode() const { return systemBattle; }
     const std::vector<uint8_t>& fallingEffectDelays() const { return fallingDelays; }
@@ -336,6 +338,7 @@ private:
     std::map<std::string, StoryInstruction> nodes;
     std::map<uint16_t, uint16_t> regions;
     std::map<uint16_t, unsigned> music;
+    std::set<uint16_t> palettePulseMaps;
     std::map<std::string, StoryDialogue> dialogues;
     std::map<std::string, NpcDialogueGroup> npcGroups;
     std::map<uint16_t, std::vector<NpcSceneActor>> npcMaps;

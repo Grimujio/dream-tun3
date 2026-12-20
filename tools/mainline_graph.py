@@ -113,7 +113,7 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
     def symbol(table,alias):
         if alias not in symbol_tables.get(table,{}):raise ValueError('Unknown mainline resource alias: '+str(alias))
         return symbol_tables[table][alias]
-    world=source['world'];fields(world,('schema','party_roles','following_roles','retained_party_members','falling_effect_delays','map_music','start','system_battle'))
+    world=source['world'];fields(world,('schema','party_roles','following_roles','retained_party_members','falling_effect_delays','map_music','start','system_battle'),('palette_pulse_maps',))
     if type(world['schema']) is not int or world['schema']!=3:raise ValueError('Unsupported world declaration schema')
     if not isinstance(world['party_roles'],list) or not 1<=len(world['party_roles'])<=12 or len(set(world['party_roles']))!=len(world['party_roles']):raise ValueError('Invalid party roles')
     for actor in world['party_roles']:name(actor)
@@ -122,6 +122,10 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
     graph={key:copy.deepcopy(value) for key,value in world.items() if key not in ('start','system_battle')}
     if 'map_music' in graph:
         graph['map_music']={str(catalog.map_id(key)):value for key,value in graph['map_music'].items()}
+    if 'palette_pulse_maps' in graph:
+        if not isinstance(graph['palette_pulse_maps'], list):
+            raise ValueError('Invalid palette_pulse_maps declaration')
+        graph['palette_pulse_maps'] = [catalog.map_id(key) for key in graph['palette_pulse_maps']]
     fields(world['start'], ('members', 'visible_objects'))
     start = copy.deepcopy(world['start'])
     graph.update(schema=COMPILED_STORY_SCHEMA,nodes={},start=start,

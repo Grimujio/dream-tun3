@@ -198,7 +198,7 @@ void WorldSession::beginBattle(BattleSelection selection, BattlePartySource sour
         std::copy_n(storyFormation.begin(), seats.size(), seats.begin());
     }
     combat.begin(request, roster, seed, &inventory);
-    effects.setPaletteEnabled(false);
+    effects.palette().suspend();
     battleInput.reset();
     flow = Flow::Battle;
     storyRuntime.ready = false;
@@ -256,6 +256,7 @@ void WorldSession::battleStep(const InputFrame& input) {
     overlay.reset();
     camera.resetVerticalOrigin();
     flow = Flow::Field;
+    effects.palette().resume();
     storyRuntime.ready = true;
     requestAudio(music);
 }
@@ -341,7 +342,7 @@ void WorldSession::stepScene(const InputFrame& input) {
         previousActorPositions.clear();
     }
     if(!storyRuntime.running && field.contact && !motion.busy() && !storyStage.pendingMotion) {
-        effects.setPaletteEnabled(false);
+        effects.palette().suspend();
         storyRuntime.start({ story.systemBattleNode() });
         pollEvent();
         if(battling()) field.consumeContact();

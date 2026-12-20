@@ -254,10 +254,10 @@ struct EventFixture {
     static void andingCast(const Content& content) {
         auto session = test::stableNewGameSession(content);
         auto& w = *session;
-        w.startEvent({ u8"主线/曹袁交界关隘一·夏侯渊为曹操寻仇" });
+        w.startEvent({ u8"主线/关隘一·夏侯渊为曹操寻仇" });
         for(unsigned i = 0; i < 3000; ++i) {
             w.step(i % 17 ? tt::InputActions{} : tt::InputAction::Confirm);
-            if(w.talking() && w.eventNode() == u8"主线/曹袁交界关隘一·夏侯渊为曹操寻仇/迎战夏侯渊") break;
+            if(w.talking() && w.eventNode() == u8"主线/关隘一·夏侯渊为曹操寻仇/迎战夏侯渊") break;
         }
         if(!w.talking()) throw std::runtime_error("Anding dialogue fixture failed");
         const auto guest = w.sceneActors().forRole(SceneActorSource::Story, u8"客人");
@@ -347,7 +347,7 @@ struct EventFixture {
         auto candidate = test::faceLeader(session->checkpoint(), origin.x, origin.y);
         auto world = WorldSession::fromCheckpoint(content, candidate);
         auto& w = *world;
-        w.startEvent({ u8"主线/曹袁交界关隘三·张辽拦阻关羽出关" });
+        w.startEvent({ u8"主线/关隘三·张辽拦阻关羽出关" });
         bool first = false, second = false;
         for(unsigned frame = 0; frame < 16000; ++frame) {
             if(w.battling())
@@ -355,8 +355,8 @@ struct EventFixture {
                     if(const auto target = w.battle().preferredTarget(actor, {}))
                         w.battleCommand({ actor, BattleAttack{ *target } });
             w.step(frame % 17 ? InputActions{} : InputAction::Confirm);
-            if(w.talking() && (w.eventNode() == u8"主线/曹袁交界关隘三·张辽拦阻关羽出关/关羽上前应答" ||
-                               w.eventNode() == u8"主线/曹袁交界关隘三·张辽拦阻关羽出关/迎战张辽")) {
+            if(w.talking() && (w.eventNode() == u8"主线/关隘三·张辽拦阻关羽出关/关羽上前应答" ||
+                               w.eventNode() == u8"主线/关隘三·张辽拦阻关羽出关/迎战张辽")) {
                 const auto scene = presentedActors(w);
                 const auto visibleRole = [&](const std::string& role) {
                     for(const auto source : { SceneActorSource::Story, SceneActorSource::Map, SceneActorSource::Party })
@@ -372,7 +372,7 @@ struct EventFixture {
                    guard.position.y != 192 || general.reference.kind != SceneActorKind::Npc ||
                    general.reference.id != 27 || general.position.x != 160)
                     throw std::runtime_error("Zhang Liao entrance lost the general or moving soldier");
-                if(w.eventNode() == u8"主线/曹袁交界关隘三·张辽拦阻关羽出关/关羽上前应答") {
+                if(w.eventNode() == u8"主线/关隘三·张辽拦阻关羽出关/关羽上前应答") {
                     if(general.position.y != 160)
                         throw std::runtime_error("Zhang Liao first entrance position differs");
                     first = true;
@@ -400,7 +400,7 @@ struct EventFixture {
         const auto origin = leader(*session).position;
         auto world = WorldSession::fromCheckpoint(content, test::faceLeader(session->checkpoint(), origin.x, origin.y));
         auto& w = *world;
-        w.startEvent({ u8"主线/曹袁交界关隘一·守关士兵验袁绍书信" });
+        w.startEvent({ u8"主线/关隘一·守关士兵验袁绍书信" });
         const auto leaderRole = content.storyCatalog()->partyRoles().at(0);
         int northernmost = 224;
         unsigned departures = 0;

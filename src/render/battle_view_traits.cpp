@@ -114,6 +114,19 @@ bool BattleView::beginItemCast(const CombatSetup& setup, unsigned slot) {
     if(spec->itemCastTintFrames) triggerTargetFlash(slot, spec->itemCastTintFrames, spec->itemCastTintColor, 180);
     return true;
 }
+bool BattleView::beginFollowUpCast(const CombatSetup& setup, unsigned slot) {
+    if(slot >= 8 || !setup.units[slot].ally) return false;
+    const auto found = followUpCastTraits.find(setup.party[slot].id);
+    if(found == followUpCastTraits.end()) return false;
+    const auto& bindings = setup.traitsFor(slot).bindings();
+    if(std::find(bindings.begin(), bindings.end(), found->second) == bindings.end()) return false;
+    const auto* spec = art->trait(setup.party[slot].id, found->second);
+    if(!spec || !spec->followUpCast) return false;
+    pose(setup, slot, "followup_cast");
+    if(spec->followUpCastTintFrames)
+        triggerTargetFlash(slot, spec->followUpCastTintFrames, spec->followUpCastTintColor, 180);
+    return true;
+}
 void BattleView::beginAttackLeap(const CombatSetup& setup, unsigned actor, bool openingStrike, unsigned targetSlot,
                                  unsigned weaponTier) {
     activeDash.at(actor) = {};

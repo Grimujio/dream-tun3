@@ -115,7 +115,7 @@ def compile_ui_names(manifest, source):
 TRAIT_VFX_FIELDS = {
     'silent', 'dual_popup', 'combo_clip', 'opening_clip', 'charge_ring', 'hitstop_frames',
     'screen_shake', 'kill_shake', 'kill_flash_frames', 'target_flash',
-    'spark_burst', 'overlay_burst', 'dash', 'guard_leap', 'item_cast',
+    'spark_burst', 'overlay_burst', 'dash', 'guard_leap', 'item_cast', 'followup_cast',
     'retry_clip', 'weapon_recolor', 'status_icon',
 }
 OVERLAY_BURST_KINDS = {'star_spark', 'pierce_beam', 'sword_qi', 'impact_tint', 'impact_tint_bw'}
@@ -329,6 +329,15 @@ def _performance(spec, loc, valid_ids, name_to_id, source_root):
             'frames': _check_clip_spec({'frames': ic['frames']}, valid_ids, name_to_id, f'{loc}/item_cast')['frames'],
             'tint_frames': _check_int(ic['tint_frames'], 0, 30, f'{loc}/item_cast/tint_frames'),
             'tint_color': _check_color(ic['tint'], f'{loc}/item_cast/tint'),
+        }
+    if 'followup_cast' in spec:
+        fc = spec['followup_cast']
+        if not isinstance(fc, dict) or set(fc) != {'frames', 'tint_frames', 'tint'}:
+            raise ValueError(f'{loc}/followup_cast: invalid fields')
+        out['followup_cast'] = {
+            'frames': _check_clip_spec({'frames': fc['frames']}, valid_ids, name_to_id, f'{loc}/followup_cast')['frames'],
+            'tint_frames': _check_int(fc['tint_frames'], 0, 30, f'{loc}/followup_cast/tint_frames'),
+            'tint_color': _check_color(fc['tint'], f'{loc}/followup_cast/tint'),
         }
     if 'weapon_recolor' in spec:
         wr = spec['weapon_recolor']

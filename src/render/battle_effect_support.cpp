@@ -27,7 +27,10 @@ void BattleView::EffectInstance::startSupportEffect(const CombatSetup& setup, co
     (void)bottom;
     (void)caster;
     if(family == Family::Inspection) {
-        if(caster >= setup.clock.allyCount) throw std::runtime_error("Inspection requires an explicit party caster");
+        if(caster >= setup.clock.allyCount) {
+            skillEffectRunning = false;
+            return;
+        }
         effectCaster = caster;
         effectCasterId = setup.units[caster].ally ? setup.party.at(caster).id : 0;
         unsigned used = 0;

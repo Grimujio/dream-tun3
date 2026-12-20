@@ -2,47 +2,84 @@
   "events": {
     "荆州州府·刘表请刘备讨伐吕布": {
       "tiles": [
-        {"map": "荆州/主街", "on": "bump", "at": [12, 2]}
+        {
+          "map": "荆州/主街",
+          "on": "bump",
+          "at": [
+            12,
+            2
+          ]
+        }
       ],
       "steps": [
-        {"use": "切换场景", "with": {"入口": "荆州/州府/主街来路"}},
+        {
+          "use": "切换场景",
+          "with": {
+            "入口": "荆州/州府/主街来路"
+          }
+        },
         {
           "op": "walk_leader",
-          "position": [7, 5],
+          "position": [
+            7,
+            5
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
         },
-        {"op": "remember_formation"},
+        {
+          "op": "remember_formation"
+        },
         {
           "op": "cast",
           "lifetime": "scene",
           "actors": [
             {
               "actor": "领队",
-              "reference": {"character": "刘备"},
-              "at": [224, 160],
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                224,
+                160
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴2",
-              "reference": {"character": "关羽"},
-              "at": [224, 160],
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                224,
+                160
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴3",
-              "reference": {"character": "张飞"},
-              "at": [224, 160],
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                224,
+                160
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴4",
-              "reference": {"character": "赵云"},
-              "at": [224, 160],
+              "reference": {
+                "character": "赵云"
+              },
+              "at": [
+                224,
+                160
+              ],
               "facing": "north",
               "conversation": ""
             }
@@ -53,26 +90,70 @@
           "space": "grid",
           "follow_formation": true,
           "paths": [
-            {"actor": "领队", "at": [7, 4], "facing": "north"},
-            {"actor": "同伴2", "at": [8, 5], "facing": "north"},
-            {"actor": "同伴3", "at": [6, 5], "facing": "north"},
-            {"actor": "同伴4", "at": [7, 6], "facing": "north"}
+            {
+              "actor": "领队",
+              "at": [
+                7,
+                4
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                8,
+                5
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                6,
+                5
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                7,
+                6
+              ],
+              "facing": "north"
+            }
           ]
         },
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "刘表", "text": "刘表：玄德，你就是玄德吗？咳咳··你来看我了吗？\n十多年了···那时的你，还是一个小孩儿呢！"},
-            {"speaker": "刘备", "text": "刘备：小弟过了这许久，才来探望景升兄，还望见谅！"},
+            {
+              "speaker": "刘表",
+              "text": "刘表：玄德，你就是玄德吗？咳咳··你来看我了吗？\n十多年了···那时的你，还是一个小孩儿呢！"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：小弟过了这许久，才来探望景升兄，还望见谅！"
+            },
             {
               "speaker": "刘表",
               "text": "刘表：你的事我··咳咳··我已经听说了！\n没有关系！你尽管待在我这儿··虽然···\n···咳咳～我这年老多病的身体，不晓得还能撑多久···"
             },
-            {"speaker": "刘备", "text": "刘备：景升兄！你千万要保重自己的身体！"}
+            {
+              "speaker": "刘备",
+              "text": "刘备：景升兄！你千万要保重自己的身体！"
+            }
           ]
         },
-        {"op": "set_pose", "actor": "场景人物2", "facing": "east"},
-        {"op": "wait", "ticks": 32},
+        {
+          "op": "set_pose",
+          "actor": "场景人物2",
+          "facing": "east"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
         {
           "op": "dialogue",
           "dialogue": [
@@ -87,39 +168,97 @@
           "space": "grid",
           "follow_formation": true,
           "paths": [
-            {"actor": "同伴3", "at": [6, 4], "facing": "west"}
+            {
+              "actor": "同伴3",
+              "at": [
+                6,
+                4
+              ],
+              "facing": "west"
+            }
           ]
         },
-        {"op": "dialogue", "dialogue": [{"speaker": "张飞", "text": "张飞：你在鼓吹个什么鸟劲，你如果再对俺大哥无礼的话，俺就一棒打扁你！"}]},
-        {"op": "set_pose", "actor": "同伴2", "facing": "west"},
-        {"op": "wait", "ticks": 32},
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "关羽", "text": "关羽：三弟！克制一点你的脾气！"},
-            {"speaker": "刘表", "text": "刘表：没有关系的，玄德～蔡瑁说话一向直来直往，没有恶意的。\n你就安心的待在这儿吧！"},
+            {
+              "speaker": "张飞",
+              "text": "张飞：你在鼓吹个什么鸟劲，你如果再对俺大哥无礼的话，俺就一棒打扁你！"
+            }
+          ]
+        },
+        {
+          "op": "set_pose",
+          "actor": "同伴2",
+          "facing": "west"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "关羽",
+              "text": "关羽：三弟！克制一点你的脾气！"
+            },
+            {
+              "speaker": "刘表",
+              "text": "刘表：没有关系的，玄德～蔡瑁说话一向直来直往，没有恶意的。\n你就安心的待在这儿吧！"
+            },
             {
               "speaker": "刘备",
               "text": "刘备：多谢景升兄。\n但有件事希望蔡总督及景升兄能了解。曹操如想统领这全天下，就必先要取这处要冲的荆州。\n而如今你们与曹操的友好关系，不过是表面功夫。\n难道，你们认为如此便可安稳地保住荆州？"
             },
-            {"speaker": "蔡瑁", "text": "蔡瑁：····"},
-            {"speaker": "刘表", "text": "刘表：这就是我一直所担心的！"},
-            {"speaker": "刘备", "text": "刘备：如果没有错的话，曹操一心想统领中原，很可能最近就会发动攻击··"},
-            {"speaker": "蔡瑁", "text": "蔡瑁：哼！你要是真有这个心，就先收拾南方的吕布来证明你的诚心吧。"}
+            {
+              "speaker": "蔡瑁",
+              "text": "蔡瑁：····"
+            },
+            {
+              "speaker": "刘表",
+              "text": "刘表：这就是我一直所担心的！"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：如果没有错的话，曹操一心想统领中原，很可能最近就会发动攻击··"
+            },
+            {
+              "speaker": "蔡瑁",
+              "text": "蔡瑁：哼！你要是真有这个心，就先收拾南方的吕布来证明你的诚心吧。"
+            }
           ]
         },
-        {"op": "reaction", "actors": ["同伴4"], "effect": "pulse"},
+        {
+          "op": "reaction",
+          "actors": [
+            "同伴4"
+          ],
+          "effect": "pulse"
+        },
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "赵云", "text": "赵云：吕布！吕布不是早在铲除董卓时，便传出了死讯吗？"},
+            {
+              "speaker": "赵云",
+              "text": "赵云：吕布！吕布不是早在铲除董卓时，便传出了死讯吗？"
+            },
             {
               "speaker": "刘表",
               "text": "刘表：那毕竟只是个传闻罢了···而如今，吕布已攻下了[[ink]]新野[[ink]]及[[ink]]居阳村[[ink]]。\n因为吕布的威猛，使得一连数次的出兵，都无功而返···"
             },
-            {"speaker": "刘备", "text": "刘备：····\n我愿意征讨为乱的吕布，景升兄，我这就前往。"},
-            {"speaker": "刘表", "text": "刘表：玄德～咳咳，一切千万小心为上！"},
-            {"speaker": "刘备", "text": "刘备：我会的，景升兄。"}
+            {
+              "speaker": "刘备",
+              "text": "刘备：····\n我愿意征讨为乱的吕布，景升兄，我这就前往。"
+            },
+            {
+              "speaker": "刘表",
+              "text": "刘表：玄德～咳咳，一切千万小心为上！"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：我会的，景升兄。"
+            }
           ]
         },
         {
@@ -127,16 +266,54 @@
           "space": "grid",
           "follow_formation": true,
           "paths": [
-            {"actor": "领队", "at": [7, 5], "facing": "south"},
-            {"actor": "同伴2", "at": [7, 5], "facing": "south"},
-            {"actor": "同伴3", "at": [7, 5], "facing": "south"},
-            {"actor": "同伴4", "at": [7, 5], "facing": "south"}
+            {
+              "actor": "领队",
+              "at": [
+                7,
+                5
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                7,
+                5
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                7,
+                5
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                7,
+                5
+              ],
+              "facing": "south"
+            }
           ]
         },
-        {"op": "restore_party"},
-        {"op": "set_progress", "flag": "刘表会见后荆州州府开放"},
-        {"op": "set_progress", "flag": "刘表会见后可触发张济拦关"},
-        {"op": "end"}
+        {
+          "op": "restore_party"
+        },
+        {
+          "op": "set_progress",
+          "flag": "刘表会见后荆州州府开放"
+        },
+        {
+          "op": "set_progress",
+          "flag": "刘表会见后可触发张济拦关"
+        },
+        {
+          "op": "end"
+        }
       ]
     }
   }

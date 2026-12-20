@@ -10,18 +10,38 @@
               "op": "grant_item",
               "item": "血神果",
               "success": [
-                {"op": "clear_progress", "flag": "讨董进程·校场赠药待领"},
-                {"op": "dialogue", "dialogue": "讨董对白·获得血神果"},
-                {"op": "set_npc_visibility", "map": "讨董/幽州校场", "visible": ["校场守将左", "校场守将右"], "next": "结束补领"}
+                {
+                  "op": "clear_progress",
+                  "flag": "讨董进程·校场赠药待领"
+                },
+                {
+                  "op": "dialogue",
+                  "dialogue": "讨董对白·获得血神果"
+                },
+                {
+                  "op": "set_npc_visibility",
+                  "map": "讨董/幽州校场",
+                  "visible": [
+                    "校场守将左",
+                    "校场守将右"
+                  ],
+                  "next": "结束补领"
+                }
               ],
               "failure": [
-                {"op": "dialogue", "dialogue": "讨董对白·校场赠药背包已满"}
+                {
+                  "op": "dialogue",
+                  "dialogue": "讨董对白·校场赠药背包已满"
+                }
               ]
             }
           ],
           "no": []
         },
-        {"name": "结束补领", "op": "end"}
+        {
+          "name": "结束补领",
+          "op": "end"
+        }
       ]
     }
   }

@@ -1,0 +1,961 @@
+{
+  "events": {
+    "雅雀林·击败吕布后议赴隆中请孔明": {
+      "steps": [
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "prepare_scene",
+          "map": "雅雀林/营地三/营地二来路"
+        },
+        {
+          "op": "commit_scene"
+        },
+        {
+          "op": "remember_formation"
+        },
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                128,
+                32
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                160,
+                32
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                128,
+                0
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "赵云"
+              },
+              "at": [
+                160,
+                0
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "at": [
+                192,
+                0
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "npc": "蔡瑁立绘"
+              },
+              "at": [
+                128,
+                32
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {
+                "npc": "吕布立绘"
+              },
+              "at": [
+                128,
+                224
+              ],
+              "facing": "south",
+              "conversation": "交谈_吕布曹军正在朝天_fd783fc9a8"
+            }
+          ]
+        },
+        {
+          "op": "pan_camera",
+          "speed": 4,
+          "position": [
+            0,
+            2
+          ],
+          "asynchronous": false,
+          "policy": "retarget"
+        },
+        {
+          "op": "fade_in"
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴5",
+              "at": [
+                4,
+                5
+              ],
+              "facing": "south"
+            }
+          ]
+        },
+        {
+          "op": "set_pose",
+          "actor": "同伴6",
+          "facing": "north"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "吕布",
+              "text": "吕布：我还以为是那个蠢材刘备来了，原来是你呀，蔡瑁！"
+            },
+            {
+              "speaker": "蔡瑁",
+              "text": "蔡瑁：我来是和你商量一件事。"
+            },
+            {
+              "speaker": "吕布",
+              "text": "吕布：哦！\n这倒引起我很大的兴趣！说来听听～"
+            },
+            {
+              "speaker": "蔡瑁",
+              "text": "蔡瑁：对于刘表的死活，我一点兴趣都没有！\n只要你除掉了刘备，我可以与你平分荆州的领地！"
+            },
+            {
+              "speaker": "吕布",
+              "text": "吕布：蔡瑁呀，你还真是个蠢材！\n你以为我处心积虑，是为了什么？就是为了除掉刘备，夺得荆州。而你现在居然拿荆州，作为交易的条件，哈哈哈～"
+            },
+            {
+              "speaker": "蔡瑁",
+              "text": "蔡瑁：···！！"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                4,
+                3
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                5,
+                3
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                4,
+                2
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                5,
+                2
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                6,
+                2
+              ],
+              "facing": "south"
+            }
+          ]
+        },
+        {
+          "op": "music",
+          "track": "剧情会面"
+        },
+        {
+          "op": "set_pose",
+          "actor": "同伴5",
+          "facing": "north"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "刘备",
+              "text": "刘备：吕布！\n我真是看走了眼，果真当初就该一刀杀了你！"
+            },
+            {
+              "speaker": "蔡瑁",
+              "text": "蔡瑁：呀！刘备，主公就在这[[ink]]森林的深处[[ink]]。\n为了避免更多的意外，这里就交给你了，我先行救出主公。"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴5",
+              "at": [
+                10,
+                5
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴6",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "吕布",
+              "text": "吕布：哼！说到忘恩负义的家伙，有人比我还过分。\n玄德呀！这就是你放了我的代价！"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：吕布！这次我不会再妇人之仁了。"
+            }
+          ]
+        },
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "set_hidden_party",
+          "hidden_roles": [
+            "同伴6"
+          ]
+        },
+        {
+          "op": "wait",
+          "ticks": 1
+        },
+        {
+          "op": "battle",
+          "party_source": "backup",
+          "battle": "战斗·吕布"
+        },
+        {
+          "op": "fade_in"
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "吕布",
+              "text": "吕布：呀～我···刘备你··为什么老是··要阻挠我···\n为什么···我···我···"
+            }
+          ]
+        },
+        {
+          "op": "remove_actor",
+          "actor": "同伴6"
+        },
+        {
+          "op": "set_hidden_party",
+          "hidden_roles": []
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                4,
+                4
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "刘备",
+              "text": "刘备：刘表与蔡瑁还在[[ink]]森林的深处[[ink]]，必须前往察看情形。"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                4,
+                7
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                5,
+                6
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                4,
+                5
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                5,
+                5
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                6,
+                5
+              ],
+              "facing": "south"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                10,
+                7
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                10,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                10,
+                5
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                10,
+                5
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                11,
+                5
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "op": "fade_settings",
+          "interval": 8,
+          "scope": "all"
+        },
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "prepare_scene",
+          "map": "雅雀林/营地四/营地三来路"
+        },
+        {
+          "op": "commit_scene"
+        },
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                -32,
+                192
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                -64,
+                160
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                -64,
+                192
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "赵云"
+              },
+              "at": [
+                -96,
+                160
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "at": [
+                -128,
+                160
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "npc": "蔡瑁立绘"
+              },
+              "at": [
+                192,
+                208
+              ],
+              "facing": "north",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴6",
+              "reference": {
+                "npc": "刘表立绘"
+              },
+              "at": [
+                192,
+                192
+              ],
+              "facing": "west",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "music",
+          "track": "结义与会师"
+        },
+        {
+          "op": "fade_in"
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                5,
+                6
+              ],
+              "facing": "east"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                4,
+                5
+              ],
+              "facing": "east"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "east"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                3,
+                5
+              ],
+              "facing": "east"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                3,
+                6
+              ],
+              "facing": "east"
+            }
+          ]
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "刘备",
+              "text": "刘备：景升兄··！"
+            },
+            {
+              "speaker": "刘表",
+              "text": "刘表：···玄··德··我···"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：景升兄！振作点！"
+            },
+            {
+              "speaker": "蔡瑁",
+              "text": "蔡瑁：哼！这一切都是你害的，刘备！\n主公！快下令处死刘备，就是因为他放走吕布，才会演变至今的！"
+            },
+            {
+              "speaker": "刘表",
+              "text": "刘表：··没有··关系··的···\n我就快死了···蔡瑁···我知道你一向··与玄德不合··\n答应我··你会与玄德··一起守护··这块·荆州的··土地···"
+            },
+            {
+              "speaker": "蔡瑁",
+              "text": "蔡瑁：我···我答应便是了。"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：小弟一定尽力守护这片土地！"
+            },
+            {
+              "speaker": "刘表",
+              "text": "刘表：··那我··就··可以··放心地··走···"
+            }
+          ]
+        },
+        {
+          "op": "fade_out"
+        },
+        {
+          "op": "prepare_scene",
+          "map": "新野/野外/交汇场内落点"
+        },
+        {
+          "op": "commit_scene"
+        },
+        {
+          "op": "cast",
+          "lifetime": "scene",
+          "actors": [
+            {
+              "actor": "领队",
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                224,
+                96
+              ],
+              "facing": "south",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴2",
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                192,
+                128
+              ],
+              "facing": "east",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴3",
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                256,
+                128
+              ],
+              "facing": "west",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴4",
+              "reference": {
+                "character": "赵云"
+              },
+              "at": [
+                256,
+                160
+              ],
+              "facing": "west",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴9",
+              "reference": {
+                "character": "魏延"
+              },
+              "at": [
+                288,
+                160
+              ],
+              "facing": "west",
+              "conversation": ""
+            },
+            {
+              "actor": "同伴5",
+              "reference": {
+                "npc": "持枪士兵立绘"
+              },
+              "at": [
+                224,
+                320
+              ],
+              "facing": "north",
+              "conversation": ""
+            }
+          ]
+        },
+        {
+          "op": "remove_actor",
+          "actor": "同伴6"
+        },
+        {
+          "op": "request_map_music"
+        },
+        {
+          "op": "fade_in"
+        },
+        {
+          "op": "fade_settings",
+          "interval": 2,
+          "scope": "all"
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "刘备",
+              "text": "刘备：····\n景升兄的死，全都是我的责任···"
+            },
+            {
+              "speaker": "关羽",
+              "text": "关羽：大哥，你不用再如此的自责，你爱才之心，并没有错呀！"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴5",
+              "at": [
+                7,
+                6
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "士兵",
+              "text": "士兵：报告刘大人，北方发现曹操大军，正有往西绕之势。\n照方向看来，将会从[[ink]]博望坡[[ink]]攻进荆州。"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：！！\n知道了，你下去吧。"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴5",
+              "at": [
+                7,
+                10
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "同伴4",
+              "at": [
+                7,
+                5
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                8,
+                5
+              ],
+              "facing": "north"
+            }
+          ]
+        },
+        {
+          "op": "dialogue",
+          "dialogue": [
+            {
+              "speaker": "赵云",
+              "text": "赵云：以我现在的军力，要和曹操抗衡，无疑是螳臂挡车之举。\n该如何是好呢，主公？"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：你说得没错，以我目前情况，蔡瑁又前往襄阳训练水军。\n况且依蔡瑁之情形，绝不可能与我合作，共退曹军。\n···对了，还有一人？"
+            },
+            {
+              "speaker": "张飞",
+              "text": "张飞：大哥，是什么人？"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：自从到了荆州，便听闻隆中有位诸葛亮，字孔明，人称卧龙先生。\n如有他的帮助，一定能大破曹军！"
+            },
+            {
+              "speaker": "张飞",
+              "text": "张飞：孔明···？"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：没有错，而孔明就在[[ink]]隆中[[ink]]的小村子隐居。\n当务之急，务必请孔明帮助我军共退曹兵。\n事不宜迟，这就前往[[ink]]隆中村[[ink]]。"
+            },
+            {
+              "speaker": "魏延",
+              "text": "魏延：主公亲自去隆中请贤，末将愿随行护卫！"
+            }
+          ]
+        },
+        {
+          "op": "move",
+          "space": "grid",
+          "follow_formation": true,
+          "paths": [
+            {
+              "actor": "领队",
+              "at": [
+                7,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                7,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                7,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                7,
+                4
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                7,
+                4
+              ],
+              "facing": "south"
+            }
+          ]
+        },
+        {
+          "op": "remove_actor",
+          "actor": "同伴2"
+        },
+        {
+          "op": "remove_actor",
+          "actor": "同伴3"
+        },
+        {
+          "op": "remove_actor",
+          "actor": "同伴4"
+        },
+        {
+          "op": "remove_actor",
+          "actor": "同伴9"
+        },
+        {
+          "op": "remove_actor",
+          "actor": "同伴5"
+        },
+        {
+          "op": "restore_party"
+        },
+        {
+          "op": "increment_conversation",
+          "group": "交谈_唉这荆州实在是个_c6c35d9509"
+        },
+        {
+          "op": "increment_conversation",
+          "group": "交谈_唉若是刘表的身子_a811e14079"
+        },
+        {
+          "op": "increment_conversation",
+          "group": "交谈_听说吕布曾被貂蝉_03a3157cd6"
+        },
+        {
+          "op": "increment_conversation",
+          "group": "交谈_诸葛均这里的人都_cf75c426ef"
+        },
+        {
+          "op": "clear_progress",
+          "flag": "李傕战后待进入雅雀林决战"
+        },
+        {
+          "op": "end"
+        }
+      ]
+    }
+  }
+}

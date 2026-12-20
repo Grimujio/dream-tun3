@@ -229,9 +229,15 @@ std::vector<PlaybackRequest> BattleInteraction::step(const InputFrame& input, bo
                                 auto found = std::find(menu.listIds.begin(), menu.listIds.end(), memory.item);
                                 if(found != menu.listIds.end()) index = unsigned(found - menu.listIds.begin());
                             }
-                        } else if(menu.command != BattleCommandKind::Switch) {
-                            auto found = std::find(menu.listIds.begin(), menu.listIds.end(), memory.skill);
+                        } else if(menu.command == BattleCommandKind::Special) {
+                            auto found = std::find(menu.listIds.begin(), menu.listIds.end(), memory.special);
                             if(found != menu.listIds.end()) index = unsigned(found - menu.listIds.begin());
+                        } else if(menu.command == BattleCommandKind::Tactic) {
+                            auto found = std::find(menu.listIds.begin(), menu.listIds.end(), memory.skill);
+                            if(found != menu.listIds.end())
+                                index = unsigned(found - menu.listIds.begin());
+                            else if(memory.skillIndex < menu.listIds.size())
+                                index = memory.skillIndex;
                         }
                         menu.list.begin(index, unsigned(menu.listIds.size()));
                         index = menu.list.index();
@@ -314,8 +320,14 @@ std::vector<PlaybackRequest> BattleInteraction::step(const InputFrame& input, bo
                 if(item) {
                     memory.item = item->id;
                     memory.itemEntry = item->entry;
-                } else if(choosingSkill)
-                    memory.skill = skill;
+                } else if(choosingSkill) {
+                    if(menu.command == BattleCommandKind::Special)
+                        memory.special = skill;
+                    else {
+                        memory.skill = skill;
+                        memory.skillIndex = menu.skillIndex;
+                    }
+                }
                 menu.stage = BattleMenuStage::Ready;
                 battle.menuConfirmRepeat = 0;
                 battle.targetMenuInitialized = false;
@@ -393,6 +405,13 @@ std::vector<PlaybackRequest> BattleInteraction::step(const InputFrame& input, bo
     battle.state.clock.halfTime = halfTime;
     battle.state.clock.menuOpen = ui.listClockOpen() && !(ui.completing() && ui.to != BattlePanel::List);
     session.step(pressed);
+    uint8_t readyMask = 0;
+    if(battle.phase == BattlePhase::Running) {
+        for(unsigned slot : battle.readyAllies())
+            if(slot < 4) readyMask |= uint8_t(1u << slot);
+        if((readyMask & ~previousReadyMask) != 0) requestAudio(SoundSignal::BattleCursor);
+    }
+    previousReadyMask = readyMask;
     auto runtimeSounds = session.drainAudio();
     sounds.insert(sounds.end(), runtimeSounds.begin(), runtimeSounds.end());
     return sounds;

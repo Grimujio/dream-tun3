@@ -5,24 +5,6 @@
 
 namespace tt {
 namespace {
-constexpr double pi=3.14159265358979323846;
-
-double integratedShape(GrowthShape shape,double t,double width){
-    if(t<=0)return 0;
-    const double z=t/width;
-    switch(shape){
-    case GrowthShape::Erf:return t-0.5*std::sqrt(pi)*width*std::erf(z);
-    case GrowthShape::Exponential:return t+width*std::expm1(-z);
-    case GrowthShape::Logarithm:return t-width*std::log1p(z);
-    case GrowthShape::Square:return t-width*std::atan(z);
-    case GrowthShape::Arctangent:return (2/pi)*(t*std::atan(z)-0.5*width*std::log1p(z*z));
-    case GrowthShape::HyperbolicTangent:return width*(z+std::log1p(std::exp(-2*z))-std::log(2.0));
-    case GrowthShape::Root:return t-2*width*(std::sqrt(1+z)-1);
-    case GrowthShape::InverseSquare:return t-width*t/(width+t);
-    }
-    throw std::logic_error("Unknown character growth shape");
-}
-
 uint64_t roundGrowthValue(double value){
     const double rounded=std::floor(value+0.5);
     if(!std::isfinite(rounded)||rounded<0||rounded>=std::ldexp(1.0,64))
@@ -47,34 +29,6 @@ std::optional<unsigned> learnedAt(const std::vector<CharacterSkillNotice>& notif
         if(entry.level==level)return entry.name;
     return std::nullopt;
 }
-}
-
-CharacterAttributes CharacterGrowthCurve::at(uint64_t level) const {
-    if(!level)throw std::invalid_argument("Character level must be positive");
-    const auto attribute=[&](const CharacterStatGrowth& stat){
-        if(level==1)return stat.atLevelOne;
-        if(level==15)return stat.atLevelFifteen;
-        if(level<15){
-            const double x=static_cast<double>(level-1);
-            return roundGrowthValue(stat.atLevelOne+stat.initialSlope*x+0.5*stat.acceleration*x*x);
-        }
-        const double t=static_cast<double>(level-15);
-        const double afterMiddle=level>middleLevel?static_cast<double>(level-middleLevel):0;
-        const double afterTail=level>tailStartLevel?static_cast<double>(level-tailStartLevel):0;
-        return roundGrowthValue(stat.atLevelFifteen+stat.slopeAtFifteen*t
-            +stat.growthAfterFifteen*integratedShape(shape,t,stat.widthAfterFifteen)
-            +stat.growthAfterMiddle*integratedShape(shape,afterMiddle,stat.widthAfterMiddle)
-            +stat.growthAfterTail*integratedShape(shape,afterTail,tailWidth));
-    };
-    CharacterAttributes result;
-    result.maxHp = attribute(stats[0]);
-    result.maxMp = attribute(stats[1]);
-    result.strength = attribute(stats[2]);
-    result.defense = attribute(stats[3]);
-    result.magicDefense = attribute(stats[4]);
-    result.intelligence = attribute(stats[5]);
-    result.speed = attribute(stats[6]);
-    return result;
 }
 
 uint64_t CharacterExperienceCurve::toNextLevel(uint64_t level) const {

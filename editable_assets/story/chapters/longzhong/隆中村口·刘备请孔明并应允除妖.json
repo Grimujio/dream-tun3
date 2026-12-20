@@ -2,55 +2,99 @@
   "events": {
     "隆中村口·刘备请孔明并应允除妖": {
       "tiles": [
-        {"map": "隆中村/村口", "on": "bump", "at": [4, 5]}
+        {
+          "map": "隆中村/村口",
+          "on": "bump",
+          "at": [
+            4,
+            5
+          ]
+        }
       ],
       "steps": [
-        {"use": "切换场景", "with": {"入口": "隆中村/草庐/村口来路"}},
+        {
+          "use": "切换场景",
+          "with": {
+            "入口": "隆中村/草庐/村口来路"
+          }
+        },
         {
           "op": "walk_leader",
-          "position": [4, 7],
+          "position": [
+            4,
+            7
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
         },
-        {"op": "remember_formation"},
-        {"op": "remember_formation"},
+        {
+          "op": "remember_formation"
+        },
+        {
+          "op": "remember_formation"
+        },
         {
           "op": "cast",
           "lifetime": "scene",
           "actors": [
             {
               "actor": "领队",
-              "reference": {"character": "刘备"},
-              "at": [128, 224],
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                128,
+                224
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴2",
-              "reference": {"character": "关羽"},
-              "at": [128, 224],
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                128,
+                224
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴3",
-              "reference": {"character": "张飞"},
-              "at": [128, 224],
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                128,
+                224
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴4",
-              "reference": {"character": "赵云"},
-              "at": [128, 224],
+              "reference": {
+                "character": "赵云"
+              },
+              "at": [
+                128,
+                224
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴9",
-              "reference": {"character": "魏延"},
-              "at": [128, 224],
+              "reference": {
+                "character": "魏延"
+              },
+              "at": [
+                128,
+                224
+              ],
               "facing": "north",
               "conversation": ""
             }
@@ -61,25 +105,76 @@
           "space": "grid",
           "follow_formation": true,
           "paths": [
-            {"actor": "领队", "at": [4, 6], "facing": "north"},
-            {"actor": "同伴2", "at": [3, 7], "facing": "north"},
-            {"actor": "同伴3", "at": [4, 7], "facing": "north"},
-            {"actor": "同伴4", "at": [5, 7], "facing": "north"},
-            {"actor": "同伴9", "at": [6, 7], "facing": "north"}
+            {
+              "actor": "领队",
+              "at": [
+                4,
+                6
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                3,
+                7
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                4,
+                7
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                5,
+                7
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                6,
+                7
+              ],
+              "facing": "north"
+            }
           ]
         },
-        {"op": "set_pose", "actor": "场景人物1", "facing": "south"},
-        {"op": "wait", "ticks": 32},
+        {
+          "op": "set_pose",
+          "actor": "场景人物1",
+          "facing": "south"
+        },
+        {
+          "op": "wait",
+          "ticks": 32
+        },
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "刘备", "text": "刘备：是卧龙先生吗？在下刘备···"},
-            {"speaker": "孔明", "text": "孔明：是刘将军呀！真是幸会、幸会～\n还要将军跑这趟，真是不好意思。\n我心已如止水，只怕负了将军对我的期望。"},
+            {
+              "speaker": "刘备",
+              "text": "刘备：是卧龙先生吗？在下刘备···"
+            },
+            {
+              "speaker": "孔明",
+              "text": "孔明：是刘将军呀！真是幸会、幸会～\n还要将军跑这趟，真是不好意思。\n我心已如止水，只怕负了将军对我的期望。"
+            },
             {
               "speaker": "刘备",
               "text": "刘备：先生切勿这么说！\n当今天下战火四起，民不聊生，我的理想，就是结束这个乱世。\n百姓能再回安乐的生活，而要完成这个理想，实需先生的帮助！"
             },
-            {"speaker": "孔明", "text": "孔明：哈哈哈～将军伟大的理想，实在让我敬佩。\n只是我，再没有兴趣管这俗世的纷争···"},
+            {
+              "speaker": "孔明",
+              "text": "孔明：哈哈哈～将军伟大的理想，实在让我敬佩。\n只是我，再没有兴趣管这俗世的纷争···"
+            },
             {
               "speaker": "刘备",
               "text": "刘备：·····\n我已决定了，若得不到先生的帮助，我刘备就在这隆中等一辈子。\n要收复这天下，若无先生帮助，定不能成。\n而丧失了理想，我还有什么理由活在这世上。"
@@ -88,7 +183,10 @@
               "speaker": "孔明",
               "text": "孔明：·····\n看来将军心意已决！\n北方[[ink]]迷幻穴[[ink]]中的妖兽骚扰隆中已久···\n若将军除之，或许能让我回心转意。"
             },
-            {"speaker": "刘备", "text": "刘备：好的，我这就出发，除掉妖兽。"}
+            {
+              "speaker": "刘备",
+              "text": "刘备：好的，我这就出发，除掉妖兽。"
+            }
           ]
         },
         {
@@ -96,21 +194,78 @@
           "space": "grid",
           "follow_formation": true,
           "paths": [
-            {"actor": "领队", "at": [4, 7], "facing": "south"},
-            {"actor": "同伴2", "at": [4, 7], "facing": "south"},
-            {"actor": "同伴3", "at": [4, 7], "facing": "south"},
-            {"actor": "同伴4", "at": [4, 7], "facing": "south"},
-            {"actor": "同伴9", "at": [4, 7], "facing": "south"}
+            {
+              "actor": "领队",
+              "at": [
+                4,
+                7
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                4,
+                7
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                4,
+                7
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴4",
+              "at": [
+                4,
+                7
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴9",
+              "at": [
+                4,
+                7
+              ],
+              "facing": "south"
+            }
           ]
         },
-        {"op": "remove_actor", "actor": "同伴2"},
-        {"op": "remove_actor", "actor": "同伴3"},
-        {"op": "remove_actor", "actor": "同伴4"},
-        {"op": "remove_actor", "actor": "同伴9"},
-        {"op": "restore_party"},
-        {"op": "set_progress", "flag": "隆中村口会话后草庐开放"},
-        {"op": "set_progress", "flag": "隆中村口会话后待触发迷幻穴风姬"},
-        {"op": "end"}
+        {
+          "op": "remove_actor",
+          "actor": "同伴2"
+        },
+        {
+          "op": "remove_actor",
+          "actor": "同伴3"
+        },
+        {
+          "op": "remove_actor",
+          "actor": "同伴4"
+        },
+        {
+          "op": "remove_actor",
+          "actor": "同伴9"
+        },
+        {
+          "op": "restore_party"
+        },
+        {
+          "op": "set_progress",
+          "flag": "隆中村口会话后草庐开放"
+        },
+        {
+          "op": "set_progress",
+          "flag": "隆中村口会话后待触发迷幻穴风姬"
+        },
+        {
+          "op": "end"
+        }
       ]
     }
   }

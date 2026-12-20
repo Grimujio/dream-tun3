@@ -69,21 +69,56 @@ inline float touchIdleAlphaFor(unsigned index) {
     return index == unsigned(TouchButton::N) ? touchAuxIdleAlpha : touchIdleAlpha;
 }
 
+// Player-adjustable control sizes, in percent of the default layout.
+inline constexpr unsigned touchSizeMinimum = 60;
+inline constexpr unsigned touchSizeMaximum = 150;
+inline constexpr unsigned touchSizeDefault = 100;
+inline constexpr unsigned touchSizeStep = 5;
+struct TouchSizes {
+    unsigned buttons = touchSizeDefault;
+    unsigned pad = touchSizeDefault;
+};
+inline unsigned clampTouchSize(unsigned percent) { return std::clamp(percent, touchSizeMinimum, touchSizeMaximum); }
+// Snap an arbitrary value onto the step grid inside the allowed range.
+inline unsigned snapTouchSize(long percent) {
+    const long low = long(touchSizeMinimum), high = long(touchSizeMaximum), step = long(touchSizeStep);
+    return unsigned(
+        std::clamp(low + (std::max(low, std::min(high, percent)) - low + step / 2) / step * step, low, high));
+}
+
+// Where the player dragged each control to: an offset from its default place,
+// measured in layout widths (x) and heights (y), so it survives size changes.
+inline constexpr unsigned touchPadControl = touchButtonCount; // the direction pad's handle in the layout editor
+struct TouchPositions {
+    std::array<TouchPoint, touchButtonCount> buttons{};
+    TouchPoint pad{};
+};
+
 struct TouchLayout {
     TouchRect layout{}; // the safe area shrunk by touchSafeInset * safe height
+    TouchSizes sizes{};
+    TouchPositions positions{};
     float windowWidth = 0.0f, windowHeight = 0.0f;
     std::array<TouchPoint, touchButtonCount> buttonCenter{};
     std::array<float, touchButtonCount> buttonRadius{};
     TouchRect directionPad{};
 
-    static TouchLayout compute(float windowWidth, float windowHeight, TouchRect safeArea) {
+    static TouchLayout compute(float windowWidth, float windowHeight, TouchRect safeArea, TouchSizes sizes = {},
+                               TouchPositions positions = {}) {
         TouchLayout result;
         result.windowWidth = windowWidth;
         result.windowHeight = windowHeight;
+        result.sizes = sizes;
+        const float buttonScale = float(sizes.buttons) / 100.0f;
+        const float padScale = float(sizes.pad) / 100.0f;
         const float inset = touchSafeInset * safeArea.h;
         result.layout = { safeArea.x + inset, safeArea.y + inset, std::max(0.0f, safeArea.w - 2.0f * inset),
                           std::max(0.0f, safeArea.h - 2.0f * inset) };
-        const float diameter = std::min(touchButtonScale * result.layout.h, result.layout.w / 7.0f);
+        // Each control scales the default layout on its own: the keys by the key
+        // size, the pad by the pad size. Neither size influences the other; when
+        // large controls crowd each other the player drags them apart.
+        const float defaultDiameter = std::min(touchButtonScale * result.layout.h, result.layout.w / 7.0f);
+        const float diameter = buttonScale * defaultDiameter;
         const float mainRadius = 0.5f * diameter;
         result.buttonRadius = { mainRadius, mainRadius, mainRadius, 0.5f * touchAuxScale * diameter };
         // A/B/C sit on a quarter circle around the bottom right corner at 180,
@@ -101,8 +136,26 @@ struct TouchLayout {
         result.buttonCenter[unsigned(TouchButton::N)] = {
             result.buttonCenter[unsigned(TouchButton::A)].x - touchArcChord * diameter, cornerY
         };
-        const float padSide = touchPadScale * diameter;
+        const float padSide = touchPadScale * defaultDiameter * padScale;
         result.directionPad = { result.layout.x, result.layout.y + result.layout.h - padSide, padSide, padSide };
+        // The player's offsets move every control; each stays whole inside the layout.
+        const auto inside = [](float value, float low, float high) {
+            return std::clamp(value, low, std::max(low, high));
+        };
+        for(unsigned index = 0; index < touchButtonCount; ++index) {
+            const float radius = result.buttonRadius[index];
+            const TouchPoint centre = result.buttonCenter[index];
+            result.buttonCenter[index] = { inside(centre.x + positions.buttons[index].x * result.layout.w,
+                                                  result.layout.x + radius, result.layout.x + result.layout.w - radius),
+                                           inside(centre.y + positions.buttons[index].y * result.layout.h,
+                                                  result.layout.y + radius,
+                                                  result.layout.y + result.layout.h - radius) };
+        }
+        result.directionPad.x = inside(result.directionPad.x + positions.pad.x * result.layout.w, result.layout.x,
+                                       result.layout.x + result.layout.w - padSide);
+        result.directionPad.y = inside(result.directionPad.y + positions.pad.y * result.layout.h, result.layout.y,
+                                       result.layout.y + result.layout.h - padSide);
+        result.positions = positions;
         return result;
     }
 
@@ -148,6 +201,12 @@ class TouchControls {
     };
 
     TouchLayout layout_ = TouchLayout::compute(0.0f, 0.0f, {});
+    struct Viewport {
+        float width = 0.0f, height = 0.0f;
+        TouchRect safe{};
+    } viewport_;
+    TouchSizes sizes_{};
+    TouchPositions positions_{};
     std::array<Button, touchButtonCount> buttons_{};
     int64_t padFinger_ = touchNoFinger;
     TouchPoint padFingerPosition_{};
@@ -229,8 +288,10 @@ public:
         for(unsigned index = 0; index < touchButtonCount; ++index) buttons_[index].alpha = touchIdleAlphaFor(index);
     }
 
-    void setViewport(float windowWidth, float windowHeight, TouchRect safeArea) {
-        layout_ = TouchLayout::compute(windowWidth, windowHeight, safeArea);
+    void setViewport(float windowWidth, float windowHeight, TouchRect safeArea, TouchSizes sizes = {}) {
+        sizes_ = { clampTouchSize(sizes.buttons), clampTouchSize(sizes.pad) };
+        viewport_ = { windowWidth, windowHeight, safeArea };
+        layout_ = TouchLayout::compute(windowWidth, windowHeight, safeArea, sizes_, positions_);
         for(unsigned index = 0; index < touchButtonCount; ++index)
             if(buttons_[index].finger != touchNoFinger &&
                outsideSlideOut(index, { buttons_[index].x, buttons_[index].y }))
@@ -238,6 +299,19 @@ public:
         if(padFinger_ != touchNoFinger && layout_.directionAt(padFingerPosition_) != direction_) fingerUp(padFinger_);
     }
 
+    // Re-lays out the controls with new sizes on the current viewport.
+    void setSizes(TouchSizes sizes) { setViewport(viewport_.width, viewport_.height, viewport_.safe, sizes); }
+
+    // Moves the controls; the returned layout holds the offsets clamped to the layout.
+    const TouchLayout& setPositions(TouchPositions positions) {
+        positions_ = positions;
+        setViewport(viewport_.width, viewport_.height, viewport_.safe, sizes_);
+        positions_ = layout_.positions;
+        return layout_;
+    }
+
+    TouchSizes sizes() const { return sizes_; }
+    TouchPositions positions() const { return positions_; }
     const TouchLayout& layout() const { return layout_; }
 
     void fingerDown(int64_t fingerId, float x, float y) {

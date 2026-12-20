@@ -9,6 +9,7 @@
 - 正式资源定义放 `editable_assets/` 并纳入版本管理；开发构建复用 `build/windows-mingw/`。
 - 临时脚本、日志与测试输出统一放 `build/tmp/` 或按需清理，不污染仓库；构建失败时保留上一份可用结果。
 - 完成客户端或资源构建验收后，将受影响产物（如 `tunshi_game.exe`、`游戏设置.exe`、`content/`）同步更新到 `build/release-check/candidate/`，保留目录内已有附加文件。
+- 跑 cmake 前必须把 w64devkit 的 `bin` 加进 PATH：`PATH="/d/tools/w64devkit-2.10.0/w64devkit/bin:$PATH" D:/tools/w64devkit-2.10.0/w64devkit/bin/cmake.exe --build d:/code/dream_tun3/build/windows-mingw --target <目标>`（配置用 `--preset windows-mingw "-DPython3_EXECUTABLE=D:/Program Files/python/python.exe"`）。PATH 里缺 `g++`/`ninja` 时预设会重跑配置并失败，把 `CMakeCache.txt` 清空成全量重编；出现 `CMAKE_MAKE_PROGRAM-NOTFOUND` 即按此重新配置。
 
 ## 架构与编码红线
 - **领域分层**：分开静态定义、运行状态、领域规则、界面与存储；`WorldSession` 仅负责路由与提交；表现层由事件与配置驱动，禁止在运行时按角色/敌人 ID 写死特判。

@@ -2,40 +2,72 @@
   "events": {
     "徐州大殿·曹操煮酒论英雄并遣讨袁术": {
       "tiles": [
-        {"map": "徐州/主街", "on": "bump", "at": [8, 1]}
+        {
+          "map": "徐州/主街",
+          "on": "bump",
+          "at": [
+            8,
+            1
+          ]
+        }
       ],
       "steps": [
-        {"use": "切换场景", "with": {"入口": "徐州/大殿/主街来路"}},
+        {
+          "use": "切换场景",
+          "with": {
+            "入口": "徐州/大殿/主街来路"
+          }
+        },
         {
           "op": "walk_leader",
-          "position": [7, 5],
+          "position": [
+            7,
+            5
+          ],
           "speed": "current",
           "followers": "party",
           "await_arrival": false
         },
-        {"op": "remember_formation"},
+        {
+          "op": "remember_formation"
+        },
         {
           "op": "cast",
           "lifetime": "scene",
           "actors": [
             {
               "actor": "领队",
-              "reference": {"character": "刘备"},
-              "at": [224, 160],
+              "reference": {
+                "character": "刘备"
+              },
+              "at": [
+                224,
+                160
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴2",
-              "reference": {"character": "关羽"},
-              "at": [224, 160],
+              "reference": {
+                "character": "关羽"
+              },
+              "at": [
+                224,
+                160
+              ],
               "facing": "north",
               "conversation": ""
             },
             {
               "actor": "同伴3",
-              "reference": {"character": "张飞"},
-              "at": [224, 160],
+              "reference": {
+                "character": "张飞"
+              },
+              "at": [
+                224,
+                160
+              ],
               "facing": "north",
               "conversation": ""
             }
@@ -46,21 +78,47 @@
           "space": "grid",
           "follow_formation": true,
           "paths": [
-            {"actor": "同伴2", "at": [6, 5], "facing": "north"},
-            {"actor": "同伴3", "at": [8, 5], "facing": "north"}
+            {
+              "actor": "同伴2",
+              "at": [
+                6,
+                5
+              ],
+              "facing": "north"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                8,
+                5
+              ],
+              "facing": "north"
+            }
           ]
         },
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "曹操", "text": "曹操：玄德，你来了！"},
-            {"speaker": "刘备", "text": "刘备：不知丞相相召，有何要事？"},
+            {
+              "speaker": "曹操",
+              "text": "曹操：玄德，你来了！"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：不知丞相相召，有何要事？"
+            },
             {
               "speaker": "曹操",
               "text": "曹操：伪帝袁术为乱，天子大为震怒。\n据报袁术领兵至[[ink]]东北的洞穴[[ink]]中潜伏，正是歼灭的好时机。\n天子有旨，要烦请您领兵消灭伪帝袁术。"
             },
-            {"speaker": "张飞", "text": "张飞：果然···"},
-            {"speaker": "刘备", "text": "刘备：···\n刘备领旨！"}
+            {
+              "speaker": "张飞",
+              "text": "张飞：果然···"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：···\n刘备领旨！"
+            }
           ]
         },
         {
@@ -68,31 +126,78 @@
           "space": "grid",
           "follow_formation": true,
           "paths": [
-            {"actor": "领队", "at": [7, 4], "facing": "north"}
+            {
+              "actor": "领队",
+              "at": [
+                7,
+                4
+              ],
+              "facing": "north"
+            }
           ]
         },
-        {"op": "wait", "ticks": 64},
+        {
+          "op": "wait",
+          "ticks": 64
+        },
         {
           "op": "move",
           "space": "grid",
           "follow_formation": true,
           "paths": [
-            {"actor": "领队", "at": [7, 5], "facing": "north"}
+            {
+              "actor": "领队",
+              "at": [
+                7,
+                5
+              ],
+              "facing": "north"
+            }
           ]
         },
-        {"op": "wait", "ticks": 32},
+        {
+          "op": "wait",
+          "ticks": 32
+        },
         {
           "op": "dialogue",
           "dialogue": [
-            {"speaker": "曹操", "text": "曹操：玄德身经百战，可曾识得几个英雄？"},
-            {"speaker": "刘备", "text": "刘备：我凡夫肉眼，如何识得英雄；但今日一见，丞相便是英雄。"},
-            {"speaker": "曹操", "text": "曹操：玄德呀～你可知道，当今天下的英雄，只有你我二人而已！"},
-            {"speaker": "关羽", "text": "关羽：···！！"},
-            {"speaker": "刘备", "text": "刘备：··？！"},
-            {"speaker": "曹操", "text": "曹操：这英雄就好比龙一样，平时潜形隐迹，看不出分量。\n一旦得势，便能兴云吐雾，予人意想不到的雷霆一击！"},
-            {"speaker": "刘备", "text": "刘备：！！\n丞相不是说英雄如龙，随时会予人雷霆一击吗？\n我最怕打雷，哪敢当什么英雄！"},
-            {"speaker": "曹操", "text": "曹操：哈哈哈～快人快语！\n快行动吧！以免误了军机！"},
-            {"speaker": "刘备", "text": "刘备：是！这就动身。"}
+            {
+              "speaker": "曹操",
+              "text": "曹操：玄德身经百战，可曾识得几个英雄？"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：我凡夫肉眼，如何识得英雄；但今日一见，丞相便是英雄。"
+            },
+            {
+              "speaker": "曹操",
+              "text": "曹操：玄德呀～你可知道，当今天下的英雄，只有你我二人而已！"
+            },
+            {
+              "speaker": "关羽",
+              "text": "关羽：···！！"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：··？！"
+            },
+            {
+              "speaker": "曹操",
+              "text": "曹操：这英雄就好比龙一样，平时潜形隐迹，看不出分量。\n一旦得势，便能兴云吐雾，予人意想不到的雷霆一击！"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：！！\n丞相不是说英雄如龙，随时会予人雷霆一击吗？\n我最怕打雷，哪敢当什么英雄！"
+            },
+            {
+              "speaker": "曹操",
+              "text": "曹操：哈哈哈～快人快语！\n快行动吧！以免误了军机！"
+            },
+            {
+              "speaker": "刘备",
+              "text": "刘备：是！这就动身。"
+            }
           ]
         },
         {
@@ -100,15 +205,46 @@
           "space": "grid",
           "follow_formation": true,
           "paths": [
-            {"actor": "领队", "at": [7, 5], "facing": "south"},
-            {"actor": "同伴2", "at": [7, 5], "facing": "south"},
-            {"actor": "同伴3", "at": [7, 5], "facing": "south"}
+            {
+              "actor": "领队",
+              "at": [
+                7,
+                5
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴2",
+              "at": [
+                7,
+                5
+              ],
+              "facing": "south"
+            },
+            {
+              "actor": "同伴3",
+              "at": [
+                7,
+                5
+              ],
+              "facing": "south"
+            }
           ]
         },
-        {"op": "restore_party"},
-        {"op": "set_progress", "flag": "徐州受命讨袁术后大殿开放"},
-        {"op": "set_progress", "flag": "徐州受命讨袁术后准许出城"},
-        {"op": "end"}
+        {
+          "op": "restore_party"
+        },
+        {
+          "op": "set_progress",
+          "flag": "徐州受命讨袁术后大殿开放"
+        },
+        {
+          "op": "set_progress",
+          "flag": "徐州受命讨袁术后准许出城"
+        },
+        {
+          "op": "end"
+        }
       ]
     }
   }

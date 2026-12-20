@@ -1,3 +1,15 @@
 {
-  "events": {"大地图·刘备决定投袁绍营救关羽": {"steps": [{"op": "dialogue", "dialogue": "刘备·决定投袁绍"}, {"op": "end"}]}}
+  "events": {
+    "大地图·刘备决定投袁绍营救关羽": {
+      "steps": [
+        {
+          "op": "dialogue",
+          "dialogue": "刘备·决定投袁绍"
+        },
+        {
+          "op": "end"
+        }
+      ]
+    }
+  }
 }

@@ -25,11 +25,15 @@ struct BattleMenuState {
 class BattleInteraction {
 public:
     explicit BattleInteraction(BattleSession& session):session(session){}
-    void reset(){menu={};}
+    void reset() {
+        menu = {};
+        previousReadyMask = 0;
+    }
     const BattleMenuState& state() const {return menu;}
     std::vector<PlaybackRequest> step(const InputFrame& input,bool halfTime);
 private:
     BattleSession& session;
     BattleMenuState menu;
+    uint8_t previousReadyMask = 0;
 };
 }

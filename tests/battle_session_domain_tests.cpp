@@ -1281,14 +1281,20 @@ void playthroughCatalogs(const tt::Content& content) {
     check(second != base && fifth != second && second == content.combatCatalog(2),
           "Playthrough catalogs were not cached separately");
     const auto& early = second->enemy(1);
-    check(early.hp == 870 && early.attack == 772 && early.defense == 311 && early.intelligence == 0 &&
-              early.speed == 190,
-          "Playthrough 2 enemy stats do not match the ngplus table");
+    const auto expectedEarly = base->resolveEnemyStats(1, early.targetLevels[0], 2);
+    check(early.hp == expectedEarly.maxHp && early.attack == expectedEarly.attack &&
+              early.defense == expectedEarly.defense && early.magicDefense == expectedEarly.magicDefense &&
+              early.intelligence == expectedEarly.intelligence && early.speed == expectedEarly.speed,
+          "Playthrough 2 enemy stats do not match the growth curve");
     const auto& late = fifth->enemy(1);
-    check(late.hp == 4304 && late.attack == 2876 && late.defense == 1238 && late.intelligence == 0 &&
-              late.speed == 1372,
-          "Playthrough 5 enemy stats do not match the ngplus table");
-    check(base->enemy(1).hp == 35 && base->enemy(1).attack == 25 && base->enemy(1).speed == 5,
+    const auto expectedLate = base->resolveEnemyStats(1, late.targetLevels[3], 5);
+    check(late.hp == expectedLate.maxHp && late.attack == expectedLate.attack && late.defense == expectedLate.defense &&
+              late.magicDefense == expectedLate.magicDefense && late.intelligence == expectedLate.intelligence &&
+              late.speed == expectedLate.speed && late.hp > early.hp && late.attack > early.attack,
+          "Playthrough 5 enemy stats do not match the growth curve");
+    const auto expectedBase = base->resolveEnemyStats(1, base->enemy(1).level, 1);
+    check(base->enemy(1).hp == expectedBase.maxHp && base->enemy(1).attack == expectedBase.attack &&
+              base->enemy(1).speed == expectedBase.speed,
           "Playthrough 1 changed the base enemy table");
     check(base->enemy(1).actionResetLevel() == 2 && second->enemy(1).actionResetLevel() == 70 &&
               fifth->enemy(1).actionResetLevel() == 220,
@@ -1297,17 +1303,21 @@ void playthroughCatalogs(const tt::Content& content) {
               second->recoveryRows.back().back() == 32,
           "Enemy ATB reset table does not cover NG+ target levels");
     const auto& taodongTwo = second->enemy(139);
-    check(taodongTwo.hp == 3138 && taodongTwo.attack == 690 && taodongTwo.defense == 415 &&
-              taodongTwo.intelligence == 315 && taodongTwo.speed == 313,
-          "Taodong boss did not use the playthrough 2 override");
-    check(fifth->enemy(139).hp == 14671 && fifth->enemy(139).speed == 2259,
-          "Taodong boss did not use the playthrough 5 override");
+    const auto expectedTaodongTwo = base->resolveEnemyStats(139, taodongTwo.targetLevels[0], 2);
+    check(taodongTwo.hp == expectedTaodongTwo.maxHp && taodongTwo.attack == expectedTaodongTwo.attack &&
+              taodongTwo.defense == expectedTaodongTwo.defense &&
+              taodongTwo.intelligence == expectedTaodongTwo.intelligence &&
+              taodongTwo.speed == expectedTaodongTwo.speed,
+          "Taodong boss did not use the playthrough 2 growth curve");
+    const auto expectedTaodongFive = base->resolveEnemyStats(139, fifth->enemy(139).targetLevels[3], 5);
+    check(fifth->enemy(139).hp == expectedTaodongFive.maxHp && fifth->enemy(139).speed == expectedTaodongFive.speed,
+          "Taodong boss did not use the playthrough 5 growth curve");
     check(second->enemy(28).hp == 2000000000 && second->enemy(28).attack == 200000 &&
               second->enemy(28).defense == 200000 && second->enemy(28).speed == 631 &&
               second->enemy(129).hp == 2000000000 && second->enemy(129).speed == 437 &&
-              fifth->enemy(28).hp == 2000000000 && second->enemy(28).category == tt::EnemyCategory::StorySpecial &&
+              fifth->enemy(28).hp == 2000000000 && second->enemy(28).role == tt::rules::EnemyRole::StorySpecial &&
               second->enemy(28).traits.empty(),
-          "Story special enemy did not use its playthrough stats without changing its category or traits");
+          "Story special enemy did not use its playthrough stats without changing its role or traits");
     tt::CombatUnit enemy;
     enemy.enemyId = 1;
     check(tt::CombatRules(second).atbRate(nullptr, enemy) == 6095,
@@ -1368,7 +1378,7 @@ void playthroughCatalogs(const tt::Content& content) {
         tt::CombatRules(second).prepareBattle(512, tt::FormationBattle{ 0 }, participants, prepared.random);
     tt::BattleSession preparedBattle(content);
     preparedBattle.beginPrepared(party, prepared);
-    check(preparedBattle.runtime().rules.definitions().enemy(1).hp == 870,
+    check(preparedBattle.runtime().rules.definitions().enemy(1).hp == second->enemy(1).hp,
           "Prepared battle validation did not use the selected playthrough catalog");
 }
 void playthroughRewards(const tt::Content& content) {
@@ -1379,7 +1389,7 @@ void playthroughRewards(const tt::Content& content) {
               second->enemy(1).goldReward == 100,
           "Opening enemies must have independent rewards");
     check(second->enemy(28).targetLevel == 120 && second->enemy(28).xpReward == 0 &&
-              second->enemy(28).goldReward == 0 && second->enemy(28).category == tt::EnemyCategory::StorySpecial,
+              second->enemy(28).goldReward == 0 && second->enemy(28).role == tt::rules::EnemyRole::StorySpecial,
           "Story special rewards or category changed with the playthrough table");
 
     const auto verify = [&](uint16_t kind, unsigned choice, uint64_t xp, uint64_t gold, bool casualty = false,

@@ -196,7 +196,8 @@ void BattleRuntime::applyAttackImpact(unsigned actor) {
                                     : 0;
         // Reflection uses actual HP loss and enters settlement directly, so it cannot reflect again.
         if(reflection && unit.hp && !unit.outOfFight())
-            change({ actor, reflection, CombatChange::DamageHp }, RecoverySource::None, target);
+            change({ actor, reflection, CombatChange::DamageHp }, RecoverySource::None, target, true,
+                   "equipment-reflect");
         // Trait hooks after the actual damage: lifesteal and follow-up strikes
         // on the attacker, counters and trait reflection on the defender.
         uint64_t traitReflected = 0;
@@ -231,7 +232,8 @@ void BattleRuntime::applyAttackImpact(unsigned actor) {
                 pendingGuardCounter = PendingGuardCounter{ target, actor, traitReflected, std::nullopt };
                 view.triggerGuardCounter(state, target);
             } else {
-                change({ actor, traitReflected, CombatChange::DamageHp }, RecoverySource::None, target);
+                change({ actor, traitReflected, CombatChange::DamageHp }, RecoverySource::None, target, true,
+                       "trait-reflect");
             }
         }
         if(guardedActual && !defender.outOfFight() && !pendingGuardCounter && view.hasActiveGuardLeap(target) &&
@@ -432,6 +434,9 @@ void BattleRuntime::settleActionChainRecovery(unsigned actor) {
     if(!totalDamage || state.units[actor].unavailable()) return;
     const auto rec =
         combat_traits::actionChainRecovery(state, rules.definitions(), random, actor, totalDamage, elapsed);
+    if(rec.healHp || rec.healMp)
+        diagnose("chain-recovery " + slotName(actor) + " damage=" + std::to_string(totalDamage) +
+                 " healHp=" + std::to_string(rec.healHp) + " healMp=" + std::to_string(rec.healMp));
     if(rec.healHp) change({ actor, rec.healHp, CombatChange::HealHp });
     if(rec.healMp) change({ actor, rec.healMp, CombatChange::HealMp });
 }

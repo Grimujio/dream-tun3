@@ -601,7 +601,7 @@ bool executeAfterNormalAttack(CombatSetup& state,const CombatCatalog& catalog,Co
     const auto& target=state.units[defender];
     if(target.ally || target.outOfFight() || !target.hp || catalog.storySpecialEnemies.count(target.enemyId))
         return false;
-    const bool isBoss = catalog.enemy(target.enemyId).category == EnemyCategory::Boss;
+    const bool isBoss = catalog.enemy(target.enemyId).role == rules::EnemyRole::Boss;
     bool execute=false;
     forEachTrigger(
         state, catalog, random, attacker, TraitEvent::PrimaryAttackSettled, elapsed, EffectScope::Any,
