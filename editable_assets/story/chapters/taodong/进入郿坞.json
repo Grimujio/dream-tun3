@@ -40,7 +40,7 @@
               "lifetime": "scene",
               "actors": [
                 {
-                  "actor": "同伴5",
+                  "actor": "演出·讨董董卓",
                   "reference": {
                     "npc": "讨董董卓"
                   },
@@ -52,7 +52,7 @@
                   "conversation": ""
                 },
                 {
-                  "actor": "领队",
+                  "actor": "演出·刘备",
                   "reference": {
                     "character": "刘备"
                   },
@@ -64,7 +64,7 @@
                   "conversation": ""
                 },
                 {
-                  "actor": "同伴7",
+                  "actor": "演出·曹操",
                   "reference": {
                     "npc": "曹操立绘"
                   },
@@ -75,7 +75,8 @@
                   "facing": "north",
                   "conversation": ""
                 }
-              ]
+              ],
+              "hide_party": true
             },
             {
               "op": "fade_in"
@@ -86,7 +87,7 @@
               "follow_formation": true,
               "paths": [
                 {
-                  "actor": "领队",
+                  "actor": "演出·刘备",
                   "at": [
                     5,
                     8
@@ -94,7 +95,7 @@
                   "facing": "north"
                 },
                 {
-                  "actor": "同伴7",
+                  "actor": "演出·曹操",
                   "at": [
                     7,
                     8
@@ -108,7 +109,7 @@
               "lifetime": "scene",
               "actors": [
                 {
-                  "actor": "同伴2",
+                  "actor": "演出·关羽",
                   "reference": {
                     "character": "关羽"
                   },
@@ -120,7 +121,7 @@
                   "conversation": ""
                 },
                 {
-                  "actor": "同伴3",
+                  "actor": "演出·张飞",
                   "reference": {
                     "character": "张飞"
                   },
@@ -139,7 +140,7 @@
               "follow_formation": true,
               "paths": [
                 {
-                  "actor": "同伴2",
+                  "actor": "演出·关羽",
                   "at": [
                     4,
                     8
@@ -147,7 +148,7 @@
                   "facing": "north"
                 },
                 {
-                  "actor": "同伴3",
+                  "actor": "演出·张飞",
                   "at": [
                     6,
                     8
@@ -199,7 +200,7 @@
                   "lifetime": "scene",
                   "actors": [
                     {
-                      "actor": "同伴6",
+                      "actor": "演出·吕布",
                       "reference": {
                         "npc": "吕布立绘"
                       },
@@ -218,7 +219,7 @@
                   "follow_formation": true,
                   "paths": [
                     {
-                      "actor": "同伴6",
+                      "actor": "演出·吕布",
                       "at": [
                         192,
                         160
@@ -233,7 +234,7 @@
                   "follow_formation": true,
                   "paths": [
                     {
-                      "actor": "同伴6",
+                      "actor": "演出·吕布",
                       "at": [
                         192,
                         192
@@ -250,7 +251,7 @@
                 },
                 {
                   "op": "set_pose",
-                  "actor": "同伴5",
+                  "actor": "演出·讨董董卓",
                   "facing": "east"
                 },
                 {
@@ -277,7 +278,7 @@
                 },
                 {
                   "op": "remove_actor",
-                  "actor": "同伴5"
+                  "actor": "演出·讨董董卓"
                 },
                 {
                   "op": "wait",
@@ -288,7 +289,7 @@
                   "lifetime": "scene",
                   "actors": [
                     {
-                      "actor": "同伴5",
+                      "actor": "演出·讨董董卓",
                       "reference": {
                         "npc": "讨董董卓"
                       },
@@ -307,7 +308,7 @@
                 },
                 {
                   "op": "remove_actor",
-                  "actor": "同伴5"
+                  "actor": "演出·讨董董卓"
                 },
                 {
                   "op": "wait",
@@ -318,7 +319,7 @@
                   "lifetime": "scene",
                   "actors": [
                     {
-                      "actor": "同伴5",
+                      "actor": "演出·讨董董卓",
                       "reference": {
                         "npc": "讨董董卓"
                       },
@@ -337,7 +338,7 @@
                 },
                 {
                   "op": "remove_actor",
-                  "actor": "同伴5"
+                  "actor": "演出·讨董董卓"
                 },
                 {
                   "op": "wait",
@@ -348,7 +349,7 @@
                   "lifetime": "scene",
                   "actors": [
                     {
-                      "actor": "同伴5",
+                      "actor": "演出·讨董董卓",
                       "reference": {
                         "npc": "讨董董卓"
                       },
@@ -367,11 +368,11 @@
                 },
                 {
                   "op": "remove_actor",
-                  "actor": "同伴5"
+                  "actor": "演出·讨董董卓"
                 },
                 {
                   "op": "set_pose",
-                  "actor": "同伴6",
+                  "actor": "演出·吕布",
                   "facing": "south"
                 },
                 {
@@ -384,7 +385,7 @@
                   "follow_formation": true,
                   "paths": [
                     {
-                      "actor": "同伴6",
+                      "actor": "演出·吕布",
                       "at": [
                         160,
                         192
@@ -395,7 +396,7 @@
                 },
                 {
                   "op": "set_pose",
-                  "actor": "同伴6",
+                  "actor": "演出·吕布",
                   "facing": "north"
                 },
                 {
@@ -410,7 +411,7 @@
                   "follow_formation": true,
                   "paths": [
                     {
-                      "actor": "同伴6",
+                      "actor": "演出·吕布",
                       "at": [
                         160,
                         160
@@ -421,7 +422,7 @@
                 },
                 {
                   "op": "remove_actor",
-                  "actor": "同伴6"
+                  "actor": "演出·吕布"
                 },
                 {
                   "op": "building_command",
@@ -431,12 +432,12 @@
                 },
                 {
                   "op": "set_pose",
-                  "actor": "同伴7",
+                  "actor": "演出·曹操",
                   "facing": "west"
                 },
                 {
                   "op": "set_pose",
-                  "actor": "领队",
+                  "actor": "演出·刘备",
                   "facing": "east"
                 },
                 {
@@ -449,7 +450,7 @@
                   "follow_formation": true,
                   "paths": [
                     {
-                      "actor": "同伴7",
+                      "actor": "演出·曹操",
                       "at": [
                         224,
                         192
@@ -464,7 +465,7 @@
                   "follow_formation": true,
                   "paths": [
                     {
-                      "actor": "同伴7",
+                      "actor": "演出·曹操",
                       "at": [
                         160,
                         192
@@ -475,7 +476,7 @@
                 },
                 {
                   "op": "set_pose",
-                  "actor": "同伴7",
+                  "actor": "演出·曹操",
                   "facing": "north"
                 },
                 {
@@ -490,7 +491,7 @@
                   "follow_formation": true,
                   "paths": [
                     {
-                      "actor": "同伴7",
+                      "actor": "演出·曹操",
                       "at": [
                         160,
                         160
@@ -501,7 +502,7 @@
                 },
                 {
                   "op": "remove_actor",
-                  "actor": "同伴7"
+                  "actor": "演出·曹操"
                 },
                 {
                   "op": "building_command",
@@ -515,7 +516,7 @@
                   "follow_formation": true,
                   "paths": [
                     {
-                      "actor": "领队",
+                      "actor": "演出·刘备",
                       "at": [
                         5,
                         7
@@ -526,7 +527,7 @@
                 },
                 {
                   "op": "set_pose",
-                  "actor": "领队",
+                  "actor": "演出·刘备",
                   "facing": "south"
                 },
                 {
@@ -547,7 +548,7 @@
                   "follow_formation": true,
                   "paths": [
                     {
-                      "actor": "同伴2",
+                      "actor": "演出·关羽",
                       "at": [
                         5,
                         7
@@ -555,7 +556,7 @@
                       "facing": "north"
                     },
                     {
-                      "actor": "同伴3",
+                      "actor": "演出·张飞",
                       "at": [
                         5,
                         7
@@ -566,17 +567,18 @@
                 },
                 {
                   "op": "remove_actor",
-                  "actor": "同伴2"
+                  "actor": "演出·关羽"
                 },
                 {
                   "op": "remove_actor",
-                  "actor": "同伴3"
+                  "actor": "演出·张飞"
                 },
                 {
                   "op": "restore_formation"
                 },
                 {
-                  "op": "restore_party"
+                  "op": "end_stage",
+                  "anchor_actor": "演出·刘备"
                 },
                 {
                   "op": "end"

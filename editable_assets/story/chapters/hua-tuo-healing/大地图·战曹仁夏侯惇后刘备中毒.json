@@ -30,7 +30,7 @@
           "lifetime": "scene",
           "actors": [
             {
-              "actor": "领队",
+              "actor": "演出·刘备",
               "reference": {
                 "character": "刘备"
               },
@@ -42,7 +42,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴2",
+              "actor": "演出·孔明",
               "reference": {
                 "character": "孔明"
               },
@@ -54,7 +54,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴3",
+              "actor": "演出·关羽",
               "reference": {
                 "character": "关羽"
               },
@@ -66,7 +66,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴4",
+              "actor": "演出·张飞",
               "reference": {
                 "character": "张飞"
               },
@@ -78,7 +78,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴5",
+              "actor": "演出·赵云",
               "reference": {
                 "character": "赵云"
               },
@@ -90,7 +90,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴9",
+              "actor": "演出·魏延",
               "reference": {
                 "character": "魏延"
               },
@@ -102,7 +102,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴6",
+              "actor": "演出·黄忠",
               "reference": {
                 "character": "黄忠"
               },
@@ -114,7 +114,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴7",
+              "actor": "演出·马超",
               "reference": {
                 "character": "马超"
               },
@@ -149,7 +149,8 @@
               "facing": "east",
               "conversation": ""
             }
-          ]
+          ],
+          "hide_party": true
         },
         {
           "op": "music",
@@ -164,7 +165,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "领队",
+              "actor": "演出·刘备",
               "at": [
                 7,
                 7
@@ -172,7 +173,7 @@
               "facing": "west"
             },
             {
-              "actor": "同伴2",
+              "actor": "演出·孔明",
               "at": [
                 7,
                 6
@@ -180,7 +181,7 @@
               "facing": "west"
             },
             {
-              "actor": "同伴3",
+              "actor": "演出·关羽",
               "at": [
                 8,
                 6
@@ -188,7 +189,7 @@
               "facing": "west"
             },
             {
-              "actor": "同伴4",
+              "actor": "演出·张飞",
               "at": [
                 8,
                 8
@@ -196,7 +197,7 @@
               "facing": "west"
             },
             {
-              "actor": "同伴5",
+              "actor": "演出·赵云",
               "at": [
                 9,
                 6
@@ -204,7 +205,7 @@
               "facing": "west"
             },
             {
-              "actor": "同伴9",
+              "actor": "演出·魏延",
               "at": [
                 10,
                 6
@@ -212,7 +213,7 @@
               "facing": "west"
             },
             {
-              "actor": "同伴6",
+              "actor": "演出·黄忠",
               "at": [
                 9,
                 7
@@ -220,7 +221,7 @@
               "facing": "west"
             },
             {
-              "actor": "同伴7",
+              "actor": "演出·马超",
               "at": [
                 9,
                 8
@@ -260,17 +261,11 @@
         },
         {
           "op": "remove_actor",
-          "actor": "领队"
+          "actor": "演出·刘备"
         },
         {
           "op": "remove_actor",
           "actor": "场景人物1"
-        },
-        {
-          "op": "set_hidden_party",
-          "hidden_roles": [
-            "同伴8"
-          ]
         },
         {
           "op": "scene_sequence",
@@ -294,10 +289,6 @@
           "actor": "客人"
         },
         {
-          "op": "set_hidden_party",
-          "hidden_roles": []
-        },
-        {
           "op": "dialogue",
           "dialogue": [
             {
@@ -317,28 +308,28 @@
         },
         {
           "op": "set_pose",
-          "actor": "同伴2",
+          "actor": "演出·孔明",
           "facing": "south"
         },
         {
           "op": "set_pose",
-          "actor": "同伴3",
+          "actor": "演出·关羽",
           "facing": "south"
         },
         {
           "op": "set_pose",
-          "actor": "同伴4",
+          "actor": "演出·张飞",
           "facing": "north"
         },
         {
           "op": "reaction",
           "actors": [
-            "同伴2",
-            "同伴3",
-            "同伴4",
-            "同伴5",
-            "同伴6",
-            "同伴7"
+            "演出·孔明",
+            "演出·关羽",
+            "演出·张飞",
+            "演出·赵云",
+            "演出·黄忠",
+            "演出·马超"
           ],
           "effect": "pulse"
         },
@@ -348,7 +339,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴2",
+              "actor": "演出·孔明",
               "at": [
                 208,
                 224
@@ -356,7 +347,7 @@
               "facing": "east"
             },
             {
-              "actor": "同伴3",
+              "actor": "演出·关羽",
               "at": [
                 224,
                 198
@@ -364,7 +355,7 @@
               "facing": "south"
             },
             {
-              "actor": "同伴4",
+              "actor": "演出·张飞",
               "at": [
                 224,
                 248
@@ -372,7 +363,7 @@
               "facing": "north"
             },
             {
-              "actor": "同伴5",
+              "actor": "演出·赵云",
               "at": [
                 256,
                 198
@@ -380,7 +371,7 @@
               "facing": "south"
             },
             {
-              "actor": "同伴9",
+              "actor": "演出·魏延",
               "at": [
                 288,
                 198
@@ -388,7 +379,7 @@
               "facing": "south"
             },
             {
-              "actor": "同伴6",
+              "actor": "演出·黄忠",
               "at": [
                 272,
                 224
@@ -396,7 +387,7 @@
               "facing": "west"
             },
             {
-              "actor": "同伴7",
+              "actor": "演出·马超",
               "at": [
                 256,
                 248
@@ -460,7 +451,7 @@
           "lifetime": "scene",
           "actors": [
             {
-              "actor": "领队",
+              "actor": "演出·张飞二",
               "reference": {
                 "character": "张飞"
               },
@@ -472,7 +463,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴2",
+              "actor": "演出·孔明",
               "reference": {
                 "character": "孔明"
               },
@@ -484,7 +475,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴3",
+              "actor": "演出·关羽",
               "reference": {
                 "character": "关羽"
               },
@@ -496,7 +487,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴4",
+              "actor": "演出·赵云二",
               "reference": {
                 "character": "赵云"
               },
@@ -508,7 +499,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴9",
+              "actor": "演出·魏延",
               "reference": {
                 "character": "魏延"
               },
@@ -520,7 +511,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴5",
+              "actor": "演出·黄忠二",
               "reference": {
                 "character": "黄忠"
               },
@@ -532,7 +523,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴6",
+              "actor": "演出·马超二",
               "reference": {
                 "character": "马超"
               },
@@ -555,7 +546,8 @@
               "facing": "north",
               "conversation": "交谈_华佗孔明呀你采到_efb8a6837a"
             }
-          ]
+          ],
+          "hide_party": true
         },
         {
           "op": "remove_actor",
@@ -685,7 +677,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "领队",
+              "actor": "演出·张飞二",
               "at": [
                 6,
                 4
@@ -693,7 +685,7 @@
               "facing": "south"
             },
             {
-              "actor": "同伴2",
+              "actor": "演出·孔明",
               "at": [
                 6,
                 4
@@ -701,7 +693,7 @@
               "facing": "south"
             },
             {
-              "actor": "同伴3",
+              "actor": "演出·关羽",
               "at": [
                 6,
                 4
@@ -709,7 +701,7 @@
               "facing": "south"
             },
             {
-              "actor": "同伴4",
+              "actor": "演出·赵云二",
               "at": [
                 6,
                 4
@@ -717,7 +709,7 @@
               "facing": "south"
             },
             {
-              "actor": "同伴9",
+              "actor": "演出·魏延",
               "at": [
                 6,
                 4
@@ -725,7 +717,7 @@
               "facing": "south"
             },
             {
-              "actor": "同伴5",
+              "actor": "演出·黄忠二",
               "at": [
                 6,
                 4
@@ -733,7 +725,7 @@
               "facing": "south"
             },
             {
-              "actor": "同伴6",
+              "actor": "演出·马超二",
               "at": [
                 6,
                 4
@@ -743,7 +735,8 @@
           ]
         },
         {
-          "op": "restore_party"
+          "op": "end_stage",
+          "anchor_actor": "演出·张飞二"
         },
         {
           "op": "assemble_formation",

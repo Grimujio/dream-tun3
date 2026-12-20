@@ -29,7 +29,7 @@
                 "lifetime": "scene",
                 "actors": [
                   {
-                    "actor": "领队",
+                    "actor": "演出·刘备",
                     "reference": {
                       "character": "刘备"
                     },
@@ -41,7 +41,7 @@
                     "conversation": ""
                   },
                   {
-                    "actor": "同伴2",
+                    "actor": "演出·张飞",
                     "reference": {
                       "character": "张飞"
                     },
@@ -52,7 +52,8 @@
                     "facing": "north",
                     "conversation": ""
                   }
-                ]
+                ],
+                "hide_party": true
               },
               {
                 "op": "fade_settings",
@@ -100,7 +101,7 @@
                 "follow_formation": true,
                 "paths": [
                   {
-                    "actor": "领队",
+                    "actor": "演出·刘备",
                     "at": [
                       5,
                       7
@@ -108,7 +109,7 @@
                     "facing": "north"
                   },
                   {
-                    "actor": "同伴2",
+                    "actor": "演出·张飞",
                     "at": [
                       5,
                       7
@@ -119,7 +120,11 @@
               },
               {
                 "op": "remove_actor",
-                "actor": "同伴2"
+                "actor": "演出·张飞"
+              },
+              {
+                "op": "end_stage",
+                "anchor_actor": "演出·刘备"
               },
               {
                 "op": "walk_leader",
@@ -145,9 +150,6 @@
               },
               {
                 "op": "commit_scene"
-              },
-              {
-                "op": "restore_party"
               },
               {
                 "op": "fade_in"

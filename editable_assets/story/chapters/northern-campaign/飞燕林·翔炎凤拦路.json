@@ -103,9 +103,6 @@
           "battle": "战斗·翔炎凤"
         },
         {
-          "op": "restore_party"
-        },
-        {
           "op": "fade_in"
         },
         {

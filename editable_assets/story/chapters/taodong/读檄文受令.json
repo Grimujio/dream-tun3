@@ -22,7 +22,7 @@
           "lifetime": "scene",
           "actors": [
             {
-              "actor": "同伴7",
+              "actor": "演出·持刀士兵",
               "reference": {
                 "npc": "持刀士兵立绘"
               },
@@ -41,7 +41,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴7",
+              "actor": "演出·持刀士兵",
               "at": [
                 11,
                 3
@@ -73,7 +73,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴7",
+              "actor": "演出·持刀士兵",
               "at": [
                 11,
                 10
@@ -84,7 +84,7 @@
         },
         {
           "op": "remove_actor",
-          "actor": "同伴7"
+          "actor": "演出·持刀士兵"
         },
         {
           "op": "end"

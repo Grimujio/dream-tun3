@@ -110,7 +110,7 @@
           "lifetime": "scene",
           "actors": [
             {
-              "actor": "领队",
+              "actor": "演出·刘备",
               "reference": {
                 "character": "刘备"
               },
@@ -122,7 +122,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴5",
+              "actor": "演出·讨董公孙瓒",
               "reference": {
                 "npc": "讨董公孙瓒"
               },
@@ -133,7 +133,8 @@
               "facing": "south",
               "conversation": ""
             }
-          ]
+          ],
+          "hide_party": true
         },
         {
           "op": "fade_in"
@@ -144,7 +145,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "领队",
+              "actor": "演出·刘备",
               "at": [
                 9,
                 12
@@ -158,7 +159,7 @@
           "lifetime": "scene",
           "actors": [
             {
-              "actor": "同伴2",
+              "actor": "演出·关羽",
               "reference": {
                 "character": "关羽"
               },
@@ -170,7 +171,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴3",
+              "actor": "演出·张飞",
               "reference": {
                 "character": "张飞"
               },
@@ -189,7 +190,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴2",
+              "actor": "演出·关羽",
               "at": [
                 8,
                 12
@@ -197,7 +198,7 @@
               "facing": "north"
             },
             {
-              "actor": "同伴3",
+              "actor": "演出·张飞",
               "at": [
                 10,
                 12
@@ -226,7 +227,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴5",
+              "actor": "演出·讨董公孙瓒",
               "at": [
                 9,
                 5
@@ -234,7 +235,7 @@
               "facing": "north"
             },
             {
-              "actor": "领队",
+              "actor": "演出·刘备",
               "at": [
                 9,
                 6
@@ -242,7 +243,7 @@
               "facing": "north"
             },
             {
-              "actor": "同伴2",
+              "actor": "演出·关羽",
               "at": [
                 8,
                 6
@@ -250,7 +251,7 @@
               "facing": "north"
             },
             {
-              "actor": "同伴3",
+              "actor": "演出·张飞",
               "at": [
                 10,
                 6
@@ -265,7 +266,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴5",
+              "actor": "演出·讨董公孙瓒",
               "at": [
                 11,
                 5
@@ -283,7 +284,7 @@
           "lifetime": "scene",
           "actors": [
             {
-              "actor": "同伴7",
+              "actor": "演出·持刀士兵",
               "reference": {
                 "npc": "持刀士兵立绘"
               },
@@ -302,7 +303,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴7",
+              "actor": "演出·持刀士兵",
               "at": [
                 9,
                 8
@@ -321,7 +322,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴7",
+              "actor": "演出·持刀士兵",
               "at": [
                 9,
                 13
@@ -332,7 +333,7 @@
         },
         {
           "op": "remove_actor",
-          "actor": "同伴7"
+          "actor": "演出·持刀士兵"
         },
         {
           "op": "set_progress",
@@ -358,7 +359,7 @@
           "lifetime": "scene",
           "actors": [
             {
-              "actor": "领队",
+              "actor": "演出·刘备",
               "reference": {
                 "character": "刘备"
               },
@@ -370,7 +371,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴5",
+              "actor": "演出·讨董公孙瓒",
               "reference": {
                 "npc": "讨董公孙瓒"
               },
@@ -382,7 +383,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴6",
+              "actor": "演出·曹操",
               "reference": {
                 "npc": "曹操立绘"
               },
@@ -393,7 +394,8 @@
               "facing": "south",
               "conversation": ""
             }
-          ]
+          ],
+          "hide_party": true
         },
         {
           "op": "fade_in"
@@ -414,7 +416,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "领队",
+              "actor": "演出·刘备",
               "at": [
                 9,
                 6
@@ -428,7 +430,7 @@
           "lifetime": "scene",
           "actors": [
             {
-              "actor": "同伴2",
+              "actor": "演出·关羽",
               "reference": {
                 "character": "关羽"
               },
@@ -440,7 +442,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴3",
+              "actor": "演出·张飞",
               "reference": {
                 "character": "张飞"
               },
@@ -459,7 +461,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴2",
+              "actor": "演出·关羽",
               "at": [
                 8,
                 6
@@ -467,7 +469,7 @@
               "facing": "north"
             },
             {
-              "actor": "同伴3",
+              "actor": "演出·张飞",
               "at": [
                 10,
                 6
@@ -482,7 +484,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴6",
+              "actor": "演出·曹操",
               "at": [
                 8,
                 5
@@ -501,7 +503,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴6",
+              "actor": "演出·曹操",
               "at": [
                 10,
                 4
@@ -515,7 +517,7 @@
           "lifetime": "scene",
           "actors": [
             {
-              "actor": "同伴7",
+              "actor": "演出·持刀士兵",
               "reference": {
                 "npc": "持刀士兵立绘"
               },
@@ -534,7 +536,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴7",
+              "actor": "演出·持刀士兵",
               "at": [
                 9,
                 8
@@ -553,7 +555,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴7",
+              "actor": "演出·持刀士兵",
               "at": [
                 9,
                 13
@@ -564,7 +566,7 @@
         },
         {
           "op": "remove_actor",
-          "actor": "同伴7"
+          "actor": "演出·持刀士兵"
         },
         {
           "op": "move",
@@ -572,7 +574,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴5",
+              "actor": "演出·讨董公孙瓒",
               "at": [
                 11,
                 8
@@ -587,7 +589,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴5",
+              "actor": "演出·讨董公孙瓒",
               "at": [
                 9,
                 14
@@ -598,7 +600,7 @@
         },
         {
           "op": "remove_actor",
-          "actor": "同伴5"
+          "actor": "演出·讨董公孙瓒"
         },
         {
           "op": "dialogue",
@@ -606,7 +608,7 @@
         },
         {
           "op": "remove_actor",
-          "actor": "同伴6"
+          "actor": "演出·曹操"
         },
         {
           "op": "set_progress",
@@ -634,7 +636,7 @@
           "lifetime": "scene",
           "actors": [
             {
-              "actor": "领队",
+              "actor": "演出·刘备",
               "reference": {
                 "character": "刘备"
               },
@@ -645,7 +647,8 @@
               "facing": "north",
               "conversation": ""
             }
-          ]
+          ],
+          "hide_party": true
         },
         {
           "op": "fade_in"
@@ -666,7 +669,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "领队",
+              "actor": "演出·刘备",
               "at": [
                 9,
                 6
@@ -680,7 +683,7 @@
           "lifetime": "scene",
           "actors": [
             {
-              "actor": "同伴2",
+              "actor": "演出·关羽",
               "reference": {
                 "character": "关羽"
               },
@@ -692,7 +695,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴3",
+              "actor": "演出·张飞",
               "reference": {
                 "character": "张飞"
               },
@@ -711,7 +714,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴2",
+              "actor": "演出·关羽",
               "at": [
                 8,
                 6
@@ -719,7 +722,7 @@
               "facing": "north"
             },
             {
-              "actor": "同伴3",
+              "actor": "演出·张飞",
               "at": [
                 10,
                 6
@@ -733,7 +736,7 @@
           "lifetime": "scene",
           "actors": [
             {
-              "actor": "同伴7",
+              "actor": "演出·持刀士兵",
               "reference": {
                 "npc": "持刀士兵立绘"
               },
@@ -752,7 +755,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴7",
+              "actor": "演出·持刀士兵",
               "at": [
                 9,
                 8
@@ -771,7 +774,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴7",
+              "actor": "演出·持刀士兵",
               "at": [
                 9,
                 13
@@ -782,7 +785,7 @@
         },
         {
           "op": "remove_actor",
-          "actor": "同伴7"
+          "actor": "演出·持刀士兵"
         },
         {
           "op": "set_progress",
@@ -807,7 +810,7 @@
           "lifetime": "scene",
           "actors": [
             {
-              "actor": "领队",
+              "actor": "演出·刘备",
               "reference": {
                 "character": "刘备"
               },
@@ -819,7 +822,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴5",
+              "actor": "演出·讨董公孙瓒",
               "reference": {
                 "npc": "讨董公孙瓒"
               },
@@ -831,7 +834,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴6",
+              "actor": "演出·赵云",
               "reference": {
                 "character": "赵云"
               },
@@ -842,7 +845,8 @@
               "facing": "south",
               "conversation": ""
             }
-          ]
+          ],
+          "hide_party": true
         },
         {
           "op": "fade_in"
@@ -863,7 +867,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "领队",
+              "actor": "演出·刘备",
               "at": [
                 9,
                 6
@@ -877,7 +881,7 @@
           "lifetime": "scene",
           "actors": [
             {
-              "actor": "同伴2",
+              "actor": "演出·关羽",
               "reference": {
                 "character": "关羽"
               },
@@ -889,7 +893,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴3",
+              "actor": "演出·张飞",
               "reference": {
                 "character": "张飞"
               },
@@ -908,7 +912,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴2",
+              "actor": "演出·关羽",
               "at": [
                 8,
                 6
@@ -916,7 +920,7 @@
               "facing": "north"
             },
             {
-              "actor": "同伴3",
+              "actor": "演出·张飞",
               "at": [
                 10,
                 6
@@ -944,7 +948,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴2",
+              "actor": "演出·关羽",
               "at": [
                 9,
                 6
@@ -952,7 +956,7 @@
               "facing": "south"
             },
             {
-              "actor": "同伴3",
+              "actor": "演出·张飞",
               "at": [
                 9,
                 6
@@ -963,11 +967,11 @@
         },
         {
           "op": "remove_actor",
-          "actor": "同伴2"
+          "actor": "演出·关羽"
         },
         {
           "op": "remove_actor",
-          "actor": "同伴3"
+          "actor": "演出·张飞"
         },
         {
           "op": "pan_camera",
@@ -985,7 +989,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "领队",
+              "actor": "演出·刘备",
               "at": [
                 9,
                 14
@@ -998,7 +1002,8 @@
           "op": "fade_out"
         },
         {
-          "op": "restore_party"
+          "op": "end_stage",
+          "anchor_actor": "演出·刘备"
         },
         {
           "op": "prepare_scene",

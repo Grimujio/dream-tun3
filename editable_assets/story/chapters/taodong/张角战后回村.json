@@ -61,9 +61,6 @@
           "actor": "同伴3"
         },
         {
-          "op": "restore_party"
-        },
-        {
           "op": "set_progress",
           "flag": "讨董进程·黄巾已平"
         },

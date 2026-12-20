@@ -26,7 +26,7 @@
           "lifetime": "scene",
           "actors": [
             {
-              "actor": "同伴4",
+              "actor": "演出·敌军武将乙",
               "reference": {
                 "npc": "敌军武将乙立绘"
               },
@@ -38,7 +38,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴5",
+              "actor": "演出·敌军武将乙二",
               "reference": {
                 "npc": "敌军武将乙立绘"
               },
@@ -66,7 +66,7 @@
           "lifetime": "scene",
           "actors": [
             {
-              "actor": "领队",
+              "actor": "演出·刘备",
               "reference": {
                 "character": "刘备"
               },
@@ -78,7 +78,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴2",
+              "actor": "演出·张飞",
               "reference": {
                 "character": "张飞"
               },
@@ -89,7 +89,8 @@
               "facing": "north",
               "conversation": ""
             }
-          ]
+          ],
+          "hide_party": true
         },
         {
           "op": "move",
@@ -97,7 +98,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴2",
+              "actor": "演出·张飞",
               "at": [
                 6,
                 5
@@ -118,8 +119,8 @@
         {
           "op": "reaction",
           "actors": [
-            "领队",
-            "同伴2"
+            "演出·刘备",
+            "演出·张飞"
           ],
           "effect": "pulse"
         },
@@ -161,7 +162,7 @@
           "lifetime": "scene",
           "actors": [
             {
-              "actor": "同伴6",
+              "actor": "演出·持枪士兵",
               "reference": {
                 "npc": "持枪士兵立绘"
               },
@@ -180,7 +181,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴6",
+              "actor": "演出·持枪士兵",
               "at": [
                 7,
                 7
@@ -220,7 +221,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴6",
+              "actor": "演出·持枪士兵",
               "at": [
                 7,
                 10
@@ -231,7 +232,7 @@
         },
         {
           "op": "remove_actor",
-          "actor": "同伴6"
+          "actor": "演出·持枪士兵"
         },
         {
           "op": "dialogue",
@@ -264,7 +265,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴4",
+              "actor": "演出·敌军武将乙",
               "at": [
                 6,
                 4
@@ -272,7 +273,7 @@
               "facing": "north"
             },
             {
-              "actor": "同伴5",
+              "actor": "演出·敌军武将乙二",
               "at": [
                 8,
                 4
@@ -296,7 +297,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴4",
+              "actor": "演出·敌军武将乙",
               "at": [
                 8,
                 4
@@ -304,7 +305,7 @@
               "facing": "south"
             },
             {
-              "actor": "同伴5",
+              "actor": "演出·敌军武将乙二",
               "at": [
                 8,
                 6
@@ -319,7 +320,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴4",
+              "actor": "演出·敌军武将乙",
               "at": [
                 8,
                 10
@@ -327,7 +328,7 @@
               "facing": "north"
             },
             {
-              "actor": "同伴5",
+              "actor": "演出·敌军武将乙二",
               "at": [
                 8,
                 10
@@ -338,11 +339,11 @@
         },
         {
           "op": "remove_actor",
-          "actor": "同伴4"
+          "actor": "演出·敌军武将乙"
         },
         {
           "op": "remove_actor",
-          "actor": "同伴5"
+          "actor": "演出·敌军武将乙二"
         },
         {
           "op": "move",
@@ -350,7 +351,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "领队",
+              "actor": "演出·刘备",
               "at": [
                 7,
                 5
@@ -358,7 +359,7 @@
               "facing": "north"
             },
             {
-              "actor": "同伴2",
+              "actor": "演出·张飞",
               "at": [
                 7,
                 5
@@ -368,7 +369,8 @@
           ]
         },
         {
-          "op": "restore_party"
+          "op": "end_stage",
+          "anchor_actor": "演出·刘备"
         },
         {
           "op": "set_progress",

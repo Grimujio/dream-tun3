@@ -46,7 +46,7 @@
           "lifetime": "scene",
           "actors": [
             {
-              "actor": "同伴4",
+              "actor": "演出·黄巾将领",
               "reference": {
                 "npc": "黄巾将领立绘"
               },
@@ -58,7 +58,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴5",
+              "actor": "演出·黄巾将领二",
               "reference": {
                 "npc": "黄巾将领立绘"
               },
@@ -93,7 +93,7 @@
           "lifetime": "scene",
           "actors": [
             {
-              "actor": "领队",
+              "actor": "演出·刘备",
               "reference": {
                 "character": "刘备"
               },
@@ -105,7 +105,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴2",
+              "actor": "演出·关羽",
               "reference": {
                 "character": "关羽"
               },
@@ -117,7 +117,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴3",
+              "actor": "演出·张飞",
               "reference": {
                 "character": "张飞"
               },
@@ -128,7 +128,8 @@
               "facing": "west",
               "conversation": ""
             }
-          ]
+          ],
+          "hide_party": true
         },
         {
           "op": "move",
@@ -136,7 +137,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "领队",
+              "actor": "演出·刘备",
               "at": [
                 9,
                 7
@@ -144,7 +145,7 @@
               "facing": "north"
             },
             {
-              "actor": "同伴2",
+              "actor": "演出·关羽",
               "at": [
                 10,
                 7
@@ -152,7 +153,7 @@
               "facing": "north"
             },
             {
-              "actor": "同伴3",
+              "actor": "演出·张飞",
               "at": [
                 11,
                 7
@@ -163,12 +164,12 @@
         },
         {
           "op": "set_pose",
-          "actor": "同伴4",
+          "actor": "演出·黄巾将领",
           "facing": "south"
         },
         {
           "op": "set_pose",
-          "actor": "同伴5",
+          "actor": "演出·黄巾将领二",
           "facing": "south"
         },
         {
@@ -181,7 +182,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴4",
+              "actor": "演出·黄巾将领",
               "at": [
                 9,
                 5
@@ -205,7 +206,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴5",
+              "actor": "演出·黄巾将领二",
               "at": [
                 10,
                 5
@@ -226,7 +227,7 @@
         {
           "op": "reaction",
           "actors": [
-            "同伴3"
+            "演出·张飞"
           ],
           "effect": "cycle"
         },
@@ -277,7 +278,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴4",
+              "actor": "演出·黄巾将领",
               "at": [
                 8,
                 5
@@ -292,7 +293,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "同伴4",
+              "actor": "演出·黄巾将领",
               "at": [
                 7,
                 2
@@ -300,7 +301,7 @@
               "facing": "north"
             },
             {
-              "actor": "同伴5",
+              "actor": "演出·黄巾将领二",
               "at": [
                 8,
                 2
@@ -311,11 +312,11 @@
         },
         {
           "op": "remove_actor",
-          "actor": "同伴4"
+          "actor": "演出·黄巾将领"
         },
         {
           "op": "remove_actor",
-          "actor": "同伴5"
+          "actor": "演出·黄巾将领二"
         },
         {
           "op": "move",
@@ -323,7 +324,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "领队",
+              "actor": "演出·刘备",
               "at": [
                 10,
                 7
@@ -331,7 +332,7 @@
               "facing": "north"
             },
             {
-              "actor": "同伴2",
+              "actor": "演出·关羽",
               "at": [
                 10,
                 7
@@ -339,7 +340,7 @@
               "facing": "north"
             },
             {
-              "actor": "同伴3",
+              "actor": "演出·张飞",
               "at": [
                 10,
                 7
@@ -349,7 +350,8 @@
           ]
         },
         {
-          "op": "restore_party"
+          "op": "end_stage",
+          "anchor_actor": "演出·刘备"
         },
         {
           "op": "set_progress",

@@ -43,7 +43,7 @@
                 "lifetime": "scene",
                 "actors": [
                   {
-                    "actor": "领队",
+                    "actor": "演出·敌军武将乙",
                     "reference": {
                       "npc": "敌军武将乙立绘"
                     },
@@ -55,7 +55,7 @@
                     "conversation": ""
                   },
                   {
-                    "actor": "同伴2",
+                    "actor": "演出·敌军武将乙二",
                     "reference": {
                       "npc": "敌军武将乙立绘"
                     },
@@ -67,7 +67,7 @@
                     "conversation": ""
                   },
                   {
-                    "actor": "同伴3",
+                    "actor": "演出·关羽",
                     "reference": {
                       "character": "关羽"
                     },
@@ -78,7 +78,8 @@
                     "facing": "south",
                     "conversation": ""
                   }
-                ]
+                ],
+                "hide_party": true
               },
               {
                 "op": "music",
@@ -99,7 +100,7 @@
               {
                 "op": "reaction",
                 "actors": [
-                  "领队"
+                  "演出·敌军武将乙"
                 ],
                 "effect": "cycle"
               },
@@ -122,7 +123,7 @@
                 "follow_formation": true,
                 "paths": [
                   {
-                    "actor": "领队",
+                    "actor": "演出·敌军武将乙",
                     "at": [
                       176,
                       208
@@ -133,7 +134,7 @@
               },
               {
                 "op": "position_actor",
-                "actor": "同伴3",
+                "actor": "演出·关羽",
                 "x": 156,
                 "y": 192
               },
@@ -144,12 +145,12 @@
               {
                 "op": "pixel_walk_animation",
                 "disabled_roles": [
-                  "领队"
+                  "演出·敌军武将乙"
                 ]
               },
               {
                 "op": "position_actor",
-                "actor": "同伴3",
+                "actor": "演出·关羽",
                 "x": 160,
                 "y": 192
               },
@@ -162,7 +163,7 @@
                 "follow_formation": true,
                 "paths": [
                   {
-                    "actor": "领队",
+                    "actor": "演出·敌军武将乙",
                     "at": [
                       176,
                       240
@@ -172,9 +173,9 @@
                 ]
               },
               {
-                "op": "set_hidden_party",
-                "hidden_roles": [
-                  "领队"
+                "op": "set_actor_visibility",
+                "hidden_actors": [
+                  "演出·敌军武将乙"
                 ]
               },
               {
@@ -183,12 +184,12 @@
               },
               {
                 "op": "remove_actor",
-                "actor": "领队"
+                "actor": "演出·敌军武将乙"
               },
               {
                 "op": "reaction",
                 "actors": [
-                  "同伴2"
+                  "演出·敌军武将乙二"
                 ],
                 "effect": "pulse"
               },
@@ -207,7 +208,7 @@
                 "follow_formation": true,
                 "paths": [
                   {
-                    "actor": "同伴2",
+                    "actor": "演出·敌军武将乙二",
                     "at": [
                       144,
                       208
@@ -218,7 +219,7 @@
               },
               {
                 "op": "position_actor",
-                "actor": "同伴3",
+                "actor": "演出·关羽",
                 "x": 164,
                 "y": 192
               },
@@ -229,12 +230,12 @@
               {
                 "op": "pixel_walk_animation",
                 "disabled_roles": [
-                  "同伴2"
+                  "演出·敌军武将乙二"
                 ]
               },
               {
                 "op": "position_actor",
-                "actor": "同伴3",
+                "actor": "演出·关羽",
                 "x": 160,
                 "y": 192
               },
@@ -247,7 +248,7 @@
                 "follow_formation": true,
                 "paths": [
                   {
-                    "actor": "同伴2",
+                    "actor": "演出·敌军武将乙二",
                     "at": [
                       144,
                       240
@@ -257,9 +258,9 @@
                 ]
               },
               {
-                "op": "set_hidden_party",
-                "hidden_roles": [
-                  "同伴2"
+                "op": "set_actor_visibility",
+                "hidden_actors": [
+                  "演出·敌军武将乙二"
                 ]
               },
               {
@@ -268,11 +269,11 @@
               },
               {
                 "op": "remove_actor",
-                "actor": "同伴2"
+                "actor": "演出·敌军武将乙二"
               },
               {
-                "op": "set_hidden_party",
-                "hidden_roles": []
+                "op": "set_actor_visibility",
+                "hidden_actors": []
               },
               {
                 "op": "pixel_walk_animation",
@@ -293,7 +294,7 @@
               },
               {
                 "op": "set_pose",
-                "actor": "同伴3",
+                "actor": "演出·关羽",
                 "facing": "north"
               },
               {
@@ -301,7 +302,7 @@
                 "lifetime": "scene",
                 "actors": [
                   {
-                    "actor": "领队",
+                    "actor": "演出·刘备",
                     "reference": {
                       "character": "刘备"
                     },
@@ -313,7 +314,7 @@
                     "conversation": ""
                   },
                   {
-                    "actor": "同伴2",
+                    "actor": "演出·张飞",
                     "reference": {
                       "character": "张飞"
                     },
@@ -324,7 +325,8 @@
                     "facing": "north",
                     "conversation": ""
                   }
-                ]
+                ],
+                "hide_party": true
               },
               {
                 "op": "move",
@@ -332,7 +334,7 @@
                 "follow_formation": true,
                 "paths": [
                   {
-                    "actor": "领队",
+                    "actor": "演出·刘备",
                     "at": [
                       176,
                       256
@@ -340,7 +342,7 @@
                     "facing": "north"
                   },
                   {
-                    "actor": "同伴2",
+                    "actor": "演出·张飞",
                     "at": [
                       144,
                       256
@@ -348,7 +350,7 @@
                     "facing": "north"
                   },
                   {
-                    "actor": "同伴3",
+                    "actor": "演出·关羽",
                     "at": [
                       160,
                       176
@@ -368,7 +370,7 @@
               },
               {
                 "op": "set_pose",
-                "actor": "同伴3",
+                "actor": "演出·关羽",
                 "facing": "south"
               },
               {
@@ -382,9 +384,9 @@
               {
                 "op": "reaction",
                 "actors": [
-                  "领队",
-                  "同伴2",
-                  "同伴3"
+                  "演出·刘备",
+                  "演出·张飞",
+                  "演出·关羽"
                 ],
                 "effect": "pulse"
               },
@@ -394,7 +396,7 @@
                 "follow_formation": true,
                 "paths": [
                   {
-                    "actor": "同伴3",
+                    "actor": "演出·关羽",
                     "at": [
                       160,
                       192
@@ -445,7 +447,7 @@
                 "lifetime": "scene",
                 "actors": [
                   {
-                    "actor": "同伴4",
+                    "actor": "演出·赵云",
                     "reference": {
                       "character": "赵云"
                     },
@@ -464,7 +466,7 @@
                 "follow_formation": true,
                 "paths": [
                   {
-                    "actor": "同伴4",
+                    "actor": "演出·赵云",
                     "at": [
                       128,
                       192
@@ -500,7 +502,7 @@
                 "follow_formation": true,
                 "paths": [
                   {
-                    "actor": "领队",
+                    "actor": "演出·刘备",
                     "at": [
                       160,
                       224
@@ -515,7 +517,7 @@
                 "follow_formation": true,
                 "paths": [
                   {
-                    "actor": "同伴2",
+                    "actor": "演出·张飞",
                     "at": [
                       160,
                       224
@@ -523,7 +525,7 @@
                     "facing": "north"
                   },
                   {
-                    "actor": "同伴3",
+                    "actor": "演出·关羽",
                     "at": [
                       160,
                       224
@@ -531,7 +533,7 @@
                     "facing": "north"
                   },
                   {
-                    "actor": "同伴4",
+                    "actor": "演出·赵云",
                     "at": [
                       160,
                       224
@@ -542,15 +544,19 @@
               },
               {
                 "op": "remove_actor",
-                "actor": "同伴2"
+                "actor": "演出·张飞"
               },
               {
                 "op": "remove_actor",
-                "actor": "同伴3"
+                "actor": "演出·关羽"
               },
               {
                 "op": "remove_actor",
-                "actor": "同伴4"
+                "actor": "演出·赵云"
+              },
+              {
+                "op": "end_stage",
+                "anchor_actor": "演出·刘备"
               },
               {
                 "op": "walk_leader",
@@ -564,9 +570,6 @@
               },
               {
                 "op": "fade_out"
-              },
-              {
-                "op": "restore_party"
               },
               {
                 "op": "recruit_character",

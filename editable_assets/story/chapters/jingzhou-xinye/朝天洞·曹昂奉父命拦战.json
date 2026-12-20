@@ -20,7 +20,7 @@
           "lifetime": "scene",
           "actors": [
             {
-              "actor": "同伴5",
+              "actor": "演出·轻甲武将",
               "reference": {
                 "npc": "轻甲武将立绘"
               },
@@ -32,7 +32,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴6",
+              "actor": "演出·曹昂",
               "reference": {
                 "npc": "曹昂立绘"
               },
@@ -44,7 +44,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴7",
+              "actor": "演出·曹昂二",
               "reference": {
                 "npc": "曹昂立绘"
               },
@@ -89,7 +89,7 @@
           "lifetime": "scene",
           "actors": [
             {
-              "actor": "领队",
+              "actor": "演出·刘备",
               "reference": {
                 "character": "刘备"
               },
@@ -101,7 +101,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴2",
+              "actor": "演出·关羽",
               "reference": {
                 "character": "关羽"
               },
@@ -113,7 +113,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴3",
+              "actor": "演出·张飞",
               "reference": {
                 "character": "张飞"
               },
@@ -125,7 +125,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴4",
+              "actor": "演出·赵云",
               "reference": {
                 "character": "赵云"
               },
@@ -137,7 +137,7 @@
               "conversation": ""
             },
             {
-              "actor": "同伴9",
+              "actor": "演出·魏延",
               "reference": {
                 "character": "魏延"
               },
@@ -148,7 +148,8 @@
               "facing": "north",
               "conversation": ""
             }
-          ]
+          ],
+          "hide_party": true
         },
         {
           "op": "move",
@@ -156,7 +157,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "领队",
+              "actor": "演出·刘备",
               "at": [
                 4,
                 6
@@ -164,7 +165,7 @@
               "facing": "north"
             },
             {
-              "actor": "同伴2",
+              "actor": "演出·关羽",
               "at": [
                 3,
                 6
@@ -172,7 +173,7 @@
               "facing": "north"
             },
             {
-              "actor": "同伴3",
+              "actor": "演出·张飞",
               "at": [
                 5,
                 6
@@ -180,7 +181,7 @@
               "facing": "north"
             },
             {
-              "actor": "同伴4",
+              "actor": "演出·赵云",
               "at": [
                 6,
                 6
@@ -188,7 +189,7 @@
               "facing": "north"
             },
             {
-              "actor": "同伴9",
+              "actor": "演出·魏延",
               "at": [
                 7,
                 6
@@ -215,16 +216,16 @@
         },
         {
           "op": "remove_actor",
-          "actor": "同伴6"
+          "actor": "演出·曹昂"
         },
         {
           "op": "remove_actor",
-          "actor": "同伴7"
+          "actor": "演出·曹昂二"
         },
         {
-          "op": "set_hidden_party",
-          "hidden_roles": [
-            "同伴5"
+          "op": "set_actor_visibility",
+          "hidden_actors": [
+            "演出·轻甲武将"
           ]
         },
         {
@@ -262,7 +263,7 @@
         },
         {
           "op": "remove_actor",
-          "actor": "同伴5"
+          "actor": "演出·轻甲武将"
         },
         {
           "op": "wait",
@@ -274,7 +275,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "领队",
+              "actor": "演出·刘备",
               "at": [
                 4,
                 6
@@ -282,7 +283,7 @@
               "facing": "south"
             },
             {
-              "actor": "同伴2",
+              "actor": "演出·关羽",
               "at": [
                 4,
                 6
@@ -290,7 +291,7 @@
               "facing": "south"
             },
             {
-              "actor": "同伴3",
+              "actor": "演出·张飞",
               "at": [
                 4,
                 6
@@ -298,7 +299,7 @@
               "facing": "south"
             },
             {
-              "actor": "同伴4",
+              "actor": "演出·赵云",
               "at": [
                 4,
                 6
@@ -306,7 +307,7 @@
               "facing": "south"
             },
             {
-              "actor": "同伴9",
+              "actor": "演出·魏延",
               "at": [
                 4,
                 6
@@ -317,26 +318,27 @@
         },
         {
           "op": "remove_actor",
-          "actor": "同伴2"
+          "actor": "演出·关羽"
         },
         {
           "op": "remove_actor",
-          "actor": "同伴3"
+          "actor": "演出·张飞"
         },
         {
           "op": "remove_actor",
-          "actor": "同伴4"
+          "actor": "演出·赵云"
         },
         {
           "op": "remove_actor",
-          "actor": "同伴9"
+          "actor": "演出·魏延"
         },
         {
-          "op": "restore_party"
+          "op": "end_stage",
+          "anchor_actor": "演出·刘备"
         },
         {
-          "op": "set_hidden_party",
-          "hidden_roles": []
+          "op": "set_actor_visibility",
+          "hidden_actors": []
         },
         {
           "op": "increment_conversation",

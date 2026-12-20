@@ -219,7 +219,7 @@
               "lifetime": "scene",
               "actors": [
                 {
-                  "actor": "同伴5",
+                  "actor": "演出·讨董华雄",
                   "reference": {
                     "npc": "讨董华雄"
                   },
@@ -231,7 +231,7 @@
                   "conversation": ""
                 },
                 {
-                  "actor": "领队",
+                  "actor": "演出·刘备",
                   "reference": {
                     "character": "刘备"
                   },
@@ -242,7 +242,8 @@
                   "facing": "north",
                   "conversation": ""
                 }
-              ]
+              ],
+              "hide_party": true
             },
             {
               "op": "fade_in"
@@ -253,7 +254,7 @@
               "follow_formation": true,
               "paths": [
                 {
-                  "actor": "领队",
+                  "actor": "演出·刘备",
                   "at": [
                     5,
                     8
@@ -267,7 +268,7 @@
               "lifetime": "scene",
               "actors": [
                 {
-                  "actor": "同伴2",
+                  "actor": "演出·关羽",
                   "reference": {
                     "character": "关羽"
                   },
@@ -279,7 +280,7 @@
                   "conversation": ""
                 },
                 {
-                  "actor": "同伴3",
+                  "actor": "演出·张飞",
                   "reference": {
                     "character": "张飞"
                   },
@@ -298,7 +299,7 @@
               "follow_formation": true,
               "paths": [
                 {
-                  "actor": "同伴2",
+                  "actor": "演出·关羽",
                   "at": [
                     4,
                     8
@@ -306,7 +307,7 @@
                   "facing": "north"
                 },
                 {
-                  "actor": "同伴3",
+                  "actor": "演出·张飞",
                   "at": [
                     6,
                     8
@@ -325,7 +326,7 @@
               "follow_formation": true,
               "paths": [
                 {
-                  "actor": "同伴2",
+                  "actor": "演出·关羽",
                   "at": [
                     5,
                     7
@@ -353,7 +354,7 @@
             },
             {
               "op": "remove_actor",
-              "actor": "同伴5"
+              "actor": "演出·讨董华雄"
             },
             {
               "op": "battle",
@@ -377,7 +378,7 @@
                   "follow_formation": true,
                   "paths": [
                     {
-                      "actor": "同伴2",
+                      "actor": "演出·关羽",
                       "at": [
                         5,
                         8
@@ -385,7 +386,7 @@
                       "facing": "south"
                     },
                     {
-                      "actor": "同伴3",
+                      "actor": "演出·张飞",
                       "at": [
                         5,
                         8
@@ -396,17 +397,18 @@
                 },
                 {
                   "op": "remove_actor",
-                  "actor": "同伴2"
+                  "actor": "演出·关羽"
                 },
                 {
                   "op": "remove_actor",
-                  "actor": "同伴3"
+                  "actor": "演出·张飞"
                 },
                 {
                   "op": "restore_formation"
                 },
                 {
-                  "op": "restore_party"
+                  "op": "end_stage",
+                  "anchor_actor": "演出·刘备"
                 },
                 {
                   "op": "end"
@@ -424,7 +426,7 @@
                   "lifetime": "scene",
                   "actors": [
                     {
-                      "actor": "同伴5",
+                      "actor": "演出·讨董华雄",
                       "reference": {
                         "npc": "讨董华雄"
                       },
