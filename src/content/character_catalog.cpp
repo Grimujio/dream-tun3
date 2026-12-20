@@ -13,6 +13,48 @@ namespace {
 const std::array<const char*, 7> statNames{
     "hp", "mp", "strength", "defense", "magic_defense", "intelligence", "speed"
 };
+constexpr double kGrowthPi = 3.14159265358979323846;
+constexpr uint64_t growthValidationLevels = 300;
+
+double integratedShape(GrowthShape shape, double t, double width) {
+    if(t <= 0) return 0;
+    const double z = t / width;
+    switch(shape) {
+    case GrowthShape::Erf: return t - 0.5 * std::sqrt(kGrowthPi) * width * std::erf(z);
+    case GrowthShape::Exponential: return t + width * std::expm1(-z);
+    case GrowthShape::Logarithm: return t - width * std::log1p(z);
+    case GrowthShape::Square: return t - width * std::atan(z);
+    case GrowthShape::Arctangent: return (2 / kGrowthPi) * (t * std::atan(z) - 0.5 * width * std::log1p(z * z));
+    case GrowthShape::HyperbolicTangent: return width * (z + std::log1p(std::exp(-2 * z)) - std::log(2.0));
+    case GrowthShape::Root: return t - 2 * width * (std::sqrt(1 + z) - 1);
+    case GrowthShape::InverseSquare: return t - width * t / (width + t);
+    }
+    throw std::logic_error("Unknown character growth shape");
+}
+
+// The unrounded curve of one attribute; at() rounds it for the game.
+double rawGrowthValue(const CharacterGrowthCurve& curve, const CharacterStatGrowth& stat, uint64_t level) {
+    if(level == 1) return static_cast<double>(stat.atLevelOne);
+    if(level == 15) return static_cast<double>(stat.atLevelFifteen);
+    if(level < 15) {
+        const double x = static_cast<double>(level - 1);
+        return stat.atLevelOne + stat.initialSlope * x + 0.5 * stat.acceleration * x * x;
+    }
+    const double t = static_cast<double>(level - 15);
+    const double afterMiddle = level > curve.middleLevel ? static_cast<double>(level - curve.middleLevel) : 0;
+    const double afterTail = level > curve.tailStartLevel ? static_cast<double>(level - curve.tailStartLevel) : 0;
+    return stat.atLevelFifteen + stat.slopeAtFifteen * t +
+           stat.growthAfterFifteen * integratedShape(curve.shape, t, stat.widthAfterFifteen) +
+           stat.growthAfterMiddle * integratedShape(curve.shape, afterMiddle, stat.widthAfterMiddle) +
+           stat.growthAfterTail * integratedShape(curve.shape, afterTail, curve.tailWidth);
+}
+
+uint64_t roundGrowthValue(double value) {
+    const double rounded = std::floor(value + 0.5);
+    if(!std::isfinite(rounded) || rounded < 0 || rounded >= std::ldexp(1.0, 64))
+        throw std::overflow_error("Growth value exceeds 64 bits");
+    return static_cast<uint64_t>(rounded);
+}
 CharacterGrowthCurve decodeGrowth(const Json& raw){
     static const std::map<std::string,GrowthShape> shapes={
         {"erf",GrowthShape::Erf},{"exp",GrowthShape::Exponential},{"log",GrowthShape::Logarithm},
@@ -35,6 +77,15 @@ CharacterGrowthCurve decodeGrowth(const Json& raw){
         stat.widthAfterFifteen=row.at("width_after_15");stat.widthAfterMiddle=row.at("width_after_middle");
         stat.growthAfterFifteen=row.at("growth_after_15");stat.growthAfterMiddle=row.at("growth_after_middle");
         stat.growthAfterTail=row.at("growth_after_tail");
+        // A negative tail is legal: it closes a curve that grows too eagerly, for
+        // instance MP after the first playthrough. The curve must still rise, so
+        // the asymptotic slope stays positive and no level may regress.
+        const double asymptotic =
+            stat.slopeAtFifteen + stat.growthAfterFifteen + stat.growthAfterMiddle + stat.growthAfterTail;
+        if(!(asymptotic > 0.0)) throw std::runtime_error("Character growth asymptotic slope must be positive");
+        for(uint64_t level = 1; level < growthValidationLevels; ++level)
+            if(!(rawGrowthValue(result, stat, level + 1) >= rawGrowthValue(result, stat, level)))
+                throw std::runtime_error("Character growth regresses with level");
     }
     if(result.middleLevel <= 15 || result.tailStartLevel <= result.middleLevel ||
        !json_checks::positive(stats.at("hp").at("level_1"), UINT64_MAX))
@@ -159,49 +210,12 @@ unsigned CharacterCatalog::battleActorForWorld(unsigned id) const {
     return id?byWorldActor(id).battleActorId:0;
 }
 
-namespace {
-constexpr double kGrowthPi = 3.14159265358979323846;
-
-double integratedShape(GrowthShape shape, double t, double width) {
-    if(t <= 0) return 0;
-    const double z = t / width;
-    switch(shape) {
-    case GrowthShape::Erf: return t - 0.5 * std::sqrt(kGrowthPi) * width * std::erf(z);
-    case GrowthShape::Exponential: return t + width * std::expm1(-z);
-    case GrowthShape::Logarithm: return t - width * std::log1p(z);
-    case GrowthShape::Square: return t - width * std::atan(z);
-    case GrowthShape::Arctangent: return (2 / kGrowthPi) * (t * std::atan(z) - 0.5 * width * std::log1p(z * z));
-    case GrowthShape::HyperbolicTangent: return width * (z + std::log1p(std::exp(-2 * z)) - std::log(2.0));
-    case GrowthShape::Root: return t - 2 * width * (std::sqrt(1 + z) - 1);
-    case GrowthShape::InverseSquare: return t - width * t / (width + t);
-    }
-    throw std::logic_error("Unknown character growth shape");
-}
-
-uint64_t roundGrowthValue(double value) {
-    const double rounded = std::floor(value + 0.5);
-    if(!std::isfinite(rounded) || rounded < 0 || rounded >= std::ldexp(1.0, 64))
-        throw std::overflow_error("Growth value exceeds 64 bits");
-    return static_cast<uint64_t>(rounded);
-}
-} // namespace
-
 CharacterAttributes CharacterGrowthCurve::at(uint64_t level) const {
     if(!level) throw std::invalid_argument("Character level must be positive");
     const auto attribute = [&](const CharacterStatGrowth& stat) {
         if(level == 1) return stat.atLevelOne;
         if(level == 15) return stat.atLevelFifteen;
-        if(level < 15) {
-            const double x = static_cast<double>(level - 1);
-            return roundGrowthValue(stat.atLevelOne + stat.initialSlope * x + 0.5 * stat.acceleration * x * x);
-        }
-        const double t = static_cast<double>(level - 15);
-        const double afterMiddle = level > middleLevel ? static_cast<double>(level - middleLevel) : 0;
-        const double afterTail = level > tailStartLevel ? static_cast<double>(level - tailStartLevel) : 0;
-        return roundGrowthValue(stat.atLevelFifteen + stat.slopeAtFifteen * t +
-                                stat.growthAfterFifteen * integratedShape(shape, t, stat.widthAfterFifteen) +
-                                stat.growthAfterMiddle * integratedShape(shape, afterMiddle, stat.widthAfterMiddle) +
-                                stat.growthAfterTail * integratedShape(shape, afterTail, tailWidth));
+        return roundGrowthValue(rawGrowthValue(*this, stat, level));
     };
     CharacterAttributes result;
     result.maxHp = attribute(stats[0]);

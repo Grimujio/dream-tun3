@@ -1313,16 +1313,16 @@ void playthroughCatalogs(const tt::Content& content) {
     check(fifth->enemy(139).hp == expectedTaodongFive.maxHp && fifth->enemy(139).speed == expectedTaodongFive.speed,
           "Taodong boss did not use the playthrough 5 growth curve");
     check(second->enemy(28).hp == 2000000000 && second->enemy(28).attack == 200000 &&
-              second->enemy(28).defense == 200000 && second->enemy(28).speed == 631 &&
-              second->enemy(129).hp == 2000000000 && second->enemy(129).speed == 437 &&
+              second->enemy(28).defense == 200000 && second->enemy(28).speed == 637 &&
+              second->enemy(129).hp == 2000000000 && second->enemy(129).speed == 436 &&
               fifth->enemy(28).hp == 2000000000 && second->enemy(28).role == tt::rules::EnemyRole::StorySpecial &&
               second->enemy(28).traits.empty(),
           "Story special enemy did not use its playthrough stats without changing its role or traits");
     tt::CombatUnit enemy;
     enemy.enemyId = 1;
-    check(tt::CombatRules(second).atbRate(nullptr, enemy) == 6095,
+    check(tt::CombatRules(second).atbRate(nullptr, enemy) == 6072,
           "Playthrough 2 speed did not produce the expected ATB rate");
-    check(tt::CombatRules(fifth).atbRate(nullptr, enemy) == 9796,
+    check(tt::CombatRules(fifth).atbRate(nullptr, enemy) == 9833,
           "Playthrough 5 speed did not produce the expected ATB rate");
 
     const auto baseRules = tt::CombatRules(base);

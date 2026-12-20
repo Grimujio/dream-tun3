@@ -36,27 +36,27 @@
       },
       "mp": {
         "level_1": 14,
-        "level_15": 108,
-        "initial_slope": 6.548571428571429,
-        "slope_acceleration": 0.02367346938775507,
-        "slope_at_15": 6.88,
+        "level_15": 68,
+        "initial_slope": 2.414285714285714,
+        "slope_acceleration": 0.20612244897959184,
+        "slope_at_15": 5.3,
         "width_after_15": 8.0,
         "width_after_middle": 8.0,
         "growth_after_15": 0.0,
-        "growth_after_middle": 2.62,
-        "growth_after_tail": 1.2
+        "growth_after_middle": 0.0,
+        "growth_after_tail": -4.1
       },
       "strength": {
         "level_1": 16,
         "level_15": 68,
         "initial_slope": 1.328571428571429,
         "slope_acceleration": 0.3408163265306122,
-        "slope_at_15": 6.1,
+        "slope_at_15": 6.4,
         "width_after_15": 8.0,
         "width_after_middle": 8.0,
         "growth_after_15": 0.0,
-        "growth_after_middle": 2.5,
-        "growth_after_tail": 1.0
+        "growth_after_middle": 2.7,
+        "growth_after_tail": 1.4
       },
       "defense": {
         "level_1": 5,
@@ -99,12 +99,12 @@
         "level_15": 30,
         "initial_slope": 0.6,
         "slope_acceleration": 0.12857142857142856,
-        "slope_at_15": 2.4,
+        "slope_at_15": 2.1,
         "width_after_15": 8.0,
         "width_after_middle": 8.0,
         "growth_after_15": 0.0,
         "growth_after_middle": 0.3,
-        "growth_after_tail": 0.3
+        "growth_after_tail": 0.6
       }
     }
   },

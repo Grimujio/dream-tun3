@@ -141,7 +141,8 @@ void arithmeticBoundaries(const tt::CombatRules& rules){
     const auto expectedSpell = tt::combat_arithmetic::hyperbolicDamage(spellTotal, spellTotal, spellMDef);
     check(rules.spellAmounts(30, unit, &character, { spellTarget }, {}).perTarget.front() == expectedSpell,
           "Spell damage was truncated");
-    auto veteran=rules.createCharacter(8,10000);
+    // The MP curve closes to 2.8 per level, so the extended fixture needs level 30000 to hold 70000 MP.
+    auto veteran = rules.createCharacter(8, 30000);
     veteran.equipment={};
     tt::CombatUnit veteranUnit;veteranUnit.ally=veteranUnit.active=true;
     veteranUnit.hp=veteran.maxHp-10000;veteranUnit.mp=veteran.maxMp;

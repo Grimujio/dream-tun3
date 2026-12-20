@@ -1,8 +1,9 @@
 """Character definitions: identity, growth, progression and battle traits without derived-person code."""
 import copy
 import math
-from story_schema import fields, number
+from enemy_speed_anchor import _shape as integrated_shape
 from combat_compiler import skill_reference, validate_character_traits
+from story_schema import fields, number
 
 VALUE_MAX=(1<<64)-1
 SHAPES=('erf','exp','log','square','arctan','tanh','root','inverse-square')
@@ -13,6 +14,24 @@ STAT_FIELDS=('level_1','level_15','initial_slope','slope_acceleration','slope_at
              'width_after_middle','growth_after_15','growth_after_middle','growth_after_tail')
 WIDTHS=('width_after_15','width_after_middle')
 TACTIC_SLOTS=30
+GROWTH_VALIDATION_LEVELS=300
+
+
+def raw_stat_at(growth,stat,level):
+    """Unrounded value of one attribute curve, mirroring CharacterGrowthCurve::at."""
+    row=growth['stats'][stat]
+    if level==1:return row['level_1']
+    if level==15:return row['level_15']
+    if level<15:
+        x=level-1
+        return row['level_1']+row['initial_slope']*x+0.5*row['slope_acceleration']*x*x
+    t=level-15
+    after_middle=level-growth['middle_level'] if level>growth['middle_level'] else 0
+    after_tail=level-growth['tail_start_level'] if level>growth['tail_start_level'] else 0
+    return (row['level_15']+row['slope_at_15']*t
+            +row['growth_after_15']*integrated_shape(growth['shape'],t,row['width_after_15'])
+            +row['growth_after_middle']*integrated_shape(growth['shape'],after_middle,row['width_after_middle'])
+            +row['growth_after_tail']*integrated_shape(growth['shape'],after_tail,growth['tail_width']))
 
 
 def validate_growth(growth):
@@ -20,16 +39,23 @@ def validate_growth(growth):
     if growth['shape'] not in SHAPES:raise ValueError('Unknown growth shape')
     middle=number(growth['middle_level'],VALUE_MAX-1,16)
     number(growth['tail_start_level'],VALUE_MAX,middle+1)
-    def real(value,positive=False):
-        if type(value) not in (int,float) or not math.isfinite(value) or value<0 or (positive and not value):
+    def real(value,positive=False,allow_negative=False):
+        if type(value) not in (int,float) or not math.isfinite(value) or (value<0 and not allow_negative) or (positive and not value):
             raise ValueError('Invalid growth parameter')
     real(growth['tail_width'],True)
     if not isinstance(growth['stats'],dict) or set(growth['stats'])!=set(STATS):
         raise ValueError(f'Growth needs one curve for each of {STATS}')
     for stat in STATS:
         row=growth['stats'][stat];fields(row,STAT_FIELDS)
-        for name in STAT_FIELDS[2:]:real(row[name],name in WIDTHS)
+        for name in STAT_FIELDS[2:]:real(row[name],name in WIDTHS,name=='growth_after_tail')
         number(row['level_1'],VALUE_MAX);number(row['level_15'],VALUE_MAX,row['level_1'])
+        # A negative tail closes a curve that grows too eagerly (MP after the first
+        # playthrough); the curve must still rise at every level.
+        if not row['slope_at_15']+row['growth_after_15']+row['growth_after_middle']+row['growth_after_tail']>0:
+            raise ValueError(f'Growth asymptotic slope must be positive: {stat}')
+        for level in range(1,GROWTH_VALIDATION_LEVELS):
+            if not raw_stat_at(growth,stat,level+1)>=raw_stat_at(growth,stat,level):
+                raise ValueError(f'Growth regresses at level {level+1}: {stat}')
     if not growth['stats']['hp']['level_1']:raise ValueError('Character base HP must be positive')
 
 

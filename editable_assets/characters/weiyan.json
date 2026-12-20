@@ -27,36 +27,36 @@
         "level_15": 92,
         "initial_slope": 2.142857142857142,
         "slope_acceleration": 0.41836734693877553,
-        "slope_at_15": 8.0,
+        "slope_at_15": 8.2,
         "width_after_15": 8.0,
         "width_after_middle": 8.0,
         "growth_after_15": 0.0,
         "growth_after_middle": 5.0,
-        "growth_after_tail": 6.0
+        "growth_after_tail": 5.82
       },
       "mp": {
         "level_1": 24,
         "level_15": 112,
         "initial_slope": 5.571428571428571,
         "slope_acceleration": 0.10204081632653061,
-        "slope_at_15": 7.0,
+        "slope_at_15": 6.8,
         "width_after_15": 8.0,
         "width_after_middle": 8.0,
         "growth_after_15": 0.0,
-        "growth_after_middle": 4.5,
-        "growth_after_tail": 1.6
+        "growth_after_middle": 0.9,
+        "growth_after_tail": -5.7125
       },
       "strength": {
         "level_1": 14,
         "level_15": 64,
         "initial_slope": 1.542857142857143,
         "slope_acceleration": 0.2897959183673469,
-        "slope_at_15": 5.6,
+        "slope_at_15": 4.8,
         "width_after_15": 8.0,
         "width_after_middle": 8.0,
         "growth_after_15": 0.0,
-        "growth_after_middle": 1.6,
-        "growth_after_tail": 0.0
+        "growth_after_middle": 2.0,
+        "growth_after_tail": 1.2053
       },
       "defense": {
         "level_1": 4,
@@ -80,7 +80,7 @@
         "width_after_middle": 8.0,
         "growth_after_15": 0.0,
         "growth_after_middle": 0.7,
-        "growth_after_tail": 0.6
+        "growth_after_tail": 0.6023
       },
       "intelligence": {
         "level_1": 11,
@@ -92,19 +92,19 @@
         "width_after_middle": 8.0,
         "growth_after_15": 1.2,
         "growth_after_middle": 2.1,
-        "growth_after_tail": 2.0
+        "growth_after_tail": 2.0085
       },
       "speed": {
         "level_1": 9,
         "level_15": 34,
         "initial_slope": 0.3714285714285716,
         "slope_acceleration": 0.20204081632653062,
-        "slope_at_15": 3.2,
+        "slope_at_15": 2.9,
         "width_after_15": 8.0,
         "width_after_middle": 8.0,
         "growth_after_15": 0.0,
         "growth_after_middle": 0.3,
-        "growth_after_tail": 0.3
+        "growth_after_tail": 0.6018
       }
     }
   },

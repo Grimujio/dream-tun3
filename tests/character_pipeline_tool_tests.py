@@ -129,6 +129,21 @@ class CharacterPipelineTests(unittest.TestCase):
             with self.subTest(bound=bound), self.assertRaises(ValueError):
                 compile_character(invalid, package, documents['skills.json'], documents['items.json'], trait_ids)
 
+    def test_growth_tail_may_close_a_curve_but_must_keep_it_rising(self):
+        package = next(row for row in read_source(SOURCE, MANIFEST)['packages'] if row['key'] == 'zhangfei')
+        growth = read_source(SOURCE, package['definition'])['growth']
+        closing = copy.deepcopy(growth)
+        closing['stats']['mp'].update(growth_after_middle=0.0, growth_after_tail=-4.1)
+        validate_growth(closing)
+        flat = copy.deepcopy(closing)
+        flat['stats']['mp']['growth_after_tail'] = -5.3
+        with self.assertRaisesRegex(ValueError, 'asymptotic slope'):
+            validate_growth(flat)
+        regressing = copy.deepcopy(closing)
+        regressing['stats']['mp'].update(level_15=60, initial_slope=5.0, slope_acceleration=0.0)
+        with self.assertRaisesRegex(ValueError, 'regresses at level 15'):
+            validate_growth(regressing)
+
     def test_missing_name_background_fails_check_and_compilation(self):
         path = MANIFEST
         manifest = read_source(SOURCE, path)
