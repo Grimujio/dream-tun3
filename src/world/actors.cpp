@@ -54,8 +54,6 @@ const std::vector<uint8_t>& WorldSession::presentationMask() const {
         bool hidden = false;
         if(actor.source == SceneActorSource::Party) {
             hidden = storyStage.partyHidden || actor.role != leaderRole;
-        } else if(actor.source == SceneActorSource::Story) {
-            hidden = storyStage.hiddenStoryActors.count(actor.name) != 0;
         } else if(actor.source == SceneActorSource::Map && actor.reference.kind == SceneActorKind::Npc) {
             hidden = stagedNpcRole(actor.role) || stagedPosition(actor.position.x, actor.position.y);
         }

@@ -303,12 +303,6 @@
           "speed": 2
         },
         {
-          "op": "set_actor_visibility",
-          "hidden_actors": [
-            "演出·贵公子"
-          ]
-        },
-        {
           "op": "dialogue",
           "dialogue": [
             {
@@ -320,10 +314,6 @@
         {
           "op": "remove_actor",
           "actor": "演出·贵公子"
-        },
-        {
-          "op": "set_actor_visibility",
-          "hidden_actors": []
         },
         {
           "op": "wait",

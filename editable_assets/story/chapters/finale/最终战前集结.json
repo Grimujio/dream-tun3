@@ -736,26 +736,6 @@
           "hide_party": true
         },
         {
-          "op": "remove_actor",
-          "actor": "同伴3"
-        },
-        {
-          "op": "remove_actor",
-          "actor": "同伴4"
-        },
-        {
-          "op": "remove_actor",
-          "actor": "同伴5"
-        },
-        {
-          "op": "remove_actor",
-          "actor": "同伴6"
-        },
-        {
-          "op": "remove_actor",
-          "actor": "同伴7"
-        },
-        {
           "op": "fade_in"
         },
         {
@@ -875,10 +855,6 @@
             }
           ],
           "hide_party": true
-        },
-        {
-          "op": "remove_actor",
-          "actor": "同伴2"
         },
         {
           "op": "fade_in"

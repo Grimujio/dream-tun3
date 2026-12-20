@@ -292,12 +292,6 @@
           "op": "fade_out"
         },
         {
-          "op": "set_actor_visibility",
-          "hidden_actors": [
-            "演出·吕布"
-          ]
-        },
-        {
           "op": "wait",
           "ticks": 1
         },
@@ -321,10 +315,6 @@
         {
           "op": "remove_actor",
           "actor": "演出·吕布"
-        },
-        {
-          "op": "set_actor_visibility",
-          "hidden_actors": []
         },
         {
           "op": "wait",
@@ -737,10 +727,6 @@
             }
           ],
           "hide_party": true
-        },
-        {
-          "op": "remove_actor",
-          "actor": "同伴6"
         },
         {
           "op": "request_map_music"

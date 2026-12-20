@@ -70,7 +70,6 @@ StoryOp opcode(const std::string& name, const std::string& location) {
         { "scene_sequence", StoryOp::SceneSequence },
         { "screen_overlay", StoryOp::ScreenOverlay },
         { "select_party_tactic", StoryOp::SelectPartyTactic },
-        { "set_actor_visibility", StoryOp::SetActorVisibility },
         { "set_conversation", StoryOp::SetConversation },
         { "set_formation", StoryOp::SetFormation },
         { "set_npc_visibility", StoryOp::SetNpcVisibility },
@@ -250,9 +249,6 @@ StoryOperation operation(const Json& value, const std::string& location) {
         for(const auto& row : value.at("disabled_roles"))
             result.roles.push_back(text(row, location + ".disabled_roles"));
         break;
-    case StoryOp::SetActorVisibility:
-        for(const auto& row : value.at("hidden_actors")) result.roles.push_back(text(row, location + ".hidden_actors"));
-        break;
     case StoryOp::SetNpcVisibility:
         result.map = unsignedField("map", 65535);
         for(const auto& row : value.at("visible")) result.visibleActors.push_back(text(row, location + ".visible"));
@@ -398,7 +394,6 @@ const char* storyOperationName(StoryOp op) {
     case StoryOp::SceneSequence: return "scene_sequence";
     case StoryOp::ScreenOverlay: return "screen_overlay";
     case StoryOp::SelectPartyTactic: return "select_party_tactic";
-    case StoryOp::SetActorVisibility: return "set_actor_visibility";
     case StoryOp::SetConversation: return "set_conversation";
     case StoryOp::SetFormation: return "set_formation";
     case StoryOp::SetNpcVisibility: return "set_npc_visibility";
@@ -433,7 +428,6 @@ StoryExecutor storyOperationExecutor(StoryOp op) {
     case StoryOp::PositionActor:
     case StoryOp::Reaction:
     case StoryOp::RemoveActor:
-    case StoryOp::SetActorVisibility:
     case StoryOp::SetConversation:
     case StoryOp::SetNpcVisibility:
     case StoryOp::SetPose:

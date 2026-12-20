@@ -451,7 +451,7 @@
           "lifetime": "scene",
           "actors": [
             {
-              "actor": "演出·张飞二",
+              "actor": "演出·张飞",
               "reference": {
                 "character": "张飞"
               },
@@ -487,7 +487,7 @@
               "conversation": ""
             },
             {
-              "actor": "演出·赵云二",
+              "actor": "演出·赵云",
               "reference": {
                 "character": "赵云"
               },
@@ -511,7 +511,7 @@
               "conversation": ""
             },
             {
-              "actor": "演出·黄忠二",
+              "actor": "演出·黄忠",
               "reference": {
                 "character": "黄忠"
               },
@@ -523,7 +523,7 @@
               "conversation": ""
             },
             {
-              "actor": "演出·马超二",
+              "actor": "演出·马超",
               "reference": {
                 "character": "马超"
               },
@@ -548,10 +548,6 @@
             }
           ],
           "hide_party": true
-        },
-        {
-          "op": "remove_actor",
-          "actor": "同伴7"
         },
         {
           "op": "pan_camera",
@@ -677,7 +673,7 @@
           "follow_formation": true,
           "paths": [
             {
-              "actor": "演出·张飞二",
+              "actor": "演出·张飞",
               "at": [
                 6,
                 4
@@ -701,7 +697,7 @@
               "facing": "south"
             },
             {
-              "actor": "演出·赵云二",
+              "actor": "演出·赵云",
               "at": [
                 6,
                 4
@@ -717,7 +713,7 @@
               "facing": "south"
             },
             {
-              "actor": "演出·黄忠二",
+              "actor": "演出·黄忠",
               "at": [
                 6,
                 4
@@ -725,7 +721,7 @@
               "facing": "south"
             },
             {
-              "actor": "演出·马超二",
+              "actor": "演出·马超",
               "at": [
                 6,
                 4
@@ -736,7 +732,7 @@
         },
         {
           "op": "end_stage",
-          "anchor_actor": "演出·张飞二"
+          "anchor_actor": "演出·张飞"
         },
         {
           "op": "assemble_formation",

@@ -276,12 +276,6 @@
           "op": "fade_out"
         },
         {
-          "op": "set_actor_visibility",
-          "hidden_actors": [
-            "演出·蔡瑁"
-          ]
-        },
-        {
           "op": "wait",
           "ticks": 1
         },
@@ -309,10 +303,6 @@
         {
           "op": "remove_actor",
           "actor": "演出·蔡瑁"
-        },
-        {
-          "op": "set_actor_visibility",
-          "hidden_actors": []
         },
         {
           "op": "dialogue",

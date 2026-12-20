@@ -538,7 +538,7 @@
               "conversation": ""
             },
             {
-              "actor": "演出·孔明二",
+              "actor": "演出·孔明",
               "reference": {
                 "character": "孔明"
               },
@@ -729,7 +729,7 @@
               "facing": "north"
             },
             {
-              "actor": "演出·孔明二",
+              "actor": "演出·孔明",
               "at": [
                 8,
                 11
@@ -826,7 +826,7 @@
               "conversation": ""
             },
             {
-              "actor": "演出·张飞二",
+              "actor": "演出·张飞",
               "reference": {
                 "character": "张飞"
               },
@@ -838,7 +838,7 @@
               "conversation": ""
             },
             {
-              "actor": "演出·孔明三",
+              "actor": "演出·孔明",
               "reference": {
                 "character": "孔明"
               },
@@ -1066,7 +1066,7 @@
               "facing": "south"
             },
             {
-              "actor": "演出·张飞二",
+              "actor": "演出·张飞",
               "at": [
                 4,
                 5
@@ -1074,7 +1074,7 @@
               "facing": "south"
             },
             {
-              "actor": "演出·孔明三",
+              "actor": "演出·孔明",
               "at": [
                 4,
                 4
@@ -1129,7 +1129,7 @@
               "facing": "south"
             },
             {
-              "actor": "演出·张飞二",
+              "actor": "演出·张飞",
               "at": [
                 4,
                 6
@@ -1137,7 +1137,7 @@
               "facing": "south"
             },
             {
-              "actor": "演出·孔明三",
+              "actor": "演出·孔明",
               "at": [
                 4,
                 5
@@ -1192,7 +1192,7 @@
               "facing": "west"
             },
             {
-              "actor": "演出·张飞二",
+              "actor": "演出·张飞",
               "at": [
                 4,
                 7
@@ -1200,7 +1200,7 @@
               "facing": "south"
             },
             {
-              "actor": "演出·孔明三",
+              "actor": "演出·孔明",
               "at": [
                 4,
                 6
@@ -1255,7 +1255,7 @@
               "facing": "west"
             },
             {
-              "actor": "演出·张飞二",
+              "actor": "演出·张飞",
               "at": [
                 3,
                 7
@@ -1263,7 +1263,7 @@
               "facing": "west"
             },
             {
-              "actor": "演出·孔明三",
+              "actor": "演出·孔明",
               "at": [
                 4,
                 7
@@ -1318,7 +1318,7 @@
               "facing": "west"
             },
             {
-              "actor": "演出·张飞二",
+              "actor": "演出·张飞",
               "at": [
                 2,
                 7
@@ -1326,7 +1326,7 @@
               "facing": "west"
             },
             {
-              "actor": "演出·孔明三",
+              "actor": "演出·孔明",
               "at": [
                 3,
                 7
@@ -1381,7 +1381,7 @@
               "facing": "west"
             },
             {
-              "actor": "演出·张飞二",
+              "actor": "演出·张飞",
               "at": [
                 1,
                 7
@@ -1389,7 +1389,7 @@
               "facing": "west"
             },
             {
-              "actor": "演出·孔明三",
+              "actor": "演出·孔明",
               "at": [
                 2,
                 7
@@ -1436,7 +1436,7 @@
               "facing": "north"
             },
             {
-              "actor": "演出·张飞二",
+              "actor": "演出·张飞",
               "at": [
                 -1,
                 7
@@ -1444,7 +1444,7 @@
               "facing": "north"
             },
             {
-              "actor": "演出·孔明三",
+              "actor": "演出·孔明",
               "at": [
                 -1,
                 7
@@ -1516,7 +1516,7 @@
               "conversation": ""
             },
             {
-              "actor": "演出·张飞二",
+              "actor": "演出·张飞",
               "reference": {
                 "character": "张飞"
               },
@@ -1528,7 +1528,7 @@
               "conversation": ""
             },
             {
-              "actor": "演出·孔明三",
+              "actor": "演出·孔明",
               "reference": {
                 "character": "孔明"
               },
@@ -1577,10 +1577,6 @@
             }
           ],
           "hide_party": true
-        },
-        {
-          "op": "remove_actor",
-          "actor": "同伴7"
         },
         {
           "op": "wait",
@@ -1661,7 +1657,7 @@
               "conversation": ""
             },
             {
-              "actor": "演出·孔明二",
+              "actor": "演出·孔明",
               "reference": {
                 "character": "孔明"
               },
@@ -1673,7 +1669,7 @@
               "conversation": ""
             },
             {
-              "actor": "演出·关羽二",
+              "actor": "演出·关羽",
               "reference": {
                 "character": "关羽"
               },
@@ -1749,7 +1745,7 @@
               "facing": "north"
             },
             {
-              "actor": "演出·孔明二",
+              "actor": "演出·孔明",
               "at": [
                 4,
                 8
@@ -1757,7 +1753,7 @@
               "facing": "north"
             },
             {
-              "actor": "演出·关羽二",
+              "actor": "演出·关羽",
               "at": [
                 6,
                 8
@@ -1850,7 +1846,7 @@
               "facing": "north"
             },
             {
-              "actor": "演出·孔明二",
+              "actor": "演出·孔明",
               "at": [
                 5,
                 8
@@ -1858,7 +1854,7 @@
               "facing": "north"
             },
             {
-              "actor": "演出·关羽二",
+              "actor": "演出·关羽",
               "at": [
                 5,
                 8

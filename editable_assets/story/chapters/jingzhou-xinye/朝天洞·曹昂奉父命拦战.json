@@ -223,12 +223,6 @@
           "actor": "演出·曹昂二"
         },
         {
-          "op": "set_actor_visibility",
-          "hidden_actors": [
-            "演出·轻甲武将"
-          ]
-        },
-        {
           "op": "wait",
           "ticks": 1
         },
@@ -335,10 +329,6 @@
         {
           "op": "end_stage",
           "anchor_actor": "演出·刘备"
-        },
-        {
-          "op": "set_actor_visibility",
-          "hidden_actors": []
         },
         {
           "op": "increment_conversation",

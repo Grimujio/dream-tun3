@@ -489,22 +489,6 @@
         },
         {
           "op": "remove_actor",
-          "actor": "同伴4"
-        },
-        {
-          "op": "remove_actor",
-          "actor": "同伴5"
-        },
-        {
-          "op": "remove_actor",
-          "actor": "同伴6"
-        },
-        {
-          "op": "remove_actor",
-          "actor": "同伴7"
-        },
-        {
-          "op": "remove_actor",
           "actor": "客人"
         },
         {

@@ -56,7 +56,6 @@ inline StoryOp opcode(const std::string& name) {
         { "scene_sequence", StoryOp::SceneSequence },
         { "screen_overlay", StoryOp::ScreenOverlay },
         { "select_party_tactic", StoryOp::SelectPartyTactic },
-        { "set_actor_visibility", StoryOp::SetActorVisibility },
         { "set_conversation", StoryOp::SetConversation },
         { "set_formation", StoryOp::SetFormation },
         { "set_npc_visibility", StoryOp::SetNpcVisibility },
@@ -242,7 +241,7 @@ inline StoryInstruction instruction(const Json& value) {
                 auto& target = std::string(field) == "members" ? result.members : result.retain;
                 for(const auto& item : value.at(field)) target.push_back(item.get<unsigned>());
             }
-        for(const char* field : { "flags", "roles", "actors", "disabled_roles", "hidden_actors", "visible" })
+        for(const char* field : { "flags", "roles", "actors", "disabled_roles", "visible" })
             if(value.contains(field) && !value.at(field).is_array() && std::string(field) != "visible")
                 throw std::runtime_error(std::string(field) + " must be a JSON array");
             else if(value.contains(field) && value.at(field).is_array()) {
@@ -251,7 +250,6 @@ inline StoryInstruction instruction(const Json& value) {
                                : std::string(field) == "roles"          ? result.roles
                                : std::string(field) == "actors"         ? result.actors
                                : std::string(field) == "disabled_roles" ? result.roles
-                               : std::string(field) == "hidden_actors"  ? result.roles
                                                                         : result.visibleActors;
                 for(const auto& item : value.at(field)) target.push_back(item.get<std::string>());
             }

@@ -53,14 +53,6 @@
           ]
         },
         {
-          "op": "remove_actor",
-          "actor": "同伴2"
-        },
-        {
-          "op": "remove_actor",
-          "actor": "同伴3"
-        },
-        {
           "op": "set_progress",
           "flag": "讨董进程·黄巾已平"
         },

@@ -567,18 +567,6 @@
           "op": "commit_scene"
         },
         {
-          "op": "remove_actor",
-          "actor": "同伴2"
-        },
-        {
-          "op": "remove_actor",
-          "actor": "同伴3"
-        },
-        {
-          "op": "remove_actor",
-          "actor": "同伴4"
-        },
-        {
           "op": "walk_leader",
           "position": [
             6,

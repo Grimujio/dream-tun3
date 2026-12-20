@@ -73,7 +73,6 @@ enum class StoryOp : uint8_t {
     SceneSequence,
     ScreenOverlay,
     SelectPartyTactic,
-    SetActorVisibility,
     SetConversation,
     SetFormation,
     SetNpcVisibility,

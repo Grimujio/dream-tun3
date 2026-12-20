@@ -57,7 +57,6 @@ Json WorldSession::observe() const {
                     { "animation",
                       { { "frozen", freezeWalkAnimation }, { "disabled", storyStage.disabledAnimationActors } } },
                     { "party_hidden", storyStage.partyHidden },
-                    { "hidden_story_actors", storyStage.hiddenStoryActors },
                     { "choice", storyRuntime.choice == StoryChoice::Yes  ? "yes"
                                 : storyRuntime.choice == StoryChoice::No ? "no"
                                                                          : "none" },

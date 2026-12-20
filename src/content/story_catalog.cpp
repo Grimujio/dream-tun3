@@ -190,8 +190,17 @@ StoryCatalog::StoryCatalog(const Content& content) {
             if(!ins.stage.empty() && !group.profiles.count(ins.stage))
                 invalid(location + "/stage", "unknown NPC dialogue stage");
         }
-        for(const auto& actor : ins.roles)
-            if(!isRole(actor) && !isPartyRole(actor)) invalid(location + "/roles", "unknown role " + actor);
+        if(ins.op == StoryOp::StageRoles) {
+            for(const auto& row : ins.placements)
+                if(isPartyRole(row.actor) || (!row.role.empty() && isPartyRole(row.role)))
+                    invalid(location + "/actors", "story actor cannot occupy party role " + row.actor);
+        }
+        if(ins.op == StoryOp::PixelWalkAnimation) {
+            for(const auto& actor : ins.roles)
+                if(actor.empty()) invalid(location + "/disabled_roles", "empty disabled animation actor");
+        }
+        if(ins.op == StoryOp::EndStage && !ins.actor.empty() && isPartyRole(ins.actor))
+            invalid(location + "/anchor_actor", "end_stage anchor cannot be a party role " + ins.actor);
         for(const auto& actor : ins.visibleActors) {
             bool found = false;
             for(const auto& scene : npcMaps[uint16_t(ins.map)])

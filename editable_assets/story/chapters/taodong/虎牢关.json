@@ -642,14 +642,6 @@
               ]
             },
             {
-              "op": "set_actor_visibility",
-              "hidden_actors": [
-                "演出·刘备",
-                "演出·关羽",
-                "演出·张飞"
-              ]
-            },
-            {
               "op": "cast",
               "lifetime": "scene",
               "actors": [
@@ -772,10 +764,6 @@
                   "facing": "north"
                 }
               ]
-            },
-            {
-              "op": "set_actor_visibility",
-              "hidden_actors": []
             },
             {
               "op": "dialogue",

@@ -31,7 +31,6 @@ struct StoryStageState {
     std::set<std::string> storyActorNames;
     // Explicitly hides the formal party while a cutscene stages its own cast.
     bool partyHidden = false;
-    std::set<std::string> hiddenStoryActors;
     std::set<std::string> disabledAnimationActors;
     std::optional<LeaderWalk> scriptedWalk;
 
@@ -39,7 +38,6 @@ struct StoryStageState {
         pendingMotion.reset();
         storyActorNames.clear();
         partyHidden = false;
-        hiddenStoryActors.clear();
         disabledAnimationActors.clear();
         scriptedWalk.reset();
     }
@@ -47,7 +45,6 @@ struct StoryStageState {
     void clearCast() {
         storyActorNames.clear();
         partyHidden = false;
-        hiddenStoryActors.clear();
         disabledAnimationActors.clear();
     }
 };

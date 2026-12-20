@@ -1321,7 +1321,7 @@
               "conversation": ""
             },
             {
-              "actor": "演出·孔明二",
+              "actor": "演出·孔明",
               "reference": {
                 "character": "孔明"
               },
@@ -1333,7 +1333,7 @@
               "conversation": ""
             },
             {
-              "actor": "演出·关羽二",
+              "actor": "演出·关羽",
               "reference": {
                 "character": "关羽"
               },
@@ -1345,7 +1345,7 @@
               "conversation": ""
             },
             {
-              "actor": "演出·张飞二",
+              "actor": "演出·张飞",
               "reference": {
                 "character": "张飞"
               },
@@ -1357,7 +1357,7 @@
               "conversation": ""
             },
             {
-              "actor": "演出·赵云二",
+              "actor": "演出·赵云",
               "reference": {
                 "character": "赵云"
               },
@@ -1459,7 +1459,7 @@
               "facing": "north"
             },
             {
-              "actor": "演出·孔明二",
+              "actor": "演出·孔明",
               "at": [
                 8,
                 5
@@ -1467,7 +1467,7 @@
               "facing": "north"
             },
             {
-              "actor": "演出·关羽二",
+              "actor": "演出·关羽",
               "at": [
                 6,
                 6
@@ -1475,7 +1475,7 @@
               "facing": "north"
             },
             {
-              "actor": "演出·张飞二",
+              "actor": "演出·张飞",
               "at": [
                 7,
                 6
@@ -1483,7 +1483,7 @@
               "facing": "north"
             },
             {
-              "actor": "演出·赵云二",
+              "actor": "演出·赵云",
               "at": [
                 8,
                 6
@@ -1576,7 +1576,7 @@
               "facing": "south"
             },
             {
-              "actor": "演出·孔明二",
+              "actor": "演出·孔明",
               "at": [
                 8,
                 6
@@ -1584,7 +1584,7 @@
               "facing": "south"
             },
             {
-              "actor": "演出·关羽二",
+              "actor": "演出·关羽",
               "at": [
                 6,
                 7
@@ -1592,7 +1592,7 @@
               "facing": "south"
             },
             {
-              "actor": "演出·张飞二",
+              "actor": "演出·张飞",
               "at": [
                 7,
                 7
@@ -1600,7 +1600,7 @@
               "facing": "south"
             },
             {
-              "actor": "演出·赵云二",
+              "actor": "演出·赵云",
               "at": [
                 8,
                 7
@@ -1672,7 +1672,7 @@
               "facing": "north"
             },
             {
-              "actor": "演出·孔明二",
+              "actor": "演出·孔明",
               "at": [
                 8,
                 6
@@ -1680,7 +1680,7 @@
               "facing": "north"
             },
             {
-              "actor": "演出·关羽二",
+              "actor": "演出·关羽",
               "at": [
                 6,
                 7
@@ -1688,7 +1688,7 @@
               "facing": "north"
             },
             {
-              "actor": "演出·张飞二",
+              "actor": "演出·张飞",
               "at": [
                 7,
                 7
@@ -1696,7 +1696,7 @@
               "facing": "north"
             },
             {
-              "actor": "演出·赵云二",
+              "actor": "演出·赵云",
               "at": [
                 8,
                 7
@@ -1873,7 +1873,7 @@
               "conversation": ""
             },
             {
-              "actor": "演出·赵云二",
+              "actor": "演出·赵云",
               "reference": {
                 "character": "赵云"
               },
@@ -1898,10 +1898,6 @@
             }
           ],
           "hide_party": true
-        },
-        {
-          "op": "remove_actor",
-          "actor": "同伴6"
         },
         {
           "op": "pan_camera",
@@ -1991,7 +1987,7 @@
               "facing": "north"
             },
             {
-              "actor": "演出·赵云二",
+              "actor": "演出·赵云",
               "at": [
                 4,
                 4
@@ -2046,7 +2042,7 @@
               "facing": "south"
             },
             {
-              "actor": "演出·赵云二",
+              "actor": "演出·赵云",
               "at": [
                 4,
                 4

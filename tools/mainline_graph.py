@@ -72,9 +72,6 @@ def validate_operands(node,location):
             name(node['group'])
             if node['op']=='set_conversation':name(node['stage'])
         if node['op'] in ('set_progress','clear_progress','toggle_progress'):name(node['flag'])
-        if node['op']=='set_actor_visibility':
-            if not isinstance(node['hidden_actors'],list) or len(set(node['hidden_actors']))!=len(node['hidden_actors']):raise ValueError('Invalid hidden actor list')
-            for actor in node['hidden_actors']:name(actor)
         if node['op']=='end_stage':
             if 'anchor_actor' in node:name(node['anchor_actor'])
         if node['op']=='building_command':
@@ -213,11 +210,6 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
                     if not isinstance(disabled,list) or any(not isinstance(actor,str) for actor in disabled) or len(set(disabled))!=len(disabled):
                         raise ValueError('Invalid disabled animation role list')
                     node['disabled_roles']=[role(actor, event_actors) for actor in disabled]
-                elif op=='set_actor_visibility':
-                    hidden=body.pop('hidden_actors')
-                    if not isinstance(hidden,list) or len(set(hidden))!=len(hidden) or any(not isinstance(actor,str) or actor in party_roles for actor in hidden):
-                        raise ValueError('Invalid hidden story actor list')
-                    node['hidden_actors']=[role(actor, event_actors) for actor in hidden]
                 elif op=='end_stage':
                     if 'anchor_actor' in body:
                         anchor=body.pop('anchor_actor')
@@ -283,7 +275,10 @@ def compile_graph(source,glyph_bank=None,linker=None,npc_scenes=None,npc_dialogu
                         node['actors'].append({'actor':name(actor['actor']),'reference':actor_reference(actor['reference']),
                                                'position':xy+[pose],'conversation':actor['conversation']})
                         if actor['conversation'] and actor['conversation'] not in npc_groups:raise ValueError('Unknown staged NPC dialogue')
-                elif op=='remove_actor':node['actor']=role(body.pop('actor'), event_actors)
+                elif op=='remove_actor':
+                    target_actor=body.pop('actor')
+                    if target_actor in party_roles:raise ValueError('Cannot remove a formal party actor: '+target_actor)
+                    node['actor']=role(target_actor, event_actors)
                 elif op=='position_actor':node['actor']=role(body.pop('actor'), event_actors)
                 elif op=='reaction':
                     if body.get('effect') not in REACTION_EFFECTS:raise ValueError('Unknown named reaction effect: '+key)

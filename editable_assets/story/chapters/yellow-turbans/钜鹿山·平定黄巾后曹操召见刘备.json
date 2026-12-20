@@ -247,14 +247,6 @@
           ]
         },
         {
-          "op": "remove_actor",
-          "actor": "同伴2"
-        },
-        {
-          "op": "remove_actor",
-          "actor": "同伴3"
-        },
-        {
           "op": "move",
           "space": "grid",
           "follow_formation": true,
@@ -697,12 +689,6 @@
           "actor": "客人"
         },
         {
-          "op": "set_actor_visibility",
-          "hidden_actors": [
-            "演出·张角"
-          ]
-        },
-        {
           "op": "music",
           "track": "战役过场"
         },
@@ -721,10 +707,6 @@
         {
           "op": "remove_actor",
           "actor": "演出·张角"
-        },
-        {
-          "op": "set_actor_visibility",
-          "hidden_actors": []
         },
         {
           "op": "jump",

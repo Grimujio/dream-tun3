@@ -173,12 +173,6 @@
                 ]
               },
               {
-                "op": "set_actor_visibility",
-                "hidden_actors": [
-                  "演出·敌军武将乙"
-                ]
-              },
-              {
                 "op": "wait",
                 "ticks": 64
               },
@@ -258,22 +252,12 @@
                 ]
               },
               {
-                "op": "set_actor_visibility",
-                "hidden_actors": [
-                  "演出·敌军武将乙二"
-                ]
-              },
-              {
                 "op": "wait",
                 "ticks": 64
               },
               {
                 "op": "remove_actor",
                 "actor": "演出·敌军武将乙二"
-              },
-              {
-                "op": "set_actor_visibility",
-                "hidden_actors": []
               },
               {
                 "op": "pixel_walk_animation",

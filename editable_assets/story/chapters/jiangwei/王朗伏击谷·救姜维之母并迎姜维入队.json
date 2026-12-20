@@ -546,7 +546,7 @@
               "conversation": ""
             },
             {
-              "actor": "演出·关羽二",
+              "actor": "演出·关羽",
               "reference": {
                 "character": "关羽"
               },
@@ -558,7 +558,7 @@
               "conversation": ""
             },
             {
-              "actor": "演出·张飞二",
+              "actor": "演出·张飞",
               "reference": {
                 "character": "张飞"
               },
@@ -570,7 +570,7 @@
               "conversation": ""
             },
             {
-              "actor": "演出·孔明二",
+              "actor": "演出·孔明",
               "reference": {
                 "character": "孔明"
               },
@@ -761,17 +761,17 @@
         },
         {
           "op": "set_pose",
-          "actor": "演出·关羽二",
+          "actor": "演出·关羽",
           "facing": "west"
         },
         {
           "op": "set_pose",
-          "actor": "演出·张飞二",
+          "actor": "演出·张飞",
           "facing": "west"
         },
         {
           "op": "set_pose",
-          "actor": "演出·孔明二",
+          "actor": "演出·孔明",
           "facing": "west"
         },
         {
@@ -878,7 +878,7 @@
               "facing": "south"
             },
             {
-              "actor": "演出·关羽二",
+              "actor": "演出·关羽",
               "at": [
                 5,
                 6
@@ -886,7 +886,7 @@
               "facing": "south"
             },
             {
-              "actor": "演出·张飞二",
+              "actor": "演出·张飞",
               "at": [
                 5,
                 6
@@ -894,7 +894,7 @@
               "facing": "south"
             },
             {
-              "actor": "演出·孔明二",
+              "actor": "演出·孔明",
               "at": [
                 5,
                 6
@@ -937,7 +937,8 @@
         },
         {
           "op": "end_stage",
-          "anchor_actor": "演出·刘备"
+          "anchor_actor": "演出·刘备",
+          "next": "招募姜维"
         },
         {
           "name": "重置安定对话",

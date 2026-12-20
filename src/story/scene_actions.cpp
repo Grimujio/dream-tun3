@@ -70,10 +70,7 @@ bool WorldSession::executeSceneAction(const SceneInstruction& instruction, bool&
             if(source == SceneActorSource::Party)
                 throw std::runtime_error("Cannot remove a formal party actor: " + role);
             instances.remove(source, *name);
-            if(source == SceneActorSource::Story) {
-                storyStage.storyActorNames.erase(*name);
-                storyStage.hiddenStoryActors.erase(*name);
-            }
+            if(source == SceneActorSource::Story) storyStage.storyActorNames.erase(*name);
         }
         immediate = true;
         break;
@@ -97,16 +94,6 @@ bool WorldSession::executeSceneAction(const SceneInstruction& instruction, bool&
                 throw std::runtime_error("Unknown or duplicate disabled animation actor: " + actor);
         }
         storyStage.disabledAnimationActors = std::move(disabled);
-        break;
-    }
-    case StoryOp::SetActorVisibility: {
-        std::set<std::string> hidden;
-        for(const auto& name : ins.roles) {
-            if(name.empty() || story.isPartyRole(name) || !hidden.insert(name).second)
-                throw std::runtime_error("Invalid hidden story actor: " + name);
-        }
-        storyStage.hiddenStoryActors = std::move(hidden);
-        immediate = true;
         break;
     }
     case StoryOp::SetProgress:

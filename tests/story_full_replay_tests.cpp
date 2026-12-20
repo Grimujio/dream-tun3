@@ -422,7 +422,7 @@ ReplayResult runEventReplay(WorldSession& world, const EventSpec& spec, bool che
 
 } // namespace
 
-int main(int argc, char** argv) {
+int main(int argc, char** argv) try {
     if(argc < 2) {
         std::cerr << "Usage: story_full_replay_tests <content_dir> [--record <path> | --verify <path>]\n";
         return 2;
@@ -430,10 +430,12 @@ int main(int argc, char** argv) {
     const std::string contentDir = argv[1];
     std::string mode = "check";
     std::string tracePath;
+    std::string filterEvent;
     if(argc >= 4) {
         mode = argv[2];
         tracePath = argv[3];
     }
+    if(argc >= 5) filterEvent = argv[4];
 
     const Content content(contentDir);
     const auto baseCheckpoint = tt::test::stableNewGameCheckpoint(content);
@@ -451,9 +453,10 @@ int main(int argc, char** argv) {
         while(std::getline(in, line)) {
             if(line.empty()) continue;
             auto row = Json::parse(line);
-            baseline[row.at("event").get<std::string>()] = std::move(row);
+            auto key = row.at("event").get<std::string>();
+            baseline[std::move(key)] = std::move(row);
         }
-        std::cout << "Loaded " << baseline.size() << " baseline traces.\n";
+        std::cout << "Loaded " << baseline.size() << " baseline traces.\n" << std::flush;
     }
 
     std::ofstream out;
@@ -469,13 +472,13 @@ int main(int argc, char** argv) {
     unsigned passed = 0, failed = 0, skipped = 0;
 
     for(const auto& spec : events) {
-        if(spec.isSystemBattle) {
+        if(spec.isSystemBattle || (!filterEvent.empty() && spec.eventKey != filterEvent)) {
             ++skipped;
             continue;
         }
         auto world = makeReplaySession(content, baseCheckpoint, spec, defaultP1, 1);
         const bool strict = (mode != "--record");
-        auto res = runEventReplay(*world, spec, false);
+        auto res = runEventReplay(*world, spec, strict);
         if(!res.error.empty()) {
             std::cerr << "[FAIL] " << res.error << "\n";
             ++failed;
@@ -518,13 +521,44 @@ int main(int argc, char** argv) {
             const auto& expected = it->second;
             // Compare end state, dialogues, battles, and keyframes (ignoring entry node key string).
             bool match = true;
+            auto normDialogues = [](const Json& arr) {
+                Json out = Json::array();
+                for(const auto& item : arr) {
+                    auto s = item.get<std::string>();
+                    const auto pos = s.rfind("/@");
+                    if(pos != std::string::npos) s = s.substr(0, pos);
+                    out.push_back(std::move(s));
+                }
+                return out;
+            };
             for(const char* field :
                 { "end_map", "end_visual", "leader", "formation", "barracks", "can_save", "ending", "dialogues",
                   "battles", "keyframes" }) {
-                if(res.trace.at(field) != expected.at(field)) {
-                    std::cerr << "[DIFF] " << spec.eventKey << " field=" << field << "\n"
-                              << "  expected: " << expected.at(field).dump().substr(0, 300) << "\n"
-                              << "  actual:   " << res.trace.at(field).dump().substr(0, 300) << "\n";
+                const Json actualVal =
+                    std::string(field) == "dialogues" ? normDialogues(res.trace.at(field)) : res.trace.at(field);
+                const Json expectedVal =
+                    std::string(field) == "dialogues" ? normDialogues(expected.at(field)) : expected.at(field);
+                if(actualVal != expectedVal) {
+                    std::cerr << "[DIFF] " << spec.eventKey << " field=" << field << "\n";
+                    if(std::string(field) == "keyframes") {
+                        const size_t n = std::min(expectedVal.size(), actualVal.size());
+                        size_t firstDiff = n;
+                        for(size_t i = 0; i < n; ++i) {
+                            if(expectedVal[i] != actualVal[i]) {
+                                firstDiff = i;
+                                break;
+                            }
+                        }
+                        std::cerr << "  len expected=" << expectedVal.size() << " actual=" << actualVal.size()
+                                  << " firstDiff=" << firstDiff << "\n";
+                        if(firstDiff < expectedVal.size())
+                            std::cerr << "  expected[" << firstDiff << "]: " << expectedVal[firstDiff].dump() << "\n";
+                        if(firstDiff < actualVal.size())
+                            std::cerr << "  actual[" << firstDiff << "]:   " << actualVal[firstDiff].dump() << "\n";
+                    } else {
+                        std::cerr << "  expected: " << expectedVal.dump().substr(0, 300) << "\n"
+                                  << "  actual:   " << actualVal.dump().substr(0, 300) << "\n";
+                    }
                     match = false;
                     break;
                 }
@@ -540,4 +574,7 @@ int main(int argc, char** argv) {
 
     std::cout << "Summary: passed=" << passed << ", failed=" << failed << ", skipped=" << skipped << "\n";
     return failed == 0 ? 0 : 1;
+} catch(const std::exception& ex) {
+    std::cerr << "Fatal error: " << ex.what() << "\n";
+    return 1;
 }
