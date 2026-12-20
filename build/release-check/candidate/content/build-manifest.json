@@ -1,8 +1,8 @@
 {
   "schema": 3,
   "format": "tunshi-resource-pack",
-  "content_id": "41f8055f7b1e1c26372a7669ffce675c8994bd16e2c5bd920c658721cbf95dca",
-  "source_id": "0811bc4c698c2dd99bc0b0ca298df8af322ba57bc2f96ebd237ba6cce2ddfc6e",
+  "content_id": "7d5be1b55174de828b825832211d844b7a839bcfedb8037e2a036503affbbc6f",
+  "source_id": "33720270b305227a286e0ee502efca2c0d791069917c41162f8f0aae3064e1ee",
   "inputs": {
     "actors/01.png": "017b6408ca38cdee4154ef47e634c2928c8bf2f32bdc3b1ef09cf362a204ffc7",
     "actors/02.png": "92fd81ff6150ce14f7d8f4068f4a7b4c7c1ec0a1edbd69f1bc956add026d7c9a",
@@ -655,16 +655,16 @@
     "characters/art/zhaoyun/world/frames/pose-15.png": "725011735af9477082af72a60b9ac64672c9b8406fc297093354991be0543415",
     "characters/art/zhaoyun/world/frames/pose-16.png": "80c69d3c9009a10c8923f666f4291232d15f90cf4c7baed0b732c20c93c9433e",
     "characters/experience.json": "6b827d754d672eccd20a94f30eb463a1702cea36faa900aa4eeb07856f28a2af",
-    "characters/guanyu.json": "36d536373638f395f8851b3f53473caa7b5628d415a42323dfae9879d74d7507",
-    "characters/huangzhong.json": "bea7386925cc47ac38d013757d41951dbee378836303635fe87a70f6c116bdae",
-    "characters/jiangwei.json": "db4efba518b9db67db0573558dc146071a0bcea7c9dab94467b5ac4e649d7e9c",
-    "characters/kongming.json": "8d57c22e5aa3d3c89bfc51b419f5e7c05c4ab86e6e3487d2ff9adf167db48038",
-    "characters/liubei.json": "3ee10e7ab91d96e4570ff4f0d3978d5ae983b1add00a26117ecba691192934ca",
-    "characters/machao.json": "b8de2128ff5520e9440f8b7198a527893013d102a888f4344fc7ebb9206f4dfe",
+    "characters/guanyu.json": "8c1c2df7fc51685e927adda70e1c14c03ca32fdb21ad76feb1fea436ab36b0a4",
+    "characters/huangzhong.json": "efa18ecea155f6352b08f665b6782c1067b8212238eea569cb8bd6f5874f9262",
+    "characters/jiangwei.json": "255cd8ada446b2a9ff0fe7a5a259c61ef01cc609fab2c963260d4dae97c5811d",
+    "characters/kongming.json": "dd65fa2f45494983f91f94139a2fd5407022031997436098461f375410dc678a",
+    "characters/liubei.json": "46019bc825a6266f26271ca00dc1e715de3f04243e08c9ca1dc0030fefc56f82",
+    "characters/machao.json": "1dbe2c9f9a7331f36f91a38d6faa24d13b6ee30f76575535061a46c376191f9f",
     "characters/packages.json": "0c3160b465524ae376fa7ea78035d2381845e7870fe7be82b9430df64cb08589",
-    "characters/weiyan.json": "35d828d7d4627feea894c8e1a826a3ee9133798761266e173f103fae2e9c85d7",
-    "characters/zhangfei.json": "55079c7bb3fdd0e8bcc873a13ee0bfc982e7bf87dfd4d17cee9e483f38e54150",
-    "characters/zhaoyun.json": "f238571d28257d331f1d95518c6d55f0f1a19c022184406e49163b5fb238dc20",
+    "characters/weiyan.json": "cfb6a4ac736cc9ddde1f3c143950a54ac8c3f65161b43a05fda85b1637c3c0ac",
+    "characters/zhangfei.json": "939f5da22d7efb75c1a373b82d768b366f0eddf2a3f6dcb165453835d7af4f59",
+    "characters/zhaoyun.json": "bf0776c3d497042dafcc58ab0b0a55ea7f97438b7515575705045a36505d688b",
     "combat/rules.json": "2231f6dc75f9d7bda65d4c895611f4d22c55028f121b172fdba8ebce7a98f9b8",
     "dialogue/dialogue_choice.png": "d98bb22d56fce4cb485f8e796c5495bfb63a2fe61e70443ae8190903712df895",
     "dialogue/dialogue_frame.png": "4bb621250d59a3a0a4b79b818a4af321d03c58e69aebefc8e19803c0710338b8",
@@ -7556,7 +7556,7 @@
       "bytes": 12778
     },
     "characters/guanyu/definition.json": {
-      "sha256": "574a3121fe4917f7925bd650aa6d7c27ba0a7e7f09a8fd848794ddfe1d68aa0a",
+      "sha256": "94d0bb99b830f8b7aa1785818b8872b38218ac611baa82c742ed1d931d6f1136",
       "bytes": 3814
     },
     "characters/guanyu/ui.json": {
@@ -7584,8 +7584,8 @@
       "bytes": 11442
     },
     "characters/huangzhong/definition.json": {
-      "sha256": "cedc46ba465ca3452d6b6821f3302d0af8ffee6f46ecef021fb367abfe40e72d",
-      "bytes": 3700
+      "sha256": "070dab851f5100bb12b016c763b17f9b9ed47ab4583cc54eef96f2d5dbe8a9bb",
+      "bytes": 3708
     },
     "characters/huangzhong/ui.json": {
       "sha256": "63e1134afc16e9be35eaf3eeeeaecf930b4a9e4eaa167c9e84ee8bacbf72f498",
@@ -7612,8 +7612,8 @@
       "bytes": 11564
     },
     "characters/jiangwei/definition.json": {
-      "sha256": "deb34d089962d7d22ee2979e7b5c36e9688c96b5f7a9464069b2b0edf2d4d3f3",
-      "bytes": 3683
+      "sha256": "ac6e0e8d9d70b51876e97c03d2fb1a72277434265f7c4bf28755d8d1d93f6957",
+      "bytes": 3705
     },
     "characters/jiangwei/ui.json": {
       "sha256": "992df3cd2b7a64a72c02bca53ab23615ef336986d43c40f737239d9aca973252",
@@ -7640,8 +7640,8 @@
       "bytes": 11259
     },
     "characters/kongming/definition.json": {
-      "sha256": "5dcabd95d861cadc65e81979098d5ecc661772ff1d2cca9e10a3321c6f70a6bd",
-      "bytes": 3621
+      "sha256": "27f0e97efe98837b3436b00fb7ac508b5d5733dec02539ea305d4782cd31686b",
+      "bytes": 3622
     },
     "characters/kongming/ui.json": {
       "sha256": "4fef923b8a4be87cdf9e08fe5667aaa97ccc54de80704f80828fcf0ddecfc752",
@@ -7668,8 +7668,8 @@
       "bytes": 10697
     },
     "characters/liubei/definition.json": {
-      "sha256": "31302d413347e7c8c54c612f804a577991f37308bea0229715c9c0e7adb4d1c6",
-      "bytes": 3813
+      "sha256": "73adabba1dd7a3011a99dd01798e020425ed6fe01ae2898eb3d40a9e93571e7e",
+      "bytes": 3814
     },
     "characters/liubei/ui.json": {
       "sha256": "ab8e994aad369430f5e899e856429d3518b049d0e50e9d669c6ccf7dd55fcdb3",
@@ -7696,8 +7696,8 @@
       "bytes": 11606
     },
     "characters/machao/definition.json": {
-      "sha256": "8edefbf7b5554a5f4f6026f98d9b31534b7423c19eb0fd1ed68b0bd88163f03e",
-      "bytes": 3722
+      "sha256": "1224f64447b686e27c4fa659957f3caf6297fece833cb2a6f501a53ef2e27f6f",
+      "bytes": 3767
     },
     "characters/machao/ui.json": {
       "sha256": "4df819b68f3181d01de7d50f14dfc8ea56295984d16b617ec7f375c575b03e1b",
@@ -7724,8 +7724,8 @@
       "bytes": 11077
     },
     "characters/weiyan/definition.json": {
-      "sha256": "cc7b100977e4c35acc0a1e56cce261bed79b5577f0115e5f1baab4923e8c197d",
-      "bytes": 3686
+      "sha256": "07202ca3d304ad92471636ab4506c55b4032d724de129a081b737cd204d11349",
+      "bytes": 3703
     },
     "characters/weiyan/ui.json": {
       "sha256": "5b084e0b8fa7c0d4285865978f7d9ea0be2e546e7d1807705255ed4081b356b4",
@@ -7752,8 +7752,8 @@
       "bytes": 14750
     },
     "characters/zhangfei/definition.json": {
-      "sha256": "8e6cfe2ffc42e93258a6a3396b21d13869455d895f59178de3e5da5eb9bfd337",
-      "bytes": 3790
+      "sha256": "f6320342bb31b5492035de97ec1abc5040b0306c7b3e3a405d340d21cef9f952",
+      "bytes": 3788
     },
     "characters/zhangfei/ui.json": {
       "sha256": "da39beda60619e04c6df9b32be2da07aa208f73975820bdfbd6ed40b3762f0ae",
@@ -7780,8 +7780,8 @@
       "bytes": 11409
     },
     "characters/zhaoyun/definition.json": {
-      "sha256": "45f7586927194aefe9c5c4e05b6d01db2e884425d64a05f7940261009e069e5e",
-      "bytes": 3925
+      "sha256": "8e4330172817db751ccaff550fd88562b305741582202949a767380bd8c49eab",
+      "bytes": 3946
     },
     "characters/zhaoyun/ui.json": {
       "sha256": "2c23b9b2b9c65599e0a81ed0179ea25fef0b96f025bcb269d42277a21bb3eac5",

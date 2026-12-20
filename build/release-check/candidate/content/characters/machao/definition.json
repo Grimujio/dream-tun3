@@ -64,31 +64,31 @@
         "width_after_middle": 8.0,
         "growth_after_15": 0.0,
         "growth_after_middle": 4.48,
-        "growth_after_tail": 2.5
+        "growth_after_tail": 2.5114
       },
       "mp": {
         "level_1": 20,
-        "level_15": 106,
-        "initial_slope": 5.325714285714286,
-        "slope_acceleration": 0.11673469387755096,
-        "slope_at_15": 6.96,
+        "level_15": 79,
+        "initial_slope": 2.6285714285714286,
+        "slope_acceleration": 0.22653061224489796,
+        "slope_at_15": 5.8,
         "width_after_15": 8.0,
         "width_after_middle": 8.0,
         "growth_after_15": 0.0,
-        "growth_after_middle": 6.04,
-        "growth_after_tail": 1.3
+        "growth_after_middle": 0.2,
+        "growth_after_tail": -4.711
       },
       "strength": {
         "level_1": 12,
         "level_15": 63,
         "initial_slope": 1.885714285714286,
         "slope_acceleration": 0.2510204081632653,
-        "slope_at_15": 5.4,
+        "slope_at_15": 5.7,
         "width_after_15": 8.0,
         "width_after_middle": 8.0,
         "growth_after_15": 0.0,
-        "growth_after_middle": 2.45,
-        "growth_after_tail": 1.0
+        "growth_after_middle": 2.4,
+        "growth_after_tail": 1.306
       },
       "defense": {
         "level_1": 6,
@@ -104,15 +104,15 @@
       },
       "magic_defense": {
         "level_1": 8,
-        "level_15": 36,
-        "initial_slope": 0.2,
-        "slope_acceleration": 0.2571428571428571,
-        "slope_at_15": 3.8,
+        "level_15": 51,
+        "initial_slope": 1.9428571428571426,
+        "slope_acceleration": 0.16122448979591839,
+        "slope_at_15": 4.2,
         "width_after_15": 8.0,
         "width_after_middle": 8.0,
         "growth_after_15": 0.0,
-        "growth_after_middle": 3.2,
-        "growth_after_tail": 2.5
+        "growth_after_middle": 3.6,
+        "growth_after_tail": 1.7084
       },
       "intelligence": {
         "level_1": 9,
@@ -124,19 +124,19 @@
         "width_after_middle": 8.0,
         "growth_after_15": 1.3,
         "growth_after_middle": 0.7,
-        "growth_after_tail": 1.0
+        "growth_after_tail": 1.0045
       },
       "speed": {
         "level_1": 11,
-        "level_15": 32,
-        "initial_slope": 0.2,
-        "slope_acceleration": 0.18571428571428572,
-        "slope_at_15": 2.8,
+        "level_15": 50,
+        "initial_slope": 1.7714285714285718,
+        "slope_acceleration": 0.14489795918367343,
+        "slope_at_15": 3.8,
         "width_after_15": 8.0,
         "width_after_middle": 8.0,
         "growth_after_15": 0.0,
-        "growth_after_middle": 3.4,
-        "growth_after_tail": 1.2
+        "growth_after_middle": 2.5,
+        "growth_after_tail": 1.1057
       }
     }
   },
